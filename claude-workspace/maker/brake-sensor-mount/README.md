@@ -24,8 +24,7 @@
 ## v3.17 (2026-11-29, Tuan)
 - Gá giữ nguyên v3.14 (mặt dưới phẳng, **không** vấu L2 – v3.15 thêm nhầm đã bỏ).
 - **Ống đệm L1 = ống số 3 của bàn in thử 3 ống (2026-11-12): Ø10 / lỗ Ø2,4 / cao 20** (`spacer_od`, `spacer_id`, `post_h` trong params.json).
-  Lưu ý: lỗ Ø2,4 không lọt vít M4 (lỗ L trên gá vẫn Ø3,4 cho M4) – chọn vít theo ống. Ống Ø10 có thể cấn thân công tắc (mô hình
-  công tắc gần đúng) – TODO lắp thử.
+  Tuan xác nhận: ống này (con lăn) **gắn ở vị trí khác**, không phải dưới tai L; bắt **vít M2** qua lỗ Ø2,4. Lỗ L trên gá vẫn Ø3,4 cho M4.
 - `p1-mount-v3.3mf` (gá + ống): 36 ph, 9,3 g, không support.
 - Dọn dẹp 2026-11-29: file thử (`T_tam_ga_testing*`, `mount_testing*`), `.sc.bak`, bàn thử 3 ống, thư mục `tools/parts-library/printables/spacer-tubes`
   → `backup/20261129-brake-mount-don-dep/` (chỉ trên máy).
