@@ -34,7 +34,7 @@ def parse_volume_intent(text):
     if not any(_has(t, w) for w in _VOLISH):
         return None
     if any(_has(t, p) for p in _MAX):
-        return ("set", 50)   # 2026-11-29 tran am luong = 50 (STLAB_MAX_VOLUME)
+        return ("set", 80)   # 2026-11-29 tran am luong = 80 (STLAB_MAX_VOLUME)
     if any(_has(t, p) for p in _DOWN):
         return ("delta", -_STEP)
     if any(_has(t, p) for p in _UP):

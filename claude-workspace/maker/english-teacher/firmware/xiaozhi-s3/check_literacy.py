@@ -104,8 +104,8 @@ need(not re.search(r"\blv_\w+\(|DisplayLockGuard|HandleTouch\(|HandleControlTouc
      "PollTouch khong goi LVGL / ham ve / ChangeVolume (chi ghi atomic)")
 need("touch_now_" in pt and "pending_touch_" in pt and "last_tap_ms_" in pt, "PollTouch ghi touch_now_ + pending_touch_ + debounce")
 need(re.search(r"#define\s+STLAB_TOUCH_DEBOUNCE_MS\s+300\b", cfg) is not None, "debounce 300 ms")
-need(re.search(r"#define\s+STLAB_VOL_STEP\s+10\b", cfg) is not None and re.search(r"#define\s+STLAB_MAX_VOLUME\s+50\b", cfg) is not None,
-     "buoc am luong 10, tran 50")
+need(re.search(r"#define\s+STLAB_VOL_STEP\s+10\b", cfg) is not None and re.search(r"#define\s+STLAB_MAX_VOLUME\s+80\b", cfg) is not None,
+     "buoc am luong 10, tran 80 (Tuan 2026-11-29)")
 need(re.search(r"#define\s+STLAB_SLEEP_HOLD_MS\s+2000\b", cfg) is not None, "giu nut trang 2000 ms")
 cv = body(ecc, "void OwlEyesDisplay::ChangeVolume(")
 need("STLAB_MAX_VOLUME" in cv and "STLAB_VOL_STEP" not in cv or "set_volume_(" in cv, "ChangeVolume kep 0..STLAB_MAX_VOLUME")

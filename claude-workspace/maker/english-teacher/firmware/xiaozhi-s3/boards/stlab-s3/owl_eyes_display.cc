@@ -555,8 +555,21 @@ void OwlEyesDisplay::Tick() {
     ticks_++;
     const int64_t now = NowMs();
     const int pt = pending_touch_.exchange(-1);   // cham tu PollTouch: xu ly o task LVGL (da giu khoa)
+    const bool diag = tap_diag_.exchange(false);
+    const bool wake = tap_wake_.exchange(false);
+    const char* hit = wake ? "wake" : "eyes";
+    if (diag && !wake) {
+        hit = ClassifyHit(tap_x_.load(), tap_y_.load());   // phan loai TRUOC khi HandleTouch doi trang thai
+    }
     if (pt >= 0) {
         HandleTouch(pt / 1000, pt % 1000);
+    }
+    if (diag) {
+        ESP_LOGI(TAG, "[TAP] %d,%d raw %d,%d z=%d hit=%s", tap_x_.load(), tap_y_.load(), tap_rx_.load(), tap_ry_.load(),
+                 tap_z_.load(), hit);
+        if (tap_notifier_) {
+            tap_notifier_(tap_x_.load(), tap_y_.load(), tap_rx_.load(), tap_ry_.load(), tap_z_.load(), hit);
+        }
     }
     Look want = WantedLook();
     if (want != look_) {
@@ -733,8 +746,13 @@ void OwlEyesDisplay::PollTouch() {
     }
     release_polls_ = 0;
     // hieu chinh: truc tho -> pixel man (320 x 240)
-    const float fa = static_cast<float>(pt[0].x) / 4095.0f;
-    const float fb = static_cast<float>(pt[0].y) / 4095.0f;
+    // chuan hoa theo TOUCH_RAW_*_MIN/MAX (mac dinh 0/4095), roi swap/mirror
+    const float fa = std::clamp((static_cast<float>(pt[0].x) - static_cast<float>(TOUCH_RAW_X_MIN)) /
+                                    static_cast<float>(TOUCH_RAW_X_MAX - TOUCH_RAW_X_MIN),
+                                0.0f, 1.0f);
+    const float fb = std::clamp((static_cast<float>(pt[0].y) - static_cast<float>(TOUCH_RAW_Y_MIN)) /
+                                    static_cast<float>(TOUCH_RAW_Y_MAX - TOUCH_RAW_Y_MIN),
+                                0.0f, 1.0f);
     float u = TOUCH_SWAP_XY ? fb : fa;
     float v = TOUCH_SWAP_XY ? fa : fb;
     if (TOUCH_MIRROR_X) u = 1.0f - u;
@@ -756,16 +774,25 @@ void OwlEyesDisplay::PollTouch() {
         return;   // 1 lan cham / 300 ms (truoc 2.5.2.13: 400 ms)
     }
     last_tap_ms_ = now;
+    // chan doan [TAP]: chi ghi bien atomic, Tick() moi gui (khong goi mang tu task esp_timer)
+    tap_x_ = tx;
+    tap_y_ = ty;
+    tap_rx_ = static_cast<int>(pt[0].x);
+    tap_ry_ = static_cast<int>(pt[0].y);
+    tap_z_ = static_cast<int>(pt[0].strength);
     if (on_tap_) {
         on_tap_();
     }
     if (sleeping_.load()) {
         sleeping_ = false;   // dang ngu: cham bat ky dau = bat phien (nhu nut noi tren dau), do board lam
+        tap_wake_ = true;
+        tap_diag_ = true;
         if (wake_cb_) {
             wake_cb_();
         }
         return;
     }
+    tap_diag_ = true;
     // Moi xu ly con lai (nut, the chu, mat cuoi) lam trong Tick() o task LVGL: KHONG goi LVGL o day (task esp_timer stack nho)
     pending_touch_ = tx * 1000 + ty;
 }
@@ -1314,6 +1341,11 @@ void OwlEyesDisplay::HandleCardTouch(int x, int y) {
 }
 
 void OwlEyesDisplay::CardTick(int64_t now) {
+    // Dang trong phien (nghe/noi/ket noi): the giu toi khi tu moi thay hoac phien ket thuc, khong nhay ve mat giua 2 tu
+    const DeviceState st = Application::GetInstance().GetDeviceState();
+    if (st == kDeviceStateListening || st == kDeviceStateSpeaking || st == kDeviceStateConnecting) {
+        card_deadline_ms_ = now + card_timeout_ms_;
+    }
     if (sleeping_.load() || look_ == kLookWifi || now >= card_deadline_ms_) {
         ClearCard();
         return;
@@ -1556,7 +1588,12 @@ void OwlEyesDisplay::BuildControls() {
 
 void OwlEyesDisplay::SetVolSegs(lv_obj_t* const* segs, int level) {
     DisplayLockGuard lock(this);
-    const int on = std::clamp((level + STLAB_VOL_STEP / 2) / STLAB_VOL_STEP, 0, 5);   // 5 vach, moi vach = 10
+    // 5 vach chia deu tren 0..STLAB_MAX_VOLUME (2.5.2.14: tran 80 -> moi vach 16; level > 0 luon sang it nhat 1 vach)
+    int on = (level * 5 + STLAB_MAX_VOLUME / 2) / STLAB_MAX_VOLUME;
+    if (level > 0 && on == 0) {
+        on = 1;
+    }
+    on = std::clamp(on, 0, 5);
     for (int i = 0; i < 5; i++) {
         if (segs[i] != nullptr) {
             lv_obj_set_style_bg_color(segs[i], lv_color_hex(i < on ? kSegHex[i] : kSegOffHex), 0);
@@ -1714,6 +1751,48 @@ bool OwlEyesDisplay::HandleControlTouch(int x, int y) {
         return false;
     }
     return true;
+}
+
+// Ten vung cham (hang co dinh) cho chan doan stlab_tap; goi truoc HandleTouch, cung logic phan vung
+const char* OwlEyesDisplay::ClassifyHit(int x, int y) const {
+    if (sleeping_.load()) {
+        return "wake";
+    }
+    if (ov_.load() != kOvNone) {
+        return "overlay";
+    }
+    if (mode_ != kModeEyes) {
+        if (ctl_state_ == kCtlCompact) {
+            if (In(kZoneCompact[0], x, y)) {
+                return "vol_up";
+            }
+            if (In(kZoneCompact[1], x, y)) {
+                return "vol_down";
+            }
+        }
+        return "card";
+    }
+    if (ctl_state_ == kCtlFull) {
+        if (In(kZoneFull[0], x, y)) {
+            return "vol_up";
+        }
+        if (In(kZoneFull[1], x, y)) {
+            return "vol_down";
+        }
+        if (In(kZoneFull[2], x, y)) {
+            return "next";
+        }
+        if (In(kZoneFull[3], x, y)) {
+            return "topic";
+        }
+        if (In(kZoneFull[4], x, y)) {
+            return "prev";
+        }
+        if (In(kZoneFull[5], x, y)) {
+            return "sleep";
+        }
+    }
+    return "eyes";
 }
 
 void OwlEyesDisplay::HandleTouch(int x, int y) {

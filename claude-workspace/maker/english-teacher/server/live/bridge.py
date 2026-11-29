@@ -224,15 +224,15 @@ LANG_LOCK = (
 LIMIT_PROMPT = (
     "\n\nIf the child or an adult says to speak louder/softer (to lên, nói lớn lên, nhỏ lại), call set_volume "
     "(or volume_change with +20 / -20 if you do not know the level). Vietnamese volume phrases: mở to, mở lớn, to nữa, "
-    "tối đa, hết cỡ, lớn nhất, âm lượng -> set_volume (tối đa / hết cỡ = 50; the volume scale is 0-50 and 50 is the loudest). The word 'mở' alone, without nhạc/bài/hát, "
+    "tối đa, hết cỡ, lớn nhất, âm lượng -> set_volume (tối đa / hết cỡ = 80; the volume scale is 0-80 and 80 is the loudest). The word 'mở' alone, without nhạc/bài/hát, "
     "is NOT play_music.")
 PROMPT = LANG_LOCK + load_prompt() + CURRICULUM_PROMPT + LIMIT_PROMPT
 CTRL_ACTIONS = ("next", "prev", "topic", "volume", "sleep")
 CTRL_TOPICS = {"hello": "Hello", "family": "Family", "colours": "Colours", "animals": "Animals", "food": "Food", "outside": "Outside"}
-STLAB_MAX_VOLUME = 50   # 2026-11-29 Tuan: tran am luong tam thoi de thu reset do nguon (khop firmware config.h)
+STLAB_MAX_VOLUME = 80   # 2026-11-29 Tuan chon 80 (truoc 50), theo doi reset do nguon qua boot.jsonl (khop firmware config.h)
 VOLUME_TOOLS = [
     {"name": "set_volume",
-     "description": "Set the speaker volume of the toy, 0-50 (50 = loudest, 25 = medium, 10 = quiet).",
+     "description": "Set the speaker volume of the toy, 0-80 (80 = loudest, 40 = medium, 10 = quiet).",
      "parameters": {"type": "OBJECT", "properties": {"level": {"type": "INTEGER", "description": "0-50"}},
                     "required": ["level"]}},
     {"name": "volume_change",
@@ -869,6 +869,13 @@ class Session:
         self.lesson_new = list(dict.fromkeys(new))
         self.lesson_words = list(dict.fromkeys(new + rest))
         self.stickers_done = False
+        # man vao che do chu ngay tu dau bai: hien tu moi dau tien 1 lan / phien (neu co man)
+        if self.lesson_words and getattr(self, "screen_ok", False) and not getattr(self, "screen_first", False):
+            self.screen_first = True
+            try:
+                self.screen_bg("self.screen.show_word", {"word": (self.lesson_new or self.lesson_words)[0]})
+            except RuntimeError:
+                self.screen_first = False   # chua co event loop: lan sau thu lai
 
     def screen_older(self):
         try:
@@ -885,7 +892,16 @@ class Session:
                 self.screen_ok = False
                 log(f"[SCREEN] {tool} loi thiet bi (bo khong co man?) -> tat man chu: {str(r['error'])[:60]}")
                 return False
+            self.screen_timeouts = 0
             return True
+        except (asyncio.TimeoutError, TimeoutError):
+            # py3.10 (venv): asyncio.TimeoutError khac TimeoutError, bat ca hai; 1 lan cham mang khong tat man ca phien
+            self.screen_timeouts = getattr(self, "screen_timeouts", 0) + 1
+            log(f"[SCREEN] {tool} timeout ({self.screen_timeouts}/3)")
+            if self.screen_timeouts >= 3:
+                self.screen_ok = False
+                log("[SCREEN] 3 timeout lien tiep -> tat man chu")
+            return False
         except Exception as e:
             self.screen_ok = False
             log(f"[SCREEN] {tool} loi {type(e).__name__} -> tat man chu")
@@ -915,6 +931,17 @@ class Session:
             return
         self.stickers_done = True
         self.screen_bg("self.screen.show_stickers", {"words": ",".join(self.lesson_new[:3])})
+
+    def screen_tap(self, params):
+        """Chan doan cham (firmware 2.5.2.14): notifications/stlab_tap. Chi ghi log [TAP], khong chen Gemini."""
+        try:
+            if not isinstance(params, dict):
+                return
+            log("[TAP] %s,%s raw %s,%s z=%s hit=%s" % (
+                params.get("x"), params.get("y"), params.get("rx"), params.get("ry"),
+                params.get("z"), str(params.get("hit"))[:12]))
+        except Exception:
+            pass
 
     async def screen_control(self, params):
         """Nut tren man bo (firmware 2.5.2.13): notifications/stlab_control {action: next|prev|topic|volume|sleep, arg, level}.
@@ -1727,6 +1754,9 @@ class Session:
                 elif (isinstance(pl, dict) and pl.get("id") is None
                       and pl.get("method") == "notifications/stlab_control"):
                     asyncio.create_task(self.screen_control(pl.get("params")))
+                elif (isinstance(pl, dict) and pl.get("id") is None
+                      and pl.get("method") == "notifications/stlab_tap"):
+                    self.screen_tap(pl.get("params"))
             elif t == "abort":
                 if j.get("reason") == "wake_word_detected":      # be cham KEY4 luc thiet bi nghe -> xin ket thuc
                     asyncio.create_task(self.end_request())

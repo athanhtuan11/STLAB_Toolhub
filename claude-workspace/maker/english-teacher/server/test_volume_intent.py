@@ -9,8 +9,8 @@ TITLES = ["Twinkle Twinkle Little Star"]
 
 
 def test_volume():
-    assert parse_volume_intent("mở tối đa volume") == ("set", 50)
-    assert parse_volume_intent("hết cỡ") == ("set", 50)
+    assert parse_volume_intent("mở tối đa volume") == ("set", 80)
+    assert parse_volume_intent("hết cỡ") == ("set", 80)
     assert parse_volume_intent("mở to lên") == ("delta", 30)
     assert parse_volume_intent("nói nhỏ lại") == ("delta", -30)
     for down in ("giảm âm lượng", "giảm âm lượng xuống", "Cô ơi giảm xuống", "to quá", "ồn quá", "nói nhỏ thôi",

@@ -36,14 +36,14 @@ def mk():
 async def main():
     # hang so
     ok(bridge.CTRL_ACTIONS == ("next", "prev", "topic", "volume", "sleep"), "5 action: next prev topic volume sleep")
-    ok(bridge.STLAB_MAX_VOLUME == 50, "tran am luong 50")
+    ok(bridge.STLAB_MAX_VOLUME == 80, "tran am luong 80")
     ok(set(bridge.CTRL_TOPICS) == {"hello", "family", "colours", "animals", "food", "outside"}, "6 the chu de")
-    # volume: dong bo, kep 50, chong Gemini ghi de
+    # volume: dong bo, kep 80, chong Gemini ghi de
     s = mk()
     await s.screen_control({"action": "volume", "level": 30})
     ok(s.vol_last == 30 and time.time() - s.vol_local_t < 1, "volume 30: vol_last + vol_local_t (chong Gemini ghi de 4 s)")
     await s.screen_control({"action": "volume", "level": 90})
-    ok(s.vol_last == 50, "volume 90 -> kep 50")
+    ok(s.vol_last == 80, "volume 90 -> kep 80")
     await s.screen_control({"action": "volume", "level": -5})
     ok(s.vol_last == 0, "volume -5 -> kep 0")
     r = await s.do_volume("set_volume", {"level": 80})   # Gemini goi ngay sau tay cham: phai bi chan

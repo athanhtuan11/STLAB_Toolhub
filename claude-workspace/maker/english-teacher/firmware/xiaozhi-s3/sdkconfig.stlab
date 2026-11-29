@@ -18,3 +18,5 @@ CONFIG_LANGUAGE_VI_VN=y
 # Bo khong man hinh: LVGL chua lv_init -> cap phat TLSF builtin crash khi Assets nap font (2026-11-12). Dung malloc thuong nhu A1S.
 CONFIG_LV_USE_CLIB_MALLOC=y
 # CONFIG_LV_USE_BUILTIN_MALLOC is not set
+# Cam ung XPT2046: PD0=0 giua cac lan doc de PENIRQ (T_IRQ) khong bi tat (2.5.2.14)
+CONFIG_XPT2046_INTERRUPT_MODE=y

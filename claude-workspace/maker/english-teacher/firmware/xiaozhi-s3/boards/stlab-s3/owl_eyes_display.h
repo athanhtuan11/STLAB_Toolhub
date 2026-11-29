@@ -59,6 +59,9 @@ public:
         set_volume_ = std::move(setter);
     }
     void SetSleepHandler(std::function<void()> h) { sleep_cb_ = std::move(h); }
+    // Chan doan cham: x,y pixel; rx,ry,z tho tu driver; hit la hang co dinh. Goi trong task LVGL (Tick).
+    using TapNotify = std::function<void(int x, int y, int rx, int ry, int z, const char* hit)>;
+    void SetTapNotifier(TapNotify n) { tap_notifier_ = std::move(n); }
     void SetWakeHandler(std::function<void()> h) { wake_cb_ = std::move(h); }   // cham luc dang ngu = bat phien
 
 private:
@@ -179,6 +182,11 @@ private:
     int64_t hold_start_ms_ = 0;
     std::atomic<int> touch_now_{-1};     // toa do dang cham (x*1000+y), -1 = da nha (PollTouch ghi, Tick doc)
     int release_polls_ = 0;
+    TapNotify tap_notifier_;
+    std::atomic<bool> tap_diag_{false};   // PollTouch ghi, Tick gui
+    std::atomic<bool> tap_wake_{false};
+    std::atomic<int> tap_x_{0}, tap_y_{0}, tap_rx_{0}, tap_ry_{0}, tap_z_{0};
+    const char* ClassifyHit(int x, int y) const;
     lv_image_dsc_t ov_dsc_[6];
     void* ov_buf_[6] = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
     int ov_pic_n_ = 0;

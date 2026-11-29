@@ -11,7 +11,7 @@
 #define AUDIO_OUTPUT_SAMPLE_RATE    16000
 
 #define AUDIO_DEFAULT_OUTPUT_VOLUME 50   // 2026-11-29 Tuan: tam 50 de thu reset do nguon, cu 100 (2026-11-12: loa 3 W qua nho)
-#define STLAB_MAX_VOLUME 50              // tran am luong (kep ca gia tri cu 100 doc tu NVS)
+#define STLAB_MAX_VOLUME 80              // tran am luong (kep ca gia tri cu 100 doc tu NVS). 2026-11-29 Tuan chon 80 (truoc 50), theo doi reset do nguon qua boot.jsonl
 
 // INMP441 (3,3 V): chan L/R noi GND -> kenh trai
 #define AUDIO_I2S_MIC_GPIO_WS   GPIO_NUM_4
@@ -102,5 +102,11 @@
 #define TOUCH_SWAP_XY           true
 #define TOUCH_MIRROR_X          true
 #define TOUCH_MIRROR_Y          false
+// Gia tri tho driver tra (0..4095) o hai mep man; chuan hoa u = (raw - min) / (max - min) truoc swap/mirror.
+// TODO do tu log [TAP] (cham 4 goc, doc rx/ry) roi sua; mac dinh 0/4095 = khong hieu chinh (khong doan so).
+#define TOUCH_RAW_X_MIN         0
+#define TOUCH_RAW_X_MAX         4095
+#define TOUCH_RAW_Y_MIN         0
+#define TOUCH_RAW_Y_MAX         4095
 
 #endif // _BOARD_CONFIG_H_

@@ -360,6 +360,19 @@ private:
                      action, arg, level);
             Application::GetInstance().SendMcpMessage(buf);
         });
+        // Chan doan cham (2.5.2.14): moi lan cham duoc nhan -> may chu ghi log [TAP]; CHI khi kenh dang mo (Listening/Speaking).
+        // hit chi la hang co dinh (vol_up|vol_down|next|prev|topic|sleep|card|eyes|overlay|wake); goi tu Tick (task LVGL)
+        display_->SetTapNotifier([](int x, int y, int rx, int ry, int z, const char* hit) {
+            const DeviceState st = Application::GetInstance().GetDeviceState();
+            if (st != kDeviceStateListening && st != kDeviceStateSpeaking) {
+                return;
+            }
+            char buf[220];
+            snprintf(buf, sizeof(buf),
+                     "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/stlab_tap\",\"params\":{\"x\":%d,\"y\":%d,\"rx\":%d,\"ry\":%d,\"z\":%d,\"hit\":\"%s\"}}",
+                     x, y, rx, ry, z, hit);
+            Application::GetInstance().SendMcpMessage(buf);
+        });
     }
 
     // Man the chu viet (spec-literacy.md muc 0): may chu -> bo qua MCP tools/call; bo -> may chu khi be cham the.
