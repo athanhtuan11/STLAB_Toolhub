@@ -122,8 +122,9 @@ from screen import find_lesson_word, touch_to_prompt, clean_word  # noqa: E402
 import voiceid  # noqa: E402
 from duplex import BargeGate  # noqa: E402
 import ota_logic  # noqa: E402
+import miclog  # noqa: E402
 import music  # noqa: E402
-from intent import parse_volume_intent, music_requested, words_said, praise_said  # noqa: E402
+from intent import parse_volume_intent, parse_chat_mode, music_requested, words_said, praise_said  # noqa: E402
 from tuning import Tuning, Agc, BOUNDS  # noqa: E402
 import curriculum_web  # noqa: E402
 
@@ -222,16 +223,17 @@ LANG_LOCK = (
 LIMIT_PROMPT = (
     "\n\nIf the child or an adult says to speak louder/softer (to lên, nói lớn lên, nhỏ lại), call set_volume "
     "(or volume_change with +20 / -20 if you do not know the level). Vietnamese volume phrases: mở to, mở lớn, to nữa, "
-    "tối đa, hết cỡ, lớn nhất, âm lượng -> set_volume (tối đa / hết cỡ = 100). The word 'mở' alone, without nhạc/bài/hát, "
+    "tối đa, hết cỡ, lớn nhất, âm lượng -> set_volume (tối đa / hết cỡ = 50; the volume scale is 0-50 and 50 is the loudest). The word 'mở' alone, without nhạc/bài/hát, "
     "is NOT play_music.")
 PROMPT = LANG_LOCK + load_prompt() + CURRICULUM_PROMPT + LIMIT_PROMPT
+STLAB_MAX_VOLUME = 50   # 2026-11-29 Tuan: tran am luong tam thoi de thu reset do nguon (khop firmware config.h)
 VOLUME_TOOLS = [
     {"name": "set_volume",
-     "description": "Set the speaker volume of the toy, 0-100 (e.g. 80 = loud, 40 = quiet).",
-     "parameters": {"type": "OBJECT", "properties": {"level": {"type": "INTEGER", "description": "0-100"}},
+     "description": "Set the speaker volume of the toy, 0-50 (50 = loudest, 25 = medium, 10 = quiet).",
+     "parameters": {"type": "OBJECT", "properties": {"level": {"type": "INTEGER", "description": "0-50"}},
                     "required": ["level"]}},
     {"name": "volume_change",
-     "description": "Change the speaker volume by a delta, e.g. +30 louder, -30 softer (smaller steps are hard to hear).",
+     "description": "Change the speaker volume by a delta, e.g. +10 louder, -10 softer (smaller steps are hard to hear).",
      "parameters": {"type": "OBJECT", "properties": {"delta": {"type": "INTEGER", "description": "-50..50"}},
                     "required": ["delta"]}},
 ]
@@ -256,6 +258,17 @@ TECH_TOOLS = [
          description="TECH MODE only. Read the current tuning values and the last 3 changes.",
          parameters={"type": "OBJECT", "properties": {}}),
 ]
+CHAT_TOOLS = [
+    dict(name="set_chat_mode",
+         description=("Switch the session between 'free' (free chat, no lesson, no nudging) and 'lesson' (back to the lesson). "
+                      "Call 'free' when the child or an adult asks to just chat/play and stop the lesson (trò chuyện tự do, không học nữa, chơi thôi); "
+                      "'lesson' when they ask to go back to learning (học bài, quay lại bài, học tiếp)."),
+         parameters={"type": "OBJECT", "properties": {"mode": {"type": "STRING", "description": "free | lesson"}},
+                     "required": ["mode"]}),
+]
+FREE_MSG = ("[free chat] From now on chat freely with the child or the adults about any child-safe topic. Keep answers short. "
+            "You may play music (play_music) when asked. You may slip in one simple English word but do NOT make the child repeat it. "
+            "Do not teach the lesson and do not nudge. Say one short friendly sentence in Vietnamese to confirm.")
 MCP_TIMEOUT_S = 4.0
 FORCE_SWITCH = os.environ.get("STLAB_FORCE_SWITCH", "0").strip() == "1"
 LOCK_DEVICE_NICK = os.environ.get("STLAB_LOCK_DEVICE_NICK", "1").strip() != "0"   # bo da co biet danh trong devices.json -> khoa
@@ -298,7 +311,7 @@ def live_config():
         system_instruction=PROMPT,
         input_audio_transcription=in_transcription(),
         output_audio_transcription=types.AudioTranscriptionConfig(),
-        tools=[types.Tool(function_declarations=live_tools() + screen_tools() + VOLUME_TOOLS + MUSIC_TOOLS + TECH_TOOLS)],
+        tools=[types.Tool(function_declarations=live_tools() + screen_tools() + VOLUME_TOOLS + MUSIC_TOOLS + CHAT_TOOLS + TECH_TOOLS)],
         realtime_input_config=types.RealtimeInputConfig(
             automatic_activity_detection=types.AutomaticActivityDetection(
                 start_of_speech_sensitivity=(types.StartSensitivity.START_SENSITIVITY_HIGH if START_SENS == "high"
@@ -345,6 +358,15 @@ async def ota_handler(request):
         return web.json_response({"error": "device not allowed"}, status=403)
     fw_url = ""
     new_ver = ver
+    try:
+        eb = ota_logic.extract_boot(data)
+        if eb:
+            log(ota_logic.boot_line(eb[0] or dev, ver, eb[1]))
+            with open(RUNTIME / "boot.jsonl", "a", encoding="utf-8") as f:
+                f.write(json.dumps(ota_logic.boot_record(time.strftime("%Y-%m-%d %H:%M:%S"), eb[0] or dev, ver, eb[1]),
+                                   ensure_ascii=False) + "\n")
+    except Exception as e:
+        log(f"[BOOT] loi ghi: {e}")
     try:
         if ota_logic.sysinfo_ok(data):   # chi S3 STLab; A1S (esp32) khong bao gio qua day
             man = ota_logic.load_manifest(FW_DIR)
@@ -612,6 +634,8 @@ class Session:
         self.switches = 0
         self.enc = opuslib_next.Encoder(OUT_RATE, 1, opuslib_next.APPLICATION_AUDIO)
         self.sid = uuid.uuid4().hex
+        self.miclog = miclog.MicLog(RUNTIME / "mic.jsonl", self.sid, log)   # [MIC] 1 s + [MIC-SUM] + runtime/mic.jsonl
+        self.tts_lv = []                   # muc PCM (0..1) cua tung khung Opus dang cho gui, cung thu tu out_q (cho [MIC] tts_rms)
         self.out_q = asyncio.Queue()       # bytes Opus | "STOP" marker
         self.pcm_buf = b""
         self.tts_on = False
@@ -632,6 +656,9 @@ class Session:
         self.vol_gem_t = 0.0               # luc Gemini chinh am luong gan nhat
         self.vol_last = None               # muc am luong vua dat
         self.vol_local_done = False        # luot nay da xu ly lenh am luong
+        self.chat_mode = "lesson"          # 2026-11-29: "free" = tro chuyen tu do (khong [lesson], khong nhac be); phien moi luon "lesson"
+        self.lesson_last = None            # tin [lesson]/[switch] gan nhat (gui lai khi quay ve che do hoc)
+        self.mode_local_done = False
         self.music_voice_ms = 0.0          # giong lien tuc luc phat nhac (full_duplex)
         self.music_held = []
         self.music_pass_until = 0.0
@@ -698,6 +725,8 @@ class Session:
                     res = await self.do_screen_tool(fc.name, a)
                 elif fc.name in ("set_volume", "volume_change"):
                     res = await self.do_volume(fc.name, a)
+                elif fc.name == "set_chat_mode":
+                    res = await self.set_chat_mode(str(a.get("mode") or ""), "gemini")
                 elif fc.name == "play_music":
                     res = await self.do_play_music(str(a.get("query") or ""))
                 elif fc.name == "stop_music":
@@ -925,7 +954,7 @@ class Session:
                 txt = "".join(c.get("text", "") for c in (st.get("result") or {}).get("content", []))
                 cur = int(json.loads(txt)["audio_speaker"]["volume"])
                 level = cur + int(a.get("delta"))
-            level = max(0, min(100, level))
+            level = max(0, min(STLAB_MAX_VOLUME, level))
             r = await self.mcp_call("tools/call", {"name": "self.audio_speaker.set_volume", "arguments": {"volume": level}})
             if "error" in r:
                 log(f"[LIVE-TOOL] volume {level} loi thiet bi: {str(r['error'])[:80]}")
@@ -962,6 +991,39 @@ class Session:
             except Exception as e:
                 dbg(f"vol_local loi {type(e).__name__}")
 
+    async def set_chat_mode(self, mode, src):
+        """Doi che do free/lesson (giu trong phien). src = giong | gemini. giong: gui tin he thong; gemini: tra huong dan trong ket qua tool."""
+        mode = mode.strip().lower()
+        if mode not in ("free", "lesson"):
+            return {"ok": False, "error": "mode must be free or lesson"}
+        if mode == self.chat_mode:
+            return {"ok": True, "mode": mode, "note": "already in this mode"}
+        self.chat_mode = mode
+        log(f"[MODE] {mode} (nguon: {src})")
+        if mode == "free":
+            self.pending_lesson = None
+            if self.nudge_task:
+                self.nudge_task.cancel()
+            msg = FREE_MSG
+        else:
+            self.silent_n = 0
+            msg = (self.lesson_last + "\n" if self.lesson_last else "") + (
+                "[lesson mode] Go back to the lesson now: say one short friendly Vietnamese sentence, then continue the lesson above.")
+        if src == "gemini":
+            return {"ok": True, "mode": mode, "instruction": msg}
+        if self.live is not None and not self.ending:
+            await self.send_lesson(msg)
+        return {"ok": True, "mode": mode}
+
+    async def mode_local(self):
+        if self.mode_local_done:
+            return
+        m = parse_chat_mode(self.in_buf)
+        if m is None:
+            return
+        self.mode_local_done = True
+        await self.set_chat_mode(m, "giong")
+
     async def send_json(self, obj):
         await self.ws.send(json.dumps(obj, ensure_ascii=False))
 
@@ -976,6 +1038,7 @@ class Session:
 
     def clear_out(self):
         self.pcm_buf = b""
+        self.tts_lv.clear()
         while not self.out_q.empty():
             try:
                 self.out_q.get_nowait()
@@ -1031,6 +1094,7 @@ class Session:
                 if len(chunk) < step:
                     chunk += b"\x00" * (step - len(chunk))
                 self.out_q.put_nowait(self.enc.encode(chunk, OUT_FRAME))
+                self.tts_lv.append(miclog.lin_rms(chunk))
                 while self.out_q.qsize() > 40:
                     await asyncio.sleep(0.1)
             self.out_q.put_nowait("STOP")
@@ -1098,6 +1162,9 @@ class Session:
                     await asyncio.sleep(delay)
             if self.dev_on:
                 await self.ws.send(item)
+                self.miclog.tts_sent(self.tts_lv.pop(0) if self.tts_lv else None, self.vol_last)
+            elif self.tts_lv:
+                self.tts_lv.pop(0)
             n += 1
 
     async def tell_interrupted(self):
@@ -1111,7 +1178,11 @@ class Session:
     async def nudge_watch(self, stop_t):
         """Sau luot co, be im -> nhac gian dan (6, 12, 20, 40 s). Lan 4 cho biet co van o day roi IM CHO (khong tam biet);
         chi tam dung khi im qua IDLE_S (idle_watch). Tuan 2026-11-07: chao tam biet som qua."""
+        if self.chat_mode == "free":
+            return
         await asyncio.sleep(NUDGE_GAPS[min(self.silent_n, len(NUDGE_GAPS) - 1)])
+        if self.chat_mode == "free":
+            return
         if (self.closed or self.ending or self.finishing or self.tts_on or self.gen_open or self.dev_on
                 or self.last_speech > stop_t or self.heard_at > stop_t or self.live is None):
             return
@@ -1177,6 +1248,7 @@ class Session:
         await self.ws.close()
 
     def log_turn(self):
+        self.miclog.turn(not self.user_txt.strip())
         if self.user_txt.strip():
             self.child_turns = getattr(self, "child_turns", 0) + 1   # dem luot be noi (tinh buoi hoc)
             # 2026-11-13: tu be that su noi (chi input_transcription, khong tinh loi co) -> mark dung
@@ -1193,7 +1265,7 @@ class Session:
             log(f"[LIVE-T] first_audio={self.first_ms}ms user='{self.user_txt.strip()}' reply='{self.reply_txt.strip()}'")
         if self.user_txt.strip():
             self.prev_user_txt = self.user_txt
-        self.vol_local_done = False
+        self.vol_local_done = self.mode_local_done = False
         self.first_ms, self.user_txt, self.reply_txt, self.t_user_end = None, "", "", None
 
     def metric_line(self):
@@ -1213,6 +1285,7 @@ class Session:
         while len(self.pcm_buf) >= step:
             chunk, self.pcm_buf = self.pcm_buf[:step], self.pcm_buf[step:]
             self.out_q.put_nowait(self.enc.encode(chunk, OUT_FRAME))
+            self.tts_lv.append(miclog.lin_rms(chunk))
 
     def end_turn(self):
         if self.pcm_buf and not self.aborted:
@@ -1231,6 +1304,11 @@ class Session:
             await self.send_lesson(txt)
 
     async def send_lesson(self, text):
+        if text.startswith(("[lesson]", "[switch]")):
+            self.lesson_last = text
+            if self.chat_mode == "free":
+                log("[MODE] free: bo qua tin bai hoc (giu de gui lai khi quay ve bai)")
+                return
         try:
             await self.live.send_client_content(
                 turns=types.Content(role="user", parts=[types.Part(text=text)]), turn_complete=True)
@@ -1397,7 +1475,8 @@ class Session:
                                "then go back to the lesson.")
                         self.pending_lesson = (self.pending_lesson + "\n" + msg) if self.pending_lesson else msg
                     self.check_nick()
-                    asyncio.create_task(self.vol_local())   # khong chan vong nhan Gemini khi cho thiet bi tra loi MCP
+                    asyncio.create_task(self.vol_local())
+                    asyncio.create_task(self.mode_local())   # khong chan vong nhan Gemini khi cho thiet bi tra loi MCP
                 if sc.interrupted:
                     self.stop_music("Gemini bao be noi chen")
                     self.clear_out()
@@ -1436,7 +1515,7 @@ class Session:
                         if not self.dev_on and self.out_q.empty():
                             if self.user_txt.strip():
                                 self.prev_user_txt = self.user_txt
-                            self.vol_local_done = False
+                            self.vol_local_done = self.mode_local_done = False
                             self.user_txt, self.reply_txt, self.t_user_end = "", "", None
                     # DETOUR (2026-11-12): che do lo trinh KHONG con tu CUR.switch khi be xin doi/viec khac -
                     # Gemini lam theo yeu cau theo muc DETOUR cua prompt roi quay lai bai. Chi ep lai khi STLAB_FORCE_SWITCH=1.
@@ -1500,8 +1579,14 @@ class Session:
                     if len(self.dump_pcm) > RATE_BYTES * DUMP_MAX_S:
                         del self.dump_pcm[:len(self.dump_pcm) - RATE_BYTES * DUMP_MAX_S]
                 barged = False
+                gate = "vad"
+                vad_n0 = -1
+                if self.vad is not None:
+                    self.vad.playing = self.tts_on        # [LIVE-LEVEL]: tach cua so luc Cu phat (tieng loa) khoi giong be
+                    vad_n0 = self.vad.n
                 self.apply_tuning()
                 if self.full_duplex and self.music_task is not None and not self.music_task.done():
+                    gate = "music"
                     # Dang phat nhac (S3): giong nguoi >= MUSIC_BARGE_MS lien tuc -> dung nhac, tra khung da giu qua Gemini
                     if self.vad is not None:
                         self.vad.process(pcm)
@@ -1523,8 +1608,10 @@ class Session:
                     else:
                         chunks, hot = [bytes(len(pcm))], False
                 elif self.full_duplex and self.tts_on and time.time() < self.music_pass_until:
+                    gate = "pass"
                     chunks, hot = [pcm], True      # vua dung nhac: cho mic qua, BargeGate khong chan
                 elif self.full_duplex and self.tts_on:
+                    gate = "barge"
                     # Bo S3 (AEC tren bo): luc co noi van giai ma mic, lay xac suat giong nguoi Silero, qua BargeGate:
                     # so 0 cho toi khi giong lien tuc >= STLAB_BARGE_MS; luc do tra cac khung da giu + bao ngat loi
                     if self.vad is not None:
@@ -1543,6 +1630,7 @@ class Session:
                         chunks, hot = self.vad.process(pcm)       # chi giong nguoi qua cong; nhac/nen -> so 0
                     else:
                         chunks, hot = [pcm], audioop.rms(pcm, 2) > 400
+                self.miclog.mic(pcm, self.vad.max_prob if self.vad is not None and self.vad.n != vad_n0 else None)
                 if barged:
                     log(f"[BARGE] be ngat loi bang giong (prob>={self.barge.threshold:g} lien tuc {self.barge.hold_ms:g} ms) -> dung phat")
                     self.barge_started(self.reply_txt)
@@ -1551,6 +1639,7 @@ class Session:
                     self.t_user_end = self.last_speech = time.time()
                     self.silent_n = 0
                 for pcm in chunks:
+                    self.miclog.route(len(pcm), pcm.count(0) == len(pcm), gate, self.tts_on, self.full_duplex, self.live is None)
                     if VOICE_ID is not None:
                         self.turn_pcm += pcm
                         if len(self.turn_pcm) > RATE_BYTES * 20:
@@ -1624,6 +1713,8 @@ class Session:
                     log(f"[DUMP] {dp.name} ({len(self.dump_pcm) / RATE_BYTES:.0f} s am thanh tho tu bo)")
             if self.music_task is not None:
                 self.music_task.cancel()
+            if self.miclog.n_frames:
+                self.miclog.summary(self.m_silence)
             if self.vad is not None and self.vad.n:
                 av, mx, n = self.vad.stats()
                 log(f"[LIVE-VAD] {n} khung, TB {av:.2f} ms, max {mx:.2f} ms / khung")

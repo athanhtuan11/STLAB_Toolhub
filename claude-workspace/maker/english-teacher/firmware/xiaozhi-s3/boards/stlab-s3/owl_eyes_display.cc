@@ -541,6 +541,10 @@ void OwlEyesDisplay::Tick() {
     }
     ticks_++;
     const int64_t now = NowMs();
+    const int pt = pending_touch_.exchange(-1);   // cham the tu PollTouch: xu ly o task LVGL (da giu khoa)
+    if (pt >= 0 && mode_ != kModeEyes) {
+        HandleCardTouch(pt / 1000, pt % 1000);
+    }
     Look want = WantedLook();
     if (want != look_) {
         ApplyLook(want);
@@ -737,7 +741,8 @@ void OwlEyesDisplay::PollTouch() {
         return;
     }
     if (mode_ != kModeEyes) {
-        HandleCardTouch(tx, ty);   // dang co the chu: cham vao the, khong chop mat
+        // dang co the chu: cham vao the, khong chop mat. KHONG goi LVGL o day (task esp_timer stack nho): chuyen cho Tick()
+        pending_touch_ = tx * 1000 + ty;
         return;
     }
     const DeviceState st = Application::GetInstance().GetDeviceState();
@@ -765,6 +770,7 @@ lv_obj_t* Box(lv_obj_t* parent, int x, int y, int w, int h) {
 }
 
 // Chi giu a-z, khoang trang, '-', dau nhay don; chu thuong; gop khoang trang
+const size_t kMaxWordLen = 24;
 std::string CleanWord(const std::string& in) {
     std::string out;
     for (char c : in) {
@@ -772,6 +778,9 @@ std::string CleanWord(const std::string& in) {
             c = static_cast<char>(c - 'A' + 'a');
         }
         const bool ok = (c >= 'a' && c <= 'z') || c == '-' || c == '\'';
+        if (out.size() >= kMaxWordLen) {
+            break;   // chan tu qua dai (moi chu cai = 1-2 doi tuong LVGL, ton RAM noi)
+        }
         if (ok) {
             out.push_back(c);
         } else if (c == ' ' && !out.empty() && out.back() != ' ') {
@@ -914,7 +923,7 @@ bool OwlEyesDisplay::AddPic(lv_obj_t* parent, const std::string& word, int cx, i
         return false;
     }
     void* buf = heap_caps_malloc(pix, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-    if (buf == nullptr) {
+    if (buf == nullptr && pix <= 20000) {   // PSRAM het: chi cho phep RAM noi cho hinh nho, khong an het heap noi
         buf = heap_caps_malloc(pix, MALLOC_CAP_8BIT);
     }
     if (buf == nullptr) {

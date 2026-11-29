@@ -66,3 +66,14 @@ def test_version_compare():
     assert o.is_newer("2.5.2.1", "2.5.2") and not o.is_newer("2.5.2", "2.5.2.1")
     assert not o.is_newer("2.5.2", "2.5.2") and not o.is_newer("2.5.3", "2.5.10")
     assert o.is_newer("2.5.10", "2.5.3") and not o.is_newer("bad", "2.5.2")
+
+
+def test_boot_line_and_record():
+    d = {"mac_address": "aa:bb", "stlab_boot": {"reset_reason": "BROWNOUT", "prev_uptime_s": 42,
+         "prev_min_heap": 1000, "prev_min_psram": 2000, "boot_count": 7, "rtc_valid": True}}
+    mac, b = o.extract_boot(d)
+    assert o.boot_line(mac, "2.5.2.10", b) ==         "[BOOT] aa:bb 2.5.2.10 reset=BROWNOUT prev_uptime=42s prev_heap=1000 prev_psram=2000 boot#7"
+    assert o.boot_record("t", mac, "v", b)["rtc_valid"] is True
+    assert o.extract_boot({"mac_address": "x"}) is None
+    mac, b = o.extract_boot({"stlab_boot": {"reset_reason": "POWERON", "rtc_valid": False}})
+    assert "prev_uptime=?s" in o.boot_line(mac, "v", b) and "boot#?" in o.boot_line(mac, "v", b)

@@ -110,6 +110,8 @@ private:
     std::atomic<int> blink_ms_req_{0};
     std::atomic<int64_t> last_tap_ms_{-100000};
     int touch_hits_ = 0;
+    // Cham the chu: task esp_timer (stack 3,5 KB) chi ghi toa do, viec LVGL lam trong Tick (task LVGL, stack 7 KB). -1 = khong co
+    std::atomic<int> pending_touch_{-1};
     int last_x_ = 0;
     int last_y_ = 0;
     int lid_full_[2] = {148, 148};

@@ -65,3 +65,14 @@ Mạng nhà phải được đặt là "Private". Gỡ: `Remove-NetFirewallRule 
 - Nhạc: chép file vào `server/music/` (hoặc `STLAB_MUSIC_DIR`), công cụ Gemini `play_music/stop_music/list_music`, module `live/music.py`. Gate: `test_detour.py`.
 - Khóa biệt danh theo bo: bo đã có trong `data/devices.json` thì bridge không đổi biệt danh khi nghe tên con vật khác (mặc định bật; `STLAB_LOCK_DEVICE_NICK=0` = hành vi cũ).
 - Tự chỉnh ngưỡng (2026-11-12): `live/tuning.py` lưu `data/tuning.json` (`STLAB_TUNING_PATH`): barge_threshold/barge_ms + AGC mic; bridge tự nâng/hạ sau mỗi `[BARGE]` (ngắt nhầm = không ai nói thật trong 3 s hoặc lời giống câu cô vừa nói; bỏ sót = bé chạm nút khi VadGate đã thấy giọng), log `[TUNE]`. Người lớn nói "chế độ kỹ thuật" (10 phút) rồi nhờ cô chỉnh mic/barge/gain bằng giọng. Phân tích log: `python tune/analyze.py [--since HH:MM] [--json]`. Gate `test_tuning.py`.
+
+## Log mic `[MIC]` / `[MIC-SUM]` (2026-11-29, `live/miclog.py`, gate `test_mic_log.py`)
+Chẩn đoán "bé nói không được nghe". Mic = PCM 16 kHz sau giải mã Opus, TRƯỚC VAD/AGC (giống dump wav). Mỗi 1 s khi phiên mở, 1 dòng log + 1 dòng `runtime/mic.jsonl` (`k":"sec"`):
+- `rms`/`peak` (dBFS), `clip` (% mẫu |x| >= 32000), `phat` (1 nếu trong giây đó có khung TTS thật sự được gửi xuống bo), `tts` (dBFS PCM TTS lúc gửi, TRƯỚC chỉnh âm lượng trong firmware), `vol` (mức âm lượng 0-50 máy chủ biết), `vad` = Silero trung bình/max.
+- Đường vào Gemini: `sent` (ms PCM thật), `zero` (ms bị thay bằng số 0), `buf` (ms đệm vì Gemini chưa sẵn sàng), `held` (ms nhận mà không đẩy đi), `tts_on`, `fd` (full_duplex), `gate` = cổng chủ đạo: `barge` (BargeGate lúc phát) | `vad` (VadGate lúc im) | `music` (đang nhạc, giữ khung) | `pass` (vừa dừng nhạc).
+- `[MIC-SUM]` cuối phiên (+ dòng `"k":"sum"`): trung vị rms và % clip lúc Cô phát vs lúc im (`rms_phat`/`rms_im`, `clip_phat`/`clip_im`), `giong:` = các giây Silero max >= 0,5: tổng `sent`/`zero` ms (zero cao = giọng bé bị chặn trước Gemini), `tong_sent`/`tong_zero`, `luot_be`, `nhac_be`, `user_rong` (% lượt `user=''`), `cost` ms/khung.
+- Chi phí đo trong test: ~0,007 ms/khung (< 0,2 ms).
+- `[LIVE-LEVEL]` (đã sửa): `giong` chỉ tính cửa sổ 512 mẫu Silero cho là giọng lúc Cô KHÔNG phát; `giong_phat` = lúc Cô đang phát (tiếng loa lọt vào mic); `nen_im` = trung vị cửa sổ im; `nen` = phân vị 20 % mọi cửa sổ.
+
+## Chế độ trò chuyện tự do (2026-11-29)
+Công cụ Gemini `set_chat_mode(free|lesson)` + bắt cụm từ ngay ở cầu nối (`intent.parse_chat_mode`: "trò chuyện/nói chuyện tự do", "chế độ tự do", "không học nữa", "chơi thôi" -> free; "học bài", "quay lại bài", "học tiếp" -> lesson; có dấu hoặc không). free: bỏ `[lesson]/[switch]`, không nhắc bé, Gemini được báo trò chuyện tự do + mở nhạc; lesson: gửi lại `[lesson]` gần nhất. Giữ trong phiên, phiên mới = lesson. Log `[MODE] free|lesson (nguồn: giong|gemini)`. Gate `test_chat_mode.py`.

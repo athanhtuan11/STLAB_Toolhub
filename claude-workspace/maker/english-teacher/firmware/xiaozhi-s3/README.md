@@ -75,3 +75,9 @@ trước đó gửi số 0. Log `[BARGE]`. Gate: `server/test_full_duplex.py`. K
 - A1S (ESP32, 4 MB, không khe OTA) không bao giờ nhận URL. Tắt khẩn cấp: biến môi trường `STLAB_OTA_DISABLE=1` (rồi restart máy chủ).
 - Rollback: `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y` đã bật trong sdkconfig build → bản mới hỏng (không tự xác nhận) thì bootloader quay về khe cũ. Cần bản 2.5.2 đang chạy trên bo đã có bootloader này (bootloader chỉ đổi qua USB).
 - Lần đầu KHÔNG cần USB: bản 2.5.2 trên bo đã có client OTA; chỉ cần Wi-Fi + máy chủ chạy bản bridge.py mới (restart máy chủ 1 lần).
+
+## Lý do reset qua OTA (2.5.2.10, 2026-11-29)
+- Không cần COM: lúc khởi động bo đọc `esp_reset_reason()` (POWERON, BROWNOUT, PANIC, INT_WDT, TASK_WDT, WDT, SW, EXT, DEEPSLEEP…) và gửi khối `"stlab_boot"` trong JSON `POST /xiaozhi/ota/` (override `GetSystemInfoJson` trong `boards/stlab-s3/stlab_s3.cc`, không đụng file upstream).
+- Một struct `RTC_NOINIT_ATTR` (magic + checksum) do esp_timer 1 s cập nhật: uptime, min free heap nội bộ, min free PSRAM của lần chạy trước + `boot_count`. `rtc_valid=false` khi vừa cắm nguồn (POWERON) hoặc RTC hỏng; vẫn gửi `reset_reason`.
+- Máy chủ: dòng log `[BOOT] <mac> <ver> reset=… prev_uptime=…s prev_heap=… prev_psram=… boot#…` trong `runtime/live.log` + 1 dòng JSON/lần trong `server/runtime/boot.jsonl`. Cần restart máy chủ để nạp `bridge.py` mới. Gate: `server/test_ota.py`.
+- Đọc: `BROWNOUT` = sụt nguồn (ampli + màn chung 5 V); `PANIC/*_WDT` = lỗi phần mềm (xem `prev_min_heap`); `SW` = tự khởi động lại (OTA, nút).

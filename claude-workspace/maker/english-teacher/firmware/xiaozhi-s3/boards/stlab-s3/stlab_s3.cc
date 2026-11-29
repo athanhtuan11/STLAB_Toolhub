@@ -13,6 +13,9 @@
 #include <freertos/task.h>
 #include <esp_log.h>
 #include <esp_timer.h>
+#include <esp_system.h>
+#include <esp_attr.h>
+#include <esp_heap_caps.h>
 #include <driver/spi_common.h>
 #include <driver/gpio.h>
 #include <esp_lcd_panel_io.h>
@@ -53,6 +56,86 @@ extern "C" void stlab_afe_out_hook(const int16_t* data, size_t samples) {
     ESP_LOGI("AEC", "[AEC] delay=%d ms rms mic=%d ref=%d afe_out=%d clip=%u", st.delay_ms.load(),
              rms(msq, mn), rms(rsq, rn), rms(osq, on), (unsigned)st.clip_n.exchange(0));
 }
+
+// ---- Ly do reset (2026-11-29): doc esp_reset_reason() + luu RTC_NOINIT (uptime/min heap/min PSRAM lan chay truoc),
+// gui kem trong JSON hoi OTA khoi "stlab_boot". Timer 1 s chi ghi 4 so vao RTC, khong log, khong mang.
+namespace {
+constexpr uint32_t kBootMagic = 0x53544C42;  // "STLB"
+struct StlabBootRtc {
+    uint32_t magic;
+    uint32_t uptime_s;
+    uint32_t min_heap;
+    uint32_t min_psram;
+    uint32_t boot_count;
+    uint32_t crc;
+};
+RTC_NOINIT_ATTR StlabBootRtc g_boot_rtc;
+
+struct StlabBootInfo {
+    const char* reason = "UNKNOWN";
+    bool rtc_valid = false;
+    uint32_t prev_uptime_s = 0, prev_min_heap = 0, prev_min_psram = 0, boot_count = 1;
+} g_boot_info;
+
+uint32_t BootRtcCrc(const StlabBootRtc& r) {
+    uint32_t c = 0x9E3779B9u;
+    const uint32_t v[5] = {r.magic, r.uptime_s, r.min_heap, r.min_psram, r.boot_count};
+    for (uint32_t x : v) c = (c ^ x) * 16777619u + 0x7F4A7C15u;
+    return c;
+}
+
+const char* ResetReasonName(esp_reset_reason_t r) {
+    switch (r) {
+        case ESP_RST_POWERON: return "POWERON";
+        case ESP_RST_EXT: return "EXT";
+        case ESP_RST_SW: return "SW";
+        case ESP_RST_PANIC: return "PANIC";
+        case ESP_RST_INT_WDT: return "INT_WDT";
+        case ESP_RST_TASK_WDT: return "TASK_WDT";
+        case ESP_RST_WDT: return "WDT";
+        case ESP_RST_DEEPSLEEP: return "DEEPSLEEP";
+        case ESP_RST_BROWNOUT: return "BROWNOUT";
+        case ESP_RST_SDIO: return "SDIO";
+        case ESP_RST_USB: return "USB";
+        case ESP_RST_JTAG: return "JTAG";
+        case ESP_RST_EFUSE: return "EFUSE";
+        case ESP_RST_PWR_GLITCH: return "PWR_GLITCH";
+        case ESP_RST_CPU_LOCKUP: return "CPU_LOCKUP";
+        default: return "UNKNOWN";
+    }
+}
+
+void BootRtcTick(void*) {
+    g_boot_rtc.magic = kBootMagic;
+    g_boot_rtc.uptime_s = static_cast<uint32_t>(esp_timer_get_time() / 1000000);
+    g_boot_rtc.min_heap = static_cast<uint32_t>(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
+    g_boot_rtc.min_psram = static_cast<uint32_t>(heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM));
+    g_boot_rtc.crc = BootRtcCrc(g_boot_rtc);
+}
+
+void InitBootReason() {
+    esp_reset_reason_t rr = esp_reset_reason();
+    g_boot_info.reason = ResetReasonName(rr);
+    bool valid = rr != ESP_RST_POWERON && g_boot_rtc.magic == kBootMagic &&
+                 g_boot_rtc.crc == BootRtcCrc(g_boot_rtc);
+    g_boot_info.rtc_valid = valid;
+    if (valid) {
+        g_boot_info.prev_uptime_s = g_boot_rtc.uptime_s;
+        g_boot_info.prev_min_heap = g_boot_rtc.min_heap;
+        g_boot_info.prev_min_psram = g_boot_rtc.min_psram;
+        g_boot_info.boot_count = g_boot_rtc.boot_count + 1;
+    }
+    g_boot_rtc.boot_count = g_boot_info.boot_count;
+    BootRtcTick(nullptr);
+    static esp_timer_handle_t timer = nullptr;
+    esp_timer_create_args_t args = {};
+    args.callback = BootRtcTick;
+    args.name = "stlab_boot_rtc";
+    if (esp_timer_create(&args, &timer) == ESP_OK) {
+        esp_timer_start_periodic(timer, 1000000);
+    }
+}
+}  // namespace
 
 class StlabS3Board : public WifiBoard {
 private:
@@ -292,7 +375,10 @@ private:
                     PropertyList({Property("words", kPropertyTypeString)}),
                     [this](const PropertyList& p) -> ReturnValue {
                         std::vector<std::string> ws;
-                        const std::string all = p["words"].value<std::string>();
+                        std::string all = p["words"].value<std::string>();
+                        if (all.size() > 200) {
+                            all.resize(200);   // phong thu: chuoi qua dai tu may chu
+                        }
                         size_t pos = 0;
                         while (pos <= all.size() && ws.size() < 3) {
                             size_t comma = all.find(',', pos);
@@ -317,6 +403,7 @@ public:
         : WifiBoard(),
           talk_button_(TALK_BUTTON_GPIO, false, STLAB_TALK_LONG_MS),
           boot_button_(BOOT_BUTTON_GPIO, false, STLAB_TALK_LONG_MS) {
+        InitBootReason();
         InitializeButtons();
         // Nut tich cuc muc thap (pull-up noi do iot_button bat): ca 2 chan muc 1 = dang nha -> nhan lenh ngay lan cham dau
         seen_release_ = gpio_get_level(TALK_BUTTON_GPIO) == 1 && gpio_get_level(BOOT_BUTTON_GPIO) == 1;
@@ -326,6 +413,21 @@ public:
         InitializePowerSaveTimer();
         InitializeDisplay();
         InitializeLiteracyTools();
+    }
+
+    virtual std::string GetSystemInfoJson() override {
+        std::string json = WifiBoard::GetSystemInfoJson();
+        size_t end = json.find_last_of('}');
+        if (end == std::string::npos) return json;
+        char buf[256];
+        snprintf(buf, sizeof(buf),
+                 ",\"stlab_boot\":{\"reset_reason\":\"%s\",\"prev_uptime_s\":%lu,\"prev_min_heap\":%lu,"
+                 "\"prev_min_psram\":%lu,\"boot_count\":%lu,\"rtc_valid\":%s}",
+                 g_boot_info.reason, (unsigned long)g_boot_info.prev_uptime_s,
+                 (unsigned long)g_boot_info.prev_min_heap, (unsigned long)g_boot_info.prev_min_psram,
+                 (unsigned long)g_boot_info.boot_count, g_boot_info.rtc_valid ? "true" : "false");
+        json.insert(end, buf);
+        return json;
     }
 
     virtual Display* GetDisplay() override {
@@ -349,6 +451,9 @@ public:
             AUDIO_INPUT_SAMPLE_RATE, AUDIO_OUTPUT_SAMPLE_RATE,
             AUDIO_I2S_SPK_GPIO_BCLK, AUDIO_I2S_SPK_GPIO_LRCK, AUDIO_I2S_SPK_GPIO_DOUT,
             AUDIO_I2S_MIC_GPIO_SCK, AUDIO_I2S_MIC_GPIO_WS, AUDIO_I2S_MIC_GPIO_DIN);
+        if (audio_codec.output_volume() > STLAB_MAX_VOLUME) {
+            audio_codec.SetOutputVolume(STLAB_MAX_VOLUME);   // gia tri cu 100 trong NVS -> 50
+        }
         return &audio_codec;
     }
 };

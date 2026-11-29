@@ -23,6 +23,7 @@ public:
     virtual ~StlabLoopbackCodec();
 
     virtual void EnableOutput(bool enable) override;
+    virtual void SetOutputVolume(int volume) override;   // kep <= STLAB_MAX_VOLUME
 
 protected:
     virtual int Write(const int16_t* data, int samples) override;

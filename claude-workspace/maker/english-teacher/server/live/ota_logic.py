@@ -89,3 +89,30 @@ def load_manifest(fw_dir):
         return res
     except Exception:
         return None
+
+
+def boot_line(mac, version, boot):
+    """Dong log [BOOT] tu khoi stlab_boot cua bo (thieu truong -> '?')."""
+    b = boot if isinstance(boot, dict) else {}
+
+    def g(k):
+        v = b.get(k)
+        return "?" if v is None or v == "" else v
+    return (f"[BOOT] {mac or '?'} {version or '?'} reset={g('reset_reason')} prev_uptime={g('prev_uptime_s')}s "
+            f"prev_heap={g('prev_min_heap')} prev_psram={g('prev_min_psram')} boot#{g('boot_count')}")
+
+
+def boot_record(ts, mac, version, boot):
+    """Ban ghi JSON cho runtime/boot.jsonl."""
+    b = boot if isinstance(boot, dict) else {}
+    rec = {"ts": ts, "mac": mac or "", "version": version or ""}
+    for k in ("reset_reason", "prev_uptime_s", "prev_min_heap", "prev_min_psram", "boot_count", "rtc_valid"):
+        rec[k] = b.get(k)
+    return rec
+
+
+def extract_boot(data):
+    """Tra (mac, boot_dict) tu JSON hoi OTA; None neu khong co khoi stlab_boot."""
+    if not isinstance(data, dict) or not isinstance(data.get("stlab_boot"), dict):
+        return None
+    return str(data.get("mac_address", "")), data["stlab_boot"]

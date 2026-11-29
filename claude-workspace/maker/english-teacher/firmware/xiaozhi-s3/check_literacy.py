@@ -61,6 +61,30 @@ need("DEFAULT_ASSETS_EXTRA_FILES" in pat and "stlab" in pat.lower(), "patch dua 
 need("make_pics.py" in read(H / "sync.ps1"), "sync.ps1 chay make_pics.py")
 need("Twemoji" in read(H / "README.md") and "CC BY 4.0" in read(H / "README.md"), "README ghi cong Twemoji CC BY 4.0")
 
+
+# 4b. An toan luong/RAM duong ve the (2026-11-29, nghi crash 2.5.2.5-2.5.2.8)
+def body(src, sig):
+    i = src.find(sig)
+    if i < 0:
+        return ""
+    j = src.find(chr(10) + "}" + chr(10), i)
+    return src[i:j if j > 0 else len(src)]
+ecc = read(B / "owl_eyes_display.cc")
+for fn in ("ShowWordCard", "ShowPickCards", "ShowLetterCard", "ShowStickers", "ClearCard", "HandleCardTouch"):
+    b = body(ecc, "void OwlEyesDisplay::%s(" % fn)
+    k = b.find("DisplayLockGuard")
+    first = re.search(r"lv_\w+\(|BeginCard\(|ClearCardObjects\(", b)
+    need(k >= 0 and (first is None or k < first.start()), fn + ": DisplayLockGuard truoc moi lenh lv_* / BeginCard")
+pt = body(ecc, "void OwlEyesDisplay::PollTouch(")
+need("HandleCardTouch(" not in pt and "pending_touch_" in pt, "PollTouch (task esp_timer stack nho) khong goi LVGL, chi ghi pending_touch_")
+need("pending_touch_.exchange" in body(ecc, "void OwlEyesDisplay::Tick("), "Tick xu ly pending_touch_ o task LVGL")
+need("kMaxWordLen" in body(ecc, "std::string CleanWord("), "CleanWord gioi han do dai tu")
+ap = body(ecc, "bool OwlEyesDisplay::AddPic(")
+need("MALLOC_CAP_SPIRAM" in ap and "pix <= 20000" in ap and "pic_n_ >= 4" in ap, "AddPic: bo dem anh uu tien PSRAM, RAM noi chi cho hinh nho, toi da 4 hinh")
+need("hd.w > 128" in ap and "size < sizeof(hd) + pix" in ap and "ptr == nullptr" in ap, "AddPic: kiem null/kich thuoc/dinh dang truoc khi doc assets")
+need("lv_obj_clean" in body(ecc, "void OwlEyesDisplay::ClearCardObjects(") and "lv_image_cache_drop" in body(ecc, "void OwlEyesDisplay::ClearCardObjects(") and "heap_caps_free" in body(ecc, "void OwlEyesDisplay::ClearCardObjects("), "ClearCardObjects: xoa object -> bo cache -> moi giai phong bo dem")
+need("all.resize(200)" in board, "show_stickers cat chuoi words <= 200 ky tu")
+
 # 5. Build moi + gate cu
 bin_ = H / "build-src" / "build" / "xiaozhi.bin"
 srcs = [B / "owl_eyes_display.cc", B / "stlab_s3.cc", B / "config.h"]

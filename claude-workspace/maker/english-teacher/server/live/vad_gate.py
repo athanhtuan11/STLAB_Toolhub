@@ -40,6 +40,7 @@ class VadGate:
         self.thr = threshold
         self.pre_frames = max(1, pre_ms // FRAME_MS)
         self.hang_s = hang_ms / 1000.0
+        self.playing = False  # 2026-11-29: bridge dat = Cu dang phat TTS/nhac -> cua so giong luc nay la TIENG LOA lot vao mic, khong tinh la giong be
         self.simple = False   # 2026-11-12: bo S3 've goc' -> chi Silero, khong cong muc gan mic, khong ep dong 8 s
         self.reset()
 
@@ -67,6 +68,8 @@ class VadGate:
         self.skipped = 0                # so luot giong bi bo vi nho (be hon nen + margin)
         self._skip_flag = False
         self._turn_levels = []
+        self._turn_echo = []            # cua so giong luc Cu dang phat (tieng loa/ben noi lan)
+        self._quiet = collections.deque(maxlen=int(BASE_WIN_S * 16000 / WIN))   # cua so im (Silero < nguong) luc Cu khong phat
         self._turn_forced = False
         self._turn_base = -100.0
         self._turn_start = 0.0
@@ -76,10 +79,18 @@ class VadGate:
         return 20.0 * float(np.log10(float(np.sqrt(np.mean(x * x))) + 1e-9))
 
     def _end_turn(self):
-        if self.log and self._turn_levels:
-            v = sum(self._turn_levels) / len(self._turn_levels)
-            self.log(f"[LIVE-LEVEL] nen={self._turn_base:.1f}dBFS giong={v:.1f}dBFS dai={self.t - self._turn_start:.1f}s ep_dong={int(self._turn_forced)}")
+        """Dong [LIVE-LEVEL]. Luong do: PCM mic tho (sau giai ma Opus, TRUOC AGC/cong), cua so Silero 512 mau (32 ms), dB trung binh.
+        giong = cac cua so Silero cho la giong (>= nguong) luc Cu KHONG phat (giong be that); giong_phat = cung loai nhung luc Cu dang phat
+        (tieng loa lot vao mic, hoac be ngat loi); nen_im = trung vi cua so im luc Cu khong phat; nen = phan vi 20 % moi cua so (co ca luc phat).
+        Truoc 2026-11-29 'giong' tron ca khung luc phat -> bao ~ -4 dBFS (tieng loa) du be chi -30 dBFS."""
+        if self.log and (self._turn_levels or self._turn_echo):
+            f = lambda L: f"{sum(L) / len(L):.1f}dBFS" if L else "n/a"
+            q = f"{float(np.median(self._quiet)):.1f}dBFS" if self._quiet else "n/a"
+            self.log(f"[LIVE-LEVEL] luong=mic_tho_truoc_cong,cua_so_512 nen={self._turn_base:.1f}dBFS nen_im={q} giong={f(self._turn_levels)}"
+                     f" (n={len(self._turn_levels)}) giong_phat={f(self._turn_echo)} (n={len(self._turn_echo)})"
+                     f" dai={self.t - self._turn_start:.1f}s ep_dong={int(self._turn_forced)}")
         self._turn_levels = []
+        self._turn_echo = []
         self._turn_forced = False
 
     def _prob(self, x):
@@ -105,6 +116,8 @@ class VadGate:
             lv = self._db(w)
             self.levels.append(lv)
             self.voiced.append(lv if p >= self.thr else None)
+            if p < self.thr and not self.playing:
+                self._quiet.append(lv)
             if p >= self.thr:
                 if tw - self.v_last > 0.5:
                     self.v_start = tw
@@ -119,7 +132,7 @@ class VadGate:
             if p >= self.thr:
                 if lv >= gate:
                     hot = True
-                    hot_lv.append(lv)
+                    hot_lv.append((lv, self.playing))
                 elif not self.open and not self._skip_flag:
                     self.skipped += 1
                     self._skip_flag = True
@@ -129,12 +142,13 @@ class VadGate:
         if self.t < self.force_until:
             hot = False
         if hot:
-            if not self.open and not self._turn_levels:
+            if not self.open and not self._turn_levels and not self._turn_echo:
                 self._turn_start = self.t
                 self._turn_base = self.base_db
             self._skip_flag = False
             self.hot_until = self.t + self.hang_s
-            self._turn_levels.extend(hot_lv)
+            self._turn_levels.extend(x for x, pl in hot_lv if not pl)
+            self._turn_echo.extend(x for x, pl in hot_lv if pl)
         speaking = self.t <= self.hot_until
         if speaking and self.t < self.force_until:
             speaking = False

@@ -10,7 +10,8 @@
 #define AUDIO_INPUT_SAMPLE_RATE     16000
 #define AUDIO_OUTPUT_SAMPLE_RATE    16000
 
-#define AUDIO_DEFAULT_OUTPUT_VOLUME 100  // Tuan 2026-11-12: loa 3 W qua nho, luon de 100
+#define AUDIO_DEFAULT_OUTPUT_VOLUME 50   // 2026-11-29 Tuan: tam 50 de thu reset do nguon, cu 100 (2026-11-12: loa 3 W qua nho)
+#define STLAB_MAX_VOLUME 50              // tran am luong (kep ca gia tri cu 100 doc tu NVS)
 
 // INMP441 (3,3 V): chan L/R noi GND -> kenh trai
 #define AUDIO_I2S_MIC_GPIO_WS   GPIO_NUM_4
@@ -31,7 +32,7 @@
 // 1 = tu do tre bang tuong quan cheo (log [AEC-LAG]) va chinh delay luc chay (0..300 ms); STLAB_AEC_REF_DELAY_MS chi la gia tri khoi dau.
 #define STLAB_AEC_AUTO_DELAY 1
 // Do loi mic INMP441: du lieu 32 bit >> STLAB_MIC_SHIFT. xiaozhi goc 12; 2026-11-12 do clip ~38 % khi loa gan -> 14 (-12 dB)
-#define STLAB_MIC_SHIFT 13   // 2026-11-29 Tuan dong y -6 dB: >>12 giong p50 -5,5 dBFS, clip 2-5 % mau (voice-tuner do dump). Cu: 12 (2026-11-12)
+#define STLAB_MIC_SHIFT 12   // 2026-11-29 Tuan: quay ve 12 - 2.5.2.9 (13) lam user='' tang 23 % -> 60 % (voice-tuner); am luong loa 50 da bot vong ~12 dB
 
 // Nut noi NGOAI = switch MX 2 chan GPIO1 <-> GND (active-low, pull-up noi); nut BOOT GPIO0 chay song song de thu tren ban (BOOT chim trong vo).
 // Deep sleep (neu bat sau nay): GPIO1 la RTC GPIO, dung lam chan danh thuc. LED WS2812 tren bo (neu devkit khong co thi khong sang, khong sao)

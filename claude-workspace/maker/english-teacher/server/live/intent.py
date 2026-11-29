@@ -34,11 +34,27 @@ def parse_volume_intent(text):
     if not any(_has(t, w) for w in _VOLISH):
         return None
     if any(_has(t, p) for p in _MAX):
-        return ("set", 100)
+        return ("set", 50)   # 2026-11-29 tran am luong = 50 (STLAB_MAX_VOLUME)
     if any(_has(t, p) for p in _DOWN):
         return ("delta", -_STEP)
     if any(_has(t, p) for p in _UP):
         return ("delta", _STEP)
+    return None
+
+
+# 2026-11-29 doi che do bang giong: "free" (tro chuyen tu do) | "lesson" (hoc bai). Chi bat CUM TU lien tiep (khong bat "hoc"/"mo to" don le).
+_MODE_FREE = ("tro chuyen tu do", "noi chuyen tu do", "che do tu do", "khong hoc nua", "choi thoi",
+              "khong hoc bai", "khong hoc tiep", "thoi khong hoc")
+_MODE_LESSON = ("hoc bai", "quay lai bai", "hoc tiep")
+
+
+def parse_chat_mode(text):
+    """-> "free" | "lesson" | None. Bo dau/khong dau deu bat; cum 'khong hoc ...' thang 'hoc bai/hoc tiep'."""
+    t = " " + " ".join(norm_words(text)) + " "
+    if any(_has(t, p) for p in _MODE_FREE):
+        return "free"
+    if any(_has(t, p) for p in _MODE_LESSON):
+        return "lesson"
     return None
 
 

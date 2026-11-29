@@ -107,13 +107,18 @@ void StlabLoopbackCodec::FetchRef(int16_t* out, int n) {
     rp_ += k;
 }
 
+void StlabLoopbackCodec::SetOutputVolume(int volume) {
+    NoAudioCodecSimplex::SetOutputVolume(volume > STLAB_MAX_VOLUME ? STLAB_MAX_VOLUME : volume);
+}
+
 int StlabLoopbackCodec::Write(const int16_t* data, int samples) {
     std::lock_guard<std::mutex> lock(data_if_mutex_);
     std::vector<int32_t> buffer(samples);
     std::vector<int16_t> played(samples);
 
     // output_volume_: 0-100; volume_factor: 0-65536 (giong NoAudioCodec::Write cua xiaozhi)
-    int32_t volume_factor = pow(double(output_volume_) / 100.0, 2) * 65536;
+    int vol = output_volume_ > STLAB_MAX_VOLUME ? STLAB_MAX_VOLUME : output_volume_;
+    int32_t volume_factor = pow(double(vol) / 100.0, 2) * 65536;
     for (int i = 0; i < samples; i++) {
         int64_t temp = int64_t(data[i]) * volume_factor;
         if (temp > INT32_MAX) {
