@@ -39,6 +39,9 @@ RATE_BYTES = IN_RATE * 2              # 1 s PCM 16 kHz s16le
 IN_FRAME, OUT_FRAME = 960, 1440      # 60 ms
 FRAME_S = 0.06
 PRE_BUFFER = 5                        # nhu sendAudioHandle cua xinnan
+# 2.5.2.15 man bai hoc doc (cau karaoke): to sang tu SOM 300 ms; do tre bo dem phat cua bo ~ PRE_BUFFER khung (UOC TINH, chua do tren mach)
+SENTENCE_LEAD_MS = 300
+SENTENCE_PLAY_DELAY_MS = int(os.environ.get("STLAB_SENTENCE_DELAY_MS", str(PRE_BUFFER * 60)))
 IDLE_S = float(os.environ.get("STLAB_IDLE_S", "300"))   # 2026-11-07 Tuan: co chao tam biet som qua -> chi tam dung sau 5 ph khong noi
 
 
@@ -118,7 +121,7 @@ def load_prompt():
 
 
 from curriculum import Curriculum, ALLOWED_NICKNAMES, live_tools, screen_tools, find_nickname, _fold, wants_switch  # noqa: E402
-from screen import find_lesson_word, touch_to_prompt, clean_word  # noqa: E402
+from screen import find_lesson_word, touch_to_prompt, clean_word, pick_sentence, KaraokeSync  # noqa: E402
 import voiceid  # noqa: E402
 from duplex import BargeGate  # noqa: E402
 import ota_logic  # noqa: E402
@@ -918,6 +921,8 @@ class Session:
     def screen_scan_reply(self):
         if not (self.screen_ok and self.lesson_words):
             return
+        if getattr(self, "ks", None) is not None and self.ks.shown:
+            return   # dang co cau tren man: show_sentence da doi the tu, khong show_word chen (tranh xoa dai cau)
         if len(self.reply_txt) < self.screen_at:
             self.screen_at = 0
         w = find_lesson_word(self.reply_txt[self.screen_at:], self.lesson_words, self.screen_shown)
@@ -925,6 +930,97 @@ class Session:
             self.screen_at = len(self.reply_txt)
             self.screen_shown[w] = time.time()
             self.screen_bg("self.screen.show_word", {"word": w})
+
+    # ---- 2.5.2.15 cau karaoke: lich to sang tung tu theo vi tri am thanh (UOC TINH), xem screen.KaraokeSync ----
+    def _ks(self):
+        if getattr(self, "ks", None) is None:
+            self.ks = KaraokeSync(OUT_RATE)
+            self.ks_prev = []
+        return self.ks
+
+    def ks_screen(self, tool, args):
+        try:
+            self.screen_bg(tool, args)
+        except (RuntimeError, AttributeError):
+            pass   # khong co event loop / phien gia: im lang
+
+    def ks_fire(self, tool, args):
+        self.ks_screen(tool, args)
+
+    def ks_cancel_all(self, send_done=True):
+        """Huy moi hen sentence_mark/show_sentence con cho (ngat, bo luot); co cau dang hien thi thi gui sentence_mark(-1)."""
+        ks = getattr(self, "ks", None)
+        if ks is None:
+            return
+        shown = False
+        for k in list(getattr(self, "ks_prev", [])) + [ks]:
+            for h in k.handles:
+                h.cancel()
+            k.handles.clear()
+            shown = shown or k.shown
+        self.ks = KaraokeSync(OUT_RATE)
+        self.ks_prev = []
+        if shown and send_done:
+            self.ks_screen("self.screen.sentence_mark", {"index": -1})
+
+    def ks_seal(self):
+        """turn_complete co am thanh: ghi lai luot cu (hen van chay tiep vi am thanh con dang phat), mo luot moi."""
+        ks = self._ks()
+        nk = KaraokeSync(OUT_RATE)
+        if ks.shown or ks.handles:
+            if ks.t0 is not None:
+                nk.floor_t = ks.t0 + ks.samples / OUT_RATE   # luot moi chi bat dau phat sau khi luot cu phat xong
+            self.ks_prev.append(ks)
+        self.ks = nk
+
+    def ks_stop(self):
+        """pacer xa het khung cua 1 luot (STOP): huy hen con lai cua luot do va dua cau ve "da doc"."""
+        prev = getattr(self, "ks_prev", None)
+        if not prev:
+            return
+        k = prev.pop(0)
+        for h in k.handles:
+            h.cancel()
+        k.handles.clear()
+        if k.shown:
+            self.ks_screen("self.screen.sentence_mark", {"index": -1})
+
+    def sentence_scan(self):
+        """Moi doan output_transcription: ghi moc am thanh; thay cau tieng Anh <= 6 tu co tu cua buoi -> show_sentence + hen sentence_mark."""
+        if not (self.screen_ok and self.lesson_words):
+            return
+        ks = self._ks()
+        ks.note_text(len(self.reply_txt))
+        if ks.done_end > len(self.reply_txt):
+            ks.done_end = 0
+        pk = pick_sentence(self.reply_txt[ks.done_end:], self.lesson_words, complete_only=True)
+        if pk is None:
+            return
+        seg, s0, e0, word = pk
+        s0 += ks.done_end
+        e0 += ks.done_end
+        ks.done_end = e0
+        words, times, end_t = ks.plan(seg, s0, SENTENCE_PLAY_DELAY_MS / 1000.0, SENTENCE_LEAD_MS / 1000.0)
+        if not words:
+            return
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return
+        now = time.time()
+        show_args = {"text": " ".join(words), "word": word}
+        if not ks.shown:
+            self.ks_screen("self.screen.show_sentence", show_args)   # cau dau cua luot: hien ngay
+            t_show = now
+        else:
+            t_show = max(now, times[0])                              # cau sau: cho den luc cau truoc doc xong
+            ks.handles.append(loop.call_later(t_show - now, self.ks_fire, "self.screen.show_sentence", show_args))
+        ks.shown = True
+        for i, t in enumerate(times):
+            ks.handles.append(loop.call_later(max(t - now, t_show - now) + 0.001 * (i + 1), self.ks_fire,
+                                              "self.screen.sentence_mark", {"index": i}))
+        ks.handles.append(loop.call_later(max(end_t - now, t_show - now) + 0.001 * (len(times) + 1), self.ks_fire,
+                                          "self.screen.sentence_mark", {"index": -1}))
 
     def screen_stickers(self):
         if self.stickers_done or not self.screen_ok or not self.lesson_new:
@@ -1114,6 +1210,7 @@ class Session:
             self.out_q.put_nowait("START")
 
     def clear_out(self):
+        self.ks_cancel_all()   # ngat/bo luot: huy cac hen to sang tu con lai, bao bo dua cau ve "da doc"
         self.pcm_buf = b""
         self.tts_lv.clear()
         while not self.out_q.empty():
@@ -1215,6 +1312,7 @@ class Session:
                 await asyncio.sleep(PRE_BUFFER * FRAME_S if n and not self.fast_stop else 0)
                 self.fast_stop = False
                 n = 0
+                self.ks_stop()
                 if self.dev_on:
                     self.dev_on = False
                     dbg("tts stop")
@@ -1571,6 +1669,7 @@ class Session:
                     if praise_said(self.reply_txt[self.praise_at:]):   # co khen -> mat Khen tren man (2026-11-28)
                         self.praise_at = len(self.reply_txt)
                         await self.send_json({"type": "llm", "emotion": "happy", "session_id": self.sid})
+                    self.sentence_scan()
                     self.screen_scan_reply()
                     if self.tts_on:
                         await self.send_json({"type": "tts", "state": "sentence_start",
@@ -1582,13 +1681,20 @@ class Session:
                     for p in sc.model_turn.parts or []:
                         if p.inline_data and p.inline_data.data:
                             self.tts_start()
+                            self._ks().note_audio(len(p.inline_data.data))
                             self.push_pcm(p.inline_data.data)
                 if sc.turn_complete:
                     await self.after_turn()
                     dbg(f"turn_complete gen_open={self.gen_open} dev_on={self.dev_on}")
                     if self.gen_open or self.pcm_buf:
+                        self.ks_seal()
                         self.end_turn()
                     else:
+                        k0 = getattr(self, "ks", None)
+                        if k0 is not None and (k0.shown or k0.handles):
+                            for h in k0.handles:
+                                h.cancel()
+                            self.ks = KaraokeSync(OUT_RATE)
                         self.aborted = False
                         if not self.dev_on and self.out_q.empty():
                             if self.user_txt.strip():

@@ -25,6 +25,7 @@
 // Phong Andika Bold (OFL), file C sinh bang assets/gen_fonts.py
 extern "C" {
 extern const lv_font_t andika_bold_52;
+extern const lv_font_t andika_bold_42;
 extern const lv_font_t andika_bold_34;
 extern const lv_font_t andika_bold_120;
 }
@@ -96,6 +97,15 @@ const int kShakeMs = 300;
 const int kShakePx = 6;
 const int kLvImageMagic = 0x19;          // LV_IMAGE_HEADER_MAGIC
 const int kLvCfRgb565a8 = 0x14;          // LV_COLOR_FORMAT_RGB565A8
+// ---- Man BAI HOC DOC (2.5.2.15): hang lay tu design/make_screen_lesson.py (K = 1, dung pixel 320 x 240) ----
+const int kCardX = 10, kCardY = 46, kCardW = 300, kCardH = 94;       // Z_CARD (10,46,310,140)
+const int kBandX = 10, kBandY = 146, kBandW = 300, kBandH = 86;      // Z_BAND (10,146,310,232)
+const int kSentW = 282;                  // SENT_W: be rong toi da 1 dong cau
+const size_t kMaxSentenceWords = 6;
+const size_t kMaxSentenceChars = 64;
+const uint32_t kUnreadHex = 0xA9A394;    // tu chua doc (UNREAD)
+const uint32_t kBandLineHex = 0x2A3448;  // khung dai cau khi trong
+const int kVolPopMs = 3000;              // lop am luong tu an sau 3 s khong cham
 
 lv_color_t Bg() { return lv_color_hex(kBgHex); }
 
@@ -900,11 +910,7 @@ bool OwlEyesDisplay::CanShowCard() const {
     return Application::GetInstance().GetDeviceState() != kDeviceStateWifiConfiguring;
 }
 
-void OwlEyesDisplay::ClearCardObjects() {
-    if (card_layer_ == nullptr) {
-        return;
-    }
-    lv_obj_clean(card_layer_);
+void OwlEyesDisplay::FreePics() {
     for (int k = 0; k < pic_n_; k++) {
         lv_image_cache_drop(&pic_dsc_[k]);   // dia chi dsc duoc dung lai cho hinh khac: bo cache theo con tro
         if (pic_buf_[k] != nullptr) {
@@ -913,6 +919,25 @@ void OwlEyesDisplay::ClearCardObjects() {
         }
     }
     pic_n_ = 0;
+}
+
+void OwlEyesDisplay::ClearCardObjects() {
+    if (card_layer_ == nullptr) {
+        return;
+    }
+    lv_obj_clean(card_layer_);
+    for (int k = 0; k < pic_n_; k++) {   // giong FreePics (gate check_literacy doc nguyen van trong ham nay)
+        lv_image_cache_drop(&pic_dsc_[k]);
+        if (pic_buf_[k] != nullptr) {
+            heap_caps_free(pic_buf_[k]);
+            pic_buf_[k] = nullptr;
+        }
+    }
+    pic_n_ = 0;
+    lesson_card_ = nullptr;
+    lesson_band_ = nullptr;
+    sent_under_ = nullptr;
+    sent_words_.clear();
     hits_.clear();
     letters_.clear();
     star_pts_.clear();
@@ -1084,59 +1109,240 @@ void OwlEyesDisplay::SetCardStars(const std::vector<StarPt>& pts) {
     lv_obj_invalidate(card_stars_);
 }
 
-// A. The tu: hinh + chu, cham = nghe lai; gach chan vang chay khi co doc
+// ---- Man BAI HOC DOC (spec-lesson-screen.md): the tu tren, dai cau karaoke duoi, bo cuc co dinh ca buoi ----
+
+namespace {
+// Kieu dai cau: co cau = nen kem, khong vien; trong = khung vien mo (cau qua dai / chua co cau)
+void StyleBand(lv_obj_t* band, bool filled) {
+    lv_obj_set_style_radius(band, 14, 0);
+    lv_obj_set_style_bg_color(band, lv_color_hex(kCardHex), 0);
+    lv_obj_set_style_bg_opa(band, filled ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_color(band, lv_color_hex(kBandLineHex), 0);
+    lv_obj_set_style_border_width(band, filled ? 0 : 2, 0);
+    lv_obj_set_style_border_opa(band, LV_OPA_COVER, 0);
+}
+
+struct SentLayout {
+    const lv_font_t* font = nullptr;
+    int lines = 1;
+    int split = 0;   // 2 dong: so tu o dong 1
+};
+
+int LineWidth(const lv_font_t* f, const std::vector<std::string>& w, size_t a, size_t b) {
+    int t = 0;
+    for (size_t i = a; i < b; i++) {
+        t += TextWidth(f, w[i]);
+        if (i + 1 < b) {
+            t += TextWidth(f, " ");
+        }
+    }
+    return t;
+}
+
+// Co theo so tu (mockup: 1 dong co lon nhat vua kSentW, khong vua thi 2 dong can bang co 34). false = khong vua (bo cau)
+bool LayoutSentence(const std::vector<std::string>& w, SentLayout& out) {
+    const lv_font_t* big[2] = {&andika_bold_52, &andika_bold_42};
+    for (const lv_font_t* f : big) {
+        if (LineWidth(f, w, 0, w.size()) <= kSentW) {
+            out.font = f;
+            out.lines = 1;
+            return true;
+        }
+    }
+    const lv_font_t* f = &andika_bold_34;
+    int best = -1;
+    int best_w = 1 << 30;
+    for (size_t i = 1; i < w.size(); i++) {
+        const int m = std::max(LineWidth(f, w, 0, i), LineWidth(f, w, i, w.size()));
+        if (m < best_w) {
+            best_w = m;
+            best = static_cast<int>(i);
+        }
+    }
+    if (best < 0 || best_w > kSentW) {
+        return false;
+    }
+    out.font = f;
+    out.lines = 2;
+    out.split = best;
+    return true;
+}
+
+// Bo '-' va dau nhay o hai dau tu (tu cham duoc: a-z, '-' ' o giua)
+std::string TrimWord(std::string c) {
+    while (!c.empty() && (c.front() == '-' || c.front() == '\'')) {
+        c.erase(c.begin());
+    }
+    while (!c.empty() && (c.back() == '-' || c.back() == '\'')) {
+        c.pop_back();
+    }
+    return c;
+}
+}  // namespace
+
+// Dung (hoac dung lai tai cho) the tu cua man bai hoc: hinh Twemoji + chu Andika 52 (chu dau cam). Ben goi giu khoa LVGL.
+void OwlEyesDisplay::BuildLessonCard(const std::string& word) {
+    lv_obj_clean(lesson_card_);
+    FreePics();
+    letters_.clear();
+    hits_.clear();
+    card_word_ = word;
+    word_bg_ = AddCardBg(lesson_card_, kCardW, kCardH, kCardHex, kYellowHex, reading_ ? 4 : 0);
+    const bool pic = AddPic(lesson_card_, word, kCardW / 2, 23, 34);
+    letters_ = BuildText(lesson_card_, word, kCardW / 2, pic ? 66 : kCardH / 2, &andika_bold_52, 280,
+                         lv_color_hex(kOrangeHex), lv_color_hex(kInkHex), false);
+    Hit h;
+    h.x0 = kCardX;
+    h.y0 = kCardY;
+    h.x1 = kCardX + kCardW;
+    h.y1 = kCardY + kCardH;
+    h.word = word;
+    h.group = lesson_card_;
+    h.bg = word_bg_;
+    hits_.push_back(h);
+}
+
+void OwlEyesDisplay::ClearSentence() {
+    if (lesson_band_ == nullptr) {
+        return;
+    }
+    lv_obj_clean(lesson_band_);
+    sent_words_.clear();
+    sent_under_ = nullptr;
+    StyleBand(lesson_band_, false);
+}
+
+// A. The tu (bo cuc bai hoc): the + dai cau trong. Cung tu dang hien -> khong dung lai (khong nhay)
 void OwlEyesDisplay::ShowWordCard(const std::string& word_in) {
     const std::string word = CleanWord(word_in);
     if (word.empty() || !CanShowCard()) {
         return;
     }
     DisplayLockGuard lock(this);
+    if (mode_ == kModeWord && lesson_card_ != nullptr) {
+        card_deadline_ms_ = NowMs() + card_timeout_ms_;
+        if (word != card_word_) {
+            BuildLessonCard(word);   // tu moi: doi the tai cho, dai cau ve khung trong cho cau moi
+            ClearSentence();
+        }
+        return;
+    }
     BeginCard(kModeWord, kWordTimeoutMs);
-    card_word_ = word;
-    lv_obj_t* group = Box(card_layer_, 34, 52, 252, 180);
-    word_bg_ = AddCardBg(group, 252, 180, kCardHex, kYellowHex, 0);
-    const bool pic = AddPic(group, word, 126, 56, 64);
-    letters_ = BuildText(group, word, 126, pic ? 138 : 90, &andika_bold_52, 232, lv_color_hex(kOrangeHex),
-                         lv_color_hex(kInkHex), true);
-    // loa o goc duoi phai (goc 252, 214; vong song theo trang thai doc)
-    icon_ = Box(card_layer_, 240, 190, 70, 50);
-    lv_obj_add_event_cb(
-        icon_,
-        [](lv_event_t* ev) {
-            auto* self = static_cast<OwlEyesDisplay*>(lv_event_get_user_data(ev));
-            lv_layer_t* layer = lv_event_get_layer(ev);
-            lv_area_t a;
-            lv_obj_get_coords(self->icon_, &a);
-            const int x = a.x1 + 12;
-            const int y = a.y1 + 24;
-            const lv_color_t col = lv_color_hex(self->reading_ ? kYellowHex : kSpeakerHex);
-            DrawTri(layer, x, y - 5, x + 6, y - 5, x + 6, y + 5, col);
-            DrawTri(layer, x, y - 5, x + 6, y + 5, x, y + 5, col);
-            DrawTri(layer, x + 6, y - 5, x + 13, y - 11, x + 13, y + 11, col);
-            DrawTri(layer, x + 6, y - 5, x + 13, y + 11, x + 6, y + 5, col);
-            for (int i = 0; i < (self->reading_ ? 2 : 1); i++) {
-                lv_draw_arc_dsc_t arc;
-                lv_draw_arc_dsc_init(&arc);
-                arc.color = col;
-                arc.width = 3;
-                arc.center.x = x + 13;
-                arc.center.y = y;
-                arc.radius = static_cast<uint16_t>(17 + 7 * i);
-                arc.start_angle = 320;
-                arc.end_angle = 40;
-                lv_draw_arc(layer, &arc);
+    lesson_card_ = Box(card_layer_, kCardX, kCardY, kCardW, kCardH);
+    lesson_band_ = Box(card_layer_, kBandX, kBandY, kBandW, kBandH);
+    StyleBand(lesson_band_, false);
+    BuildLessonCard(word);
+}
+
+// Dat cau o dai duoi (moi tu mau "chua doc"). Cau sai/qua 6 tu/khong vua -> bo cau, dai trong, the giu.
+void OwlEyesDisplay::ShowSentence(const std::string& text, const std::string& word) {
+    if (!ui_ready_) {
+        return;
+    }
+    DisplayLockGuard lock(this);
+    const std::string w = CleanWord(word);
+    if (mode_ != kModeWord || lesson_card_ == nullptr) {
+        if (w.empty() || !CanShowCard()) {
+            return;
+        }
+        ShowWordCard(w);
+        if (mode_ != kModeWord || lesson_card_ == nullptr) {
+            return;
+        }
+    } else {
+        card_deadline_ms_ = NowMs() + card_timeout_ms_;
+        if (!w.empty() && w != card_word_) {
+            BuildLessonCard(w);
+        }
+    }
+    ClearSentence();
+    // Kiem tra ky tu (a-z A-Z ' - , . ! ? va cach) + tach tu; sai -> bo cau
+    std::vector<std::string> words;
+    bool ok = !text.empty() && text.size() <= kMaxSentenceChars;
+    std::string cur;
+    for (size_t i = 0; ok && i <= text.size(); i++) {
+        const char c = i < text.size() ? text[i] : ' ';
+        const bool letter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+        const bool punct = c == '\'' || c == '-' || c == ',' || c == '.' || c == '!' || c == '?';
+        if (c == ' ') {
+            if (!cur.empty()) {
+                words.push_back(cur);
+                cur.clear();
             }
-        },
-        LV_EVENT_DRAW_MAIN, this);
-    Hit h;
-    h.x0 = 34;
-    h.y0 = 52;
-    h.x1 = 286;
-    h.y1 = 232;
-    h.word = word;
-    h.group = group;
-    h.bg = word_bg_;
-    hits_.push_back(h);
+        } else if (letter || punct) {
+            cur.push_back(c);
+        } else {
+            ok = false;
+        }
+    }
+    if (!ok || words.empty() || words.size() > kMaxSentenceWords) {
+        return;
+    }
+    SentLayout lay;
+    if (!LayoutSentence(words, lay)) {
+        return;
+    }
+    StyleBand(lesson_band_, true);
+    const lv_font_t* f = lay.font;
+    const int lh = f->line_height;
+    const int pitch = lay.lines > 1 ? lh * 92 / 100 : lh;
+    const int sp = TextWidth(f, " ");
+    for (int li = 0; li < lay.lines; li++) {
+        const size_t a = (li == 0) ? 0 : static_cast<size_t>(lay.split);
+        const size_t b = (lay.lines == 1) ? words.size() : (li == 0 ? static_cast<size_t>(lay.split) : words.size());
+        int x = kBandW / 2 - LineWidth(f, words, a, b) / 2;
+        const int ytop = kBandH / 2 + (li * 2 - (lay.lines - 1)) * pitch / 2 - lh / 2;
+        const int hit_y0 = (lay.lines == 1 || li == 0) ? kBandY : kBandY + kBandH / 2;
+        const int hit_y1 = (lay.lines == 1 || li == 1) ? kBandY + kBandH : kBandY + kBandH / 2;
+        for (size_t i = a; i < b; i++) {
+            SentWord sw;
+            sw.label = lv_label_create(lesson_band_);
+            lv_label_set_text(sw.label, words[i].c_str());
+            lv_obj_set_style_text_font(sw.label, f, 0);
+            lv_obj_set_style_text_color(sw.label, lv_color_hex(kUnreadHex), 0);
+            lv_obj_set_pos(sw.label, x, ytop);
+            const int tw = TextWidth(f, words[i]);
+            sw.x0 = kBandX + x - sp / 2;
+            sw.x1 = kBandX + x + tw + sp / 2;
+            sw.y0 = hit_y0;
+            sw.y1 = hit_y1;
+            sw.ul_x = x;
+            sw.ul_y = ytop + lh - f->base_line + 2;
+            sw.ul_w = tw;
+            sw.text = TrimWord(CleanWord(words[i]));
+            sent_words_.push_back(sw);
+            x += tw + sp;
+        }
+    }
+    sent_under_ = Box(lesson_band_, 0, 0, 10, 4);
+    lv_obj_set_style_radius(sent_under_, 2, 0);
+    lv_obj_set_style_bg_color(sent_under_, lv_color_hex(kYellowHex), 0);
+    lv_obj_set_style_bg_opa(sent_under_, LV_OPA_COVER, 0);
+    lv_obj_add_flag(sent_under_, LV_OBJ_FLAG_HIDDEN);
+}
+
+// Tu `index` = dang doc (cam + gach chan vang), < index = da doc (muc), > index = chua doc (xam). -1 = doc xong.
+// CHI doi mau chu + dich gach chan: khong tao/xoa doi tuong, khong ve lai bo cuc.
+void OwlEyesDisplay::SentenceMark(int index) {
+    DisplayLockGuard lock(this);
+    if (sent_words_.empty() || mode_ != kModeWord) {
+        return;
+    }
+    const int n = static_cast<int>(sent_words_.size());
+    for (int i = 0; i < n; i++) {
+        const uint32_t col = (index < 0 || i < index) ? kInkHex : (i == index ? kOrangeHex : kUnreadHex);
+        lv_obj_set_style_text_color(sent_words_[i].label, lv_color_hex(col), 0);
+    }
+    if (sent_under_ != nullptr) {
+        if (index >= 0 && index < n) {
+            lv_obj_set_size(sent_under_, sent_words_[index].ul_w, 4);
+            lv_obj_set_pos(sent_under_, sent_words_[index].ul_x, sent_words_[index].ul_y);
+            Show(sent_under_, true);
+        } else {
+            Show(sent_under_, false);
+        }
+    }
+    card_deadline_ms_ = NowMs() + card_timeout_ms_;
 }
 
 // B. Chon 1 trong 2 theo loi co: vi tri trai/phai ngau nhien
@@ -1390,6 +1596,9 @@ const int kConfirmMs = 10000;            // hoi qua/lui bai: 10 s khong chon thi
 const int kTopicsMs = 20000;
 const int kIdArrowRight = 100;           // ma hinh ve ngoai nut
 const int kIdArrowLeft = 101;
+const int kIdSpeaker = 102;              // nut loa nho (bai hoc doc) + bieu tuong giua lop am luong
+const int kIdPopMinus = 103;             // nut to giam am luong (lop am luong)
+const int kIdPopPlus = 104;
 
 struct Zone {
     int x0, y0, x1, y1;
@@ -1401,6 +1610,10 @@ const Zone kZoneCompact[2] = {{0, 0, 56, 60}, {0, 180, 56, 240}};               
 const Zone kZoneYes = {60, 150, 164, 240};
 const Zone kZoneNo = {164, 150, 268, 240};
 const Zone kZoneClose = {270, 0, 320, 38};
+// Man bai hoc doc: nut loa goc tren trai (mockup Z_SPK 6,4,46,40 -> vung cham to hon) + 2 nut to cua lop am luong (112 px)
+const Zone kZoneSpk = {0, 0, 58, 46};
+const Zone kZonePopMinus = {20, 76, 140, 196};
+const Zone kZonePopPlus = {180, 76, 300, 196};
 
 bool In(const Zone& z, int x, int y) { return x >= z.x0 && x < z.x1 && y >= z.y0 && y < z.y1; }
 
@@ -1499,6 +1712,33 @@ void CtlIconCb(lv_event_t* ev) {
             DrawStroke(layer, cx - 7, cy - 7, cx + 7, cy + 7, 3, lv_color_hex(kCloseHex));
             DrawStroke(layer, cx - 7, cy + 7, cx + 7, cy - 7, 3, lv_color_hex(kCloseHex));
             break;
+        case kIdSpeaker: {   // loa + song (trang)
+            const int sx = cx - 12;
+            DrawTri(layer, sx, cy - 5, sx + 6, cy - 5, sx + 6, cy + 5, white);
+            DrawTri(layer, sx, cy - 5, sx + 6, cy + 5, sx, cy + 5, white);
+            DrawTri(layer, sx + 6, cy - 5, sx + 14, cy - 11, sx + 14, cy + 11, white);
+            DrawTri(layer, sx + 6, cy - 5, sx + 14, cy + 11, sx + 6, cy + 5, white);
+            for (int i = 0; i < 2; i++) {
+                lv_draw_arc_dsc_t arc;
+                lv_draw_arc_dsc_init(&arc);
+                arc.color = white;
+                arc.width = 3;
+                arc.center.x = sx + 14;
+                arc.center.y = cy;
+                arc.radius = static_cast<uint16_t>(9 + 7 * i);
+                arc.start_angle = 320;
+                arc.end_angle = 40;
+                lv_draw_arc(layer, &arc);
+            }
+            break;
+        }
+        case kIdPopMinus:
+        case kIdPopPlus:   // dau -/+ to (mockup: 56 x 14 px)
+            DrawBar(layer, cx - 28, cy - 7, cx + 28, cy + 7, 7, white);
+            if (id == kIdPopPlus) {
+                DrawBar(layer, cx - 7, cy - 28, cx + 7, cy + 28, 7, white);
+            }
+            break;
         case kIdArrowRight:
             DrawTri(layer, cx - 11, cy - 13, cx - 11, cy + 13, cx + 11, cy, lv_color_hex(kOrangeHex));
             break;
@@ -1577,6 +1817,41 @@ void OwlEyesDisplay::BuildControls() {
     lv_obj_set_style_arc_rounded(hold_arc_, false, LV_PART_INDICATOR);
     lv_obj_add_flag(hold_arc_, LV_OBJ_FLAG_HIDDEN);
 
+    // Man bai hoc doc: lop am luong (nut to +/-, vach 5 muc, thanh dem 3 s) + nut loa nho goc tren trai
+    vol_pop_ = Box(ctl_layer_, 0, 0, width_, height_);
+    lv_obj_t* panel = Box(vol_pop_, 10, 48, 300, 184);
+    lv_obj_set_style_radius(panel, 16, 0);
+    lv_obj_set_style_bg_color(panel, lv_color_hex(kBtnHex), 0);
+    lv_obj_set_style_bg_opa(panel, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_color(panel, lv_color_hex(kYellowHex), 0);
+    lv_obj_set_style_border_width(panel, 3, 0);
+    lv_obj_set_style_border_opa(panel, LV_OPA_COVER, 0);
+    vol_pop_btn_[0] = MakeBtn(vol_pop_, kIdPopMinus, 24, 80, 112, 112, kBtnOnHex);
+    vol_pop_btn_[1] = MakeBtn(vol_pop_, kIdPopPlus, 184, 80, 112, 112, kBtnOnHex);
+    lv_obj_set_style_radius(vol_pop_btn_[0], 20, 0);
+    lv_obj_set_style_radius(vol_pop_btn_[1], 20, 0);
+    for (int i = 0; i < 5; i++) {   // vach 5 muc giua 2 nut: cao 14 + 10 * i
+        const int hh = 14 + 10 * i;
+        vol_pop_seg_[i] = Box(vol_pop_, 148 + i * 5, 170 - hh / 2, 3, hh);
+        lv_obj_set_style_radius(vol_pop_seg_[i], 1, 0);
+        lv_obj_set_style_bg_opa(vol_pop_seg_[i], LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(vol_pop_seg_[i], lv_color_hex(kSegOffHex), 0);
+    }
+    lv_obj_t* pop_icon = Box(vol_pop_, 140, 92, 40, 40);
+    lv_obj_set_user_data(pop_icon, reinterpret_cast<void*>(static_cast<intptr_t>(kIdSpeaker)));
+    lv_obj_add_event_cb(pop_icon, CtlIconCb, LV_EVENT_DRAW_MAIN, nullptr);
+    lv_obj_t* track = Box(vol_pop_, 40, 212, 240, 8);
+    lv_obj_set_style_radius(track, 4, 0);
+    lv_obj_set_style_bg_color(track, lv_color_hex(kSegOffHex), 0);
+    lv_obj_set_style_bg_opa(track, LV_OPA_COVER, 0);
+    vol_pop_bar_ = Box(vol_pop_, 40, 212, 240, 8);
+    lv_obj_set_style_radius(vol_pop_bar_, 4, 0);
+    lv_obj_set_style_bg_color(vol_pop_bar_, lv_color_hex(kYellowHex), 0);
+    lv_obj_set_style_bg_opa(vol_pop_bar_, LV_OPA_COVER, 0);
+    Show(vol_pop_, false);
+    spk_btn_ = MakeBtn(ctl_layer_, kIdSpeaker, 6, 4, 40, 36, kBtnHex);
+    Show(spk_btn_, false);
+
     // lop hop thoai (hoi qua/lui bai, luoi chu de): tren cung, trong suot
     ov_layer_ = lv_obj_create(scene_);
     lv_obj_remove_style_all(ov_layer_);
@@ -1621,6 +1896,10 @@ void OwlEyesDisplay::ApplyControls(int state) {
         }
     }
     Show(ctl_btn_[kCtlPlay], state == kCtlAsleep);
+    Show(spk_btn_, state == kCtlLesson);   // bai hoc doc: chi 1 nut loa nho, khong ve cot am luong
+    if (state != kCtlLesson) {
+        HideVolPop();
+    }
     for (int i = 0; i < 5; i++) {
         Show(vol_seg_[i], full);
     }
@@ -1659,6 +1938,7 @@ void OwlEyesDisplay::ChangeVolume(int delta) {
     FlashButton(delta > 0 ? kCtlVolUp : kCtlVolDown);
     if (delta > 0 && cur >= STLAB_MAX_VOLUME) {
         ShowVolOverlay(cur, true);   // dang o tran: khong to them, vach cam nhay + MAX
+        TouchVolPop(cur);
         return;
     }
     const int nv = std::clamp(cur + delta, 0, STLAB_MAX_VOLUME);
@@ -1669,6 +1949,81 @@ void OwlEyesDisplay::ChangeVolume(int delta) {
         SendControl("volume", "", nv);
     }
     ShowVolOverlay(nv, false);
+    TouchVolPop(nv);
+}
+
+// ---- Lop am luong cua man bai hoc doc: cham nut loa -> hien 3 s, cham +/- thi tinh lai 3 s ----
+void OwlEyesDisplay::ShowVolPop() {
+    DisplayLockGuard lock(this);
+    if (vol_pop_ == nullptr) {
+        return;
+    }
+    const int level = get_volume_ ? std::clamp(get_volume_(), 0, STLAB_MAX_VOLUME) : 0;
+    SetVolSegs(vol_pop_seg_, level);
+    lv_obj_set_width(vol_pop_bar_, 240);
+    Show(vol_pop_, true);
+    vol_pop_on_ = true;
+    vol_pop_until_ms_ = NowMs() + kVolPopMs;
+    lv_obj_set_style_bg_color(spk_btn_, lv_color_hex(kBtnOnHex), 0);
+    lv_obj_set_style_border_color(spk_btn_, lv_color_hex(kYellowHex), 0);
+    lv_obj_set_style_border_width(spk_btn_, 2, 0);
+    lv_obj_set_style_border_opa(spk_btn_, LV_OPA_COVER, 0);
+}
+
+void OwlEyesDisplay::HideVolPop() {
+    DisplayLockGuard lock(this);
+    vol_pop_on_ = false;
+    if (vol_pop_ != nullptr) {
+        Show(vol_pop_, false);
+    }
+    if (spk_btn_ != nullptr) {
+        lv_obj_set_style_bg_color(spk_btn_, lv_color_hex(kBtnHex), 0);
+        lv_obj_set_style_border_width(spk_btn_, 0, 0);
+    }
+}
+
+void OwlEyesDisplay::TouchVolPop(int level) {
+    if (!vol_pop_on_) {
+        return;
+    }
+    SetVolSegs(vol_pop_seg_, level);
+    vol_pop_until_ms_ = NowMs() + kVolPopMs;
+}
+
+// Cham trong man bai hoc doc (che do the tu): nut loa -> lop am luong; tu trong cau -> thong bao; con lai -> the.
+// Tra true neu da xu ly (khong chuyen tiep cho the).
+bool OwlEyesDisplay::HandleLessonTouch(int x, int y) {
+    DisplayLockGuard lock(this);
+    if (mode_ != kModeWord || ctl_state_ != kCtlLesson) {
+        return false;
+    }
+    const int64_t now = NowMs();
+    card_deadline_ms_ = now + card_timeout_ms_;
+    if (vol_pop_on_) {
+        if (In(kZoneSpk, x, y)) {
+            HideVolPop();
+        } else if (In(kZonePopMinus, x, y)) {
+            ChangeVolume(-STLAB_VOL_STEP);
+        } else if (In(kZonePopPlus, x, y)) {
+            ChangeVolume(STLAB_VOL_STEP);
+        } else {
+            vol_pop_until_ms_ = now + kVolPopMs;
+        }
+        return true;
+    }
+    if (In(kZoneSpk, x, y)) {
+        ShowVolPop();
+        return true;
+    }
+    for (const auto& sw : sent_words_) {
+        if (x >= sw.x0 && x < sw.x1 && y >= sw.y0 && y < sw.y1) {
+            if (!sw.text.empty()) {
+                Notify("word", sw.text, -1);
+            }
+            return true;
+        }
+    }
+    return false;
 }
 
 void OwlEyesDisplay::ShowVolOverlay(int level, bool at_max) {
@@ -1762,6 +2117,20 @@ const char* OwlEyesDisplay::ClassifyHit(int x, int y) const {
         return "overlay";
     }
     if (mode_ != kModeEyes) {
+        if (ctl_state_ == kCtlLesson) {
+            if (In(kZoneSpk, x, y)) {
+                return "spk";
+            }
+            if (vol_pop_on_) {
+                return In(kZonePopMinus, x, y) ? "vol_down" : (In(kZonePopPlus, x, y) ? "vol_up" : "vol_pop");
+            }
+            for (const auto& sw : sent_words_) {
+                if (x >= sw.x0 && x < sw.x1 && y >= sw.y0 && y < sw.y1) {
+                    return "sentence_word";
+                }
+            }
+            return "card";
+        }
         if (ctl_state_ == kCtlCompact) {
             if (In(kZoneCompact[0], x, y)) {
                 return "vol_up";
@@ -1806,6 +2175,9 @@ void OwlEyesDisplay::HandleTouch(int x, int y) {
         return;
     }
     if (mode_ != kModeEyes) {
+        if (ctl_state_ == kCtlLesson && HandleLessonTouch(x, y)) {
+            return;
+        }
         if (ctl_state_ == kCtlCompact) {   // the chu dang hien: chi con 2 nut am luong
             if (In(kZoneCompact[0], x, y)) {
                 ChangeVolume(STLAB_VOL_STEP);
@@ -1831,6 +2203,8 @@ void OwlEyesDisplay::ControlTick(int64_t now) {
         want = kCtlHidden;
     } else if (sleeping_.load()) {
         want = kCtlAsleep;
+    } else if (mode_ == kModeWord) {
+        want = kCtlLesson;   // bai hoc doc: khong cot am luong, chi nut loa nho
     } else if (mode_ != kModeEyes) {
         want = kCtlCompact;
     }
@@ -1842,6 +2216,17 @@ void OwlEyesDisplay::ControlTick(int64_t now) {
         if (cur != vol_shown_) {
             vol_shown_ = cur;
             SetVolSegs(vol_seg_, cur);
+            if (vol_pop_on_) {
+                SetVolSegs(vol_pop_seg_, cur);
+            }
+        }
+    }
+    if (vol_pop_on_) {
+        const int64_t left = vol_pop_until_ms_ - now;
+        if (left <= 0) {
+            HideVolPop();
+        } else {
+            lv_obj_set_width(vol_pop_bar_, static_cast<int32_t>(240 * left / kVolPopMs));
         }
     }
     if (flash_btn_ >= 0 && now >= flash_until_ms_) {

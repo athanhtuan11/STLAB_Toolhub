@@ -402,6 +402,21 @@ private:
                         display_->ShowWordCard(p["word"].value<std::string>());
                         return true;
                     });
+        mcp.AddTool("self.screen.show_sentence",
+                    "Show the sentence being read (max 6 words; letters, apostrophe, hyphen, comma, period, ! ?) under the word card. "
+                    "word: the target word card (may be empty).",
+                    PropertyList({Property("text", kPropertyTypeString), Property("word", kPropertyTypeString, std::string(""))}),
+                    [this](const PropertyList& p) -> ReturnValue {
+                        display_->ShowSentence(p["text"].value<std::string>(), p["word"].value<std::string>());
+                        return true;
+                    });
+        mcp.AddTool("self.screen.sentence_mark",
+                    "Highlight word index of the shown sentence as being read (earlier words done); -1 = sentence finished.",
+                    PropertyList({Property("index", kPropertyTypeInteger, -1, 12)}),
+                    [this](const PropertyList& p) -> ReturnValue {
+                        display_->SentenceMark(p["index"].value<int>());
+                        return true;
+                    });
         mcp.AddTool("self.screen.show_pick",
                     "Show two word cards side by side; the child taps the one named. Left/right is randomised on the device.",
                     PropertyList({Property("target", kPropertyTypeString), Property("other", kPropertyTypeString)}),

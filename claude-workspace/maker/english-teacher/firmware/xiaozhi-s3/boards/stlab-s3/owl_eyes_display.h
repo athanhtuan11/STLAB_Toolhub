@@ -49,6 +49,11 @@ public:
     void ShowLetterCard(const std::string& word);                            // C
     void ShowStickers(const std::vector<std::string>& words);                // D (toi da 3)
     void ClearCard();                                                        // ve doi mat
+    // ---- Man BAI HOC DOC (2.5.2.15, spec-lesson-screen.md): the tu + dai cau karaoke bo cuc co dinh ----
+    // text: <= 6 tu, chi a-z A-Z ' - , . ! ? va cach; word: tu dich (co the rong). Sai -> bo cau, dai duoi de khung trong.
+    void ShowSentence(const std::string& text, const std::string& word);
+    // index: tu dang doc (tu < index = da doc); -1 = doc xong (moi tu mau "da doc"). Chi doi mau chu + gach chan.
+    void SentenceMark(int index);
 
     // ---- Nut dieu khien tren man (2026-11-29, mockup design/make_screen_controls.py): am luong +/-, qua/lui bai, chu de, ngu ----
     // Man chi doc/ghi qua cac ham board cap (khong goi codec/Application truc tiep tru trang thai).
@@ -142,6 +147,20 @@ private:
     std::vector<Letter> letters_;       // man A
     std::vector<StarPt> star_pts_;
     std::string card_word_;
+    // ---- Man bai hoc doc: the (lesson_card_) + dai cau (lesson_band_) nam trong card_layer_, doi tai cho ----
+    struct SentWord {
+        lv_obj_t* label = nullptr;
+        int x0 = 0, y0 = 0, x1 = 0, y1 = 0;   // toa do man hinh (vung cham)
+        int ul_x = 0, ul_y = 0, ul_w = 0;     // goc + rong gach chan
+        std::string text;                     // da chuan hoa a-z (rong neu khong cham duoc)
+    };
+    lv_obj_t* lesson_card_ = nullptr;
+    lv_obj_t* lesson_band_ = nullptr;
+    lv_obj_t* sent_under_ = nullptr;
+    std::vector<SentWord> sent_words_;
+    void BuildLessonCard(const std::string& word);
+    void ClearSentence();
+    void FreePics();
     bool reading_ = false;              // co dang doc (Speaking) - man A
     bool pick_done_ = false;
     int64_t reading_start_ms_ = 0;
@@ -154,7 +173,7 @@ private:
 
     // ---- Nut dieu khien ----
     enum CtlId { kCtlVolUp, kCtlVolDown, kCtlNext, kCtlTopic, kCtlPrev, kCtlSleep, kCtlPlay, kCtlYes, kCtlNo, kCtlClose, kCtlCount };
-    enum CtlState { kCtlUnknown = -1, kCtlHidden, kCtlFull, kCtlCompact, kCtlAsleep };
+    enum CtlState { kCtlUnknown = -1, kCtlHidden, kCtlFull, kCtlCompact, kCtlAsleep, kCtlLesson };
     enum Overlay { kOvNone, kOvConfirm, kOvTopics };
     ControlNotify control_notifier_;
     std::function<int()> get_volume_;
@@ -169,6 +188,18 @@ private:
     lv_obj_t* volbig_seg_[5] = {};
     lv_obj_t* max_label_ = nullptr;
     lv_obj_t* hold_arc_ = nullptr;       // vong chay khi giu nut ngu
+    // ---- Man bai hoc doc: nut loa nho (goc tren trai) + lop am luong 3 s ----
+    lv_obj_t* spk_btn_ = nullptr;
+    lv_obj_t* vol_pop_ = nullptr;        // lop am luong (nut to +/-, vach 5 muc, thanh dem 3 s)
+    lv_obj_t* vol_pop_btn_[2] = {nullptr, nullptr};   // [0] giam, [1] tang
+    lv_obj_t* vol_pop_seg_[5] = {};
+    lv_obj_t* vol_pop_bar_ = nullptr;    // thanh dem nguoc
+    bool vol_pop_on_ = false;
+    int64_t vol_pop_until_ms_ = 0;
+    void ShowVolPop();
+    void HideVolPop();
+    void TouchVolPop(int level);
+    bool HandleLessonTouch(int x, int y);
     int ctl_state_ = kCtlUnknown;
     int vol_shown_ = -1;
     bool vol_show_ = false;              // dang hien vach to (mat nho len tren)

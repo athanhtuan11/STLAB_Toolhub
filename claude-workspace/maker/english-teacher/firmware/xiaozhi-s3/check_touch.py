@@ -60,7 +60,8 @@ need("kDeviceStateListening" in ct and "kDeviceStateSpeaking" in ct, "B4 doi dea
 need("ClearCard()" in ct and "sleeping_" in ct, "B4 ngu/Wi-Fi van ve mat")
 
 # B5 phien ban
-need((H / "VERSION").exists() and read(H / "VERSION").strip() == "2.5.2.14", "B5 VERSION = 2.5.2.14")
+_v = tuple(int(x) for x in read(H / "VERSION").strip().split(".")) if (H / "VERSION").exists() else ()
+need(_v >= (2, 5, 2, 14), "B5 VERSION >= 2.5.2.14")
 
 # V tran am luong 80 (Tuan chon 2026-11-29), firmware + bridge khop nhau
 need(re.search(r"#define\s+STLAB_MAX_VOLUME\s+80\b", cfg) is not None, "V config.h STLAB_MAX_VOLUME 80")
