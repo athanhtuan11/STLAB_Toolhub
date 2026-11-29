@@ -1,16 +1,16 @@
 {
  "yaml": "D:\\04_Stlab\\04_STLAB_Toolhub\\claude-workspace\\maker\\brake-sensor-mount\\solidcraft\\print\\print.yaml",
- "thoi_gian": "2026-11-29 16:29",
+ "thoi_gian": "2026-11-29 16:42",
  "ket_luan": "WARN",
- "tong_thoi_gian_in": "0h30",
- "tong_gam": 8.2,
+ "tong_thoi_gian_in": "0h35",
+ "tong_gam": 9.3,
  "stl_chua_xep": [],
  "stl_xep_2_lan": [],
  "xu_ly_lo_lung": {},
  "brim": {
   "p1-mount-v3": {
    "spacer-L.stl": [
-    "chan nho 69 mm2"
+    "chan nho 74 mm2"
    ]
   }
  },
@@ -18,23 +18,23 @@
   {
    "ban": "p1-mount-v3",
    "anh": "D:\\04_Stlab\\04_STLAB_Toolhub\\claude-workspace\\maker\\brake-sensor-mount\\solidcraft\\plates\\p1-mount-v3\\preview.png",
-   "thoi_gian_s": 1823,
-   "gam": 8.2,
+   "thoi_gian_s": 2146,
+   "gam": 9.3,
    "so_chi_tiet": 2,
    "perf": {
-    "peak_rss_mb": 110.8,
-    "tam_giac": 19238,
-    "import_time": 47,
-    "prepare_time": 288,
-    "export_time": 205,
-    "export_3mf_time": 120,
-    "sliced_time": 1319,
-    "sliced_time_with_cache": 311,
-    "slice_layers_time": 52,
-    "make_perimeters_time": 171,
-    "infill_time": 110,
-    "generate_support_material_time": 30,
-    "export_gcode_time": 298
+    "peak_rss_mb": 117.1,
+    "tam_giac": 23634,
+    "import_time": 117,
+    "prepare_time": 554,
+    "export_time": 244,
+    "export_3mf_time": 165,
+    "sliced_time": 1042,
+    "sliced_time_with_cache": 420,
+    "slice_layers_time": 91,
+    "make_perimeters_time": 249,
+    "infill_time": 126,
+    "generate_support_material_time": 42,
+    "export_gcode_time": 406
    },
    "co_canh_bao_cat": false,
    "support": false,
@@ -46,7 +46,7 @@
    "mau": null
   }
  ],
- "thoi_gian_chay_s": 3.7,
+ "thoi_gian_chay_s": 3.9,
  "project_gop": {
   "file": "D:\\04_Stlab\\04_STLAB_Toolhub\\claude-workspace\\maker\\brake-sensor-mount\\solidcraft\\plates\\print.3mf",
   "so_plate": 1,

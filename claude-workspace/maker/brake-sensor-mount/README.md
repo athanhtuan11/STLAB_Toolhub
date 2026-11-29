@@ -21,12 +21,14 @@
 - Lắp: ốc M4 qua B (bắt trước khi úp công tắc) → công tắc úp lên (P1 vào lỗ) → ống đệm L1 dưới tai L → ốc M4 qua tai + ống đệm vào lỗ L.
 - Hình: tất cả trong `review/` (ảnh đầu vào của Tuan ở `review/input/`, bản cũ ở `review/archive/`).
 
-## v3.16 (2026-11-29, Tuan)
+## v3.17 (2026-11-29, Tuan)
 - Gá giữ nguyên v3.14 (mặt dưới phẳng, **không** vấu L2 – v3.15 thêm nhầm đã bỏ).
-- **Ống đệm L1 = ống đã in thử chuẩn Ø10 / lỗ Ø3,4** (gộp từ `tools/parts-library/printables/spacer-tubes`), cao giữ **4,85** vừa tai L.
-  Vít M4 tự ăn ren qua ống. Rủi ro: Ø10 lấn thêm 1 mm/bên về phía thân công tắc so với Ø8 cũ – mô hình công tắc gần đúng nên
-  không kiểm được bằng CAD; TODO lắp thử (cấn thì mài/đổi `spacer_od` về 9).
-- `p1-mount-v3.3mf`: 30 ph, 8,2 g, không support.
+- **Ống đệm L1 = ống số 3 của bàn in thử 3 ống (2026-11-12): Ø10 / lỗ Ø2,4 / cao 20** (`spacer_od`, `spacer_id`, `post_h` trong params.json).
+  Lưu ý: lỗ Ø2,4 không lọt vít M4 (lỗ L trên gá vẫn Ø3,4 cho M4) – chọn vít theo ống. Ống Ø10 có thể cấn thân công tắc (mô hình
+  công tắc gần đúng) – TODO lắp thử.
+- `p1-mount-v3.3mf` (gá + ống): 36 ph, 9,3 g, không support.
+- Dọn dẹp 2026-11-29: file thử (`T_tam_ga_testing*`, `mount_testing*`), `.sc.bak`, bàn thử 3 ống, thư mục `tools/parts-library/printables/spacer-tubes`
+  → `backup/20261129-brake-mount-don-dep/` (chỉ trên máy).
 
 ## TODO
 - Loại cảm biến + cách gắn lên gá.
