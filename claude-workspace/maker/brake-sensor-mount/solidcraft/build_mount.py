@@ -111,6 +111,7 @@ sx1, sy0 = sx0 + S['W'], sy1 - S['H']
 p1 = [round(sx0 + SP['P1_from_plunger'], 3), round(sy1 - SP['P1_from_top'], 3)]
 pl = [round(sx0 + SP['L_from_plunger'], 3), round(sy0 - SP['L_below_bottom'], 3)]
 post_h = SP.get('post_h', S['T'] - SP['ear_t'])   # ong dem L1 (v3.7 Tuan: 4,85)
+SP_OD = SP.get('spacer_od', SP['post_d']); SP_ID = SP.get('spacer_id', 4.4)   # v3.16: ong da in thu chuan od10/id3.4
 MG = P.get('merge', False)                # v3.7 Tuan: gop de vao ga thanh 1 khoi
 SB = P['switch_base']; bt = SB['t']; JT = P['joint']
 ZS = Z1 + bt                              # v3.6: de nam tren mat ga (z Z1..ZS), cong tac nam tren de
@@ -124,8 +125,8 @@ boss_dn = SP.get('boss_dn', 3.0)          # v3.14 Tuan: 0 = bo vau L2 lo duoi ta
 A("solid.cylinder", diameter=SP['post_d'], height=T + boss_dn, base=[pl[0], pl[1], H - boss_dn], axis="Z", **J)
 A("solid.cylinder", diameter=SP['post_hole_d'], height=T + boss_dn + 0.2, base=[pl[0], pl[1], H - boss_dn - 0.1], axis="Z", **C)
 # ong dem roi giua de va tai L
-A("solid.cylinder", diameter=SP['post_d'], height=post_h, base=[pl[0], pl[1], ZS], axis="Z", operation="new_body", body_name="spacer")
-A("solid.cylinder", diameter=4.4, height=post_h + 0.2, base=[pl[0], pl[1], ZS - 0.1], axis="Z", operation="cut", targets=["spacer"])
+A("solid.cylinder", diameter=SP_OD, height=post_h, base=[pl[0], pl[1], ZS], axis="Z", operation="new_body", body_name="spacer")
+A("solid.cylinder", diameter=SP_ID, height=post_h + 0.2, base=[pl[0], pl[1], ZS - 0.1], axis="Z", operation="cut", targets=["spacer"])
 # than cong tac (chi de xem, khong in)
 A("sketch.create", plane={"origin": [0, 0, ZS], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]})
 A("sketch.rectangle.two_point", p0=[sx0, sy0], p1=[sx1, sy1]); A("sketch.finish")
@@ -179,7 +180,7 @@ A("note.add", anchor=[(pa[0] + hb[0]) / 2, (pa[1] + hb[1]) / 2 + 2, Z1], text="C
 A("note.add", anchor=[p1[0], p1[1], ZS], text="P1 lo chot cong tac O%.1f sau %.1f tu mat tren | tam %s (CO DINH)" % (SP['P1_hole_d'], bt, XY(p1)))
 if not MG: A("note.add", anchor=[jp_[0], jp_[1], Z1], text="J1 o chot rong tren ga O%.1f sau %.1f (nhan chot de O%.0f cao %.0f) | tam %s" % (JT['hole_d'], JT['depth'], JT['pin_d'], JT['pin_h'], XY(jp_)))
 if not MG: A("note.add", anchor=[jp_[0] + JT['boss_od'] / 2, jp_[1], Z1 - JT['depth'] - 1.0], text="J2 vau o chot duoi tam O%.0f" % JT['boss_od'])
-A("note.add", anchor=[pl[0], pl[1], ZS + post_h], text="L1 ong dem roi O%.0f / lo O4.4, cao %.2f (giua mat tam va tai L) | tam %s (CO DINH) | oc M4x16 qua tai + ong vao lo ren" % (SP['post_d'], post_h, XY(pl)))
+A("note.add", anchor=[pl[0], pl[1], ZS + post_h], text="L1 ong dem roi O%.0f / lo O%.1f, cao %.2f (giua mat tam va tai L) | tam %s (CO DINH) | oc M4x16 qua tai + ong vao lo ren" % (SP_OD, SP_ID, post_h, XY(pl)))
 A("note.add", anchor=[pl[0] + SP['post_d'] / 2, pl[1], H - boss_dn], text=("L2 vau O%.0f duoi tam sau %.1f | " % (SP['post_d'], boss_dn) if boss_dn > 0 else "L2 (da bo vau, mat duoi phang) | ") + "lo ren O%.1f (M4) xuyen tu z %.1f -> %.1f" % (SP['post_hole_d'], H - boss_dn, ZS if MG else Z1))
 A("note.add", anchor=[sx0 + S['W'] / 2, sy1, ZS + S['T']], text="S cong tac %.2f x %.2f x %.2f (chi de xem, khong in)" % (S['W'], S['H'], S['T']))
 A("note.add", anchor=[sx0 - S['N_stick_out'], sy1 - SP['N_from_top'], ZS + S['T'] / 2], text="N nut nhan (nho %.2f) -> ve E1" % S['N_stick_out'])
@@ -266,7 +267,7 @@ if not MG:
     cyl("J2_vau_o_chot", JT['boss_od'], JT['depth'] - T + 1.0, Z1 - JT['depth'] - 1.0, jp_, "#5e35b1")
     cutN(JT['hole_d'], JT['depth'] + 0.1, Z1 - JT['depth'], jp_, [TN, "J2_vau_o_chot"])
 cutN(SP['post_hole_d'], (ZS - H if MG else T) + boss_dn + 0.2, H - boss_dn - 0.1, pl, [TN] + (["L2_vau_L_duoi_tam"] if boss_dn > 0 else []))
-cyl("L1_ong_dem_roi", SP['post_d'], post_h, ZS, pl, "#ff8c00"); cutN(4.4, post_h + 0.2, ZS - 0.1, pl, ["L1_ong_dem_roi"])
+cyl("L1_ong_dem_roi", SP_OD, post_h, ZS, pl, "#ff8c00"); cutN(SP_ID, post_h + 0.2, ZS - 0.1, pl, ["L1_ong_dem_roi"])
 N_("sketch.create", plane={"origin": [0, 0, ZS], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]})
 N_("sketch.rectangle.two_point", p0=[sx0, sy0], p1=[sx1, sy1]); N_("sketch.finish")
 N_("solid.extrude", distance=S['T'], operation="new_body", body_name="S_cong_tac_chi_xem")

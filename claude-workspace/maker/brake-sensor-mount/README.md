@@ -21,9 +21,12 @@
 - Lắp: ốc M4 qua B (bắt trước khi úp công tắc) → công tắc úp lên (P1 vào lỗ) → ống đệm L1 dưới tai L → ốc M4 qua tai + ống đệm vào lỗ L.
 - Hình: tất cả trong `review/` (ảnh đầu vào của Tuan ở `review/input/`, bản cũ ở `review/archive/`).
 
-## v3.15 (2026-11-29)
-- Thêm lại **vấu L2** Ø8 × cao 3 mm dưới tấm quanh lỗ L (v3.14 đã bỏ, bản in thiếu trụ tròn). Lỗ Ø3,4 vẫn thông suốt qua vấu.
-- `p1-mount-v3.3mf`: 29 ph, 8,1 g, không support (vấu hướng lên khi in úp).
+## v3.16 (2026-11-29, Tuan)
+- Gá giữ nguyên v3.14 (mặt dưới phẳng, **không** vấu L2 – v3.15 thêm nhầm đã bỏ).
+- **Ống đệm L1 = ống đã in thử chuẩn Ø10 / lỗ Ø3,4** (gộp từ `tools/parts-library/printables/spacer-tubes`), cao giữ **4,85** vừa tai L.
+  Vít M4 tự ăn ren qua ống. Rủi ro: Ø10 lấn thêm 1 mm/bên về phía thân công tắc so với Ø8 cũ – mô hình công tắc gần đúng nên
+  không kiểm được bằng CAD; TODO lắp thử (cấn thì mài/đổi `spacer_od` về 9).
+- `p1-mount-v3.3mf`: 30 ph, 8,2 g, không support.
 
 ## TODO
 - Loại cảm biến + cách gắn lên gá.
