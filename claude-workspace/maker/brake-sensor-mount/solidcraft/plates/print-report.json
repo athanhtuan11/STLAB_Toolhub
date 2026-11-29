@@ -1,9 +1,9 @@
 {
  "yaml": "D:\\04_Stlab\\04_STLAB_Toolhub\\claude-workspace\\maker\\brake-sensor-mount\\solidcraft\\print\\print.yaml",
- "thoi_gian": "2026-11-13 15:06",
- "ket_luan": "PASS",
+ "thoi_gian": "2026-11-29 16:15",
+ "ket_luan": "WARN",
  "tong_thoi_gian_in": "0h29",
- "tong_gam": 8.0,
+ "tong_gam": 8.1,
  "stl_chua_xep": [],
  "stl_xep_2_lan": [],
  "xu_ly_lo_lung": {},
@@ -18,15 +18,41 @@
   {
    "ban": "p1-mount-v3",
    "anh": "D:\\04_Stlab\\04_STLAB_Toolhub\\claude-workspace\\maker\\brake-sensor-mount\\solidcraft\\plates\\p1-mount-v3\\preview.png",
-   "thoi_gian_s": 1788,
-   "gam": 8.0,
+   "thoi_gian_s": 1799,
+   "gam": 8.1,
    "so_chi_tiet": 2,
+   "perf": {
+    "peak_rss_mb": 128.6,
+    "tam_giac": 20832,
+    "import_time": 54,
+    "prepare_time": 443,
+    "export_time": 302,
+    "export_3mf_time": 146,
+    "sliced_time": 1315,
+    "sliced_time_with_cache": 381,
+    "slice_layers_time": 186,
+    "make_perimeters_time": 715,
+    "infill_time": 92,
+    "generate_support_material_time": 46,
+    "export_gcode_time": 367
+   },
    "co_canh_bao_cat": false,
    "support": false,
    "loi": [],
-   "canh_bao": [],
-   "trang_thai": "PASS"
+   "canh_bao": [
+    "chua khai mau (colors.json / color:) - Bambu dung mau mac dinh"
+   ],
+   "trang_thai": "WARN",
+   "mau": null
   }
  ],
- "thoi_gian_chay_s": 3.1
+ "thoi_gian_chay_s": 27.0,
+ "project_gop": {
+  "file": "D:\\04_Stlab\\04_STLAB_Toolhub\\claude-workspace\\maker\\brake-sensor-mount\\solidcraft\\plates\\print.3mf",
+  "so_plate": 1,
+  "da_cat": true,
+  "plates": [
+   "p1-mount-v3"
+  ]
+ }
 }

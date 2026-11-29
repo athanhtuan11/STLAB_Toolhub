@@ -21,6 +21,10 @@
 - Lắp: ốc M4 qua B (bắt trước khi úp công tắc) → công tắc úp lên (P1 vào lỗ) → ống đệm L1 dưới tai L → ốc M4 qua tai + ống đệm vào lỗ L.
 - Hình: tất cả trong `review/` (ảnh đầu vào của Tuan ở `review/input/`, bản cũ ở `review/archive/`).
 
+## v3.15 (2026-11-29)
+- Thêm lại **vấu L2** Ø8 × cao 3 mm dưới tấm quanh lỗ L (v3.14 đã bỏ, bản in thiếu trụ tròn). Lỗ Ø3,4 vẫn thông suốt qua vấu.
+- `p1-mount-v3.3mf`: 29 ph, 8,1 g, không support (vấu hướng lên khi in úp).
+
 ## TODO
 - Loại cảm biến + cách gắn lên gá.
 - Kiểm vành ôm R10 có trùng mép thật (ảnh ước tâm cung lệch trái tâm đai ốc 3 mm).
