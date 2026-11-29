@@ -159,7 +159,8 @@ SILENCE_MS = int(os.environ.get("STLAB_LIVE_SILENCE_MS", "600"))
 START_SENS = os.environ.get("STLAB_LIVE_START_SENS", "low").strip().lower()   # low = kho bi nhac/nen kich hoat
 PREFIX_PAD_MS = int(os.environ.get("STLAB_LIVE_PREFIX_MS", "300"))
 VAD_GATE = os.environ.get("STLAB_VAD_GATE", "1") != "0"           # cong loc giong nguoi (Silero) truoc Gemini
-VAD_THRESHOLD = float(os.environ.get("STLAB_VAD_THRESHOLD", "0.5"))
+# 2026-11-29: 0.5 -> 0.25. Log [MIC]: giong be qua INMP441 Silero chi 0.36-0.72 (nen 0-0.1) -> 0.5 cat mat ~80 % loi be
+VAD_THRESHOLD = float(os.environ.get("STLAB_VAD_THRESHOLD", "0.25"))
 # Nguong ngat loi (barge_threshold/barge_ms) + AGC nam o tuning.py (data/tuning.json, tu chinh khi dung that + chinh bang giong);
 # STLAB_BARGE_THRESHOLD/STLAB_BARGE_MS chi la gia tri khoi dau khi chua co file. Mac dinh 0.85/600 ms (2026-11-12, tieng vong cua co).
 TUNING = Tuning()
@@ -226,6 +227,8 @@ LIMIT_PROMPT = (
     "tối đa, hết cỡ, lớn nhất, âm lượng -> set_volume (tối đa / hết cỡ = 50; the volume scale is 0-50 and 50 is the loudest). The word 'mở' alone, without nhạc/bài/hát, "
     "is NOT play_music.")
 PROMPT = LANG_LOCK + load_prompt() + CURRICULUM_PROMPT + LIMIT_PROMPT
+CTRL_ACTIONS = ("next", "prev", "topic", "volume", "sleep")
+CTRL_TOPICS = {"hello": "Hello", "family": "Family", "colours": "Colours", "animals": "Animals", "food": "Food", "outside": "Outside"}
 STLAB_MAX_VOLUME = 50   # 2026-11-29 Tuan: tran am luong tam thoi de thu reset do nguon (khop firmware config.h)
 VOLUME_TOOLS = [
     {"name": "set_volume",
@@ -657,6 +660,7 @@ class Session:
         self.vol_last = None               # muc am luong vua dat
         self.vol_local_done = False        # luot nay da xu ly lenh am luong
         self.chat_mode = "lesson"          # 2026-11-29: "free" = tro chuyen tu do (khong [lesson], khong nhac be); phien moi luon "lesson"
+        self.cur_lid = None                # bai dang hoc (cho nut qua/lui bai tren man)
         self.lesson_last = None            # tin [lesson]/[switch] gan nhat (gui lai khi quay ve che do hoc)
         self.mode_local_done = False
         self.music_voice_ms = 0.0          # giong lien tuc luc phat nhac (full_duplex)
@@ -911,6 +915,52 @@ class Session:
             return
         self.stickers_done = True
         self.screen_bg("self.screen.show_stickers", {"words": ",".join(self.lesson_new[:3])})
+
+    async def screen_control(self, params):
+        """Nut tren man bo (firmware 2.5.2.13): notifications/stlab_control {action: next|prev|topic|volume|sleep, arg, level}.
+        Moi loi -> im lang (buoi hoc chay nhu cu). Log [CTRL] <action>."""
+        try:
+            if not isinstance(params, dict):
+                return
+            act = params.get("action")
+            if act not in CTRL_ACTIONS:
+                return
+            log(f"[CTRL] {act}" + (f" {str(params.get('arg'))[:12]}" if act == "topic" else ""))
+            if act == "volume":
+                # bo da ap am luong roi (SetOutputVolume): chi dong bo tuning/VOL-LOCAL de Gemini khong ghi de trong 4 s
+                lv = params.get("level")
+                if isinstance(lv, int) and not isinstance(lv, bool):
+                    self.vol_last = max(0, min(STLAB_MAX_VOLUME, lv))
+                    self.vol_local_t = time.time()
+                return
+            if act == "sleep":
+                if not self.ending:
+                    await self.end_request()      # nhu giu nut 5 s: luu tien do, chao tam biet, dong phien
+                return
+            if self.live is None or self.ending or not (self.nick or self.dev_mode):
+                return
+            dev = self.device_id or None
+            if act in ("next", "prev"):
+                r = CUR.step_lesson(self.nick, device=dev, current=getattr(self, "cur_lid", None), delta=1 if act == "next" else -1)
+                if r.get("ok") and r.get("lesson_id"):
+                    self.cur_lid = r["lesson_id"]
+                    self.set_lesson_words(r.get("new"), r.get("review"))
+                    log(f"[CTRL] {act} -> {r['lesson_id']} new={r.get('new')}")
+                    await self.send_lesson("[switch] " + r["instructions"])
+            else:   # topic
+                name = CTRL_TOPICS.get(str(params.get("arg") or "").strip().lower())
+                if name is None:
+                    return
+                r = CUR.set_topic(self.nick, device=dev if self.dev_mode else None, topic=name, words=[])
+                if r.get("ok"):
+                    if r.get("lesson_id"):
+                        self.cur_lid = r["lesson_id"]
+                    self.set_lesson_words(new=r.get("words"), review=self.lesson_words)
+                    log(f"[CTRL] topic {name} -> {r.get('lesson_id')} words={r.get('words')}")
+                    await self.send_lesson("[switch] The child chose the topic card '" + name + "' on the screen. "
+                                           "Switch to it now, warmly. " + r["instructions"])
+        except Exception as e:
+            log(f"[CTRL] loi {type(e).__name__}")
 
     async def screen_touch(self, params):
         try:
@@ -1383,6 +1433,7 @@ class Session:
         res = CUR.start(nick, device=self.device_id or None)
         if res.get("allowed"):
             self.nick = res["learner"]
+            self.cur_lid = res.get("lesson_id")
             device_nick_save(self.device_id, self.nick)
             log(f"[LIVE-TOOL] nick {nick} -> {res.get('lesson_id')}")
             self.set_lesson_words(res.get("new"), res.get("review"))
@@ -1537,6 +1588,7 @@ class Session:
                             res = CUR.start(None, device=self.device_id) if self.device_id else {"allowed": None}
                             if res.get("allowed"):
                                 self.dev_mode = True
+                                self.cur_lid = res.get("lesson_id")
                                 self.set_lesson_words(res.get("new"), res.get("review"))
                                 log(f"[LIVE-TOOL] khong co biet danh sau 2 luot -> hoc theo may {self.device_id} {res.get('lesson_id')}")
                                 self.pending_lesson = ("[lesson] No nickname was given. Say kindly that today we learn together, "
@@ -1672,6 +1724,9 @@ class Session:
                 elif (isinstance(pl, dict) and pl.get("id") is None
                       and pl.get("method") == "notifications/stlab_touch"):
                     asyncio.create_task(self.screen_touch(pl.get("params")))
+                elif (isinstance(pl, dict) and pl.get("id") is None
+                      and pl.get("method") == "notifications/stlab_control"):
+                    asyncio.create_task(self.screen_control(pl.get("params")))
             elif t == "abort":
                 if j.get("reason") == "wake_word_detected":      # be cham KEY4 luc thiet bi nghe -> xin ket thuc
                     asyncio.create_task(self.end_request())

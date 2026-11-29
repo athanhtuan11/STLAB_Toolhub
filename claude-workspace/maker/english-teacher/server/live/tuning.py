@@ -19,7 +19,9 @@ HISTORY_MAX = 200
 
 
 def _defaults():
-    d = {"barge_threshold": 0.85, "barge_ms": 600, "agc_target_dbfs": -18, "agc_max_gain_db": 18}
+    # 2026-11-29: 0.85/600 -> 0.7/300. Log [MIC]: be noi luc Cu phat co prob 0.8-0.97 nhung bi chan het (Gemini khong nghe);
+    # am luong tran 50 da bot vong loa ~12 dB nen ha nguong. Ngat nham -> cơ che tu chinh (record_barge) nang lai.
+    d = {"barge_threshold": 0.7, "barge_ms": 300, "agc_target_dbfs": -18, "agc_max_gain_db": 18}
     try:
         if os.environ.get("STLAB_BARGE_THRESHOLD"):
             d["barge_threshold"] = float(os.environ["STLAB_BARGE_THRESHOLD"])

@@ -50,6 +50,17 @@ public:
     void ShowStickers(const std::vector<std::string>& words);                // D (toi da 3)
     void ClearCard();                                                        // ve doi mat
 
+    // ---- Nut dieu khien tren man (2026-11-29, mockup design/make_screen_controls.py): am luong +/-, qua/lui bai, chu de, ngu ----
+    // Man chi doc/ghi qua cac ham board cap (khong goi codec/Application truc tiep tru trang thai).
+    using ControlNotify = std::function<void(const char* action, const char* arg, int level)>;
+    void SetControlNotifier(ControlNotify n) { control_notifier_ = std::move(n); }
+    void SetVolumeAccess(std::function<int()> getter, std::function<void(int)> setter) {
+        get_volume_ = std::move(getter);
+        set_volume_ = std::move(setter);
+    }
+    void SetSleepHandler(std::function<void()> h) { sleep_cb_ = std::move(h); }
+    void SetWakeHandler(std::function<void()> h) { wake_cb_ = std::move(h); }   // cham luc dang ngu = bat phien
+
 private:
     enum Look { kLookIdle, kLookListen, kLookSpeak, kLookThink, kLookPraise, kLookSleep, kLookError, kLookWifi };
     struct Eye {
@@ -138,6 +149,40 @@ private:
     int pic_n_ = 0;
     TouchNotify notifier_;
 
+    // ---- Nut dieu khien ----
+    enum CtlId { kCtlVolUp, kCtlVolDown, kCtlNext, kCtlTopic, kCtlPrev, kCtlSleep, kCtlPlay, kCtlYes, kCtlNo, kCtlClose, kCtlCount };
+    enum CtlState { kCtlUnknown = -1, kCtlHidden, kCtlFull, kCtlCompact, kCtlAsleep };
+    enum Overlay { kOvNone, kOvConfirm, kOvTopics };
+    ControlNotify control_notifier_;
+    std::function<int()> get_volume_;
+    std::function<void(int)> set_volume_;
+    std::function<void()> sleep_cb_;
+    std::function<void()> wake_cb_;
+    lv_obj_t* ctl_layer_ = nullptr;
+    lv_obj_t* ov_layer_ = nullptr;
+    lv_obj_t* ctl_btn_[kCtlCount] = {};
+    lv_obj_t* vol_seg_[5] = {};          // vach muc nho (cot trai)
+    lv_obj_t* volbig_ = nullptr;         // vach to giua man (1,5 s)
+    lv_obj_t* volbig_seg_[5] = {};
+    lv_obj_t* max_label_ = nullptr;
+    lv_obj_t* hold_arc_ = nullptr;       // vong chay khi giu nut ngu
+    int ctl_state_ = kCtlUnknown;
+    int vol_shown_ = -1;
+    bool vol_show_ = false;              // dang hien vach to (mat nho len tren)
+    int64_t vol_until_ms_ = 0;
+    int64_t flash_until_ms_ = 0;         // nut dang sang (cham)
+    int flash_btn_ = -1;
+    std::atomic<int> ov_{kOvNone};
+    int ov_dir_ = 1;                     // +1 qua bai, -1 lui bai
+    int64_t ov_deadline_ms_ = 0;
+    bool hold_active_ = false;
+    int64_t hold_start_ms_ = 0;
+    std::atomic<int> touch_now_{-1};     // toa do dang cham (x*1000+y), -1 = da nha (PollTouch ghi, Tick doc)
+    int release_polls_ = 0;
+    lv_image_dsc_t ov_dsc_[6];
+    void* ov_buf_[6] = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+    int ov_pic_n_ = 0;
+
     static int64_t NowMs();
     Look WantedLook() const;
     void Tick();
@@ -163,4 +208,26 @@ private:
     void Shake(lv_obj_t* group);
     void Notify(const char* screen, const std::string& word, int correct);
     void SetCardStars(const std::vector<StarPt>& pts);
+
+    void BuildControls();
+    void ControlTick(int64_t now);
+    void ApplyControls(int state);
+    void HandleTouch(int x, int y);
+    bool HandleControlTouch(int x, int y);
+    void HandleOverlayTouch(int x, int y);
+    void EyeTap(int64_t now);
+    void ChangeVolume(int delta);
+    void SetVolSegs(lv_obj_t* const* segs, int level);
+    void ShowVolOverlay(int level, bool at_max);
+    void HideVolOverlay();
+    void FlashButton(int id);
+    void StartHold(int64_t now);
+    void CancelHold();
+    void OpenConfirm(int dir);
+    void OpenTopics();
+    void BeginOverlay(int type, int timeout_ms);
+    void CloseOverlay();
+    void ClearOverlayObjects();
+    bool LoadOvPic(lv_obj_t* parent, const char* word, int cx, int cy, int px);
+    void SendControl(const char* action, const char* arg, int level);
 };

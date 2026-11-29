@@ -444,6 +444,37 @@ class Curriculum:
             self._save(d)
             return out
 
+    def step_lesson(self, nickname=None, device=None, current=None, delta=1):
+        """Nut qua/lui bai tren man (2026-11-29): sang bai ke (delta=+1) / truoc (-1) trong thu tu giao trinh, KHONG ghim, KHONG
+        doi lo trinh con tro. current = bai dang hoc (None -> bai ghim / bai cua may). Tra {ok, lesson_id, instructions, new}."""
+        with self.lock:
+            d = self._load()
+            p = self._prof(d, nickname, device, create=True)
+            if p is None:
+                return {"ok": False, "lesson_id": None, "instructions": "", "new": []}
+            L, key, is_nick = p
+            age = self._age(L)
+            lid = current if current in self.lessons else (self._pin_of(d, device) or None)
+            if lid is None:
+                lid = L.get("lesson") if isinstance(L.get("lesson"), str) and L.get("lesson") in self.lessons else None
+            if lid is None:
+                pool = [i for i in self.order if i.startswith("s1-u1-" if age <= 3 else "s2-u1-")]
+                lid = (pool or self.order)[0]
+            # self.order xep theo chuoi (u10 truoc u2) -> xep tu nhien s1-u1, s1-u2, ... s1-u10 cho nut qua/lui bai
+            seq = sorted(self.order, key=lambda i: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", i)])
+            idx = seq.index(lid) + (1 if delta >= 0 else -1)
+            idx = max(0, min(len(seq) - 1, idx))
+            target = seq[idx]
+            keep = L.get("lesson")
+            out = self._build_pinned(L, key if is_nick else "device", age, target)
+            L["lesson"] = keep          # khong doi con tro lo trinh
+            self._save(d)
+            ins = out["instructions"].replace(
+                "An adult pinned this lesson on the web: teach ONLY this lesson now (it stays until the adult unpins it).",
+                "The child chose this lesson on the screen: switch to it now, warmly.")
+            return {"ok": True, "lesson_id": target, "instructions": ins, "new": list(out.get("new", [])),
+                    "review": list(out.get("review", []))}
+
     @staticmethod
     def _age(L):
         try:

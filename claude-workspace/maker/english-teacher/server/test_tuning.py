@@ -17,7 +17,7 @@ from tuning import Tuning, Agc, BOUNDS  # noqa: E402
 # ---- 1) Tuning: gia tri mac dinh, gioi han, luu file
 tmp = Path(tempfile.mkdtemp(prefix="stlab-tune-")) / "tuning.json"
 t = Tuning(tmp)
-ok(abs(t.get("barge_threshold") - 0.85) < 1e-9 and t.get("barge_ms") == 600, "mac dinh barge 0.85 / 600 ms")
+ok(abs(t.get("barge_threshold") - 0.7) < 1e-9 and t.get("barge_ms") == 300, "mac dinh barge 0.7 / 300 ms (2026-11-29)")
 ok(abs(t.get("agc_target_dbfs") + 18) < 1e-9, "mac dinh AGC muc tieu -18 dBFS")
 ok(BOUNDS["barge_threshold"] == (0.6, 0.95) and BOUNDS["barge_ms"] == (240, 1200), "gioi han barge 0.6-0.95 / 240-1200 ms")
 ok(BOUNDS["agc_target_dbfs"] == (-24, -12) and BOUNDS["agc_max_gain_db"] == (0, 24), "gioi han AGC")

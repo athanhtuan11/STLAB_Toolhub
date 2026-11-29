@@ -68,6 +68,13 @@ const int kTapPraiseMs = 900;
 const int kTouchPollMs = 30;
 const int kTouchMaxJumpPx = 30;
 const int kTickMs = 50;
+// Bo cuc co nut (mockup make_screen_controls.py): mat thu nho giua man (2 cot nut hai ben)
+const float kMainScale = 0.55f;          // mat chinh: x 160 -/+ 83 * 0.55, r 72 * 0.55
+const int kMainEyeY = 112;
+const float kVolScale = 0.36f;           // khi hien vach to: mat len tren, cuoi
+const int kVolEyeY = 80;
+const float kSleepScale = 0.6f;          // dang ngu: mat nham, nut Play to duoi
+const int kSleepEyeY = 84;
 const int kBacklightWarmupTicks = 5;     // cho khung dau ve xong roi moi bat den nen
 
 // ---- The chu viet: mau/hinh hoc lay tu design/make_screen_literacy.py (K = 1, dung pixel 320 x 240) ----
@@ -259,6 +266,8 @@ void OwlEyesDisplay::SetupUI() {
     lv_obj_remove_flag(card_layer_, static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE));
     lv_obj_add_flag(card_layer_, LV_OBJ_FLAG_HIDDEN);
 
+    BuildControls();
+
     fade_ = NewObj(scr, this);
     lv_obj_set_size(fade_, width_, height_);
     lv_obj_set_pos(fade_, 0, 0);
@@ -332,9 +341,13 @@ void OwlEyesDisplay::ApplyLook(Look look) {
     const Look shape = wifi ? kLookIdle : look;      // man Wi-Fi = mat Cho thu nho 50 %
     // mat thu nho o dai tren khi co the: r 17 (so voi 72), tam y 26, x 134 / 186 (spec-literacy.md muc 1)
     const bool mini = mini_ && !wifi;
-    const float s = wifi ? 0.5f : (mini ? static_cast<float>(kMiniEyeR) / static_cast<float>(kEyeR) : 1.0f);
+    const bool asleep = (shape == kLookSleep);
+    const float s = wifi ? 0.5f
+                         : (mini ? static_cast<float>(kMiniEyeR) / static_cast<float>(kEyeR)
+                                 : (asleep ? kSleepScale : (vol_show_ ? kVolScale : kMainScale)));
     const float cy = mini ? static_cast<float>(kMiniEyeY)
-                          : (wifi ? 66.0f : (shape == kLookSleep ? static_cast<float>(kSleepY) : static_cast<float>(kEyeY)));
+                          : (wifi ? 66.0f : (asleep ? static_cast<float>(kSleepEyeY)
+                                                    : (vol_show_ ? static_cast<float>(kVolEyeY) : static_cast<float>(kMainEyeY))));
     shift_k_ = s;
     const lv_color_t bg = Bg();
     lv_color_t color = lv_color_hex(kBlueHex);
@@ -397,7 +410,7 @@ void OwlEyesDisplay::ApplyLook(Look look) {
             // mat cuoi: cung elip hop (x +/- 62, y - 30 ... y + 70) goc 205 -> 335, day 16
             BuildArcPoints(smile_pts_[i], x, cy + 20 * s, 62 * s, 50 * s, 205, 335);
             lv_line_set_points(e.smile, smile_pts_[i], kArcPts);
-            lv_obj_set_style_line_width(e.smile, mini ? 5 : 16, 0);
+            lv_obj_set_style_line_width(e.smile, std::max(4, static_cast<int>(lroundf(16.0f * s))), 0);
             lv_obj_set_style_line_color(e.smile, color, 0);
             lv_obj_set_style_line_rounded(e.smile, false, 0);
             // ma: elip 44 x 24 tam (x ra ngoai 50, y + 52)
@@ -405,9 +418,9 @@ void OwlEyesDisplay::ApplyLook(Look look) {
         }
         if (shape == kLookSleep) {
             // mat nham: cung elip hop (x +/- 62, y - 62 ... y + 28) goc 25 -> 155, day 14 (tam y = 130)
-            BuildArcPoints(sleep_pts_[i], x, cy - 17, 62, 45, 25, 155);
+            BuildArcPoints(sleep_pts_[i], x, cy - 17 * s, 62 * s, 45 * s, 25, 155);
             lv_line_set_points(e.sleep, sleep_pts_[i], kArcPts);
-            lv_obj_set_style_line_width(e.sleep, 14, 0);
+            lv_obj_set_style_line_width(e.sleep, std::max(4, static_cast<int>(lroundf(14.0f * s))), 0);
             lv_obj_set_style_line_color(e.sleep, color, 0);
             lv_obj_set_style_line_rounded(e.sleep, false, 0);
         }
@@ -416,7 +429,7 @@ void OwlEyesDisplay::ApplyLook(Look look) {
         Show(z, shape == kLookSleep);
         lv_obj_set_style_line_color(z, color, 0);
     }
-    Show(stars_, shape == kLookPraise && !mini);
+    Show(stars_, shape == kLookPraise && !mini && !vol_show_);
     Show(wifi_label_, wifi);
 
     // Dong: tho (cung nghe, mat ngu), con ngươi co gian (noi), quet (nghi), sao nhap nhay (khen)
@@ -541,9 +554,9 @@ void OwlEyesDisplay::Tick() {
     }
     ticks_++;
     const int64_t now = NowMs();
-    const int pt = pending_touch_.exchange(-1);   // cham the tu PollTouch: xu ly o task LVGL (da giu khoa)
-    if (pt >= 0 && mode_ != kModeEyes) {
-        HandleCardTouch(pt / 1000, pt % 1000);
+    const int pt = pending_touch_.exchange(-1);   // cham tu PollTouch: xu ly o task LVGL (da giu khoa)
+    if (pt >= 0) {
+        HandleTouch(pt / 1000, pt % 1000);
     }
     Look want = WantedLook();
     if (want != look_) {
@@ -554,6 +567,7 @@ void OwlEyesDisplay::Tick() {
     if (mode_ != kModeEyes) {
         CardTick(now);
     }
+    ControlTick(now);
     const bool can_blink = (look_ == kLookIdle || look_ == kLookListen || look_ == kLookSpeak || look_ == kLookThink);
     int req = blink_ms_req_.exchange(0);
     if (req > 0) {
@@ -696,20 +710,28 @@ void OwlEyesDisplay::PollTouch() {
     if (touch_ == nullptr) {
         return;
     }
-    if (gpio_get_level(TOUCH_IRQ_PIN) != 0) {
+    // Nha tay: 3 lan doc (~90 ms) khong thay cham moi tinh la nha (giu nut ngu 2 s can biet con cham hay khong)
+    auto released = [this]() {
         touch_hits_ = 0;
+        if (++release_polls_ >= 3) {
+            touch_now_ = -1;
+        }
+    };
+    if (gpio_get_level(TOUCH_IRQ_PIN) != 0) {
+        released();
         return;
     }
     if (esp_lcd_touch_read_data(touch_) != ESP_OK) {
-        touch_hits_ = 0;
+        released();
         return;
     }
     esp_lcd_touch_point_data_t pt[1] = {};
     uint8_t count = 0;
     if (esp_lcd_touch_get_data(touch_, pt, &count, 1) != ESP_OK || count == 0) {
-        touch_hits_ = 0;
+        released();
         return;
     }
+    release_polls_ = 0;
     // hieu chinh: truc tho -> pixel man (320 x 240)
     const float fa = static_cast<float>(pt[0].x) / 4095.0f;
     const float fb = static_cast<float>(pt[0].y) / 4095.0f;
@@ -728,26 +750,30 @@ void OwlEyesDisplay::PollTouch() {
         return;
     }
     touch_hits_ = 0;
+    touch_now_ = tx * 1000 + ty;   // dang cham (cho giu nut ngu)
     const int64_t now = NowMs();
     if (now - last_tap_ms_.load() < STLAB_TOUCH_DEBOUNCE_MS) {
-        return;   // 1 lan cham / 400 ms
+        return;   // 1 lan cham / 300 ms (truoc 2.5.2.13: 400 ms)
     }
     last_tap_ms_ = now;
     if (on_tap_) {
         on_tap_();
     }
     if (sleeping_.load()) {
-        sleeping_ = false;   // chi danh thuc + mo mat, khong mo phien noi
+        sleeping_ = false;   // dang ngu: cham bat ky dau = bat phien (nhu nut noi tren dau), do board lam
+        if (wake_cb_) {
+            wake_cb_();
+        }
         return;
     }
-    if (mode_ != kModeEyes) {
-        // dang co the chu: cham vao the, khong chop mat. KHONG goi LVGL o day (task esp_timer stack nho): chuyen cho Tick()
-        pending_touch_ = tx * 1000 + ty;
-        return;
-    }
+    // Moi xu ly con lai (nut, the chu, mat cuoi) lam trong Tick() o task LVGL: KHONG goi LVGL o day (task esp_timer stack nho)
+    pending_touch_ = tx * 1000 + ty;
+}
+
+// Cham vao vung mat (khong phai nut/the): nham 300 ms roi mat cuoi Khen 600 ms
+void OwlEyesDisplay::EyeTap(int64_t now) {
     const DeviceState st = Application::GetInstance().GetDeviceState();
     if (st == kDeviceStateIdle || st == kDeviceStateListening) {
-        // nham 300 ms roi mat cuoi Khen 600 ms
         praise_from_ms_ = now + kTapBlinkMs;
         praise_until_ms_ = now + kTapPraiseMs;
         blink_ms_req_ = kTapBlinkMs;
@@ -841,7 +867,7 @@ void DrawTri(lv_layer_t* layer, int x0, int y0, int x1, int y1, int x2, int y2, 
 }  // namespace
 
 bool OwlEyesDisplay::CanShowCard() const {
-    if (!ui_ready_ || sleeping_.load() || look_ == kLookWifi) {
+    if (!ui_ready_ || sleeping_.load() || look_ == kLookWifi || ov_.load() != kOvNone) {
         return false;
     }
     return Application::GetInstance().GetDeviceState() != kDeviceStateWifiConfiguring;
@@ -1313,5 +1339,620 @@ void OwlEyesDisplay::CardTick(int64_t now) {
         if (letters_[i].under != nullptr) {
             Show(letters_[i].under, static_cast<int>(i) < hi);
         }
+    }
+}
+
+// ---------------- Nut dieu khien tren man (mockup design/make_screen_controls.py, Tuan duyet 2026-11-29) ----------------
+// Quy tac: PollTouch (esp_timer) chi ghi toa do; moi xu ly cham + ve LVGL nam o Tick() (task LVGL). Chi ve lai khi doi trang thai.
+
+namespace {
+const uint32_t kBtnHex = 0x1E2A40;       // nen nut
+const uint32_t kBtnOnHex = 0x2C3D5E;     // nut dang cham
+const uint32_t kSegOffHex = 0x2A3448;    // vach tat
+const uint32_t kYesHex = 0x24543A;       // nut dong y
+const uint32_t kNoHex = 0x5A2A2A;        // nut thoi
+const uint32_t kCloseHex = 0x8FA3BF;
+const int kVolShowMs = 1500;             // vach to hien 1,5 s
+const int kFlashMs = 150;
+const int kConfirmMs = 10000;            // hoi qua/lui bai: 10 s khong chon thi dong
+const int kTopicsMs = 20000;
+const int kIdArrowRight = 100;           // ma hinh ve ngoai nut
+const int kIdArrowLeft = 101;
+
+struct Zone {
+    int x0, y0, x1, y1;
+};
+// Vung cham >= nut mockup (be 2-5 tuoi cham to tay)
+const Zone kZoneFull[6] = {{0, 0, 68, 72},      {0, 168, 68, 240},   {252, 0, 320, 66},
+                           {252, 66, 320, 128}, {252, 128, 320, 180}, {252, 180, 320, 240}};   // vol+, vol-, next, topic, prev, sleep
+const Zone kZoneCompact[2] = {{0, 0, 56, 60}, {0, 180, 56, 240}};                              // the chu hien: chi am luong
+const Zone kZoneYes = {60, 150, 164, 240};
+const Zone kZoneNo = {164, 150, 268, 240};
+const Zone kZoneClose = {270, 0, 320, 38};
+
+bool In(const Zone& z, int x, int y) { return x >= z.x0 && x < z.x1 && y >= z.y0 && y < z.y1; }
+
+const char* const kTopicName[6] = {"hello", "family", "colours", "animals", "food", "outside"};   // gui ve may chu
+const char* const kTopicLabel[6] = {"Hello", "Family", "Colours", "Animals", "Food", "Outside"};
+const char* const kTopicPic[6] = {"hello", "family", "red", "dog", "apple", "tree"};            // Twemoji co san trong assets
+
+void DrawBar(lv_layer_t* layer, int x0, int y0, int x1, int y1, int radius, lv_color_t col) {
+    lv_draw_rect_dsc_t r;
+    lv_draw_rect_dsc_init(&r);
+    r.bg_color = col;
+    r.bg_opa = LV_OPA_COVER;
+    r.radius = radius;
+    lv_area_t a;
+    a.x1 = x0;
+    a.y1 = y0;
+    a.x2 = x1;
+    a.y2 = y1;
+    lv_draw_rect(layer, &r, &a);
+}
+
+void DrawStroke(lv_layer_t* layer, int x0, int y0, int x1, int y1, int w, lv_color_t col) {
+    lv_draw_line_dsc_t d;
+    lv_draw_line_dsc_init(&d);
+    d.p1.x = static_cast<lv_value_precise_t>(x0);
+    d.p1.y = static_cast<lv_value_precise_t>(y0);
+    d.p2.x = static_cast<lv_value_precise_t>(x1);
+    d.p2.y = static_cast<lv_value_precise_t>(y1);
+    d.color = col;
+    d.width = w;
+    d.opa = LV_OPA_COVER;
+    d.round_start = 1;
+    d.round_end = 1;
+    lv_draw_line(layer, &d);
+}
+
+// Ve bieu tuong theo ma nut (user_data cua doi tuong). Tam = giua doi tuong.
+void CtlIconCb(lv_event_t* ev) {
+    lv_obj_t* o = lv_event_get_target_obj(ev);
+    lv_layer_t* layer = lv_event_get_layer(ev);
+    lv_area_t a;
+    lv_obj_get_coords(o, &a);
+    const int w = a.x2 - a.x1 + 1;
+    const int h = a.y2 - a.y1 + 1;
+    const int cx = a.x1 + w / 2;
+    const int cy = a.y1 + h / 2;
+    const int id = static_cast<int>(reinterpret_cast<intptr_t>(lv_obj_get_user_data(o)));
+    const lv_color_t white = lv_color_white();
+    switch (id) {
+        case 0:    // vol +
+        case 1: {  // vol -
+            const int sx = a.x1 + w * 32 / 100 - 6;   // loa nho ben trai
+            DrawTri(layer, sx, cy - 5, sx + 6, cy - 5, sx + 6, cy + 5, white);
+            DrawTri(layer, sx, cy - 5, sx + 6, cy + 5, sx, cy + 5, white);
+            DrawTri(layer, sx + 6, cy - 5, sx + 14, cy - 12, sx + 14, cy + 12, white);
+            DrawTri(layer, sx + 6, cy - 5, sx + 14, cy + 12, sx + 6, cy + 5, white);
+            const int px = a.x1 + w * 72 / 100;       // dau +/- to ben phai (be phan biet bang dau)
+            DrawBar(layer, px - 9, cy - 3, px + 9, cy + 3, 3, white);
+            if (id == 0) {
+                DrawBar(layer, px - 3, cy - 9, px + 3, cy + 9, 3, white);
+            }
+            break;
+        }
+        case 2:    // qua bai: tam giac phai + vach
+            DrawTri(layer, cx - 10, cy - 12, cx - 10, cy + 12, cx + 6, cy, white);
+            DrawBar(layer, cx + 9, cy - 12, cx + 13, cy + 12, 2, white);
+            break;
+        case 4:    // lui bai
+            DrawTri(layer, cx + 10, cy - 12, cx + 10, cy + 12, cx - 6, cy, white);
+            DrawBar(layer, cx - 13, cy - 12, cx - 9, cy + 12, 2, white);
+            break;
+        case 3:    // chu de: 4 o vuong (sach/luoi)
+            for (int i = 0; i < 4; i++) {
+                const int x0 = cx - 14 + (i % 2) * 16;
+                const int y0 = cy - 14 + (i / 2) * 16;
+                DrawBar(layer, x0, y0, x0 + 11, y0 + 11, 3, white);
+            }
+            break;
+        case 5: {  // ngu: trang khuyet
+            DrawBar(layer, cx - 11, cy - 11, cx + 9, cy + 9, LV_RADIUS_CIRCLE, white);
+            DrawBar(layer, cx - 3, cy - 15, cx + 15, cy + 3, LV_RADIUS_CIRCLE, lv_obj_get_style_bg_color(o, LV_PART_MAIN));
+            break;
+        }
+        case 6:    // Play to
+            DrawTri(layer, cx - 12, cy - 18, cx - 12, cy + 18, cx + 18, cy, white);
+            break;
+        case 7:    // dong y: dau tick
+            DrawStroke(layer, cx - 15, cy + 1, cx - 5, cy + 11, 8, white);
+            DrawStroke(layer, cx - 5, cy + 11, cx + 15, cy - 11, 8, white);
+            break;
+        case 8:    // thoi: dau X
+            DrawStroke(layer, cx - 12, cy - 12, cx + 12, cy + 12, 8, white);
+            DrawStroke(layer, cx - 12, cy + 12, cx + 12, cy - 12, 8, white);
+            break;
+        case 9:    // dong luoi chu de
+            DrawStroke(layer, cx - 7, cy - 7, cx + 7, cy + 7, 3, lv_color_hex(kCloseHex));
+            DrawStroke(layer, cx - 7, cy + 7, cx + 7, cy - 7, 3, lv_color_hex(kCloseHex));
+            break;
+        case kIdArrowRight:
+            DrawTri(layer, cx - 11, cy - 13, cx - 11, cy + 13, cx + 11, cy, lv_color_hex(kOrangeHex));
+            break;
+        case kIdArrowLeft:
+            DrawTri(layer, cx + 11, cy - 13, cx + 11, cy + 13, cx - 11, cy, lv_color_hex(kOrangeHex));
+            break;
+        default:
+            break;
+    }
+}
+
+lv_obj_t* MakeBtn(lv_obj_t* parent, int id, int x, int y, int w, int h, uint32_t fill) {
+    lv_obj_t* o = Box(parent, x, y, w, h);
+    lv_obj_set_style_radius(o, 14, 0);
+    lv_obj_set_style_bg_color(o, lv_color_hex(fill), 0);
+    lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
+    lv_obj_set_user_data(o, reinterpret_cast<void*>(static_cast<intptr_t>(id)));
+    lv_obj_add_event_cb(o, CtlIconCb, LV_EVENT_DRAW_MAIN, nullptr);
+    return o;
+}
+
+const uint32_t kSegHex[5] = {0x5BD27A, 0x5BD27A, 0xFFC83D, 0xFFC83D, 0xFF8A3D};   // xanh, xanh, vang, vang, cam (tran)
+}  // namespace
+
+void OwlEyesDisplay::BuildControls() {
+    ctl_layer_ = lv_obj_create(scene_);
+    lv_obj_remove_style_all(ctl_layer_);
+    lv_obj_set_size(ctl_layer_, width_, height_);
+    lv_obj_set_pos(ctl_layer_, 0, 0);
+    lv_obj_remove_flag(ctl_layer_, static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE));
+
+    for (int i = 0; i < 6; i++) {   // vol+, vol-, next, topic, prev, sleep (vi tri/kich thuoc dat o ApplyControls)
+        ctl_btn_[i] = MakeBtn(ctl_layer_, i, 0, 0, 56, 56, kBtnHex);
+        Show(ctl_btn_[i], false);
+    }
+    ctl_btn_[kCtlPlay] = MakeBtn(ctl_layer_, kCtlPlay, 110, 150, 100, 70, kYesHex);
+    Show(ctl_btn_[kCtlPlay], false);
+    for (int i = 0; i < 5; i++) {   // vach muc nho: x 28, rong 10, cao 16, cach 3, day y 164
+        vol_seg_[i] = Box(ctl_layer_, 28, 148 - i * 19, 10, 16);
+        lv_obj_set_style_radius(vol_seg_[i], 3, 0);
+        lv_obj_set_style_bg_opa(vol_seg_[i], LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(vol_seg_[i], lv_color_hex(kSegOffHex), 0);
+        Show(vol_seg_[i], false);
+    }
+    // vach to giua man (mockup: x 149, y 120, rong 22, cao ~100)
+    volbig_ = Box(ctl_layer_, 149, 120, 22, 100);
+    for (int i = 0; i < 5; i++) {
+        volbig_seg_[i] = Box(volbig_, 0, 80 - i * 20, 22, 16);
+        lv_obj_set_style_radius(volbig_seg_[i], 3, 0);
+        lv_obj_set_style_bg_opa(volbig_seg_[i], LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(volbig_seg_[i], lv_color_hex(kSegOffHex), 0);
+    }
+    Show(volbig_, false);
+    max_label_ = lv_label_create(ctl_layer_);
+    lv_label_set_text(max_label_, "MAX");
+    lv_obj_set_style_text_font(max_label_, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_color(max_label_, lv_color_hex(kOrangeHex), 0);
+    lv_obj_set_pos(max_label_, 182, 162);
+    lv_obj_add_flag(max_label_, LV_OBJ_FLAG_HIDDEN);
+    // vong chay khi giu nut ngu (tam 286, 209; r 32)
+    hold_arc_ = lv_arc_create(ctl_layer_);
+    lv_obj_remove_flag(hold_arc_, static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE));
+    lv_obj_remove_style(hold_arc_, nullptr, LV_PART_KNOB);
+    lv_obj_set_size(hold_arc_, 64, 64);
+    lv_obj_set_pos(hold_arc_, 254, 177);
+    lv_obj_set_style_bg_opa(hold_arc_, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(hold_arc_, 0, 0);
+    lv_obj_set_style_pad_all(hold_arc_, 0, 0);
+    lv_arc_set_rotation(hold_arc_, 270);
+    lv_arc_set_bg_angles(hold_arc_, 0, 360);
+    lv_arc_set_range(hold_arc_, 0, 100);
+    lv_arc_set_value(hold_arc_, 0);
+    lv_obj_set_style_arc_opa(hold_arc_, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_arc_width(hold_arc_, 5, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_color(hold_arc_, lv_color_hex(kPinkHex), LV_PART_INDICATOR);
+    lv_obj_set_style_arc_rounded(hold_arc_, false, LV_PART_INDICATOR);
+    lv_obj_add_flag(hold_arc_, LV_OBJ_FLAG_HIDDEN);
+
+    // lop hop thoai (hoi qua/lui bai, luoi chu de): tren cung, trong suot
+    ov_layer_ = lv_obj_create(scene_);
+    lv_obj_remove_style_all(ov_layer_);
+    lv_obj_set_size(ov_layer_, width_, height_);
+    lv_obj_set_pos(ov_layer_, 0, 0);
+    lv_obj_remove_flag(ov_layer_, static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE));
+    lv_obj_add_flag(ov_layer_, LV_OBJ_FLAG_HIDDEN);
+}
+
+void OwlEyesDisplay::SetVolSegs(lv_obj_t* const* segs, int level) {
+    DisplayLockGuard lock(this);
+    const int on = std::clamp((level + STLAB_VOL_STEP / 2) / STLAB_VOL_STEP, 0, 5);   // 5 vach, moi vach = 10
+    for (int i = 0; i < 5; i++) {
+        if (segs[i] != nullptr) {
+            lv_obj_set_style_bg_color(segs[i], lv_color_hex(i < on ? kSegHex[i] : kSegOffHex), 0);
+        }
+    }
+}
+
+// state: Full = du nut; Compact = chi 2 nut am luong (dang hien the chu); Asleep = nut Play; Hidden = Wi-Fi / hop thoai
+void OwlEyesDisplay::ApplyControls(int state) {
+    DisplayLockGuard lock(this);
+    ctl_state_ = state;
+    const bool full = (state == kCtlFull);
+    const bool compact = (state == kCtlCompact);
+    static const int kFullGeo[6][4] = {{6, 8, 56, 56},    {6, 176, 56, 56},  {258, 8, 56, 56},
+                                       {258, 70, 56, 56}, {258, 132, 56, 40}, {258, 186, 56, 46}};
+    static const int kCompactGeo[2][4] = {{4, 8, 44, 44}, {4, 188, 44, 44}};
+    for (int i = 0; i < 6; i++) {
+        const bool vis = full || (compact && i < 2);
+        Show(ctl_btn_[i], vis);
+        if (vis) {
+            const int* g = compact ? kCompactGeo[i] : kFullGeo[i];
+            lv_obj_set_pos(ctl_btn_[i], g[0], g[1]);
+            lv_obj_set_size(ctl_btn_[i], g[2], g[3]);
+            lv_obj_set_style_bg_color(ctl_btn_[i], lv_color_hex(kBtnHex), 0);
+        }
+    }
+    Show(ctl_btn_[kCtlPlay], state == kCtlAsleep);
+    for (int i = 0; i < 5; i++) {
+        Show(vol_seg_[i], full);
+    }
+    if (!full && vol_show_) {
+        HideVolOverlay();
+    }
+    if (!full) {
+        CancelHold();
+    }
+    flash_btn_ = -1;
+}
+
+void OwlEyesDisplay::FlashButton(int id) {
+    DisplayLockGuard lock(this);
+    if (id < 0 || id >= kCtlCount || ctl_btn_[id] == nullptr) {
+        return;
+    }
+    lv_obj_set_style_bg_color(ctl_btn_[id], lv_color_hex(kBtnOnHex), 0);
+    flash_btn_ = id;
+    flash_until_ms_ = NowMs() + kFlashMs;
+}
+
+void OwlEyesDisplay::SendControl(const char* action, const char* arg, int level) {
+    if (control_notifier_) {
+        control_notifier_(action, arg != nullptr ? arg : "", level);
+    }
+}
+
+// Cham +/-: moi lan STLAB_VOL_STEP (10) tren thang 0..STLAB_MAX_VOLUME (50). Ap ngay tren bo + bao may chu.
+void OwlEyesDisplay::ChangeVolume(int delta) {
+    DisplayLockGuard lock(this);
+    if (!get_volume_ || !set_volume_) {
+        return;
+    }
+    const int cur = std::clamp(get_volume_(), 0, STLAB_MAX_VOLUME);
+    FlashButton(delta > 0 ? kCtlVolUp : kCtlVolDown);
+    if (delta > 0 && cur >= STLAB_MAX_VOLUME) {
+        ShowVolOverlay(cur, true);   // dang o tran: khong to them, vach cam nhay + MAX
+        return;
+    }
+    const int nv = std::clamp(cur + delta, 0, STLAB_MAX_VOLUME);
+    if (nv != cur) {
+        set_volume_(nv);
+        vol_shown_ = nv;
+        SetVolSegs(vol_seg_, nv);
+        SendControl("volume", "", nv);
+    }
+    ShowVolOverlay(nv, false);
+}
+
+void OwlEyesDisplay::ShowVolOverlay(int level, bool at_max) {
+    DisplayLockGuard lock(this);
+    if (mode_ != kModeEyes || ctl_state_ != kCtlFull) {
+        return;   // dang the chu: chi doi vach nho/nut, khong che the
+    }
+    const int64_t now = NowMs();
+    SetVolSegs(volbig_seg_, level);
+    lv_anim_delete(volbig_, nullptr);
+    lv_obj_set_style_opa(volbig_, LV_OPA_COVER, 0);
+    Show(volbig_, true);
+    Show(max_label_, at_max);
+    if (at_max) {
+        StartAnim(volbig_, [](void* v, int32_t o) { lv_obj_set_style_opa(static_cast<lv_obj_t*>(v), static_cast<lv_opa_t>(o), 0); },
+                  255, 70, 150, 150, 3);   // nhay cam
+    }
+    vol_until_ms_ = now + kVolShowMs;
+    praise_from_ms_ = now;
+    praise_until_ms_ = now + kVolShowMs;   // mat cuoi
+    if (!vol_show_) {
+        vol_show_ = true;
+        ApplyLook(look_);   // mat nho len tren
+    }
+}
+
+void OwlEyesDisplay::HideVolOverlay() {
+    DisplayLockGuard lock(this);
+    lv_anim_delete(volbig_, nullptr);
+    lv_obj_set_style_opa(volbig_, LV_OPA_COVER, 0);
+    Show(volbig_, false);
+    Show(max_label_, false);
+    if (vol_show_) {
+        vol_show_ = false;
+        ApplyLook(look_);
+    }
+}
+
+void OwlEyesDisplay::StartHold(int64_t now) {
+    DisplayLockGuard lock(this);
+    hold_active_ = true;
+    hold_start_ms_ = now;
+    lv_arc_set_value(hold_arc_, 0);
+    Show(hold_arc_, true);
+    lv_obj_set_style_bg_color(ctl_btn_[kCtlSleep], lv_color_hex(kBtnOnHex), 0);
+}
+
+void OwlEyesDisplay::CancelHold() {
+    DisplayLockGuard lock(this);
+    if (!hold_active_) {
+        return;
+    }
+    hold_active_ = false;
+    Show(hold_arc_, false);
+    lv_obj_set_style_bg_color(ctl_btn_[kCtlSleep], lv_color_hex(kBtnHex), 0);
+}
+
+// Cham trong che do mat + du nut. Tra true neu cham trung nut.
+bool OwlEyesDisplay::HandleControlTouch(int x, int y) {
+    DisplayLockGuard lock(this);
+    if (ctl_state_ != kCtlFull) {
+        return false;
+    }
+    if (In(kZoneFull[0], x, y)) {
+        ChangeVolume(STLAB_VOL_STEP);
+    } else if (In(kZoneFull[1], x, y)) {
+        ChangeVolume(-STLAB_VOL_STEP);
+    } else if (In(kZoneFull[2], x, y)) {
+        FlashButton(kCtlNext);
+        OpenConfirm(1);
+    } else if (In(kZoneFull[3], x, y)) {
+        FlashButton(kCtlTopic);
+        OpenTopics();
+    } else if (In(kZoneFull[4], x, y)) {
+        FlashButton(kCtlPrev);
+        OpenConfirm(-1);
+    } else if (In(kZoneFull[5], x, y)) {
+        StartHold(NowMs());   // nut trang: GIU 2 s moi ngu, cham nhanh khong tinh
+    } else {
+        return false;
+    }
+    return true;
+}
+
+void OwlEyesDisplay::HandleTouch(int x, int y) {
+    DisplayLockGuard lock(this);
+    const int64_t now = NowMs();
+    if (sleeping_.load()) {
+        return;   // PollTouch da danh thuc + bat phien
+    }
+    if (ov_.load() != kOvNone) {
+        HandleOverlayTouch(x, y);
+        return;
+    }
+    if (mode_ != kModeEyes) {
+        if (ctl_state_ == kCtlCompact) {   // the chu dang hien: chi con 2 nut am luong
+            if (In(kZoneCompact[0], x, y)) {
+                ChangeVolume(STLAB_VOL_STEP);
+                return;
+            }
+            if (In(kZoneCompact[1], x, y)) {
+                ChangeVolume(-STLAB_VOL_STEP);
+                return;
+            }
+        }
+        HandleCardTouch(x, y);
+        return;
+    }
+    if (!HandleControlTouch(x, y)) {
+        EyeTap(now);
+    }
+}
+
+void OwlEyesDisplay::ControlTick(int64_t now) {
+    DisplayLockGuard lock(this);
+    int want = kCtlFull;
+    if (look_ == kLookWifi || ov_.load() != kOvNone) {
+        want = kCtlHidden;
+    } else if (sleeping_.load()) {
+        want = kCtlAsleep;
+    } else if (mode_ != kModeEyes) {
+        want = kCtlCompact;
+    }
+    if (want != ctl_state_) {
+        ApplyControls(want);
+    }
+    if (get_volume_) {   // dong bo vach khi am luong doi tu noi khac (may chu / Gemini / bo)
+        const int cur = std::clamp(get_volume_(), 0, STLAB_MAX_VOLUME);
+        if (cur != vol_shown_) {
+            vol_shown_ = cur;
+            SetVolSegs(vol_seg_, cur);
+        }
+    }
+    if (flash_btn_ >= 0 && now >= flash_until_ms_) {
+        if (ctl_btn_[flash_btn_] != nullptr && !(flash_btn_ == kCtlSleep && hold_active_)) {
+            lv_obj_set_style_bg_color(ctl_btn_[flash_btn_], lv_color_hex(kBtnHex), 0);
+        }
+        flash_btn_ = -1;
+    }
+    if (vol_show_ && now >= vol_until_ms_) {
+        HideVolOverlay();
+    }
+    if (ov_.load() != kOvNone && now >= ov_deadline_ms_) {
+        CloseOverlay();
+    }
+    if (hold_active_) {
+        const int tn = touch_now_.load();
+        const bool inside = tn >= 0 && In(kZoneFull[5], tn / 1000, tn % 1000);
+        if (!inside || ctl_state_ != kCtlFull) {
+            CancelHold();   // nha tay / truot ra ngoai = khong ngu
+        } else {
+            const int64_t held = now - hold_start_ms_;
+            lv_arc_set_value(hold_arc_, static_cast<int32_t>(std::min<int64_t>(100, held * 100 / STLAB_SLEEP_HOLD_MS)));
+            if (held >= STLAB_SLEEP_HOLD_MS) {
+                CancelHold();
+                SendControl("sleep", "", -1);
+                if (sleep_cb_) {
+                    sleep_cb_();
+                }
+            }
+        }
+    }
+}
+
+// ---- Hop thoai ----
+
+void OwlEyesDisplay::ClearOverlayObjects() {
+    if (ov_layer_ == nullptr) {
+        return;
+    }
+    lv_obj_clean(ov_layer_);
+    for (int k = 0; k < ov_pic_n_; k++) {
+        lv_image_cache_drop(&ov_dsc_[k]);
+        if (ov_buf_[k] != nullptr) {
+            heap_caps_free(ov_buf_[k]);
+            ov_buf_[k] = nullptr;
+        }
+    }
+    ov_pic_n_ = 0;
+    ctl_btn_[kCtlYes] = ctl_btn_[kCtlNo] = ctl_btn_[kCtlClose] = nullptr;
+}
+
+// Hinh Twemoji cho hop thoai (toi da 6, PSRAM): cung dinh dang + kiem tra nhu AddPic
+bool OwlEyesDisplay::LoadOvPic(lv_obj_t* parent, const char* word, int cx, int cy, int px) {
+    if (ov_pic_n_ >= 6) {
+        return false;
+    }
+    const std::string name = std::string(word) + ".bin";
+    void* ptr = nullptr;
+    size_t size = 0;
+    if (!Assets::GetInstance().GetAssetData(name, ptr, size) || ptr == nullptr || size < sizeof(lv_image_header_t)) {
+        return false;
+    }
+    lv_image_header_t hd;
+    memcpy(&hd, ptr, sizeof(hd));
+    if (hd.magic != kLvImageMagic || hd.cf != kLvCfRgb565a8 || hd.w == 0 || hd.h == 0 || hd.w > 128 || hd.h > 128) {
+        return false;
+    }
+    const size_t pix = static_cast<size_t>(hd.w) * hd.h * 3;
+    if (size < sizeof(hd) + pix) {
+        return false;
+    }
+    void* buf = heap_caps_malloc(pix, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (buf == nullptr && pix <= 20000) {
+        buf = heap_caps_malloc(pix, MALLOC_CAP_8BIT);
+    }
+    if (buf == nullptr) {
+        return false;
+    }
+    memcpy(buf, static_cast<const uint8_t*>(ptr) + sizeof(hd), pix);
+    const int k = ov_pic_n_++;
+    ov_buf_[k] = buf;
+    ov_dsc_[k] = {};
+    ov_dsc_[k].header = hd;
+    ov_dsc_[k].data_size = static_cast<uint32_t>(pix);
+    ov_dsc_[k].data = static_cast<const uint8_t*>(buf);
+    OwlPicCreate(parent, &ov_dsc_[k], cx, cy, px);
+    return true;
+}
+
+void OwlEyesDisplay::BeginOverlay(int type, int timeout_ms) {
+    ClearOverlayObjects();
+    ov_ = type;
+    ov_deadline_ms_ = NowMs() + timeout_ms;
+    mini_ = true;       // mat thu nho o dai tren
+    ApplyLook(look_);
+    ApplyControls(kCtlHidden);
+    Show(ov_layer_, true);
+}
+
+void OwlEyesDisplay::CloseOverlay() {
+    DisplayLockGuard lock(this);
+    if (ov_.load() == kOvNone) {
+        return;
+    }
+    ClearOverlayObjects();
+    Show(ov_layer_, false);
+    ov_ = kOvNone;
+    mini_ = (mode_ != kModeEyes);
+    ApplyLook(look_);
+    ctl_state_ = kCtlUnknown;   // ControlTick ve lai nut
+}
+
+// Hoi lai bang hinh: the "bai moi" + nut xanh dong y / do thoi (khong chu, be khong doc duoc)
+void OwlEyesDisplay::OpenConfirm(int dir) {
+    DisplayLockGuard lock(this);
+    if (mode_ != kModeEyes || sleeping_.load() || ov_.load() != kOvNone) {
+        return;
+    }
+    BeginOverlay(kOvConfirm, kConfirmMs);
+    ov_dir_ = dir;
+    lv_obj_t* card = Box(ov_layer_, 70, 50, 180, 100);
+    lv_obj_set_style_radius(card, kCardRadius, 0);
+    lv_obj_set_style_bg_color(card, lv_color_hex(kCardHex), 0);
+    lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
+    LoadOvPic(ov_layer_, dir > 0 ? "cat" : "apple", 118, 100, 44);
+    LoadOvPic(ov_layer_, dir > 0 ? "apple" : "cat", 202, 100, 44);
+    lv_obj_t* arrow = Box(ov_layer_, 148, 84, 24, 32);
+    lv_obj_set_user_data(arrow, reinterpret_cast<void*>(static_cast<intptr_t>(dir > 0 ? kIdArrowRight : kIdArrowLeft)));
+    lv_obj_add_event_cb(arrow, CtlIconCb, LV_EVENT_DRAW_MAIN, nullptr);
+    ctl_btn_[kCtlYes] = MakeBtn(ov_layer_, 7, 76, 162, 76, 66, kYesHex);
+    ctl_btn_[kCtlNo] = MakeBtn(ov_layer_, 8, 168, 162, 76, 66, kNoHex);
+}
+
+// Luoi 6 the chu de (hinh to, chu nho cho nguoi lon)
+void OwlEyesDisplay::OpenTopics() {
+    DisplayLockGuard lock(this);
+    if (mode_ != kModeEyes || sleeping_.load() || ov_.load() != kOvNone) {
+        return;
+    }
+    BeginOverlay(kOvTopics, kTopicsMs);
+    for (int i = 0; i < 6; i++) {
+        const int x = 12 + (i % 3) * 100;
+        const int y = 42 + (i / 3) * 96;
+        lv_obj_t* card = Box(ov_layer_, x, y, 92, 88);
+        lv_obj_set_style_radius(card, kCardRadius, 0);
+        lv_obj_set_style_bg_color(card, lv_color_hex(kCardHex), 0);
+        lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
+        LoadOvPic(ov_layer_, kTopicPic[i], x + 46, y + 36, 44);
+        lv_obj_t* lb = lv_label_create(ov_layer_);
+        lv_label_set_text(lb, kTopicLabel[i]);
+        lv_obj_set_style_text_font(lb, &lv_font_montserrat_14, 0);
+        lv_obj_set_style_text_color(lb, lv_color_hex(kInkHex), 0);
+        lv_obj_set_width(lb, 92);
+        lv_obj_set_style_text_align(lb, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_pos(lb, x, y + 66);
+    }
+    ctl_btn_[kCtlClose] = MakeBtn(ov_layer_, 9, 276, 4, 36, 30, kBtnHex);
+}
+
+void OwlEyesDisplay::HandleOverlayTouch(int x, int y) {
+    DisplayLockGuard lock(this);
+    const int type = ov_.load();
+    const int64_t now = NowMs();
+    if (type == kOvConfirm) {
+        if (In(kZoneYes, x, y)) {
+            SendControl(ov_dir_ > 0 ? "next" : "prev", "", -1);
+            praise_from_ms_ = now;
+            praise_until_ms_ = now + kTapPraiseMs;
+            CloseOverlay();
+        } else if (In(kZoneNo, x, y)) {
+            CloseOverlay();
+        } else {
+            ov_deadline_ms_ = now + kConfirmMs;
+        }
+    } else if (type == kOvTopics) {
+        if (In(kZoneClose, x, y)) {
+            CloseOverlay();
+            return;
+        }
+        for (int i = 0; i < 6; i++) {
+            const int x0 = 12 + (i % 3) * 100;
+            const int y0 = 42 + (i / 3) * 96;
+            if (x >= x0 - 4 && x < x0 + 96 && y >= y0 - 4 && y < y0 + 92) {
+                SendControl("topic", kTopicName[i], -1);
+                praise_from_ms_ = now;
+                praise_until_ms_ = now + kTapPraiseMs;
+                CloseOverlay();
+                return;
+            }
+        }
+        ov_deadline_ms_ = now + kTopicsMs;
     }
 }

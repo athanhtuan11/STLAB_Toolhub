@@ -89,8 +89,12 @@
 #define STLAB_BL_WIFI           60   // cai Wi-Fi (nguoi lon nhin)
 #define STLAB_BL_MAX            60
 
-// Cham: 1 lan / 400 ms
-#define STLAB_TOUCH_DEBOUNCE_MS 400
+// Cham: 1 lan / 300 ms (2.5.2.13: tu 400 ms xuong 300 ms cho nut dieu khien; be 2-5 tuoi cham nhieu lan)
+#define STLAB_TOUCH_DEBOUNCE_MS 300
+// Nut am luong tren man: moi cham +/- 10 tren thang 0..STLAB_MAX_VOLUME (vach 5 doan = 10/doan)
+#define STLAB_VOL_STEP          10
+// Giu nut trang (ngu) de tranh cham nham
+#define STLAB_SLEEP_HOLD_MS     2000
 
 // hieu chinh: truc cam ung XPT2046 -> pixel man ngang 320x240. Mac dinh theo man (DISPLAY_SWAP_XY / DISPLAY_MIRROR_X / DISPLAY_MIRROR_Y).
 // CHUA THU THAT: neu cham nua trai ra nua phai thi doi TOUCH_MIRROR_X; neu cham tren ra duoi thi doi TOUCH_MIRROR_Y;

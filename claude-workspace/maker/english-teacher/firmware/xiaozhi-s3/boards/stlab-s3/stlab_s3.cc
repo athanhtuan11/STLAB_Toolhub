@@ -327,6 +327,39 @@ private:
         // Cham man: danh thuc power save timer (chay trong task timer 30 ms cua man)
         // + bo co ngu cua bo (ngu do giu nut khong qua power save timer); khong goi display_ o day (dang trong task man)
         display_->EnableTap(SPI3_HOST, [this]() { sleeping_ = false; power_save_timer_->WakeUp(); });
+
+        // Nut tren man (2.5.2.13). Am luong: ap ngay tren bo (tran STLAB_MAX_VOLUME), man chi doc/ghi qua 2 ham nay.
+        display_->SetVolumeAccess([this]() { return GetAudioCodec()->output_volume(); },
+                                  [this](int v) { GetAudioCodec()->SetOutputVolume(std::min(v, STLAB_MAX_VOLUME)); });
+        // Giu nut trang 2 s = ngu (nhu giu nut noi 5 s): SleepTask ket thuc phien roi ngu
+        display_->SetSleepHandler([this]() {
+            if (!sleeping_) {
+                xTaskCreate(SleepTask, "stlab_sleep", 4096, this, 3, nullptr);
+            }
+        });
+        // Cham luc dang ngu = bat phien (nhu nut noi tren dau: chi khi Cu dang nghi); chay trong task timer cua man
+        display_->SetWakeHandler([this]() {
+            ESP_LOGI(TAG, "Cham man luc ngu -> bat phien");
+            SetSleeping(false);
+            power_save_timer_->WakeUp();
+            if (Application::GetInstance().GetDeviceState() == kDeviceStateIdle) {
+                Application::GetInstance().ToggleChatState();
+            }
+        });
+        // Nut qua/lui bai, chu de, am luong, ngu -> notification JSON-RPC cho may chu (CHI khi kenh dang mo).
+        // arg chi la hang co dinh trong firmware (hello/family/...), level chi co voi volume
+        display_->SetControlNotifier([](const char* action, const char* arg, int level) {
+            const DeviceState st = Application::GetInstance().GetDeviceState();
+            if (st != kDeviceStateListening && st != kDeviceStateSpeaking) {
+                ESP_LOGI(TAG, "Nut %s: kenh dong (khong co phien), bo qua bao may chu", action);
+                return;
+            }
+            char buf[200];
+            snprintf(buf, sizeof(buf),
+                     "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/stlab_control\",\"params\":{\"action\":\"%s\",\"arg\":\"%s\",\"level\":%d}}",
+                     action, arg, level);
+            Application::GetInstance().SendMcpMessage(buf);
+        });
     }
 
     // Man the chu viet (spec-literacy.md muc 0): may chu -> bo qua MCP tools/call; bo -> may chu khi be cham the.

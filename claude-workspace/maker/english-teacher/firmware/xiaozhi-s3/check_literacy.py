@@ -73,7 +73,7 @@ ecc = read(B / "owl_eyes_display.cc")
 for fn in ("ShowWordCard", "ShowPickCards", "ShowLetterCard", "ShowStickers", "ClearCard", "HandleCardTouch"):
     b = body(ecc, "void OwlEyesDisplay::%s(" % fn)
     k = b.find("DisplayLockGuard")
-    first = re.search(r"lv_\w+\(|BeginCard\(|ClearCardObjects\(", b)
+    first = re.search(r"\blv_\w+\(|BeginCard\(|ClearCardObjects\(", b)
     need(k >= 0 and (first is None or k < first.start()), fn + ": DisplayLockGuard truoc moi lenh lv_* / BeginCard")
 pt = body(ecc, "void OwlEyesDisplay::PollTouch(")
 need("HandleCardTouch(" not in pt and "pending_touch_" in pt, "PollTouch (task esp_timer stack nho) khong goi LVGL, chi ghi pending_touch_")
@@ -85,9 +85,69 @@ need("hd.w > 128" in ap and "size < sizeof(hd) + pix" in ap and "ptr == nullptr"
 need("lv_obj_clean" in body(ecc, "void OwlEyesDisplay::ClearCardObjects(") and "lv_image_cache_drop" in body(ecc, "void OwlEyesDisplay::ClearCardObjects(") and "heap_caps_free" in body(ecc, "void OwlEyesDisplay::ClearCardObjects("), "ClearCardObjects: xoa object -> bo cache -> moi giai phong bo dem")
 need("all.resize(200)" in board, "show_stickers cat chuoi words <= 200 ky tu")
 
+# 4c. Nut dieu khien tren man (2.5.2.13, mockup design/make_screen_controls.py; Claude viet 2026-11-29)
+ehh = read(B / "owl_eyes_display.h")
+for k in ("kCtlVolUp", "kCtlVolDown", "kCtlNext", "kCtlTopic", "kCtlPrev", "kCtlSleep", "kCtlPlay", "kCtlYes", "kCtlNo"):
+    need(k in ehh, "nut " + k)
+for fn in ("BuildControls", "ApplyControls", "ControlTick", "HandleTouch", "HandleControlTouch", "HandleOverlayTouch",
+           "ChangeVolume", "ShowVolOverlay", "HideVolOverlay", "StartHold", "CancelHold", "OpenConfirm", "OpenTopics",
+           "BeginOverlay", "CloseOverlay", "ClearOverlayObjects", "LoadOvPic", "SetVolSegs", "FlashButton"):
+    b = body(ecc, "void OwlEyesDisplay::%s(" % fn) or body(ecc, "bool OwlEyesDisplay::%s(" % fn)
+    need(len(b.splitlines()) >= 5, fn + ": co than ham that (>= 5 dong)")
+    if fn not in ("BuildControls", "BeginOverlay", "ClearOverlayObjects", "LoadOvPic"):   # 4 ham nay chi goi tu ham da khoa / SetupUI
+        k = b.find("DisplayLockGuard")
+        first = re.search(r"lv_\w+\(", b)
+        need(k >= 0 and (first is None or k < first.start()), fn + ": DisplayLockGuard truoc moi lenh lv_*")
+need("DisplayLockGuard" in body(ecc, "void OwlEyesDisplay::SetupUI("), "SetupUI giu khoa khi BuildControls")
+pt = body(ecc, "void OwlEyesDisplay::PollTouch(")
+need(not re.search(r"\blv_\w+\(|DisplayLockGuard|HandleTouch\(|HandleControlTouch\(|ChangeVolume\(|OpenConfirm\(|OpenTopics\(|ApplyLook\(", pt),
+     "PollTouch khong goi LVGL / ham ve / ChangeVolume (chi ghi atomic)")
+need("touch_now_" in pt and "pending_touch_" in pt and "last_tap_ms_" in pt, "PollTouch ghi touch_now_ + pending_touch_ + debounce")
+need(re.search(r"#define\s+STLAB_TOUCH_DEBOUNCE_MS\s+300\b", cfg) is not None, "debounce 300 ms")
+need(re.search(r"#define\s+STLAB_VOL_STEP\s+10\b", cfg) is not None and re.search(r"#define\s+STLAB_MAX_VOLUME\s+50\b", cfg) is not None,
+     "buoc am luong 10, tran 50")
+need(re.search(r"#define\s+STLAB_SLEEP_HOLD_MS\s+2000\b", cfg) is not None, "giu nut trang 2000 ms")
+cv = body(ecc, "void OwlEyesDisplay::ChangeVolume(")
+need("STLAB_MAX_VOLUME" in cv and "STLAB_VOL_STEP" not in cv or "set_volume_(" in cv, "ChangeVolume kep 0..STLAB_MAX_VOLUME")
+need("std::clamp" in cv and "STLAB_MAX_VOLUME" in cv and "set_volume_(nv)" in cv and 'SendControl("volume"' in cv, "ChangeVolume: kep, ap tren bo, bao may chu")
+need("cur >= STLAB_MAX_VOLUME" in cv and "ShowVolOverlay(cur, true)" in cv, "cham + o tran 50: khong to them, vach nhay + MAX")
+need("1500" in ecc and "kVolShowMs" in body(ecc, "void OwlEyesDisplay::ShowVolOverlay("), "vach to hien 1,5 s")
+need("MAX" in ecc and "lv_anim" in body(ecc, "void OwlEyesDisplay::ShowVolOverlay(") or "StartAnim(" in body(ecc, "void OwlEyesDisplay::ShowVolOverlay("), "vach cam nhay + chu MAX")
+ct = body(ecc, "void OwlEyesDisplay::ControlTick(")
+need("STLAB_SLEEP_HOLD_MS" in ct and "touch_now_" in ct and "sleep_cb_" in ct and "CancelHold()" in ct, "giu 2 s moi ngu, nha tay thi huy")
+need("lv_arc_set_value(hold_arc_" in ct, "vong chay tien do khi giu")
+need("StartHold(" in body(ecc, "bool OwlEyesDisplay::HandleControlTouch("), "cham nut trang chi bat dau giu (khong ngu ngay)")
+hs = body(ecc, "bool OwlEyesDisplay::HandleControlTouch(")
+need("sleep_cb_" not in hs, "cham nhanh nut trang khong goi ngu")
+for z in ("kZoneFull", "kZoneCompact", "kZoneYes", "kZoneNo", "kZoneClose"):
+    need(z in ecc, "vung cham " + z)
+zs = re.search(r"kZoneFull\[6\]\s*=\s*\{\{([^;]*)\};", ecc)
+need(zs is not None, "kZoneFull co 6 vung")
+if zs:
+    zr = [tuple(int(x) for x in m) for m in re.findall(r"\{(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\}", "{" + zs.group(1))]
+    btn = [(6, 8, 56, 56), (6, 176, 56, 56), (258, 8, 56, 56), (258, 70, 56, 56), (258, 132, 56, 40), (258, 186, 56, 46)]
+    good = len(zr) == 6
+    for z, (bx, by, bw, bh) in zip(zr, btn):
+        good = good and z[0] <= bx and z[1] <= by and z[2] >= bx + bw and z[3] >= by + bh and (z[2] - z[0]) >= bw and (z[3] - z[1]) >= bh
+    need(good, "6 vung cham phu kin nut mockup (>= kich thuoc nut)")
+for n in ("258", "70", "132", "186", "176", "150", "162"):
+    need(re.search(r"\b%s\b" % n, ecc) is not None, "toa do mockup %s" % n)
+need(all(re.search(r"\b%s\b" % n, ecc) for n in ("kTopicName", "kTopicLabel", "kTopicPic")), "luoi 6 the chu de")
+for t in ('"hello"', '"family"', '"colours"', '"animals"', '"food"', '"outside"'):
+    need(t in ecc, "chu de " + t)
+need('"next"' in ecc and '"prev"' in ecc and '"topic"' in ecc and '"sleep"' in ecc and '"volume"' in ecc, "dung 5 action next/prev/topic/volume/sleep")
+need("SetControlNotifier" in board and "notifications/stlab_control" in board and "SendMcpMessage" in board, "board gui notifications/stlab_control")
+need("SetVolumeAccess" in board and "SetOutputVolume" in board and "STLAB_MAX_VOLUME" in board, "board noi am luong that (SetOutputVolume, tran)")
+need("SetSleepHandler" in board and "SleepTask" in board and "SetWakeHandler" in board and "ToggleChatState" in board, "board noi ngu/bat phien")
+need("sleeping_.load()" in body(ecc, "void OwlEyesDisplay::HandleTouch(") and "ov_.load()" in body(ecc, "void OwlEyesDisplay::HandleTouch("), "HandleTouch phan nhanh ngu/hop thoai/the chu")
+cs = body(ecc, "bool OwlEyesDisplay::CanShowCard(")
+need("ov_.load()" in cs, "the chu khong de len hop thoai")
+need("kCtlCompact" in ct and "kCtlAsleep" in ct and "kCtlHidden" in ct, "ControlTick: chi giu nut am luong khi hien the chu, nut Play khi ngu")
+need("setTimeout" not in ecc and ecc.count("lv_timer_create") == 1, "khong them timer ve lien tuc (chi 1 tick 50 ms cu)")
+
 # 5. Build moi + gate cu
 bin_ = H / "build-src" / "build" / "xiaozhi.bin"
-srcs = [B / "owl_eyes_display.cc", B / "stlab_s3.cc", B / "config.h"]
+srcs = [B / "owl_eyes_display.cc", B / "owl_eyes_display.h", B / "stlab_s3.cc", B / "config.h"]
 need(bin_.exists() and all(bin_.stat().st_mtime > s.stat().st_mtime for s in srcs if s.exists()), "xiaozhi.bin moi hon ma nguon")
 blog = read(H / "build.log")
 need(bool(blog) and "error:" not in blog, "build.log khong loi")
