@@ -40,7 +40,8 @@ fonts = [p.name for p in B.glob("andika_bold_*.c")]
 need(len(fonts) >= 3, "L2 phong Andika (%s)" % fonts)
 # L5 cham tu trong cau
 need("sentence" in cc.lower() and "stlab_touch" in board, "L5 cham tu trong cau -> stlab_touch")
-need((H / "VERSION").exists() and read(H / "VERSION").strip() == "2.5.2.15", "L6 VERSION = 2.5.2.15")
+_v = tuple(int(x) for x in read(H / "VERSION").strip().split(".")) if (H / "VERSION").exists() else ()
+need(_v >= (2, 5, 2, 15), "L6 VERSION >= 2.5.2.15")
 bt = read(Path(r"C:\xzb\s3\build\config\sdkconfig.h"))
 need("CONFIG_XPT2046_INTERRUPT_MODE 1" in bt, "ban build that van giu INTERRUPT_MODE")
 

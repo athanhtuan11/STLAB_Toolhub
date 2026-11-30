@@ -70,8 +70,9 @@ public:
     void SetWakeHandler(std::function<void()> h) { wake_cb_ = std::move(h); }   // cham luc dang ngu = bat phien
 
 private:
-    enum Look { kLookIdle, kLookListen, kLookSpeak, kLookThink, kLookPraise, kLookSleep, kLookError, kLookWifi };
+    enum Look { kLookIdle, kLookListen, kLookSpeak, kLookThink, kLookPraise, kLookSleep, kLookError, kLookWifi, kLookBoot };
     struct Eye {
+        lv_obj_t* ring = nullptr;    // vanh kem quanh mat (logo STLab)
         lv_obj_t* ball = nullptr;    // mat (elip)
         lv_obj_t* pupil = nullptr;   // con ngươi
         lv_obj_t* glint = nullptr;   // diem sang
@@ -120,6 +121,21 @@ private:
     int ticks_ = 0;
     int64_t next_blink_ms_ = 0;
     int last_bl_ = -1;
+
+    // ---- Logo STLab (spec-logo.md, 2.5.2.16): anh nam o owl_pic, toa do lay tu stlab_logo.h ----
+    lv_obj_t* logo_head_ = nullptr;
+    lv_obj_t* logo_word_ = nullptr;
+    lv_obj_t* logo_tag_ = nullptr;
+    lv_obj_t* logo_word_sm_ = nullptr;
+    bool logo_on_ = false;               // bo cuc hien tai la logo (dau cu + mat trong dau)
+    bool wake_active_ = false;           // lv_anim thuc day / thu ve dang chay
+    bool wake_done_ = false;
+    bool wake_forward_ = true;
+    Look wake_target_ = kLookIdle;
+    lv_color_t wake_c0_ = {};
+    lv_color_t wake_c1_ = {};
+    int64_t next_glance_ms_ = 0;
+    int64_t glance_end_ms_ = 0;
 
     std::atomic<bool> sleeping_{false};
     std::atomic<int64_t> praise_from_ms_{0};
@@ -225,7 +241,11 @@ private:
     static int64_t NowMs();
     Look WantedLook() const;
     void Tick();
-    void ApplyLook(Look look);
+    void ApplyLook(Look look, bool fade = true);
+    void StartWake(Look color_look, bool forward);
+    void WakeStep(float t);
+    lv_color_t LookColor(Look look) const;
+    void LogoGlance(int64_t now);
     void Blink(int total_ms);
     void ApplyBacklight(Look look);
     void SetEllipse(lv_obj_t* obj, float cx, float cy, float rx, float ry, lv_color_t color);

@@ -6,6 +6,7 @@
 #include "config.h"
 #include "lvgl_theme.h"
 #include "owl_pic.h"
+#include "stlab_logo.h"
 #include "misc/cache/instance/lv_image_cache.h"
 
 #include <driver/gpio.h>
@@ -178,8 +179,18 @@ void OwlEyesDisplay::SetupUI() {
     lv_obj_remove_flag(scene_, static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE));
     anim_host_ = NewObj(scene_, this);
 
+    // Logo STLab: tao TRUOC mat (mat ve de len dau cu)
+    logo_head_ = OwlLogoCreate(scene_, &stlab_owl_head, STLAB_LOGO_HEAD_X, STLAB_LOGO_HEAD_Y);
+    logo_word_ = OwlLogoCreate(scene_, &stlab_wordmark, STLAB_LOGO_WORD_X, STLAB_LOGO_WORD_Y);
+    logo_tag_ = OwlLogoCreate(scene_, &stlab_tagline, STLAB_LOGO_TAG_X, STLAB_LOGO_TAG_Y);
+    logo_word_sm_ = OwlLogoCreate(scene_, &stlab_wordmark_sm, STLAB_LOGO_WORD_SM_X, STLAB_LOGO_WORD_SM_Y);
+    for (lv_obj_t* img : {logo_head_, logo_word_, logo_tag_, logo_word_sm_}) {
+        lv_obj_set_user_data(img, this);
+    }
+
     for (int i = 0; i < 2; i++) {
         Eye& e = eye_[i];
+        e.ring = NewObj(scene_, this);
         e.ball = NewObj(scene_, this);
         e.pupil = NewObj(scene_, this);
         e.glint = NewObj(scene_, this);
@@ -346,19 +357,37 @@ void OwlEyesDisplay::PupilShift(float dx, float dy) {
     }
 }
 
-void OwlEyesDisplay::ApplyLook(Look look) {
+lv_color_t OwlEyesDisplay::LookColor(Look look) const {
+    switch (look) {
+        case kLookSpeak: return lv_color_hex(kYellowHex);
+        case kLookPraise: return lv_color_hex(kPinkHex);
+        case kLookError: return lv_color_hex(kGrayHex);
+        default: return lv_color_hex(kBlueHex);
+    }
+}
+
+void OwlEyesDisplay::ApplyLook(Look look, bool fade) {
     const bool wifi = (look == kLookWifi);
-    const Look shape = wifi ? kLookIdle : look;      // man Wi-Fi = mat Cho thu nho 50 %
+    Look shape = wifi ? kLookIdle : look;      // man Wi-Fi = mat Cho thu nho 50 %
+    if (shape == kLookBoot) {
+        shape = kLookIdle;                     // Boot = Idle (chi them tagline khi o bo cuc logo)
+    }
+    // Bo cuc logo: Boot / Idle / Sleep / Error khi khong co the chu, lop phu, vach am luong, man Wi-Fi
+    const bool logo = !wifi && !mini_ && !vol_show_ &&
+                      (look == kLookBoot || look == kLookIdle || look == kLookSleep || look == kLookError);
+    const bool word_sm_on = !wifi && !mini_ && !vol_show_ && mode_ == kModeEyes &&
+                            (shape == kLookListen || shape == kLookSpeak || shape == kLookThink || shape == kLookPraise);
     // mat thu nho o dai tren khi co the: r 17 (so voi 72), tam y 26, x 134 / 186 (spec-literacy.md muc 1)
     const bool mini = mini_ && !wifi;
     const bool asleep = (shape == kLookSleep);
-    const float s = wifi ? 0.5f
+    const float s = logo ? STLAB_LOGO_EYE_SCALE
+                  : wifi ? 0.5f
                          : (mini ? static_cast<float>(kMiniEyeR) / static_cast<float>(kEyeR)
                                  : (asleep ? kSleepScale : (vol_show_ ? kVolScale : kMainScale)));
-    const float cy = mini ? static_cast<float>(kMiniEyeY)
+    const float cy = logo ? STLAB_LOGO_EYE_Y : mini ? static_cast<float>(kMiniEyeY)
                           : (wifi ? 66.0f : (asleep ? static_cast<float>(kSleepEyeY)
                                                     : (vol_show_ ? static_cast<float>(kVolEyeY) : static_cast<float>(kMainEyeY))));
-    shift_k_ = s;
+    shift_k_ = logo ? 1.0f : s;   // logo: PupilShift nhan pixel that
     const lv_color_t bg = Bg();
     lv_color_t color = lv_color_hex(kBlueHex);
     switch (shape) {
@@ -366,25 +395,49 @@ void OwlEyesDisplay::ApplyLook(Look look) {
         case kLookPraise: color = lv_color_hex(kPinkHex); break;
         case kLookSleep: color = lv_color_mix(lv_color_hex(kPurpleHex), bg, 140); break;   // 55 % len nen
         case kLookError: color = lv_color_hex(kGrayHex); break;
-        case kLookIdle: color = lv_color_mix(lv_color_hex(kBlueHex), bg, 179); break;      // 70 %
+        case kLookIdle: color = logo ? lv_color_hex(kBlueHex) : lv_color_mix(lv_color_hex(kBlueHex), bg, 179); break;   // logo 100 %, con lai 70 %
         default: break;
     }
     const bool round_eye = (shape == kLookIdle || shape == kLookListen || shape == kLookThink || shape == kLookError);
     const bool open_eye = round_eye || shape == kLookSpeak;
 
     lv_anim_delete(anim_host_, nullptr);
+    lv_anim_delete(logo_head_, nullptr);   // huy anim thuc day/thu ve (neu co) truoc khi dat bo cuc moi
+    wake_active_ = false;
+    wake_done_ = false;
     for (auto& e : eye_) {
         lv_anim_delete(e.lid, nullptr);
         lv_obj_set_height(e.lid, 0);
+        lv_obj_set_style_bg_color(e.lid, logo ? lv_color_hex(STLAB_LOGO_HEAD_HEX) : Bg(), 0);   // mi = mau dau cu o logo
     }
     lv_anim_delete(stars_, nullptr);
+    logo_on_ = logo;
+    glance_end_ms_ = 0;
+    next_glance_ms_ = NowMs() + 3000 + static_cast<int64_t>(esp_random() % 3000);
     PupilShift(0, 0);
+    // Anh logo: hien theo bo cuc, tra opa/recolor ve mac dinh (Sleep/Error ap lai ben duoi)
+    Show(logo_head_, logo);
+    Show(logo_word_, logo && shape != kLookSleep);   // Ngu: nut Play (110..210 x 150..220) nam cho chu -> chi dau cu nham mat
+    Show(logo_tag_, logo && look == kLookBoot);
+    Show(logo_word_sm_, word_sm_on);
+    for (lv_obj_t* img : {logo_head_, logo_word_, logo_tag_, logo_word_sm_}) {
+        lv_obj_set_style_image_opa(img, LV_OPA_COVER, 0);
+        lv_obj_set_style_image_recolor_opa(img, LV_OPA_TRANSP, 0);
+    }
+    if (logo && shape == kLookError) {
+        for (lv_obj_t* img : {logo_head_, logo_word_}) {
+            lv_obj_set_style_image_recolor(img, lv_color_hex(kGrayHex), 0);
+            lv_obj_set_style_image_recolor_opa(img, 179, 0);   // 70 %
+        }
+    }
 
     for (int i = 0; i < 2; i++) {
         Eye& e = eye_[i];
-        const float x = mini ? static_cast<float>(kMiniEyeX[i])
+        const float x = logo ? (i == 0 ? STLAB_LOGO_EYE_X0 : STLAB_LOGO_EYE_X1)
+                      : mini ? static_cast<float>(kMiniEyeX[i])
                              : static_cast<float>(kCenterX) + static_cast<float>(kEyeX[i] - kCenterX) * s;
         const float sign = (i == 0) ? -1.0f : 1.0f;   // -1: ra phia ngoai ben trai
+        Show(e.ring, logo && open_eye);
         Show(e.ball, open_eye);
         Show(e.pupil, open_eye);
         Show(e.glint, open_eye);
@@ -403,10 +456,22 @@ void OwlEyesDisplay::ApplyLook(Look look) {
                 SetEllipse(e.pupil, x, cy + kPupilDy * s, kPupilR * s, kPupilR * s, lv_color_hex(kPupilHex));
             }
             SetEllipse(e.glint, x + kGlintDx * s, cy + kGlintDy * s, kGlintR * s, kGlintR * s, lv_color_white());
-            // Mi: hinh chu nhat mau nen, rong hon mat 4 px moi ben, keo xuong tu dinh mat
-            lv_obj_set_width(e.lid, static_cast<int>(lroundf(rx * 2)) + 8);
-            lv_obj_set_pos(e.lid, static_cast<int>(lroundf(x - rx)) - 4, static_cast<int>(lroundf(cy - ry)) - 2);
-            lid_full_[i] = static_cast<int>(lroundf(ry * 2)) + 4;
+            if (logo) {
+                // vanh kem duoi bong; mi che ca vanh: rong/cao 2 * RING_R + 4, mau dau cu
+                const lv_color_t ring_c = (shape == kLookError) ? lv_color_mix(lv_color_hex(kGrayHex), lv_color_hex(STLAB_LOGO_RING_HEX), 128)
+                                                                : lv_color_hex(STLAB_LOGO_RING_HEX);
+                SetEllipse(e.ring, x, cy, STLAB_LOGO_RING_R, STLAB_LOGO_RING_R, ring_c);
+                const int lw = static_cast<int>(lroundf(2 * STLAB_LOGO_RING_R)) + 4;
+                lv_obj_set_width(e.lid, lw);
+                lv_obj_set_pos(e.lid, static_cast<int>(lroundf(x - STLAB_LOGO_RING_R)) - 2,
+                               static_cast<int>(lroundf(cy - STLAB_LOGO_RING_R)) - 2);
+                lid_full_[i] = lw;
+            } else {
+                // Mi: hinh chu nhat mau nen, rong hon mat 4 px moi ben, keo xuong tu dinh mat
+                lv_obj_set_width(e.lid, static_cast<int>(lroundf(rx * 2)) + 8);
+                lv_obj_set_pos(e.lid, static_cast<int>(lroundf(x - rx)) - 4, static_cast<int>(lroundf(cy - ry)) - 2);
+                lid_full_[i] = static_cast<int>(lroundf(ry * 2)) + 4;
+            }
         }
         if (shape == kLookListen) {
             const int ring = std::max(4, static_cast<int>(lroundf(static_cast<float>(kRingR) * s)));
@@ -428,10 +493,19 @@ void OwlEyesDisplay::ApplyLook(Look look) {
         }
         if (shape == kLookSleep) {
             // mat nham: cung elip hop (x +/- 62, y - 62 ... y + 28) goc 25 -> 155, day 14 (tam y = 130)
-            BuildArcPoints(sleep_pts_[i], x, cy - 17 * s, 62 * s, 45 * s, 25, 155);
-            lv_line_set_points(e.sleep, sleep_pts_[i], kArcPts);
-            lv_obj_set_style_line_width(e.sleep, std::max(4, static_cast<int>(lroundf(14.0f * s))), 0);
-            lv_obj_set_style_line_color(e.sleep, color, 0);
+            if (logo) {
+                // mat nham trong dau cu: cung rx = EYE_R, ry = 0,7 EYE_R, 20 -> 160 do, day 3, mau con ngươi
+                BuildArcPoints(sleep_pts_[i], x, cy, STLAB_LOGO_EYE_R, 0.7f * STLAB_LOGO_EYE_R, 20, 160);
+                lv_line_set_points(e.sleep, sleep_pts_[i], kArcPts);
+                lv_obj_set_style_line_width(e.sleep, 3, 0);
+                lv_obj_set_style_line_color(e.sleep, lv_color_hex(kPupilHex), 0);
+                lv_obj_set_style_line_opa(e.sleep, LV_OPA_COVER, 0);
+            } else {
+                BuildArcPoints(sleep_pts_[i], x, cy - 17 * s, 62 * s, 45 * s, 25, 155);
+                lv_line_set_points(e.sleep, sleep_pts_[i], kArcPts);
+                lv_obj_set_style_line_width(e.sleep, std::max(4, static_cast<int>(lroundf(14.0f * s))), 0);
+                lv_obj_set_style_line_color(e.sleep, color, 0);
+            }
             lv_obj_set_style_line_rounded(e.sleep, false, 0);
         }
     }
@@ -465,7 +539,7 @@ void OwlEyesDisplay::ApplyLook(Look look) {
                       -14, 14, 1000, 1000, LV_ANIM_REPEAT_INFINITE);   // quet +/- 14 px, chu ky 2 s
             break;
         case kLookError:
-            PupilShift(0, 16);
+            PupilShift(0, logo ? 0.3f * STLAB_LOGO_EYE_R : 16.0f);
             break;
         case kLookPraise:
             star_scale_ = 100;
@@ -475,6 +549,18 @@ void OwlEyesDisplay::ApplyLook(Look look) {
             }, 100, 70, 250, 250, 2);                               // nhap nhay 2 lan roi giu 100 %
             break;
         case kLookSleep:
+            if (logo) {
+                // logo tho: opa anh 64 <-> 102 (25-40 %), chu ky 4 s; "Z" nhay theo
+                StartAnim(anim_host_, [](void* v, int32_t o) {
+                    auto* self = OwnerOf(v);
+                    for (lv_obj_t* img : {self->logo_head_, self->logo_word_}) {
+                        lv_obj_set_style_image_opa(img, static_cast<lv_opa_t>(o), 0);
+                    }
+                    const lv_opa_t zo = static_cast<lv_opa_t>(153 + (o - 64) * 102 / 38);
+                    for (auto* z : self->zzz_) lv_obj_set_style_line_opa(z, zo, 0);
+                }, 64, 102, 2000, 2000, LV_ANIM_REPEAT_INFINITE);
+                break;
+            }
             StartAnim(anim_host_, [](void* v, int32_t o) {
                 auto* self = OwnerOf(v);
                 for (auto& e : self->eye_) lv_obj_set_style_line_opa(e.sleep, static_cast<lv_opa_t>(o), 0);
@@ -488,9 +574,13 @@ void OwlEyesDisplay::ApplyLook(Look look) {
     // Fade 200 ms: tam phu nen mo dan
     lv_anim_delete(fade_, nullptr);
     lv_obj_move_foreground(fade_);
-    lv_obj_set_style_bg_opa(fade_, LV_OPA_COVER, 0);
-    StartAnim(fade_, [](void* v, int32_t o) { lv_obj_set_style_bg_opa(static_cast<lv_obj_t*>(v), static_cast<lv_opa_t>(o), 0); },
-              255, 0, kFadeMs, 0, 1);
+    if (fade) {
+        lv_obj_set_style_bg_opa(fade_, LV_OPA_COVER, 0);
+        StartAnim(fade_, [](void* v, int32_t o) { lv_obj_set_style_bg_opa(static_cast<lv_obj_t*>(v), static_cast<lv_opa_t>(o), 0); },
+                  255, 0, kFadeMs, 0, 1);
+    } else {
+        lv_obj_set_style_bg_opa(fade_, LV_OPA_TRANSP, 0);   // thuc day/thu ve da tu muot: khong phu den
+    }
 
     look_ = look;
     next_blink_ms_ = NowMs() + kBlinkMinGapMs + static_cast<int>(esp_random() % (kBlinkMaxGapMs - kBlinkMinGapMs));
@@ -549,9 +639,9 @@ OwlEyesDisplay::Look OwlEyesDisplay::WantedLook() const {
         case kDeviceStateListening: return kLookListen;
         case kDeviceStateSpeaking:
         case kDeviceStateNotifying: return kLookSpeak;
-        case kDeviceStateConnecting:
         case kDeviceStateStarting:
-        case kDeviceStateActivating:
+        case kDeviceStateActivating: return kLookBoot;
+        case kDeviceStateConnecting:
         case kDeviceStateUpgrading: return kLookThink;
         case kDeviceStateFatalError: return kLookError;
         default: return kLookIdle;
@@ -582,8 +672,36 @@ void OwlEyesDisplay::Tick() {
         }
     }
     Look want = WantedLook();
-    if (want != look_) {
-        ApplyLook(want);
+    if (wake_active_) {
+        if (want != wake_target_) {
+            ApplyLook(want);   // doi y giua chung: chuyen thang, ApplyLook huy anim cu
+        } else if (wake_done_) {
+            const bool fwd = wake_forward_;
+            wake_active_ = false;
+            wake_done_ = false;
+            if (fwd) {
+                ApplyLook(want, false);   // mat da to: dat bo cuc dich
+            }
+        }
+    } else if (want != look_) {
+        const bool big_target = (want == kLookListen || want == kLookSpeak || want == kLookThink);
+        if (logo_on_ && (look_ == kLookIdle || look_ == kLookBoot) && big_target) {
+            wake_target_ = want;
+            wake_forward_ = true;
+            StartWake(want, true);
+            ApplyBacklight(want);
+        } else if (want == kLookIdle && (look_ == kLookListen || look_ == kLookSpeak || look_ == kLookThink) &&
+                   !mini_ && !vol_show_ && mode_ == kModeEyes) {
+            const Look prev = look_;
+            ApplyLook(kLookIdle, false);
+            if (logo_on_) {
+                wake_target_ = kLookIdle;
+                wake_forward_ = false;
+                StartWake(prev, false);
+            }
+        } else {
+            ApplyLook(want);
+        }
     } else if (ticks_ == kBacklightWarmupTicks) {
         ApplyBacklight(look_);
     }
@@ -591,13 +709,84 @@ void OwlEyesDisplay::Tick() {
         CardTick(now);
     }
     ControlTick(now);
-    const bool can_blink = (look_ == kLookIdle || look_ == kLookListen || look_ == kLookSpeak || look_ == kLookThink);
+    const bool can_blink = !wake_active_ && (look_ == kLookIdle || look_ == kLookBoot || look_ == kLookListen ||
+                                             look_ == kLookSpeak || look_ == kLookThink);
     int req = blink_ms_req_.exchange(0);
     if (req > 0) {
         Blink(req);
     } else if (now >= next_blink_ms_ && can_blink) {
         Blink(kBlinkMs);
         next_blink_ms_ = now + kBlinkMinGapMs + static_cast<int>(esp_random() % (kBlinkMaxGapMs - kBlinkMinGapMs));
+    }
+    LogoGlance(now);
+}
+
+// Liec: 3 - 6 s doi con ngươi + diem sang 1 trong 3 huong (+-0,3 EYE_R, 0), (0, -0,3 EYE_R), giu 1,2 s roi ve giua
+void OwlEyesDisplay::LogoGlance(int64_t now) {
+    if (!logo_on_ || wake_active_ || (look_ != kLookIdle && look_ != kLookBoot)) {
+        return;
+    }
+    if (glance_end_ms_ != 0) {
+        if (now >= glance_end_ms_) {
+            PupilShift(0, 0);
+            glance_end_ms_ = 0;
+            next_glance_ms_ = now + 3000 + static_cast<int64_t>(esp_random() % 3000);
+        }
+        return;
+    }
+    if (now < next_glance_ms_) {
+        return;
+    }
+    const float d = 0.3f * STLAB_LOGO_EYE_R;
+    switch (esp_random() % 3) {
+        case 0: PupilShift(d, 0); break;
+        case 1: PupilShift(-d, 0); break;
+        default: PupilShift(0, -d); break;
+    }
+    glance_end_ms_ = now + 1200;
+}
+
+// Thuc day: t 0 -> 1 mat tu cho trong dau cu ra mat to cua look dich; t 1 -> 0 la thu ve. Dau cu/chu/vanh mo dan.
+void OwlEyesDisplay::StartWake(Look color_look, bool forward) {
+    lv_anim_delete(logo_head_, nullptr);
+    wake_c0_ = lv_color_hex(kBlueHex);
+    wake_c1_ = LookColor(color_look);
+    wake_active_ = true;
+    wake_done_ = false;
+    glance_end_ms_ = 0;
+    PupilShift(0, 0);
+    lv_anim_t a;
+    lv_anim_init(&a);
+    lv_anim_set_var(&a, logo_head_);
+    lv_anim_set_exec_cb(&a, [](void* v, int32_t o) { OwnerOf(v)->WakeStep(static_cast<float>(o) / 1000.0f); });
+    lv_anim_set_values(&a, forward ? 0 : 1000, forward ? 1000 : 0);
+    lv_anim_set_duration(&a, STLAB_LOGO_WAKE_MS);
+    lv_anim_set_path_cb(&a, lv_anim_path_ease_in_out);
+    lv_anim_set_completed_cb(&a, [](lv_anim_t* an) { OwnerOf(an->var)->wake_done_ = true; });
+    lv_anim_start(&a);
+}
+
+void OwlEyesDisplay::WakeStep(float t) {
+    const float s0 = STLAB_LOGO_EYE_SCALE;
+    const float s = s0 + (kMainScale - s0) * t;
+    const float lx[2] = {STLAB_LOGO_EYE_X0, STLAB_LOGO_EYE_X1};
+    const lv_color_t c = lv_color_mix(wake_c1_, wake_c0_, static_cast<uint8_t>(t * 255.0f));
+    const float fade_k = std::clamp(1.0f - t * static_cast<float>(STLAB_LOGO_WAKE_MS) / static_cast<float>(STLAB_LOGO_FADE_MS), 0.0f, 1.0f);
+    const lv_opa_t op = static_cast<lv_opa_t>(255.0f * fade_k);
+    for (int i = 0; i < 2; i++) {
+        Eye& e = eye_[i];
+        const float bx = static_cast<float>(kCenterX) + static_cast<float>(kEyeX[i] - kCenterX) * kMainScale;
+        const float x = lx[i] + (bx - lx[i]) * t;
+        const float cy = STLAB_LOGO_EYE_Y + (static_cast<float>(kMainEyeY) - STLAB_LOGO_EYE_Y) * t;
+        SetEllipse(e.ball, x, cy, kEyeR * s, kEyeR * s, c);
+        SetEllipse(e.pupil, x, cy + kPupilDy * s, kPupilR * s, kPupilR * s, lv_color_hex(kPupilHex));
+        SetEllipse(e.glint, x + kGlintDx * s, cy + kGlintDy * s, kGlintR * s, kGlintR * s, lv_color_white());
+        const float rr = STLAB_LOGO_RING_R * s / s0;
+        SetEllipse(e.ring, x, cy, rr, rr, lv_color_hex(STLAB_LOGO_RING_HEX));
+        lv_obj_set_style_bg_opa(e.ring, op, 0);
+    }
+    for (lv_obj_t* img : {logo_head_, logo_word_, logo_tag_}) {
+        lv_obj_set_style_image_opa(img, op, 0);
     }
 }
 
