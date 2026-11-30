@@ -33,7 +33,7 @@ WS_PORT = int(os.environ.get("STLAB_LIVE_WS_PORT", "8000"))
 HTTP_PORT = int(os.environ.get("STLAB_LIVE_HTTP_PORT", "8003"))
 MODEL = os.environ.get("STLAB_LIVE_MODEL", "gemini-3.8-live")
 VOICE = os.environ.get("STLAB_LIVE_VOICE", "").strip()
-LANG_CODE = os.environ.get("STLAB_LIVE_LANG", "vi-VN").strip()   # khoa ngon ngu noi; rong = tat
+LANG_CODE = os.environ.get("STLAB_LIVE_LANG", "vi-VN").strip()   # khoa ngon ngu noi; rong = tat. GIU vi-VN: do A/B 2026-11-30 test_live luot VI ~2,4 s (co) vs ~2,9 s (bo)
 IN_RATE, OUT_RATE = 16000, 24000
 RATE_BYTES = IN_RATE * 2              # 1 s PCM 16 kHz s16le
 IN_FRAME, OUT_FRAME = 960, 1440      # 60 ms
@@ -287,37 +287,47 @@ ANSWER_WORDS = ["dạ", "dạ con", "vâng", "ừ", "ờ", "có", "có ạ", "c�
                 "ơi", "cô ơi", "con biết", "con không biết", "hổng biết", "nữa", "lại", "to lên", "nói lớn lên", "nhỏ lại"]
 
 
-def asr_vocab():
-    v = list(ANSWER_WORDS) + ["bạn " + n for n in ALLOWED_NICKNAMES]
+def asr_vocab(lesson_id=None):
+    max_vocab = int(os.environ.get("STLAB_ASR_VOCAB_MAX", "100"))
+    v = []
+    if lesson_id:
+        try:
+            v += CUR.vocabulary(lesson_id)
+        except Exception:
+            pass
+    v += list(ANSWER_WORDS) + ["bạn " + n for n in ALLOWED_NICKNAMES]
     try:
         for lid in CUR.lesson_ids():
-            v += CUR.vocabulary(lid)
+            if lid != lesson_id:
+                v += CUR.vocabulary(lid)
     except Exception:
         pass
     seen, out = set(), []
     for w in v:
         if w and w not in seen:
             seen.add(w); out.append(w)
-    return out[:1000]
+    return out[:max_vocab]
 
 
-def in_transcription():
+def in_transcription(lesson_id=None):
     if os.environ.get("STLAB_ASR_HINTS", "1") == "0":
         return types.AudioTranscriptionConfig()
     try:
-        return types.AudioTranscriptionConfig(language_codes=["vi-VN", "en-US"], custom_vocabulary=asr_vocab())
+        return types.AudioTranscriptionConfig(language_codes=["vi-VN", "en-US"], custom_vocabulary=asr_vocab(lesson_id))
     except Exception as e:
         log(f"ASR hints khong dung duoc: {e}")
         return types.AudioTranscriptionConfig()
 
 
-def live_config():
+def live_config(handle=None):
     kw = dict(
         response_modalities=["AUDIO"],
         system_instruction=PROMPT,
         input_audio_transcription=in_transcription(),
         output_audio_transcription=types.AudioTranscriptionConfig(),
         tools=[types.Tool(function_declarations=live_tools() + screen_tools() + VOLUME_TOOLS + MUSIC_TOOLS + CHAT_TOOLS + TECH_TOOLS)],
+        context_window_compression=types.ContextWindowCompressionConfig(sliding_window=types.SlidingWindow()),
+        session_resumption=types.SessionResumptionConfig(handle=handle),
         realtime_input_config=types.RealtimeInputConfig(
             automatic_activity_detection=types.AutomaticActivityDetection(
                 start_of_speech_sensitivity=(types.StartSensitivity.START_SENSITIVITY_HIGH if START_SENS == "high"
@@ -497,10 +507,27 @@ class LiveHandle:
             pass
 
 
-async def open_live(client):
-    cm = client.aio.live.connect(model=MODEL, config=live_config())
+def resume_handle_from(msg):
+    up = getattr(msg, "session_resumption_update", None)
+    if up is not None and getattr(up, "resumable", False):
+        h = getattr(up, "new_handle", None)
+        if h:
+            return h
+    return None
+
+
+def is_go_away(msg):
+    return getattr(msg, "go_away", None) is not None
+
+
+async def open_live(client, handle=None):
+    cm = client.aio.live.connect(model=MODEL, config=live_config(handle=handle))
     live = await cm.__aenter__()
     return LiveHandle(cm, live)
+
+
+async def reconnect_live(client, handle):
+    return await asyncio.wait_for(open_live(client, handle=handle), OPEN_TOTAL_S)
 
 
 async def close_late(task):
@@ -671,6 +698,8 @@ class Session:
         self.music_pass_until = 0.0
         self.first_ms = None
         self.live = None
+        self.resume_handle = None
+        self.resumed_drop = False
         self.closed = False
         self.nick = None                   # biet danh cua ket noi nay
         self.t_open, self.child_turns = time.time(), 0   # tinh buoi: thoi luong + luot be noi
@@ -1626,117 +1655,181 @@ class Session:
         self.aborted = True
 
     async def gemini_rx(self):
-        while not self.closed:
-            async for msg in self.live.receive():
-                if getattr(msg, "tool_call", None):
-                    dbg("tool_call")
+        while not self.closed:   # van nhan khi ending: cau chao tam biet cua co den sau khi ending = True
+            rx_err = None
+            swapped = False
+            goaway_fail = False
+            try:
+                async for msg in self.live.receive():
+                    h = resume_handle_from(msg)
+                    if h:
+                        self.resume_handle = h
+                    if is_go_away(msg):
+                        t_left = getattr(getattr(msg, "go_away", None), "time_left", "")
+                        log(f"[LIVE-RESUME] goaway time_left={t_left}")
+                        if self.resume_handle:
+                            try:
+                                new_h = await reconnect_live(self.pool.client, self.resume_handle)
+                                old_h = self.handle
+                                self.handle = new_h
+                                self.live = new_h.live
+                                if old_h is not None:
+                                    asyncio.create_task(old_h.close())
+                                log(f"[LIVE-RESUME] reconnect ok handle={self.resume_handle[:8]}")
+                                swapped = True
+                            except Exception as e:
+                                log(f"[LIVE-RESUME] reconnect fail {self.resume_handle[:8]}: {type(e).__name__}: {str(e)[:80]}")
+                                goaway_fail = True
+                            break
+                        else:
+                            continue
+                    if getattr(msg, "tool_call", None):
+                        dbg("tool_call")
+                        self.last_active = time.time()
+                        await self.handle_tool_call(msg.tool_call)
+                        continue
+                    sc = msg.server_content
+                    if sc is None:
+                        continue
                     self.last_active = time.time()
-                    await self.handle_tool_call(msg.tool_call)
-                    continue
-                sc = msg.server_content
-                if sc is None:
-                    continue
-                self.last_active = time.time()
-                if sc.input_transcription and sc.input_transcription.text:
-                    self.user_txt += sc.input_transcription.text
-                    self.heard_at = time.time()
-                    self.silent_n = 0
-                    self.in_buf += sc.input_transcription.text
-                    self.barge_heard(sc.input_transcription.text)
-                    if not self.tech_mode and TECH_PHRASE in " ".join(self._norm_txt(self.in_buf)):
-                        self.tech_until = time.time() + TECH_MODE_S
-                        log("[TUNE] che do ky thuat BAT (10 phut)")
-                        msg = ("[tech mode on] An adult opened TECH MODE for 10 minutes. You may call tech_tune / tech_report when they ask "
-                               "to change or read mic, barge or gain settings. Answer in one short sentence with the new number, "
-                               "then go back to the lesson.")
-                        self.pending_lesson = (self.pending_lesson + "\n" + msg) if self.pending_lesson else msg
-                    self.check_nick()
-                    asyncio.create_task(self.vol_local())
-                    asyncio.create_task(self.mode_local())   # khong chan vong nhan Gemini khi cho thiet bi tra loi MCP
-                if sc.interrupted:
-                    self.stop_music("Gemini bao be noi chen")
-                    self.clear_out()
-                    self.aborted = False
-                    self.in_buf = ""
-                    if self.gen_open or self.pcm_buf:
-                        self.end_turn()
-                    self.gen_open = False
-                    continue
-                if sc.output_transcription and sc.output_transcription.text and not self.aborted:
-                    self.reply_txt += sc.output_transcription.text
-                    if len(self.reply_txt) < self.praise_at:      # reply_txt vua duoc reset (metric_line)
-                        self.praise_at = 0
-                    if praise_said(self.reply_txt[self.praise_at:]):   # co khen -> mat Khen tren man (2026-11-28)
-                        self.praise_at = len(self.reply_txt)
-                        await self.send_json({"type": "llm", "emotion": "happy", "session_id": self.sid})
-                    self.sentence_scan()
-                    self.screen_scan_reply()
-                    if self.tts_on:
-                        await self.send_json({"type": "tts", "state": "sentence_start",
-                                              "text": self.reply_txt.strip(), "session_id": self.sid})
-                if (sc.model_turn and not self.aborted and not self.gen_open and VOICE_ID is not None
-                        and any(p.inline_data and p.inline_data.data for p in sc.model_turn.parts or [])):
-                    await self.after_turn()
-                if sc.model_turn and not self.aborted:
-                    for p in sc.model_turn.parts or []:
-                        if p.inline_data and p.inline_data.data:
-                            self.tts_start()
-                            self._ks().note_audio(len(p.inline_data.data))
-                            self.push_pcm(p.inline_data.data)
-                if sc.turn_complete:
-                    await self.after_turn()
-                    dbg(f"turn_complete gen_open={self.gen_open} dev_on={self.dev_on}")
-                    if self.gen_open or self.pcm_buf:
-                        self.ks_seal()
-                        self.end_turn()
-                    else:
-                        k0 = getattr(self, "ks", None)
-                        if k0 is not None and (k0.shown or k0.handles):
-                            for h in k0.handles:
-                                h.cancel()
-                            self.ks = KaraokeSync(OUT_RATE)
+                    if sc.input_transcription and sc.input_transcription.text:
+                        self.user_txt += sc.input_transcription.text
+                        self.heard_at = time.time()
+                        self.silent_n = 0
+                        self.in_buf += sc.input_transcription.text
+                        self.barge_heard(sc.input_transcription.text)
+                        if not self.tech_mode and TECH_PHRASE in " ".join(self._norm_txt(self.in_buf)):
+                            self.tech_until = time.time() + TECH_MODE_S
+                            log("[TUNE] che do ky thuat BAT (10 phut)")
+                            msg = ("[tech mode on] An adult opened TECH MODE for 10 minutes. You may call tech_tune / tech_report when they ask "
+                                   "to change or read mic, barge or gain settings. Answer in one short sentence with the new number, "
+                                   "then go back to the lesson.")
+                            self.pending_lesson = (self.pending_lesson + "\n" + msg) if self.pending_lesson else msg
+                        self.check_nick()
+                        asyncio.create_task(self.vol_local())
+                        asyncio.create_task(self.mode_local())   # khong chan vong nhan Gemini khi cho thiet bi tra loi MCP
+                    if sc.interrupted:
+                        self.stop_music("Gemini bao be noi chen")
+                        self.clear_out()
                         self.aborted = False
-                        if not self.dev_on and self.out_q.empty():
-                            if self.user_txt.strip():
-                                self.prev_user_txt = self.user_txt
-                            self.vol_local_done = self.mode_local_done = False
-                            self.user_txt, self.reply_txt, self.t_user_end = "", "", None
-                    # DETOUR (2026-11-12): che do lo trinh KHONG con tu CUR.switch khi be xin doi/viec khac -
-                    # Gemini lam theo yeu cau theo muc DETOUR cua prompt roi quay lai bai. Chi ep lai khi STLAB_FORCE_SWITCH=1.
-                    if (FORCE_SWITCH and self.in_buf.strip() and (self.nick or self.dev_mode) and not self.ending
-                            and wants_switch(self.in_buf)):
-                        try:
-                            sw = CUR.switch(self.nick, device=self.device_id or None)
-                            if sw.get("instructions"):
-                                self.switches += 1
-                                self.set_lesson_words(sw.get("new"), sw.get("review"))
-                                log(f"[LIVE-TOOL] doi bai lan {sw['count']} -> new={sw['new']} review={sw['review']}")
-                                self.pending_lesson = "[switch] The child asked to change. " + sw["instructions"]
-                        except Exception as e:
-                            log(f"switch loi {type(e).__name__}")
-                    if self.in_buf.strip() and not (self.nick or self.dev_mode or self.guess or self.pending_lesson or self.ending):
-                        self.anon_turns += 1
-                        if self.anon_turns >= 2 and not self.anon_sent and ANON_LESSON:
-                            self.anon_sent = True
-                            res = CUR.start(None, device=self.device_id) if self.device_id else {"allowed": None}
-                            if res.get("allowed"):
-                                self.dev_mode = True
-                                self.cur_lid = res.get("lesson_id")
-                                self.set_lesson_words(res.get("new"), res.get("review"))
-                                log(f"[LIVE-TOOL] khong co biet danh sau 2 luot -> hoc theo may {self.device_id} {res.get('lesson_id')}")
-                                self.pending_lesson = ("[lesson] No nickname was given. Say kindly that today we learn together, "
-                                                       f"and start this lesson now. {res['instructions']}")
-                            elif res.get("allowed") is False:
-                                log("[LIVE-TOOL] hoc theo may -> gioi han ngay")
-                                self.pending_lesson = (f"[lesson] No nickname. Not allowed: {res.get('reason', '')} "
-                                                       "Say this reason kindly in Vietnamese, then say a short goodbye. Do not start a lesson.")
-                            else:
-                                lid, instr = CUR.anonymous_lesson()
-                                log(f"[LIVE-TOOL] khong co biet danh sau 2 luot -> bai ngau nhien {lid}")
-                                self.pending_lesson = ("[lesson] No nickname was given. Say kindly that today we learn together, "
-                                                       f"and start this lesson now (do not call mark_word/finish_lesson). {instr}")
-                    self.in_buf = ""
-                    await self.flush_lesson()
+                        self.in_buf = ""
+                        if self.gen_open or self.pcm_buf:
+                            self.end_turn()
+                        self.gen_open = False
+                        continue
+                    if sc.output_transcription and sc.output_transcription.text and not self.aborted:
+                        self.reply_txt += sc.output_transcription.text
+                        if len(self.reply_txt) < self.praise_at:      # reply_txt vua duoc reset (metric_line)
+                            self.praise_at = 0
+                        if praise_said(self.reply_txt[self.praise_at:]):   # co khen -> mat Khen tren man (2026-11-28)
+                            self.praise_at = len(self.reply_txt)
+                            await self.send_json({"type": "llm", "emotion": "happy", "session_id": self.sid})
+                        self.sentence_scan()
+                        self.screen_scan_reply()
+                        if self.tts_on:
+                            await self.send_json({"type": "tts", "state": "sentence_start",
+                                                  "text": self.reply_txt.strip(), "session_id": self.sid})
+                    if (sc.model_turn and not self.aborted and not self.gen_open and VOICE_ID is not None
+                            and any(p.inline_data and p.inline_data.data for p in sc.model_turn.parts or [])):
+                        await self.after_turn()
+                    if sc.model_turn and not self.aborted:
+                        for p in sc.model_turn.parts or []:
+                            if p.inline_data and p.inline_data.data:
+                                self.tts_start()
+                                self._ks().note_audio(len(p.inline_data.data))
+                                self.push_pcm(p.inline_data.data)
+                    if sc.turn_complete:
+                        await self.after_turn()
+                        dbg(f"turn_complete gen_open={self.gen_open} dev_on={self.dev_on}")
+                        if self.gen_open or self.pcm_buf:
+                            self.ks_seal()
+                            self.end_turn()
+                        else:
+                            k0 = getattr(self, "ks", None)
+                            if k0 is not None and (k0.shown or k0.handles):
+                                for h in k0.handles:
+                                    h.cancel()
+                                self.ks = KaraokeSync(OUT_RATE)
+                            self.aborted = False
+                            if not self.dev_on and self.out_q.empty():
+                                if self.user_txt.strip():
+                                    self.prev_user_txt = self.user_txt
+                                self.vol_local_done = self.mode_local_done = False
+                                self.user_txt, self.reply_txt, self.t_user_end = "", "", None
+                        # DETOUR (2026-11-12): che do lo trinh KHONG con tu CUR.switch khi be xin doi/viec khac -
+                        # Gemini lam theo yeu cau theo muc DETOUR cua prompt roi quay lai bai. Chi ep lai khi STLAB_FORCE_SWITCH=1.
+                        if (FORCE_SWITCH and self.in_buf.strip() and (self.nick or self.dev_mode) and not self.ending
+                                and wants_switch(self.in_buf)):
+                            try:
+                                sw = CUR.switch(self.nick, device=self.device_id or None)
+                                if sw.get("instructions"):
+                                    self.switches += 1
+                                    self.set_lesson_words(sw.get("new"), sw.get("review"))
+                                    log(f"[LIVE-TOOL] doi bai lan {sw['count']} -> new={sw['new']} review={sw['review']}")
+                                    self.pending_lesson = "[switch] The child asked to change. " + sw["instructions"]
+                            except Exception as e:
+                                log(f"switch loi {type(e).__name__}")
+                        if self.in_buf.strip() and not (self.nick or self.dev_mode or self.guess or self.pending_lesson or self.ending):
+                            self.anon_turns += 1
+                            if self.anon_turns >= 2 and not self.anon_sent and ANON_LESSON:
+                                self.anon_sent = True
+                                res = CUR.start(None, device=self.device_id) if self.device_id else {"allowed": None}
+                                if res.get("allowed"):
+                                    self.dev_mode = True
+                                    self.cur_lid = res.get("lesson_id")
+                                    self.set_lesson_words(res.get("new"), res.get("review"))
+                                    log(f"[LIVE-TOOL] khong co biet danh sau 2 luot -> hoc theo may {self.device_id} {res.get('lesson_id')}")
+                                    self.pending_lesson = ("[lesson] No nickname was given. Say kindly that today we learn together, "
+                                                           f"and start this lesson now. {res['instructions']}")
+                                elif res.get("allowed") is False:
+                                    log("[LIVE-TOOL] hoc theo may -> gioi han ngay")
+                                    self.pending_lesson = (f"[lesson] No nickname. Not allowed: {res.get('reason', '')} "
+                                                           "Say this reason kindly in Vietnamese, then say a short goodbye. Do not start a lesson.")
+                                else:
+                                    lid, instr = CUR.anonymous_lesson()
+                                    log(f"[LIVE-TOOL] khong co biet danh sau 2 luot -> bai ngau nhien {lid}")
+                                    self.pending_lesson = ("[lesson] No nickname was given. Say kindly that today we learn together, "
+                                                           f"and start this lesson now (do not call mark_word/finish_lesson). {instr}")
+                        self.in_buf = ""
+                        await self.flush_lesson()
+            except Exception as e:
+                rx_err = e
+
+            if swapped:
+                continue
+
+            if goaway_fail or self.closed:
+                break
+            if rx_err is None:
+                # receive() cua google-genai ket thuc sau MOI luot (turn_complete) -> nhan tiep nhu ban cu, KHONG phai rot mang
+                # (Claude 2026-11-30: ban agy coi day la rot -> luot 1 noi lai, luot 2 thoat vong nhan, phien chet)
+                continue
+            if self.ending:
+                break   # dang chao tam biet ma ket noi loi: khong noi lai
+
+            err_str = str(rx_err or "").lower()
+            if "client inactivity" in err_str:
+                log(f"[LIVE-RESUME] client inactivity -> khong resume: {rx_err}")
+                break
+
+            if self.resume_handle and not self.resumed_drop:
+                self.resumed_drop = True
+                try:
+                    new_h = await reconnect_live(self.pool.client, self.resume_handle)
+                    old_h = self.handle
+                    self.handle = new_h
+                    self.live = new_h.live
+                    if old_h is not None:
+                        asyncio.create_task(old_h.close())
+                    log(f"[LIVE-RESUME] reconnect ok handle={self.resume_handle[:8]}")
+                    continue
+                except Exception as e:
+                    log(f"[LIVE-RESUME] reconnect fail {self.resume_handle[:8]}: {type(e).__name__}: {str(e)[:80]}")
+                    break
+            else:
+                if rx_err is not None:
+                    log(f"gemini_rx loi: {rx_err}")
+                break
 
     def interrupt_now(self):
         """Be ngat loi (nut abort hoac giong qua BargeGate): dung phat ngay, bo phan Gemini con sinh, cho be noi tiep."""
@@ -1836,7 +1929,10 @@ class Session:
                         if len(self.mic_buf) > MIC_BUF_MAX:
                             self.mic_buf.pop(0)
                         continue
-                    await self.live.send_realtime_input(audio=types.Blob(data=pcm, mime_type=f"audio/pcm;rate={IN_RATE}"))
+                    try:
+                        await self.live.send_realtime_input(audio=types.Blob(data=pcm, mime_type=f"audio/pcm;rate={IN_RATE}"))
+                    except Exception as e:
+                        dbg(f"mic send: {type(e).__name__}")
                 continue
             try:
                 j = json.loads(m)
@@ -1863,6 +1959,12 @@ class Session:
                 elif (isinstance(pl, dict) and pl.get("id") is None
                       and pl.get("method") == "notifications/stlab_tap"):
                     self.screen_tap(pl.get("params"))
+                elif (isinstance(pl, dict) and pl.get("id") is None
+                      and pl.get("method") == "notifications/stlab_aec"):
+                    # firmware 2.5.2.17: so lieu AEC tren bo moi 2 s (spec-aec-telemetry.md) - chi ghi log de nghien cuu
+                    a = pl.get("params") or {}
+                    log("[AEC-OTA] " + " ".join(f"{k}={a.get(k)}" for k in
+                        ("up", "st", "delay", "mic", "ref", "out", "clip", "vad", "lag", "corr", "heap", "psram")))
             elif t == "abort":
                 if j.get("reason") == "wake_word_detected":      # be cham KEY4 luc thiet bi nghe -> xin ket thuc
                     asyncio.create_task(self.end_request())
