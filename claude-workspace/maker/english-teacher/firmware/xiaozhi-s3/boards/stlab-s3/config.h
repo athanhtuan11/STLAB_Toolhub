@@ -31,6 +31,9 @@
 
 // 1 = tu do tre bang tuong quan cheo (log [AEC-LAG]) va chinh delay luc chay (0..300 ms); STLAB_AEC_REF_DELAY_MS chi la gia tri khoi dau.
 #define STLAB_AEC_AUTO_DELAY 1
+// 2026-11-30: gui so lieu AEC ve may chu (notifications/stlab_aec) moi STLAB_AEC_TELEM_MS khi dang nghe/noi; 0 = tat han
+#define STLAB_AEC_TELEM 1
+#define STLAB_AEC_TELEM_MS 2000
 // Do loi mic INMP441: du lieu 32 bit >> STLAB_MIC_SHIFT. xiaozhi goc 12; 2026-11-12 do clip ~38 % khi loa gan -> 14 (-12 dB)
 #define STLAB_MIC_SHIFT 12   // 2026-11-29 Tuan: quay ve 12 - 2.5.2.9 (13) lam user='' tang 23 % -> 60 % (voice-tuner); am luong loa 50 da bot vong ~12 dB
 

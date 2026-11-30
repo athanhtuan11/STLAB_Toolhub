@@ -55,7 +55,8 @@ need(re.search(r"STLAB_LOGO_WAKE_MS", eyes) is not None and ("lv_anim_set_durati
 need(re.search(r"\)\s*(const\s*)?(override\s*)?\{\s*\}", eyes) is None, "khong co khoi lenh rong")
 
 # 3. Version + build that + anh nam trong ban build
-need(read(H / "VERSION").strip() == "2.5.2.16", "VERSION = 2.5.2.16")
+_v = tuple(int(x) for x in read(H / "VERSION").strip().split(".")) if (H / "VERSION").exists() else ()
+need(_v >= (2, 5, 2, 16), "VERSION >= 2.5.2.16")
 bin_ = H / "build-src" / "build" / "xiaozhi.bin"
 srcs = [B / "owl_eyes_display.cc", B / "owl_pic.cc", img_p, H / "VERSION"]
 need(bin_.exists() and all(s.exists() and bin_.stat().st_mtime > s.stat().st_mtime for s in srcs), "xiaozhi.bin moi hon ma nguon + anh logo")

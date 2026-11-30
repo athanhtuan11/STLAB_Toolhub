@@ -1,0 +1,18 @@
+diff --git a/main/audio/engines/afe_audio_engine.cc b/main/audio/engines/afe_audio_engine.cc
+--- a/main/audio/engines/afe_audio_engine.cc
++++ b/main/audio/engines/afe_audio_engine.cc
+@@ -15,5 +15,6 @@
+ 
+ // STLab: optional hook (defined by board stlab-s3 to log RMS after AFE)
+ extern "C" void stlab_afe_out_hook(const int16_t* data, size_t samples) __attribute__((weak));
++extern "C" void stlab_afe_vad_hook(int vad_state) __attribute__((weak));
+ 
+ #define TAG "AfeAudioEngine"
+@@ -476,4 +477,7 @@
+ void AfeAudioEngine::HandleVoiceResult(const afe_fetch_result_t* result) {
++    if (stlab_afe_vad_hook != nullptr) {
++        stlab_afe_vad_hook((int)result->vad_state);   // STLab: telemetry vad_state moi khung
++    }
+     if (output_reset_pending_.exchange(false)) {
+         output_buffer_.clear();
+     }

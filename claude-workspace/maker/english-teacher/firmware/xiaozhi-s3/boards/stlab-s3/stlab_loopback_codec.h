@@ -68,6 +68,14 @@ struct StlabAecStats {
     std::atomic<int64_t> last_log_us{0};
     std::atomic<uint64_t> clip_n{0};      // so mau mic |x| >= 32000 trong cua so log
     std::atomic<int> delay_ms{0};         // tre ref hien tai (auto co the doi)
+    // Telemetry gui may chu (notifications/stlab_aec): bo dem rieng, KHONG dung chung voi log serial; reset moi STLAB_AEC_TELEM_MS
+    std::atomic<uint64_t> t_mic_sq{0}, t_mic_n{0};
+    std::atomic<uint64_t> t_ref_sq{0}, t_ref_n{0};
+    std::atomic<uint64_t> t_out_sq{0}, t_out_n{0};
+    std::atomic<uint64_t> t_clip{0};
+    std::atomic<uint32_t> t_vad_speech{0}, t_vad_total{0};   // so khung AFE bao giong / tong khung
+    std::atomic<int> lag_ms{-1};          // [AEC-LAG] best gan nhat, -1 = chua co
+    std::atomic<int> lag_corr100{-1};     // corr * 100, -1 = chua co
 };
 StlabAecStats& GetStlabAecStats();
 

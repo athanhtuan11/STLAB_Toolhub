@@ -41,6 +41,8 @@ extern "C" void stlab_afe_out_hook(const int16_t* data, size_t samples) {
     }
     st.out_sq += sq;
     st.out_n += samples;
+    st.t_out_sq += sq;
+    st.t_out_n += samples;
     int64_t now = esp_timer_get_time();
     if (now - st.last_log_us.load() < 5000000) {
         return;
@@ -56,6 +58,72 @@ extern "C" void stlab_afe_out_hook(const int16_t* data, size_t samples) {
     ESP_LOGI("AEC", "[AEC] delay=%d ms rms mic=%d ref=%d afe_out=%d clip=%u", st.delay_ms.load(),
              rms(msq, mn), rms(rsq, rn), rms(osq, on), (unsigned)st.clip_n.exchange(0));
 }
+
+// AFE goi moi khung (patch 0005) voi afe_fetch_result_t::vad_state (VAD_SPEECH = 1). Chi cong so nguyen.
+extern "C" void stlab_afe_vad_hook(int vad_state) {
+    auto& st = GetStlabAecStats();
+    st.t_vad_total++;
+    if (vad_state == 1) {
+        st.t_vad_speech++;
+    }
+}
+
+#if STLAB_AEC_TELEM
+namespace {
+// Chay trong task chinh (Application::Schedule): doc + reset cua so, dong goi JSON, gui MCP notification.
+void StlabAecTelemSend() {
+    auto& st = GetStlabAecStats();
+    auto rms = [](uint64_t s, uint64_t n) { return n ? (int)std::sqrt((double)s / (double)n) : 0; };
+    const int mic = rms(st.t_mic_sq.exchange(0), st.t_mic_n.exchange(0));
+    const int ref = rms(st.t_ref_sq.exchange(0), st.t_ref_n.exchange(0));
+    const int out = rms(st.t_out_sq.exchange(0), st.t_out_n.exchange(0));
+    const unsigned clip = (unsigned)st.t_clip.exchange(0);
+    const uint32_t vs = st.t_vad_speech.exchange(0), vt = st.t_vad_total.exchange(0);
+    const DeviceState ds = Application::GetInstance().GetDeviceState();
+    if (ds != kDeviceStateListening && ds != kDeviceStateSpeaking) {
+        return;
+    }
+    const int vad100 = vt ? (int)((vs * 100ULL + vt / 2) / vt) : 0;
+    const int lag = st.lag_ms.load(), corr = st.lag_corr100.load();
+    static char buf[320];
+    int n = snprintf(buf, sizeof(buf),
+                     "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/stlab_aec\",\"params\":{"
+                     "\"up\":%lu,\"st\":\"%s\",\"delay\":%d,\"mic\":%d,\"ref\":%d,\"out\":%d,\"clip\":%u,"
+                     "\"vad\":%d.%02d,",
+                     (unsigned long)(esp_timer_get_time() / 1000000), ds == kDeviceStateSpeaking ? "speak" : "listen",
+                     st.delay_ms.load(), mic, ref, out, clip, vad100 / 100, vad100 % 100);
+    if (n < 0 || n >= (int)sizeof(buf)) {
+        return;
+    }
+    char lagbuf[24], corrbuf[16];
+    snprintf(lagbuf, sizeof(lagbuf), "%d", lag);
+    if (corr < 0) {
+        snprintf(corrbuf, sizeof(corrbuf), "-1");
+    } else {
+        snprintf(corrbuf, sizeof(corrbuf), "%d.%02d", corr / 100, corr % 100);
+    }
+    snprintf(buf + n, sizeof(buf) - n, "\"lag\":%s,\"corr\":%s,\"heap\":%u,\"psram\":%u}}", lagbuf, corrbuf,
+             (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
+             (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024));
+    Application::GetInstance().SendMcpMessage(buf);   // no tu Schedule vao task chinh; khong kenh -> bo qua
+}
+
+void StlabAecTelemTick(void*) {
+    // timer chi lich viec sang task chinh, khong JSON/mang o day
+    Application::GetInstance().Schedule([]() { StlabAecTelemSend(); });
+}
+
+void InitAecTelemetry() {
+    static esp_timer_handle_t timer = nullptr;
+    esp_timer_create_args_t args = {};
+    args.callback = StlabAecTelemTick;
+    args.name = "stlab_aec_telem";
+    if (esp_timer_create(&args, &timer) == ESP_OK) {
+        esp_timer_start_periodic(timer, (uint64_t)STLAB_AEC_TELEM_MS * 1000ULL);
+    }
+}
+}  // namespace
+#endif
 
 // ---- Ly do reset (2026-11-29): doc esp_reset_reason() + luu RTC_NOINIT (uptime/min heap/min PSRAM lan chay truoc),
 // gui kem trong JSON hoi OTA khoi "stlab_boot". Timer 1 s chi ghi 4 so vao RTC, khong log, khong mang.
@@ -474,6 +542,9 @@ public:
         InitializePowerSaveTimer();
         InitializeDisplay();
         InitializeLiteracyTools();
+#if STLAB_AEC_TELEM
+        InitAecTelemetry();
+#endif
     }
 
     virtual std::string GetSystemInfoJson() override {

@@ -174,6 +174,11 @@ int StlabLoopbackCodec::Read(int16_t* dest, int samples) {
     st.ref_sq += rsq;
     st.ref_n += n;
     st.clip_n += clip;
+    st.t_mic_sq += msq;
+    st.t_mic_n += n;
+    st.t_ref_sq += rsq;
+    st.t_ref_n += n;
+    st.t_clip += clip;
     HistPush(mic_buf_.data(), ref_buf_.data(), n);
     return n * 2;
 }
@@ -275,6 +280,8 @@ void StlabLoopbackCodec::LagLoop() {
         const int d_ms = (int)(d16 / 16);
         const int best_ms = d_ms + best_L * 1000 / kRate;
         const int second_ms = d_ms + second_L * 1000 / kRate;
+        st.lag_ms.store(best_ms);
+        st.lag_corr100.store((int)(best * 100.0f + 0.5f));
         if ((loud_cnt++ % 5) == 0) {
             ESP_LOGI("AEC", "[AEC-LAG] best=%d ms corr=%.2f second=%d ms (corr2=%.2f) delay=%d ms",
                      best_ms, best, second_ms, second, d_ms);
