@@ -542,7 +542,7 @@
  "speaker_clamp": {
   "flange_t": 5.0,
   "gasket_t": 1.5,
-  "body_d_max": 39.0,
+  "body_d_max": 47.6,
   "ring_t": 2.4,
   "ring_id": 48.0,
   "gasket_locked": 1.2,

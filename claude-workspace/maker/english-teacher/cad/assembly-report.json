@@ -13,6 +13,8 @@
     "seam-spline",
     "shell-back",
     "shell-front",
+    "speaker-L",
+    "speaker-R",
     "speaker-bezel-L",
     "speaker-bezel-R",
     "speaker-ring-L",

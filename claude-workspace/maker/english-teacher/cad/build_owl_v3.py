@@ -18,7 +18,8 @@ SPEAKER_D, SPEAKER_L = 52.0, 26.0
 # ron EVA giua mat tam luoi va mat loa; vong ep NGAM XOAY (bayonet): 3 chot tren ong om vanh loa, 3 ranh chu L trong ong tay vong ep;
 # an vong ep vao (ep them ron) roi xoay BAY_TWIST, nha ra -> ron day vong ep lui, mat tren chot ty vao vach ranh -> khoa.
 FLANGE_T, GASKET_T = 5.0, 1.5          # GASKET_T: khe danh nghia mat luoi - mat loa khi chua ep them
-BODY_D_MAX = 39.0                      # than loa < O39
+BODY_D_MAX = 47.6                      # than loa: lot vong O48, khong lot O47 (in thu 2026-11-26) -> giu cho 47,6 (TODO do that)
+SPK_PASS_D = 48.0                      # Tuan 2026-11-30: ham dua than loa qua vo = O48 cho de lap (v3 O40,6 phai cat rong)
 SRING_T, RING_ID = 2.4, 48.0           # vong ep loa. 2026-11-26 Tuan: O47 khong dua loa vo duoc -> O48,0 (de mep O52 2,0/ben)
 BAY_ANG = (90.0, 210.0, 330.0)         # goc 3 chot (vi tri da khoa)
 BAY_TWIST = 30.0                       # goc xoay khoa
@@ -638,7 +639,7 @@ for s in (-1, 1):
     diff(S, cyl('szhole', (s * (SPK_XF + 1.5), Y0, SPK_Z), (s * BZL_REAR, Y0, SPK_Z), zcone(SPK_XF + 1.5, CONE_CLR), zcone(BZL_REAR, CONE_CLR), seg=96))
     for sg_ in (-1, 1):
         Mx_ = Matrix(((0, 0, s, 0), (0, sg_, 0, Y0), (1, 0, 0, SPK_Z), (0, 0, 0, 1)))   # local (a, h, u) -> (s*u, Y0 + sg*h, SPK_Z + a)
-        diff(S, extrude('stun', teardrop(BODY_D_MAX / 2 + 0.8), 36.0, 55.0, Mx_))
+        diff(S, extrude('stun', teardrop(SPK_PASS_D / 2), 36.0, 55.0, Mx_))
 
 # 5 khe thoat nhiet o lung
 for i in range(5):
@@ -1409,6 +1410,8 @@ for sgn in (-1, 1):
     d1 = cyl('spk_d%d' % sgn, c_ + a_ * 13.0 - a_ * FLANGE_T, c_ + a_ * 13.0, SPEAKER_D / 2, seg=48)
     union(d1, cyl('spk_db%d' % sgn, c_ + a_ * 13.0 - a_ * FLANGE_T, c_ - a_ * 13.0, BODY_D_MAX / 2, seg=48))
     spk_dummies.append(d1)
+    # 2026-11-30: cu loa la part trong assembly-check (v3 thieu -> ham O40,6 chan than loa, gate van PASS)
+    export_asm(d1, OUT / "asm" / ("speaker-%s.stl" % ("L" if sgn < 0 else "R")))
 pcb_dummy = box('pcb_d', (-PCB_BOX[0] / 2, PCB_CENTER[1] - PCB_BOX[1] / 2, PCB_CENTER[2] - PCB_BOX[2] / 2),
                          (PCB_BOX[0] / 2, PCB_CENTER[1] + PCB_BOX[1] / 2, PCB_CENTER[2] + PCB_BOX[2] / 2))
 amp_dummies = [box('amp_d%d' % i, tuple(am_['pcb']['center'][k] - am_['pcb']['box'][k] / 2 for k in range(3)), tuple(am_['pcb']['center'][k] + am_['pcb']['box'][k] / 2 for k in range(3)))
