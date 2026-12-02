@@ -1,3 +1,5 @@
+> **2026-12-02 Tuan đổi:** không làm khối pin 2S 18650 tự hàn – bộ não ESP32/UNO dùng chung pin CyberBrick PC003 (7,4 V) + công tắc XA007 + 1 mạch hạ áp 5 V. Mục 5 bên dưới giữ để tham khảo (số D24V22F5 và VIN UNO vẫn dùng).
+
 # Nguồn thông số – bản mẫu giáo (gạch LEGO in FDM, UNO R3, jack RJ12, khối pin 2S)
 
 Bối cảnh: `design/preschool/form-spec.md` (bước 0 vòng 2). Ngày tra: **2026-12-02** (mọi link dưới đây truy cập ngày này nếu không ghi khác).
