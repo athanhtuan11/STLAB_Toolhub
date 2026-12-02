@@ -16,10 +16,15 @@ Máy dạy tiếng Anh cho bé 2–5 tuổi, dùng ESP32-S3 N16R8. Bé nói chuy
 ## Câu hỏi chờ chủ dự án (xóa khi đã trả lời)
 1. **Nút nói in lại:** bản v2 bị lỗi gì (lỏng/chặt chân switch, cỡ khe nào trên `mx-cross-gauge` vừa: 1/2/3 chấm)? (Tuan đang in thử v3 – báo sau khi in)
 2. **GAIN MAX98357A:** chưa thử nối GAIN xuống GND (12 dB) – thử khi lắp 2 loa, nghe có vỡ tiếng / còn ngắt lời cô được không.
-3. **Nguồn:** "sạc máy tính" là cục sạc laptop USB-C (thường cấp 5 V 3 A – đủ) hay cổng USB trên máy tính (chỉ 0,5–0,9 A – KHÔNG đủ)?
+3. **Nguồn:** 2026-12-02 Tuan đồng ý thử cục sạc **5 V ≥ 3 A** (báo cáo `docs/reports/Cải thiện Cú Bông dạy tiếng Anh.md` việc #1) – chờ kết quả: còn reset khi cô nói không (xem `server/runtime/boot.jsonl`).
 4. **Cú Bông v3 (2026-11-27):** (a) duyệt ảnh `cad/out-v3/owl-preview.png` + `owl-exploded.png` (bệ siêu ellip, ampli đứng 2 bên ray – Claude tự chọn); (b) xác nhận có vít M2.5 × 12 (6 cái nối vỏ + 1 thử) và M3 × 16 (4 cái bệ); (c) loại chân cao su Ø10; (d) cân loa + màn để tính lại góc lật; (e) ~~in bàn thử trước~~ **2026-11-27 Tuan: bỏ bàn thử (đã thử các khớp trước đó), in thẳng bộ đầy đủ `print/plates-v3/print-v3.3mf`** – sau khi in báo lại: báo vít giấu mỏ/bụng, vít đáy vành loa, nấc khóa vòng ép (thử trên vành đã in) có chắc không. Cần **4 vít M2.5 × 12 + 2 M2.5 × 6** cho bàn thử; cả bộ thêm 4 vít M2.5 × 12 (mỏ, bụng, 2 đáy vành).
 
 5. **Màn chữ viết (2026-11-28):** Tuan "bạn tự chọn" → làm đủ 6 màn, B/C chỉ bé > 3 tuổi, Twemoji, chữ thường, Andika. Code bo + cầu nối XONG, gate PASS, **CHƯA thử mạch, CHƯA OTA** (OTA giữ 2.5.2.4). Lần tới: **cắm USB bo** → Claude nạp đủ (app + phân vùng assets có hình, `esptool write-flash @flash_args`), khởi động lại máy chủ, thử chạm (đổi `TOUCH_MIRROR_*` nếu lệch).
+
+6. **Bài 10 phút (2026-12-02):** Tuan: "bé chỉ học 10 phút là rất mệt" → đổi bài giảng trên máy sang buổi ~10 phút (chờ Tuan duyệt khung buổi). Động tác: Tuan bảo xem lại quyết định "không động tác" (chờ chốt: cho động tác nhỏ tại chỗ – chạm thẻ, vỗ tay?).
+7. **Cảm ứng màn không bấm được (2026-12-02):** lần cắm USB tới kiểm driver cảm ứng (I2C, `TOUCH_MIRROR_*`) – nút âm lượng/chữ trên màn phụ thuộc cảm ứng.
+
+Đã trả lời 2026-12-02: trần âm lượng **80** (đã là 80 từ 2026-11-29 trong `config.h`, giữ nguyên); không chạy buổi > 40 phút (bé học ~10 phút) → lỗi mất giọng sau 35 phút hạ ưu tiên.
 
 Đã trả lời 2026-11-26: vỏ chọn **H0** (loa quay ngang); lỗ màn hàng thật V1.1 **đối xứng**, mép lỗ cách cả 4 cạnh 1,35 → tâm cách 80,0 × 44,0 (bản vẽ V1.0 ghi 76,08); sau này chạy **pin sạc** (chưa thiết kế – cần cell có bảo vệ + mạch sạc/tăng áp 5 V, ngăn pin bắt vít).
 
