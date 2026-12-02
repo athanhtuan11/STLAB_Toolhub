@@ -46,6 +46,7 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   ESP32/UNO** – sạc bằng sạc 7,4 V của bộ, không cần BMS/mạch sạc riêng. Bộ não ESP32/UNO: pin PC003 → công tắc XA007 →
   1 mạch 5 V → chân 5V. **Mạch 5 V: dùng chung Pololu S9V11F5 như xe** (BOM mục 4: Vin 2–16 V, 1,5 A khi Vin ≥ 5 V, có EN) – 1 loại mạch cho cả bộ; cần > 1,5 A (servo lấy 5 V) thì D24V22F5 (2,5 A) hoặc S13V20F5. TODO: pin PC003 có mạch bảo vệ không, dòng xả tối đa
   (components.yaml `cb-pc003-battery-14500`); thời gian chạy với 800 mAh.
+  **Cùng ngày Tuan: 800 mAh quá nhỏ → ghép song song + vẫn làm 1 board pin riêng tự đóng** → nháp `hardware/power-board-spec.md` (2S2P 18650, chờ duyệt).
 - TODO kỹ thuật: lõi XA003 mặc định điều khiển bằng tay cầm CyberBrick – cần firmware nhận lệnh từ app qua Wi-Fi (kiểm repo
   CyberBrick_Controller_Core).
 
