@@ -12,7 +12,7 @@ trên 1 board gom hết mạch. Số liệu có nguồn: `docs/preschool-fit-sou
 
 ## An toàn (đọc trước)
 - 18650 chập mạch không cầu chì → dòng hàng chục A, cháy. **Cầu chì ngay sau P+ của BMS**, trước mọi nhánh.
-- Ghép song song: **4 cell cùng hãng, cùng mã, cùng lô, cùng điện áp** (lệch ≤ 0,05 V – TODO nguồn) trước khi nối; nối
+- 2 cell **cùng hãng, cùng mã, cùng lô, cùng điện áp** (lệch ≤ 0,05 V – TODO nguồn) trước khi nối (nâng 2S2P sau này: cả 4 cell như vậy); nối
   bằng **lá niken hàn điểm** hoặc cell có tab sẵn – **không hàn mỏ hàn vào thân cell**. Không dùng cell tháo pin laptop.
 - **Không ghép song song 2 pin CyberBrick PC003** hay pin STLab với PC003 khi đang khác mức sạc (dòng cân bằng lớn).
 - Cô sạc, có người trông, không qua đêm, khay chống cháy; công tắc OFF khi sạc (v1). Hộp pin bắt vít, bé không mở.
@@ -43,8 +43,8 @@ LED: đang sạc / đầy (của module sạc), LED nguồn sau công tắc.
   **cùng mã, cùng lô**, có tab hàn sẵn nếu được; dung lượng 2500–3500 mAh; dòng xả liên tục ≥ cầu chì (TODO sau khi đo
   dòng motor/servo). Ví dụ phổ biến (TODO đối chiếu datasheet hãng trước khi mua): Samsung INR18650-25R, LG INR18650-MJ1.
   Cẩn thận cell giả/tái quấn: mua nơi uy tín, cân khối lượng (~45 g – TODO theo datasheet), đo áp khi nhận.
-- Cơ khí: board + 4 cell nằm trong **khối pin in 3D** có núm LEGO trên nóc (form-spec), nắp vít, lỗ USB-C + công tắc
-  cho cô; giắc ra XH2.54. Kích thước khối: TODO sau khi chọn cách A/B + đế/khung 2S2P.
+- Cơ khí: board + 2 cell nằm trong **khối pin in 3D** có núm LEGO trên nóc (form-spec), nắp vít, lỗ USB-C + công tắc
+  cho cô; giắc ra XH2.54. Kích thước khối: TODO sau khi đo module thật + khung 2S1P.
 
 ## Bước tiếp
 1. Khi Tuan mua module (sạc IP2326, BMS 2S, S9V11F5, đế cầu chì, công tắc, giắc XH2.54) → đo kích thước thật → vẽ board mang module (PCB 2 lớp hoặc bo đục lỗ v0) + khối pin in 3D.
