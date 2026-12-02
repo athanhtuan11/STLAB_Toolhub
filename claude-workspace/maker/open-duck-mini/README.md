@@ -1,6 +1,6 @@
 # open-duck-mini – robot vịt 2 chân tự in 3D
 
-**Trạng thái (2026-12-02):** Tuan chọn tự in theo Open Duck Mini thay vì mua Microduck (399 USD). GĐ0 – chuẩn bị nguồn,
+**Trạng thái: TẠM DỪNG (Tuan 2026-12-02) – servo khá đắt so với lab, chờ Tuan báo làm tiếp.** Tuan chọn tự in theo Open Duck Mini thay vì mua Microduck (399 USD). GĐ0 – chuẩn bị nguồn,
 chưa in, chưa mua linh kiện.
 
 Nguồn gốc: [apirrone/Open_Duck_Mini](https://github.com/apirrone/Open_Duck_Mini) (Apache-2.0, nhánh `v2`),
@@ -25,7 +25,7 @@ runtime [Open_Duck_Mini_Runtime](https://github.com/apirrone/Open_Duck_Mini_Runt
 4. BOM giá Việt Nam (servo, Pi Zero 2W, BNO055, pin) – TODO.
 
 ## Câu hỏi chờ Tuan
-- Mua đủ 14 servo STS3215 ngay hay in + ráp 1 chân thử trước? (196 € là cho **cả 14 servo**, ~14 €/con theo BOM gốc;
+- (Để sau, khi Tuan làm tiếp) Mua đủ 14 servo STS3215 ngay hay in + ráp 1 chân thử trước? (196 € là cho **cả 14 servo**, ~14 €/con theo BOM gốc;
   giá Việt Nam TODO.)
 
 ## Đã chốt (Tuan 2026-12-02)
