@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"D:/04_Stlab/04_STLAB_Toolhub/claude-workspace/custom/hooks/guard_paths.py\"",
+            "command": "python \"$CLAUDE_PROJECT_DIR/claude-workspace/custom/hooks/guard_paths.py\"",
             "timeout": 10
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"D:/04_Stlab/04_STLAB_Toolhub/claude-workspace/custom/hooks/event_log.py\"",
+            "command": "python \"$CLAUDE_PROJECT_DIR/claude-workspace/custom/hooks/event_log.py\"",
             "timeout": 10
           }
         ]
@@ -39,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"D:/04_Stlab/04_STLAB_Toolhub/claude-workspace/custom/hooks/event_log.py\"",
+            "command": "python \"$CLAUDE_PROJECT_DIR/claude-workspace/custom/hooks/event_log.py\"",
             "timeout": 10
           }
         ]
@@ -50,7 +50,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"D:/04_Stlab/04_STLAB_Toolhub/claude-workspace/custom/hooks/event_log.py\"",
+            "command": "python \"$CLAUDE_PROJECT_DIR/claude-workspace/custom/hooks/event_log.py\"",
             "timeout": 10,
             "async": true
           }
@@ -62,7 +62,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"D:/04_Stlab/04_STLAB_Toolhub/claude-workspace/custom/hooks/event_log.py\"",
+            "command": "python \"$CLAUDE_PROJECT_DIR/claude-workspace/custom/hooks/event_log.py\"",
             "timeout": 10
           }
         ]
@@ -73,7 +73,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"D:/04_Stlab/04_STLAB_Toolhub/claude-workspace/custom/hooks/event_log.py\"",
+            "command": "python \"$CLAUDE_PROJECT_DIR/claude-workspace/custom/hooks/event_log.py\"",
             "timeout": 10
           }
         ]
@@ -84,7 +84,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"D:/04_Stlab/04_STLAB_Toolhub/claude-workspace/custom/hooks/event_log.py\"",
+            "command": "python \"$CLAUDE_PROJECT_DIR/claude-workspace/custom/hooks/event_log.py\"",
             "timeout": 10
           }
         ]

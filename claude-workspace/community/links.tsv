@@ -5,7 +5,6 @@
 ~/.claude/skills/diagnosing-bugs	community/mattpocock-skills/skills/engineering/diagnosing-bugs
 ~/.claude/skills/research	community/mattpocock-skills/skills/engineering/research
 ~/.claude/skills/frontend-design	community/anthropics-skills/skills/frontend-design
-~/.claude/skills/robotics-cad	custom/skills/robotics-cad
 ~/.claude/skills/bambu-a1	custom/skills/bambu-a1
 ~/.claude/skills/freecad-scripts	community/github-awesome-copilot/skills/freecad-scripts
 ~/.claude/skills/filmcraft	community/midasmatterhorn-artcraft-skills/filmcraft
@@ -37,11 +36,11 @@ maker/cyberbrick-car/.claude/agents/python-pro.md	community/voltagent-subagents/
 ~/AppData/Roaming/FreeCAD/v1-1/Mod/FreeCADMCP	community/neka-nat-freecad-mcp/addon/FreeCADMCP
 ~/AppData/Roaming/Blender Foundation/Blender/5.2/scripts/addons/blender_mcp.py	community/ahujasid-mcp-for-blender/addon.py
 # --- FreeCAD robotics (2026-10-21) ---
-~/AppData/Roaming/FreeCAD/v1-1/Mod/freecad.robotcad	custom/freecad/robotcad-overlay
+# (2026-12-02 nguon da vao backup/20261111-legacy-freecad) ~/AppData/Roaming/FreeCAD/v1-1/Mod/freecad.robotcad	custom/freecad/robotcad-overlay
 ~/AppData/Roaming/FreeCAD/v1-1/Mod/freecad.gears	community/looooo-freecad-gears
 ~/AppData/Roaming/FreeCAD/v1-1/Mod/SheetMetal	community/shaise-freecad-sheetmetal
 ~/AppData/Roaming/FreeCAD/v1-1/Mod/fasteners	community/shaise-freecad-fasteners
-~/AppData/Roaming/FreeCAD/v1-1/Mod/STLab	tools/robotics-cad/workbench/STLab
+# (2026-12-02 nguon da vao backup/20261111-legacy-freecad) ~/AppData/Roaming/FreeCAD/v1-1/Mod/STLab	tools/robotics-cad/workbench/STLab
 ~/AppData/Roaming/FreeCAD/v1-1/Macro/PartsLibrary.FCMacro	community/freecad-library/PartsLibrary.FCMacro
 ~/.claude/skills/hyperframes	community/heygen-com-hyperframes/skills/hyperframes
 ~/.claude/skills/hyperframes-cli	community/heygen-com-hyperframes/skills/hyperframes-cli
@@ -49,3 +48,6 @@ maker/cyberbrick-car/.claude/agents/python-pro.md	community/voltagent-subagents/
 ~/.claude/skills/media-use	community/heygen-com-hyperframes/skills/media-use
 ~/.claude/skills/slideshow	community/heygen-com-hyperframes/skills/slideshow
 ~/.claude/agents/voice-tuner.md	custom/agents/voice-tuner.md
+~/.claude/skills/mechanical-design	custom/skills/mechanical-design
+~/.claude/agents/product-designer.md	custom/agents/product-designer.md
+~/.claude/agents/edu-researcher.md	custom/agents/edu-researcher.md

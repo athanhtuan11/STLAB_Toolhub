@@ -86,6 +86,11 @@ Nguyên tắc cứng (model free: Gemini, Codex, OpenCode, Kilo, agy-sonnet, Cop
 - Chỉ một phiên điều khiển FreeCAD GUI; agent chỉ chạy `freecadcmd`/`python.exe` trên file đã Lưu.
 - Không chạy `/deliberation:setup` (cài luật tự giao việc vào `~/.claude/rules/`); server `deliberation-gemini/-grok/-openrouter` bị `deny`.
 
+## Làm chung 2 người (Tuan 2026-12-02)
+- Tuan làm chính, chị Tuan làm phụ; mỗi người một tài khoản Claude Pro riêng. Phân vai, khu chung phải qua PR, cài máy:
+  `docs/COLLABORATION.md`. Quy tắc dùng chung cho mọi máy: `../.claude/rules/stlab-shared-rules.md` (memory chỉ trên từng máy
+  – quy tắc cần chung thì đưa vào đó).
+
 ## Git
 - Repo định đưa lên GitHub. Không đưa bản clone cộng đồng và bí mật vào repo (xem `.gitignore`).
 - Kiểm ổn (test/kiểm tra đạt) thì tự commit + push GitHub, không cần hỏi (Tuan 2026-10-23) – việc commit giao `git-scribe`; thay đổi lớn làm trên nhánh rồi gộp.
