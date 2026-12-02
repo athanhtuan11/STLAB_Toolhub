@@ -19,7 +19,28 @@ xem xe ảo chạy thử trên lưới ô, rồi bấm **Chạy xe thật** – 
    Đặc tả chung app ↔ xe: `protocol/PROTOCOL.md` + 33 ca `golden.json` (cả 2 gate so cùng bộ ca)
 4. CAD + in – **v1 PASS, chờ in thử**: `solidcraft/car.sc` (Tuan mở đo), bàn in `print/plates/p1…p6/*.3mf` (~223 g, ~7,3 giờ) · 5. Bài học + GUIDE + Toolhub
 
+## Mở rộng: bản mẫu giáo (Tuan 2026-12-02)
+Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả **theo hình ảnh** trên **máy tính bảng của trường**, dễ thao tác.
+- Thiết bị trường: **máy tính bảng** (chạm, kéo bằng ngón tay) → app phải hợp cảm ứng: khối to, ít chữ, chạm thay vì kéo xa.
+- Mở rộng dự án này (dùng lại app + `protocol/` + firmware đã PASS), không làm dự án mới.
+- Bo mạch: **cả hai** – ESP32-S3 cho xe lập trình (như hiện tại), lõi **CyberBrick XA003** (ESP32-C3, cắm servo/motor
+  không hàn) cho mô hình lắp ghép; **app chung**, chọn thiết bị trong app.
+- Bước 0 (giao diện): dáng chi tiết lắp ghép + mockup app máy tính bảng → Tuan duyệt ảnh, rồi mới làm GĐ tiếp.
+- Tuổi: **5–6 (lớp lá)**. Thiết bị: **1 iPad** (Safari: không Web Bluetooth/Serial → nói chuyện qua Wi-Fi) → học theo nhóm
+  quanh 1 máy, cân nhắc thẻ hình giấy để cả nhóm xếp trước.
+- Linh kiện: **3 bộ CyberBrick Ultimate Hardware Kit (ZK003)** (mua thêm dần) + nhiều bo **ESP32 dạng UNO** (phương án rẻ).
+  Mỗi bộ ZK003 (theo trang cửa hàng Bambu qua kết quả tìm kiếm 2026-12-02 – trang gốc chặn tải, TODO đối chiếu hộp thật):
+  chỉ điện tử, không chi tiết in – 4 lõi đa năng (XA003), 2 shield thu, 2 shield phát, 2 LED hub, module công tắc + nút,
+  joystick, hộp pin, **2 pin Li-ion 14500 7,4 V 800 mAh** + 1 sạc 7,4 V, 4 lốp cao su, 4 motor DC nhỏ + 4 hộp số,
+  1 servo 9 g 180° + 2 servo 9 g 360°, 20 nam châm, lò xo, dây nylon 0,6 mm, 100 vít M2.5×6, 6 LED WS2812.
+  → 3 bộ = 12 lõi, 12 motor, 3 servo 180° + 6 servo 360°, 6 pin.
+- **An toàn pin:** pin CyberBrick là Li-ion 7,4 V – bé 5–6 tuổi **không tự cắm/sạc pin**; cô sạc, có người trông; hộp pin
+  trong khối điện tử phải bắt vít, bé không mở được; pin phồng/móp thì bỏ.
+- TODO kỹ thuật: lõi XA003 mặc định điều khiển bằng tay cầm CyberBrick – cần firmware nhận lệnh từ app qua Wi-Fi (kiểm repo
+  CyberBrick_Controller_Core).
+
 ## Lịch sử sửa
+- 2026-12-02: mở rộng bản mẫu giáo – máy tính bảng của trường, chi tiết kiểu Lego, S3 + CyberBrick XA003, app chung; bắt đầu bước 0.
 - 2026-11-16: tạo dự án, chốt S3 N16R8 + 28BYJ-48 + Wi-Fi lab, dùng chung thân xe với card-coding-robot.
 - 2026-11-16: bước 0 – 3 dáng xe (Blender), 3 mockup app, cmf, contact-sheet; báo cáo docs/research-notes/education/block-coding-car-curriculum.md.
 - 2026-11-16: Tuan chọn dáng A + bố cục U1 + bộ khối rút gọn; nút Dừng luôn đỏ.
