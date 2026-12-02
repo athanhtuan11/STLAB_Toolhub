@@ -38,7 +38,11 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   trong khối điện tử phải bắt vít, bé không mở được; pin phồng/móp thì bỏ.
 - **Duyệt bước 0 vòng 1 (Tuan 2026-12-02):** khớp nối **tương tự LEGO WeDo 2.0** (gạch System/Technic, không stud 16 mm);
   làm **cả 3 mô hình** (xe, cún vẫy đuôi, quạt + đèn); học sinh **tự cắm jack** (jack 1 chiều có khóa); in nhiều màu thoải mái;
-  làm **song song bo ESP32 UNO**; trường không có Duplo/LEGO sẵn. Đang làm vòng 2 `design/preschool/`.
+  làm **song song bo ESP32 UNO**; trường không có Duplo/LEGO sẵn. **Giáo viên luôn giám sát khi thực hành**; **jack bắt buộc chỉ cắm được 1 chiều**. Đang làm vòng 2 `design/preschool/`.
+- **Duyệt bước 0 vòng 2 (Tuan 2026-12-02):** gạch tương thích LEGO + **jack RJ12 6P6C 1 chiều** (đồng ý; mua thiết bị thì
+  Tuan tự hỏi lại – không tự đề nghị mua thêm); adapter dùng **module RJ12 bán sẵn**; thử độ ép với **LEGO chính hãng Tuan có
+  sẵn**; bộ não theo **chuẩn bo chính hãng** (Arduino UNO R3 footprint – nhiều bo ESP32/UNO cùng khuôn; Claude tự tra số);
+  **pin là khối riêng** – Tuan mua mạch sạc/BMS + cell tự hàn.
 - TODO kỹ thuật: lõi XA003 mặc định điều khiển bằng tay cầm CyberBrick – cần firmware nhận lệnh từ app qua Wi-Fi (kiểm repo
   CyberBrick_Controller_Core).
 
