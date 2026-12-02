@@ -1,7 +1,13 @@
-# Board pin riêng STLab – đặc tả v0 (nháp chờ Tuan duyệt)
+# Board pin riêng STLab – đặc tả v0
+
+**Đã chốt (Tuan 2026-12-02):** Tuan để Claude chọn 2S2P/2S1P → **Claude chọn 2S1P** (2 × 18650 nối tiếp); board **kiểu A –
+mang module, tự hàn tại lab**; cell **mua mới**. Lý do 2S1P: 1 cell 18650 chính hãng 2500–3500 mAh đã gấp 3–4 lần pin
+PC003 800 mAh; khối pin nhỏ + nhẹ hơn cho tay bé (4 cell ~gấp đôi khối lượng – TODO cân cell thật); không phải ghép song
+song (bỏ rủi ro lệch cell); BMS/cân bằng đơn giản. Cần chạy lâu hơn thì nâng 2S2P trên cùng board (chỉ đổi khung pin).
+
 
 Tuan 2026-12-02: pin CyberBrick 800 mAh quá nhỏ → **ghép song song** để tăng dung lượng, vẫn làm **1 board pin riêng tự
-đóng** (lắp ráp tại lab). Hiểu là: bộ pin **2S2P 18650** (2 cặp song song, nối tiếp → 7,4 V, dung lượng gấp đôi 1 cell)
+đóng** (lắp ráp tại lab). Hiểu là: bộ pin 18650 2S (bản đầu hiểu là 2S2P; đã chốt **2S1P**)
 trên 1 board gom hết mạch. Số liệu có nguồn: `docs/preschool-fit-sources.md` mục 5.
 
 ## An toàn (đọc trước)
@@ -13,7 +19,7 @@ trên 1 board gom hết mạch. Số liệu có nguồn: `docs/preschool-fit-sou
 
 ## Sơ đồ khối
 ```
-4×18650 (2S2P) ─ BMS 2S cân bằng ─ P+ ─ cầu chì ─ công tắc ─┬─ 7,4 V → 2× giắc XH2.54 (tương thích CyberBrick PC003/XA007)
+2×18650 (2S1P) ─ BMS 2S cân bằng ─ P+ ─ cầu chì ─ công tắc ─┬─ 7,4 V → 2× giắc XH2.54 (tương thích CyberBrick PC003/XA007)
                     │                                          └─ mạch 5 V (Pololu S9V11F5, 1,5 A) → giắc 5 V bộ não ESP32/UNO
                     └─ mạch sạc USB-C 2S (IP2326) vào P+/P−
 LED: đang sạc / đầy (của module sạc), LED nguồn sau công tắc.
@@ -33,11 +39,13 @@ LED: đang sạc / đầy (của module sạc), LED nguồn sau công tắc.
   TODO dòng cắt thật của module (đo).
 - 5 V: **S9V11F5** (Vin 2–16 V, 1,5 A khi Vin ≥ 5 V) – dùng chung với xe; cần nhiều hơn → D24V22F5 (2,5 A).
 - Cầu chì: TODO dòng (> tải liên tục, < dòng cắt BMS, < dòng xả liên tục của cell) – cần đo dòng motor/servo CyberBrick.
-- Cell: TODO hãng/mã (dung lượng, dòng xả liên tục theo datasheet) – Tuan chọn khi mua.
+- Cell (mua mới): tiêu chí – 18650 **chính hãng có datasheet** (Samsung, LG, Molicel, Panasonic/Sony-Murata), 2 cell
+  **cùng mã, cùng lô**, có tab hàn sẵn nếu được; dung lượng 2500–3500 mAh; dòng xả liên tục ≥ cầu chì (TODO sau khi đo
+  dòng motor/servo). Ví dụ phổ biến (TODO đối chiếu datasheet hãng trước khi mua): Samsung INR18650-25R, LG INR18650-MJ1.
+  Cẩn thận cell giả/tái quấn: mua nơi uy tín, cân khối lượng (~45 g – TODO theo datasheet), đo áp khi nhận.
 - Cơ khí: board + 4 cell nằm trong **khối pin in 3D** có núm LEGO trên nóc (form-spec), nắp vít, lỗ USB-C + công tắc
   cho cô; giắc ra XH2.54. Kích thước khối: TODO sau khi chọn cách A/B + đế/khung 2S2P.
 
-## Câu hỏi chờ Tuan
-1. Đúng ý "song song" là **2S2P 18650** (7,4 V, dung lượng gấp đôi) không?
-2. Board kiểu **A (mang module, tự hàn)** hay **B (mạch in SMD gộp hết, đặt gia công)**?
-3. Cell: Tuan có sẵn loại 18650 nào (hãng/mã) hay mua mới?
+## Bước tiếp
+1. Khi Tuan mua module (sạc IP2326, BMS 2S, S9V11F5, đế cầu chì, công tắc, giắc XH2.54) → đo kích thước thật → vẽ board mang module (PCB 2 lớp hoặc bo đục lỗ v0) + khối pin in 3D.
+2. Đo dòng motor/servo CyberBrick → chốt cầu chì.
