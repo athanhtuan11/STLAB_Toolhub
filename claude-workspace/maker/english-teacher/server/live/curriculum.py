@@ -4,6 +4,23 @@ import json, os, random, re, threading, unicodedata
 from datetime import datetime
 from pathlib import Path
 
+SESSION_MINUTES = int(os.environ.get("STLAB_SESSION_MIN", "10"))
+
+
+def session_time_action(elapsed_s, minutes=None):
+    """Tra ve hanh dong dua tren thoi gian da qua.
+    minutes: None -> SESSION_MINUTES; <=0 -> tat gioi han (None).
+    elapsed_s >= minutes*60 -> 'end'; >= (minutes-1)*60 -> 'wrap'; con lai -> None."""
+    if minutes is None:
+        minutes = SESSION_MINUTES
+    if minutes <= 0:
+        return None
+    if elapsed_s >= minutes * 60:
+        return "end"
+    if elapsed_s >= (minutes - 1) * 60:
+        return "wrap"
+    return None
+
 ALLOWED_NICKNAMES = ["thỏ", "mèo", "gấu", "cá", "chim", "voi", "khỉ", "cún",
                      "sóc", "vịt", "ếch", "rùa", "ong", "bướm", "hổ", "gà", "heo", "nai", "cú",
                      "kay"]   # 2026-11-08 Tuan: be dang thu ten "Kay" (con Tuan, Tuan dong y)
@@ -35,21 +52,27 @@ FLEXIBLE = ("FLEXIBLE: the roadmap is the DEFAULT plan, not a fence. If the chil
             "time. Never force the child back to the lesson. Flexibility never makes turns longer: every turn stays at most "
             "3 short pieces.")
 # 2026-11-07 bao cao cu-bong-cach-day-tot-hon.md (a)(b): 8 quy tac + khung buoi
-TODDLER_MODE = ("Toddler mode (ages 2-3), session frame about 3-4 minutes, READ AND REPEAT (Tuan 2026-11-08): "
-                "(1) very short greeting, (2) review words first, one at a time IN THE GIVEN ORDER: say the word slowly, "
-                "'Con nói theo cô: <word>!', wait, praise, (3) the new word the same way, a few times, "
-                "(4) you never end the session yourself: the server decides; afterwards keep reviewing the words the same way. "
-                "NO ACTIONS: never ask the child to clap, wave, touch, show fingers, point or look for things - small children "
-                "cannot follow actions; only listen and say the word. "
-                "SINGLE WORDS (Tuan 2026-11-08): for ages 2-3 say English as SINGLE WORDS only, one word at a time "
+SESSION_FRAME = ("Session frame 10 minutes: "
+                 "(1) ~1 minute: brief greeting by the child's name + one short greeting chant; "
+                 "(2) ~2 minutes: review 2-3 words from the previous session, one at a time, with the picture; "
+                 "(3) ~4 minutes: at most 3 new words, say the word, child repeats; one word from the child = success; "
+                 "if unclear, praise the try (\"Bé đã thử, giỏi lắm!\"), invite again at most once, then move on; "
+                 "(4) ~2 minutes: a short chant or a choice riddle with the words - listening and speaking only, "
+                 "NO ACTIONS (never ask the child to clap, wave, touch, point, show fingers or look for things - small children cannot follow actions; only listen and say the word); "
+                 "(5) last minute: when you receive a [wrap] message, say ONE short Vietnamese sentence suggesting the parent "
+                 "ask the child the new words again at home; then wait for [end] to say goodbye. Never end the session yourself.")
+
+TODDLER_MODE = ("Toddler mode (ages 2-3), session frame 10 minutes, READ AND REPEAT (Tuan 2026-11-08): "
+                + SESSION_FRAME
+                + " SINGLE WORDS (Tuan 2026-11-08): for ages 2-3 say English as SINGLE WORDS only, one word at a time "
                 "(e.g. '<word>!' - a whole English phrase is too long), never English sentences or phrases; the Vietnamese around "
                 "it stays very short (e.g. '<Vietnamese meaning> là <word>! Con nói theo cô: <word>!', <word> = current lesson word). "
                 "Rules: at most 2 short sentences per turn; answer what the child said FIRST, teach after; ONE request per "
                 "turn (say the word after you, no open questions); after inviting STOP and wait; teach only the goal words. "
                 + PRONUNCIATION + " Warm, slow, sing-song voice; Vietnamese support is fine.")
-OLDER_MODE = ("Age 4-5, session frame about 5 minutes: opening, 2 new words inside a short story, a choice riddle "
-              "('Hello or goodbye?', 'Happy or sad?'), one 2-word phrase, then keep playing; never end the session yourself. "
-              "Rules: English sentences at most 6 words, at most 2 sentences per turn (+ at most 1 short Vietnamese sentence); "
+OLDER_MODE = ("Age 4-5, session frame 10 minutes: "
+              + SESSION_FRAME
+              + " Rules: English sentences at most 6 words, at most 2 sentences per turn (+ at most 1 short Vietnamese sentence); "
               "answer what the child said FIRST, teach after; ONE request per turn; after a question STOP and wait; say "
               "'Đến lượt con!' before inviting the child to speak; no drilling (a new word at most 2 times per turn). "
               "When you ask the child to choose between two words, call show_pick first. "

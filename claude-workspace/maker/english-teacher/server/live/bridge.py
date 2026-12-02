@@ -120,7 +120,7 @@ def load_prompt():
     return (parts[1] if len(parts) > 1 else txt).strip()
 
 
-from curriculum import Curriculum, ALLOWED_NICKNAMES, live_tools, screen_tools, find_nickname, _fold, wants_switch  # noqa: E402
+from curriculum import Curriculum, ALLOWED_NICKNAMES, live_tools, screen_tools, find_nickname, _fold, wants_switch, session_time_action  # noqa: E402
 from screen import find_lesson_word, touch_to_prompt, clean_word, pick_sentence, KaraokeSync  # noqa: E402
 import voiceid  # noqa: E402
 from duplex import BargeGate  # noqa: E402
@@ -703,6 +703,7 @@ class Session:
         self.closed = False
         self.nick = None                   # biet danh cua ket noi nay
         self.t_open, self.child_turns = time.time(), 0   # tinh buoi: thoi luong + luot be noi
+        self.wrap_sent = False             # da gui [wrap] chua (chi 1 lan)
         self.in_buf = ""                   # loi be cua luot hien tai (tim biet danh)
         self.pending_lesson = None         # tin [lesson] cho gui khi luot hien tai xong
         self.gen_open = False              # Gemini dang sinh am thanh cua 1 luot (chua turn_complete)
@@ -1420,8 +1421,9 @@ class Session:
         log("[LIVE-T] be xin ket thuc -> tam biet -> dong")
         await self.ws.close()
 
-    async def end_request(self):
-        """Be cham KEY4 luc thiet bi dang nghe (abort khi co khong noi): luu tien do, co chao tam biet roi dong."""
+    async def end_request(self, msg=None):
+        """Be cham KEY4 luc thiet bi dang nghe (abort khi co khong noi): luu tien do, co chao tam biet roi dong.
+        msg: thong diep tu chinh gui cho Gemini (mac dinh giu cau cu)."""
         if self.ending or self.live is None:
             if self.live is None:
                 await self.end_close(0)
@@ -1436,8 +1438,9 @@ class Session:
             except Exception as e:
                 log(f"finish loi {type(e).__name__}")
         self.screen_stickers()
-        await self.send_lesson("[end] The child wants to stop now. Say one short warm goodbye "
-                               "(Vietnamese + 'bye bye'), no questions.")
+        if msg is None:
+            msg = "[end] The child wants to stop now. Say one short warm goodbye (Vietnamese + 'bye bye'), no questions."
+        await self.send_lesson(msg)
         await asyncio.sleep(3)
         if not (self.gen_open or self.dev_on or self.tts_on):
             await self.end_close(0)
@@ -1979,6 +1982,16 @@ class Session:
     async def idle_watch(self):
         while True:
             await asyncio.sleep(2)
+            if self.chat_mode != "free":
+                act = session_time_action(time.time() - self.t_open)
+                if act == "wrap" and not self.wrap_sent:
+                    self.wrap_sent = True
+                    await self.send_lesson("[wrap] One minute left. Say ONE short Vietnamese sentence suggesting the parent ask the child today's new words again at home. Do NOT say goodbye yet.")
+                    log("[SESSION] wrap")
+                elif act == "end" and not self.tts_on:
+                    log("[SESSION] het gio")
+                    await self.end_request("[end] Lesson time is up. Say one short warm goodbye (Vietnamese + 'bye bye'), praise the child, no questions.")
+                    return
             if not self.tts_on and time.time() - self.last_active > IDLE_S:
                 log(f"im lang > {int(IDLE_S)} s -> chao ngan roi tam dung")
                 await self.end_request()
