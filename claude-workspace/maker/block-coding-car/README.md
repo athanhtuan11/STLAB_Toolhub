@@ -36,6 +36,9 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   → 3 bộ = 12 lõi, 12 motor, 3 servo 180° + 6 servo 360°, 6 pin.
 - **An toàn pin:** pin CyberBrick là Li-ion 7,4 V – bé 5–6 tuổi **không tự cắm/sạc pin**; cô sạc, có người trông; hộp pin
   trong khối điện tử phải bắt vít, bé không mở được; pin phồng/móp thì bỏ.
+- **Duyệt bước 0 vòng 1 (Tuan 2026-12-02):** khớp nối **tương tự LEGO WeDo 2.0** (gạch System/Technic, không stud 16 mm);
+  làm **cả 3 mô hình** (xe, cún vẫy đuôi, quạt + đèn); học sinh **tự cắm jack** (jack 1 chiều có khóa); in nhiều màu thoải mái;
+  làm **song song bo ESP32 UNO**; trường không có Duplo/LEGO sẵn. Đang làm vòng 2 `design/preschool/`.
 - TODO kỹ thuật: lõi XA003 mặc định điều khiển bằng tay cầm CyberBrick – cần firmware nhận lệnh từ app qua Wi-Fi (kiểm repo
   CyberBrick_Controller_Core).
 
