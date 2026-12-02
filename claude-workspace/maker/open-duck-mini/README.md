@@ -25,7 +25,10 @@ runtime [Open_Duck_Mini_Runtime](https://github.com/apirrone/Open_Duck_Mini_Runt
 4. BOM giá Việt Nam (servo, Pi Zero 2W, BNO055, pin) – TODO.
 
 ## Câu hỏi chờ Tuan
-- In thân bằng **PLA theo tác giả** hay **PETG Basic mặc định STLab**? (PETG dai hơn khi ngã nhưng co ngót khác – lỗ khớp
-  phải thử lại; PLA đúng số tác giả đã chạy.)
-- Mua đủ 14 servo STS3215 (phần đắt nhất) hay in + ráp 1 chân thử trước?
-- Robot làm demo/dự án lab hay làm bài cho học sinh (cấp nào)?
+- Mua đủ 14 servo STS3215 ngay hay in + ráp 1 chân thử trước? (196 € là cho **cả 14 servo**, ~14 €/con theo BOM gốc;
+  giá Việt Nam TODO.)
+
+## Đã chốt (Tuan 2026-12-02)
+- **Vật liệu: PETG**, 2 profile: Bambu PETG Basic (mặc định) + Generic PETG (cuộn hãng khác). Không in PLA theo tác giả →
+  lỗ khớp/ổ servo phải **in mẫu thử lại** với PETG (co ngót khác PLA), +0,2 mm theo `maker/CLAUDE.md`; đế chân vẫn TPU.
+- **Mục đích: bài học cho các cấp** (mầm non → THPT, mỗi cấp một mức) – giao `edu-researcher` khung bài theo cấp khi có robot chạy.
