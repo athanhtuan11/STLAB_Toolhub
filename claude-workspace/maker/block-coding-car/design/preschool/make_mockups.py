@@ -223,6 +223,14 @@ def run_stop(cv, x, y, d=200, lab=False):
     return y2 + d
 
 
+def jack_icon(cv, x, y, col, kind):
+    """O jack RJ12 thu nho (khuyet kheo o tren) + dau hinh cua cong."""
+    cv.rr([x, y, x + 64, y + 54], 10, fill=col)
+    cv.rr([x + 12, y + 14, x + 52, y + 44], 4, fill="#15171A")
+    cv.rr([x + 25, y + 6, x + 39, y + 16], 2, fill="#15171A")
+    shape_badge(cv, x + 32, y + 30, 13, kind, "white")
+
+
 def topbar(cv, dev_img, name, dot="#1F9D57", extra=None):
     cv.rr([0, 0, W, 110], 0, fill="white")
     cv.line([(0, 110), (W, 110)], "#D3DCD8", 2)
@@ -319,9 +327,9 @@ def m1_chooser():
     cv = Cv()
     cv.text((W / 2, 70), "Chọn bạn robot", font("Bold", 52), INK, "mm")
     cards = [("Xe lập trình", HERE.parent / "concepts" / "concept-a-3-4.png", (100, 60, 900, 640), "S3"),
-             ("Xe lắp ghép", CON / "model-car.png", (190, 100, 990, 640), "XA003"),
-             ("Cún vẫy đuôi", CON / "model-dog.png", (190, 100, 990, 640), "XA003"),
-             ("Quạt và đèn", CON / "model-fan.png", (190, 100, 990, 640), "XA003")]
+             ("Xe lắp ghép", CON / "model-car.png", (120, 20, 1080, 660), "XA003"),
+             ("Cún vẫy đuôi", CON / "model-dog.png", (120, 20, 1080, 660), "XA003"),
+             ("Quạt và đèn", CON / "model-fan.png", (120, 20, 1080, 660), "XA003")]
     cw, ch, gap = 372, 640, 28
     x0 = (W - (4 * cw + 3 * gap)) // 2
     for i, (nm, p, box, kind) in enumerate(cards):
@@ -369,18 +377,17 @@ def m2_car():
 
 def m3_dog():
     cv = Cv()
-    topbar(cv, thumb(CON / "model-dog.png", (190, 100, 990, 640)), "Cún")
+    topbar(cv, thumb(CON / "model-dog.png", (120, 20, 1080, 660)), "Cún")
     # cung truc: hinh cun that voi ghi chu cong
     cv.rr([42, 138, 640, 740], 36, fill="white", outline=PINE, width=7)
-    cv.paste(thumb(CON / "model-dog.png", (190, 100, 990, 640)), (62, 190), (560, 378))
+    cv.paste(thumb(CON / "model-dog.png", (120, 20, 1080, 660)), (62, 190), (560, 378))
     # doi chieu tile - o cam tren khoi nao
     cv.rr([70, 600, 614, 716], 28, fill="#F4F7F5")
     for j, (kind, col, lab) in enumerate((("t", C["move"], ""), ("o", C["fx"], ""))):
         pass
-    cv.ell([96, 628, 154, 686], fill=C["move"])
-    shape_badge(cv, 125, 657, 30, "t", "white")
-    cv.ell([196, 628, 254, 686], fill=C["fx"])
-    shape_badge(cv, 225, 657, 30, "s", "white")
+    jack_icon(cv, 96, 630, C["move"], "t")
+    jack_icon(cv, 190, 630, C["fx"], "s")
+    cv.text((280, 657), "ổ cùng màu", font("Regular", 24), INK, "lm")
     cv.text((166, 658), "= cổng xanh dương trên khối thân vàng", font("Regular", 26), INK, "lm") if False else None
     cv.poly([(300, 628), (336, 688), (264, 688)], C["move"]) if False else None
     # duoi: vong cung gat
@@ -398,11 +405,11 @@ def m3_dog():
 
 def m4_challenge():
     cv = Cv()
-    topbar(cv, thumb(CON / "model-dog.png", (190, 100, 990, 640)), "Cún")
+    topbar(cv, thumb(CON / "model-dog.png", (120, 20, 1080, 660)), "Cún")
     # the thu thach
     cv.rr([42, 138, 1598, 470], 40, fill="#FFF7DC", outline=C["ctrl"], width=8)
     star(cv, 100, 196, 36)
-    cv.paste(thumb(CON / "model-dog.png", (190, 100, 990, 640)), (130, 180), (390, 263))
+    cv.paste(thumb(CON / "model-dog.png", (120, 20, 1080, 660)), (130, 180), (390, 263))
     arrow(cv, 560, 296, 52, 90, "#B98512")
     cv.text((560, 396), "làm giống", font("Bold", 30), "#8A6410", "mm") if False else None
     for i, k in enumerate(["flag", "wag", "bulb", "wag"]):
@@ -435,7 +442,7 @@ def the_giay():
         for s in range(n + 1):
             star(cv, x + 440 - s * 36, 156, 14)
         p = [CON / "model-car.png", CON / "model-dog.png", CON / "model-fan.png"][n]
-        cv.paste(thumb(p, (190, 100, 990, 640)), (x + 24, 190), (220, 180))
+        cv.paste(thumb(p, (120, 20, 1080, 660)), (x + 24, 190), (220, 180))
         ks = [["flag", "up", "right", "up"], ["flag", "wag", "bulb", "wag"], ["flag", "spin", "bulb", "wait"]][n]
         for i, k in enumerate(ks):
             tile(cv, x + 260 + (i % 2) * 112, 190 + (i // 2) * 112, 96, k)
@@ -447,8 +454,9 @@ def the_giay():
 def sheet():
     ims = [("1 · Chọn thiết bị bằng hình", m1_chooser()), ("2 · Lập trình xe S3 (dải 8 ô, chạm để thêm)", m2_car()),
            ("3 · Lập trình cún (dấu cổng = ổ cắm)", m3_dog()), ("4 · Làm theo hình (thẻ thử thách, ô bóng mờ)", m4_challenge())]
-    models = [("Xe lắp ghép", CON / "model-car.png"), ("Khối điện tử (xray)", CON / "model-car-xray.png"),
-              ("Cún vẫy đuôi", CON / "model-dog.png"), ("Quạt + đèn", CON / "model-fan.png"), ("Thử vật nhỏ", CON / "model-gauge.png")]
+    models = [("Xe lắp ghép (jack RJ12 mặt sau)", CON / "model-car.png"), ("Lõi trong khối (xray, hộp ước lượng)", CON / "model-car-xray.png"),
+              ("Cún vẫy đuôi", CON / "model-dog.png"), ("Quạt + đèn", CON / "model-fan.png"),
+              ("Bộ não UNO (phương án rẻ)", CON / "model-uno.png"), ("Gạch LEGO nhỏ vs khối điện tử", CON / "model-parts.png")]
     Wd = 1200
     f = lambda w, s: ImageFont.truetype(str(FONTS / ("BeVietnamPro-%s.ttf" % w)), s)
     tiles = []
@@ -473,9 +481,10 @@ def sheet():
         return im
     blocks = []
     hd = lambda t, c=INK: _head(t, Wd)
-    blocks.append(hd("Bước 0 mẫu giáo – bộ chi tiết lắp ghép + app iPad (5–6 tuổi) · block-coding-car"))
+    blocks.append(hd("Bước 0 mẫu giáo vòng 2 – tương thích LEGO + jack RJ12 + app iPad (5–6 tuổi)"))
     blocks.append(row([(m[0], m[1]) for m in models[:3]], 280))
-    blocks.append(row([(m[0], m[1]) for m in models[3:]] + [("Thẻ giấy", HERE / "mockups" / "m5-the-giay.png")], 280))
+    blocks.append(row([(m[0], m[1]) for m in models[3:]], 280))
+    blocks.append(row([("Thẻ giấy cho nhóm", HERE / "mockups" / "m5-the-giay.png")], 420))
     blocks.append(hd("App iPad ngang (1640 × 1140 ~ 4:3)"))
     blocks.append(row([ims[0], ims[1]], 420))
     blocks.append(row([ims[2], ims[3]], 420))

@@ -1,108 +1,111 @@
-# Bước 0 – Bản mẫu giáo (5–6 tuổi): bộ chi tiết lắp ghép + app iPad
+# Bước 0 – Bản mẫu giáo, vòng 2 (5–6 tuổi): bộ gạch tương thích LEGO + khối điện tử jack RJ12 + app iPad
 
-Tuan 2026-12-02: bé **5–6 tuổi (lớp lá)**, trường có **1 iPad (Safari)** → chơi theo **nhóm quanh 1 máy**; CyberBrick: trường có **3 bộ Ultimate (ZK003)**.
-Ảnh duyệt: `contact-sheet.png` · `concepts/model-*.png` · `mockups/m1…m5-*.png`. Nguồn dựng ảnh: `make_models.py` (Blender) + `make_mockups.py` (PIL).
-Không đổi CAD/code/firmware hiện có; mọi số cơ khí dưới đây là **đề xuất**, `TODO` = chưa đo/chưa có nguồn.
+Tuan duyệt vòng 1 (2026-12-02) và chốt: kết nối **kiểu LEGO WeDo 2.0** (gạch System bước 8 mm + Technic, khối điện tử cắm cáp); làm **cả 3 mô hình**; **bé tự cắm jack, jack bắt buộc 1 chiều**; in đơn sắc từng part, màu thoải mái; làm song song **bộ não UNO**; trường không có Duplo/LEGO nên **STLab tự in đủ bộ**, tương thích LEGO là điểm cộng; cô giáo luôn giám sát nên được dùng chi tiết nhỏ.
+Bản vòng 1 (stud 16 mm kiểu Duplo): `backup/20261202-v1/`. Ảnh vòng 2: `contact-sheet.png`, `concepts/model-*.png`, `mockups/m1…m5`. Nguồn dựng: `make_models.py` (Blender), `make_mockups.py` (PIL).
+Không đổi CAD/code/firmware có sẵn. `TODO` = chưa có nguồn/chưa đo, không bịa số.
 
 ## 1. Ngôn ngữ hình khối
-**Khối bánh kẹo to, bo tròn, mỗi khối một việc, màu theo chức năng, cắm là chắc** – 3 từ khóa: **mập – tròn – dễ cầm**.
+**Gạch nhựa kiểu LEGO, khối điện tử to bo tròn màu theo chức năng, nối bằng cáp có jack 1 chiều** – 3 từ khóa: **gọn – chắc – cắm là hiểu**.
 
-### 1.1 Lưới và cỡ (giả định kiểu Duplo – TODO đo mẫu Duplo thật nếu trường có)
-| Thông số | Đề xuất | Ghi chú |
-|---|---|---|
-| Bước stud P | **16 mm** | gần Duplo (TODO đo thật) |
-| Chiều cao 1 tầng H | **19 mm** | TODO |
-| Stud | Ø ≈ 9,4 × cao 4,6, bo đỉnh 1,1 | số ép chốt phải **in thử** (chưa có trong fit-library cho kiểu stud) |
-| Thành vỏ | ≥ 2,0 mm (5 đường) | tay bé 5–6 tuổi bẻ mạnh, > mức tối thiểu 1,6 |
-| Bo cạnh ngoài | 3 mm (vùng cầm), không bao giờ < 2 mm | học sinh nhỏ: không cạnh sắc |
-| Mép đáy tiếp bàn in | vát 0,8 mm (không bo) | quy tắc in Textured PEI |
-| Nóc khoang rỗng dưới khối | **vòm/vát 45°** (không cầu > 15 mm) | khoang 2×2 rộng 32 mm vượt cầu 15 mm → bắt buộc vòm; in stud hướng lên, không support |
-Khối cấu trúc 2×2, 2×4, 3×3… (n × 16 mm); tấm đế 3×5, 4×6, 5×4, 7×4 (cao 1 tầng).
+### 1.1 Khớp gạch tương thích LEGO System/Technic
+- **Số đã có nguồn (fit-library `ddw-kart/technic-pin-printed`, mẫu cộng đồng DDWMAKER, tác giả in + chạy thật, Bambu A1 mini 0,4 lớp 0,2 PLA):** bước **8 mm**, dày khung 8 mm; lỗ xuyên **Ø4,92** (chốt **Ø4,6**, hở 0,32); bậc lõm **Ø6,1** sâu ~0,9 (biến thể 0,7) ở 2 mặt; chốt in nằm ngang, đầu có ngạnh Ø5,84 + khe xẻ dọc 2,4–3,0 để bóp lọt lỗ; dài 15,7. **Lưu ý:** nguồn dùng PLA; STLab in PETG → độ co khác, **phải in thử** (quy tắc `maker/CLAUDE.md`: lỗ = thật + 0,2 mm là điểm xuất phát, số đã in chạy thật giữ nguyên).
+- **Số stud/ống đáy: fit-library CHƯA có** → không tự đoán. Ảnh vòng 2 dùng **số danh nghĩa công khai chỉ để vẽ concept** (bước 8,0; tầng gạch 9,6; stud Ø4,8 cao 1,8; tấm 3,2) – **không dùng làm số ép in**. **TODO lấy số ép:** tìm mẫu gạch tương thích LEGO cộng đồng đã in chạy thật → `measure_features` → vào fit-library; đồng thời in bàn thử độ ép (4 độ ép) và thử với 1–2 viên LEGO thật. Kỳ vọng thấp về dung sai: LEGO chính hãng rất chặt, **tương thích LEGO chính hãng chưa chắc**; ưu tiên **các gạch STLab ghép với nhau chắc**.
+- Khối điện tử tính theo **bội 8 mm** (tầng 9,6): bộ não 48 × 48 × 38,4 (6×6 stud × 4 tầng), khối bánh 64 × 32 × 38,4, khối servo 48 × 32 × 38,4, khối đèn 32 × 32 × 19,2, khối motor 32 × 32 × 57,6.
+- Bo cạnh ngoài khối điện tử 1,6 mm; gạch thường theo mẫu LEGO; thành vỏ ≥ 1,6 mm (đủ cho in 4 đường 0,4); nóc khoang rỗng phía dưới làm **vòm/vát 45°** hoặc có gân đỡ để không cầu > 15 mm; mép đáy vát 0,8 mm; không support.
+- **Mối ghép khối điện tử với gạch:** khối điện tử là hộp có đáy rỗng + stud nóc **y như gạch** → cắm lên đế/đặt cạnh nhau bằng stud; chốt Technic dùng cho khối điện tử cần cố định (khối bánh vào khung): **chốt liền khối** gắn vào khối (đúc chốt ngạnh Ø4,6 lên vỏ, lỗ Ø4,92 bên gạch) để **không có chốt rời** nếu thử in được; không thì chốt rời có đầu to (xem 1.2).
 
-### 1.2 Chi tiết nhỏ – an toàn nuốt
-- Chuẩn tham chiếu (đồ chơi trẻ **dưới 36 tháng**): ống thử vật nhỏ (small-parts cylinder) **Ø ≈ 31,7 mm (1,25 in), sâu ≈ 25,4–57 mm, cắt xiên** – ASTM F963 / 16 CFR 1501 và EN 71-1. **TODO đối chiếu bản chuẩn hiện hành** (số lấy từ trí nhớ, chưa đối chiếu văn bản). Bé 5–6 tuổi không bắt buộc, nhưng STLab **áp dụng làm mức an toàn** vì bàn chung với bé nhỏ hơn.
-- **Quy tắc nội bộ (tự đặt, chưa phải chuẩn):** mọi chi tiết **gỡ được** có 3 cạnh bao a ≤ b ≤ c (tính cả stud): `√(a²+b²) ≥ 33 mm` **hoặc** `c ≥ 60 mm`. Hệ quả: nhỏ nhất **2×2 stud (32×32×19 + stud)**; **cấm 1×1, 1×2** (ảnh `concepts/model-gauge.png`: khối 2×2 trắng không lọt, khối 1×2 xanh lọt ống). Gate sau này: script kiểm hộp bao + in 1 ống thử Ø31,7×57 mm để thử thật.
-- Không chốt rời, không vít lộ, không nam châm rời. Vít M2.5 (bộ kit có 100 vít M2.5×6) chỉ dùng **giấu bên trong khối điện tử**, bắt bằng tua vít, bé không tháo được.
-- Dây: không dây lộ; dây nằm trong khối (xem 3). Dây ngoài khối nếu có: ≤ 150 mm, bọc ống, TODO đối chiếu giới hạn dây của EN 71-1.
-- Nam châm: **không dùng ở v1** (bộ kit có 20 viên – để dành thầy cô). Nếu sau này dùng: chôn kín ≥ 1,2 mm nhựa mỗi mặt, in dừng lớp rồi chèn, nắp kín – quyết sau.
+### 1.2 Rủi ro chi tiết nhỏ (bé 5–6 tuổi, có cô giám sát – Tuan chấp nhận)
+| Rủi ro | Cách giảm |
+|---|---|
+| Gạch 1×1, 1×2, chốt Technic Ø4,6 × 15,7 nuốt/nhét mũi được (ảnh `model-parts.png`: gạch đỏ 1×1, 3 chốt đen nhỏ) | khối điện tử **to** (bội 32–64 mm, không nuốt được); gạch nhỏ để trong **kho cô giữ**, bộ học sinh ưu tiên gạch ≥ 2×4; chốt **liền khối** hoặc chốt **đầu nấm to** (Ø22 trong ảnh, màu sáng dễ thấy) |
+| Mất chi tiết sau giờ học | **khay có ô hình bóng** từng loại + **đếm chi tiết sau giờ học** (ghi vào hướng dẫn lắp ráp, mục lưu ý của cô giáo); túi đếm sẵn mỗi nhóm |
+| Dây quấn cổ/ vướng | dây jack ngắn **20–30 cm**, bắt buộc trong khay khi không dùng; TODO đối chiếu giới hạn dây trẻ nhỏ (EN 71-1) nếu cần |
+| Pin Li-ion 7,4 V | bé **không mở/ không sạc**: khối pin nắp bắt vít M2.5 giấu, tua vít chỉ cô giữ |
+| Nam châm | **không dùng** ở v1 |
 
-### 1.3 Kiểu khớp nối – 3 phương án
-| | **A – Stud kiểu Duplo (STLab tự vẽ, P=16)** ★ | B – Stud riêng, P=16, không nhận tương thích | C – Technic P=8 + chốt (fit-library `ddw-kart/technic-pin-printed`) |
+## 2. Khối điện tử – linh kiện thật của bộ CyberBrick Ultimate (ZK003; nội dung theo cửa hàng, **TODO đối chiếu hộp thật**; bbox từ `components.yaml`)
+| Khối | Cỡ vỏ (đề xuất) | Bên trong | Mặt ngoài |
 |---|---|---|---|
-| Ý | Cắm từ trên, chân rỗng dưới, hình học gần Duplo | như A nhưng vẽ riêng, thêm gờ-rãnh chống xoay | thanh có lỗ Ø4,92 + chốt in |
-| Hợp với | bé 5–6 tuổi: cắm một chiều, nghe "tách", trường có thể có Duplo sẵn | chống lỏng tốt hơn, không hứa lẫn lộn với Duplo | xe/khung cứng chắc cho lớp lớn |
-| Đổi lại | cần thử in để chốt độ ép (PETG co ngót; fit-library chưa có số stud) – dùng lẫn Duplo thật **chưa chắc** | mất ưu thế dùng chung | chốt Ø4,6 là **vật nhỏ nuốt được** + cần dụng cụ nhổ chốt → **không hợp mẫu giáo** |
-**Khuyến nghị A**, coi tương thích Duplo là phần thưởng chứ không cam kết. Bước tiếp: bàn thử 4 mẫu độ ép (khe 0,10/0,15/0,20/0,25 mm so với danh nghĩa; cộng quy tắc co ngót +0,2 mm của `maker/CLAUDE.md` làm điểm xuất phát). `TODO` kiểm tra gờ giữ để khối không bung khi bé lắc xe.
+| **Bộ não** (vàng) | 48 × 48 × 38,4 | XA003 + shield thu XA004 (29,0 × 22,6 × 30,0) + **bo jack** (TODO vẽ) | 4 ổ jack RJ12 màu theo chức năng ở mặt sau (2×2); nắp đáy bắt vít M2.5; khe thoát nhiệt ≥ 0,8 mm |
+| **Khối bánh** (xanh dương) | 64 × 32 × 38,4 | motor LA024 + hộp số (12,0 × 52,2 × 15,5) + bo nhận dạng | 1 jack ở mặt sau; bánh Ø40 (trong ảnh) gắn cố định bằng vít giấu sau nắp bánh – TODO trục thật |
+| **Khối servo** (xanh dương) | 48 × 32 × 38,4 | servo PG001/PG002 (46,9 × 12 × 30,8) | 1 jack; đĩa xoay Ø30 trên trục (horn 40T, vít horn giấu); cánh/đuôi cắm vào đĩa bằng stud |
+| **Khối đèn** (tím) | 32 × 32 × 19,2 | LED WS2812 / hub XA006 | chao trắng mờ mỏng 0,8 mm (TODO thử ánh sáng); 1 jack |
+| **Khối motor** (xanh dương) | 32 × 32 × 57,6 | motor LA024/N20 | 1 jack; trục + cánh quạt |
+| **Khối pin** | TODO | 2 pin 14500 7,4 V 800 mAh của kit | kín, nắp vít giấu, lỗ thoát nhiệt; khuyến nghị đặt trong bộ não nếu đủ chỗ (TODO đo) |
+Số lượng giới hạn của 3 bộ ZK003: 12 XA003, **6 shield thu (6 bộ não có cổng)**, 12 motor, 3 servo 180°, 6 servo 360°, 6 pin → cún vẫy đuôi tối đa 3 con; còn lại cần bo UNO (mục 4).
 
-## 2. Khối điện tử – "bọc" lõi CyberBrick, không dây lộ
-Linh kiện lấy từ bộ **Ultimate ZK003** (nội dung theo trang cửa hàng qua kết quả tìm kiếm, **TODO đối chiếu hộp thật**; số liệu kích thước từ `tools/parts-library/components.yaml`).
+## 3. Jack – học sinh tự cắm, bắt buộc 1 chiều
+### 3.1 Phương án (khuyến nghị RJ12 / 6P6C)
+| Loại | 1 chiều? | Khóa | Kiếm ở VN, giá | Tiền lệ | Nhận xét |
+|---|---|---|---|---|---|
+| **RJ12 (6P6C), kiểu mBot RJ25** ★ | **Có** – thân phích bất đối xứng, ổ có khuyết kheo; cắm ngược không vào | **Có** – lẫy | rất phổ biến (cáp + jack hàn PCB), **rẻ – TODO báo giá** | Makeblock mBot (RJ25); **TODO kiểm bản gốc Makeblock** | 6 chân đủ nguồn + tín hiệu; phích to đủ cho tay bé; chắc, không nuốt (gắn dây). Đổi lại: phải làm bo adapter SH1.0/header → RJ12; lưu ý dùng **cáp 6P6C thẳng (straight)**, cáp điện thoại tay nghe thường đảo chân (**TODO đo thông mạch**); phích RJ cũng lọt vào cổng LAN RJ45 |
+| Cáp Powered Up/WeDo (LEGO) | Có | Có | **không mua rời được**, TODO nếu in vỏ + lò xo tiếp điểm | chính hãng | quá tốn công |
+| Grove 4 chân | Có (then) | Không (ma sát) | có ở VN | Seeed | phích nhỏ 2,0 mm dễ hỏng, thiếu chân cho motor |
+| SH1.0 / XH2.54 của kit | Có | Không | có sẵn trong kit | CyberBrick | phích rất nhỏ, dễ gãy; **chỉ dùng bên trong khối** |
+| **Jack 3,5 mm (TRS)** | **Không** (đối xứng quanh trục) | Không | rẻ | – | **loại**: cắm xoay được, đầu chạm có thể chập nguồn |
+| **USB-C** | **Không** (2 chiều) | – | – | – | **loại** theo yêu cầu 1 chiều |
+**Ổ jack vẽ trên ảnh**: khung màu 16 × 13 mm, miệng đen 10,6 × 7,6, **khuyết kheo ở trên** (hướng 1 chiều), 6 chân vàng; kích thước thật theo datasheet jack mua (**TODO**), cửa sổ vỏ in phải khoét theo jack đó. Mặt sau bộ não: 2×2 ổ; mỗi khối ngoại vi: 1 ổ. Cáp màu theo chức năng nối ổ cùng màu (xanh dương = chuyển động, tím = đèn).
 
-| Khối | Cỡ vỏ (đề xuất) | Chứa | Mặt ngoài |
+### 3.2 Chân tín hiệu/nguồn – **đề xuất STLab, TODO xác nhận bằng mạch** (chưa có số dòng trong `components.yaml`: XA004 dòng motor là TODO)
+| Chân | Dùng cho |
+|---|---|
+| 1 GND | chung |
+| 2 +5 V cổng | nguồn cho servo/đèn/bo nhận dạng; **qua cầu chì tự phục hồi (PTC) + công tắc bật theo lệnh bộ não** |
+| 3 ID | điện trở nhận dạng nằm trong khối ngoại vi (bánh/servo/đèn…) → bộ não đọc ADC |
+| 4 SIG_A | servo PWM / LED DIN / motor + |
+| 5 SIG_B | motor − (loại khối bánh/motor) / phụ |
+| 6 dự phòng | – |
+Số khác Makeblock mBot (TODO so datasheet Makeblock) → **không dùng chung với Makeblock**, tránh cắm nhầm thiết bị hãng khác.
+
+### 3.3 An toàn khi bé cắm
+- Điện áp: pin kit 7,4 V (≤ 50 V, điện áp cực thấp); cổng 5 V. Chân motor chỉ có điện **sau khi bộ não đọc ID = motor** → cắm nhầm khối vào cổng không hợp thì **không cấp nguồn**, không cháy.
+- Mỗi cổng 5 V có **PTC** (dòng giữ chọn theo dòng kẹt servo/motor thật: **TODO số**), điện trở nối tiếp 100–330 Ω (TODO) trên dây tín hiệu/ID để chịu chập.
+- Cắm nóng được (không cần tắt máy); khóa lẫy; **không có đầu trần**, chân jack nằm sâu trong miệng.
+- Pin Li-ion 7,4 V: bé không tiếp xúc; khoang kín có lỗ thoát nhiệt; BMS/cầu chì theo bộ pin kit (**TODO** kiểm bộ pin ZK003 có BMS không).
+- Cô giáo tắt nguồn bằng công tắc XA007 khi hết giờ; app có nút Dừng đỏ luôn hiện.
+
+## 4. Bộ não UNO – phương án rẻ (ảnh `model-uno.png`)
+- Khối **10 × 8 stud × 4 tầng = 80 × 64 × 38,4** chứa **bo ESP32 dạng UNO** (kích thước UNO 68,6 × 53,3 mm – **TODO đo bo thật của trường**, chưa có trong components.yaml) + mạch điều khiển motor/servo (TODO chọn) + **bo jack cùng kiểu** (4 ổ RJ12 dọc mặt trước, dấu màu).
+- **Cùng giao thức jack, cùng chân, cùng ID** → khối bánh/servo/đèn dùng chung cho cả 2 bộ não; app phân biệt bằng thiết bị (Wi-Fi).
+- Đổi lại: nhiều dây bên trong, phải làm tấm bắt bo; không có đầu SH1.0 sẵn → cần bo adapter; nhưng **không bị giới hạn 6 bộ não** của ZK003.
+- Còn nhiều bo ESP32 dạng UNO ở trường nên số lượng lớp không phải lo; XA003 còn dư (12 lõi) dùng thay thế ESP32 nếu có shield khác (TODO).
+
+## 5. Ba mô hình (`concepts/`)
+| | A – Xe | B – Cún vẫy đuôi | C – Quạt và đèn |
 |---|---|---|---|
-| **Bộ não** (vàng) | 48 × 48 × 38 (3×3×2 tầng) | XA003 + shield thu XA004 (bbox 29,0 × 22,6 × 30,0), nút nguồn XA007 (bbox 20,5 × 19,8 × 32,0 – **TODO** có vừa không, có thể chỉ dùng công tắc trên đế) | 4 ổ cắm màu + dấu hình (xem dưới), nắp đáy bắt vít M2.5 giấu, lỗ thoát nhiệt nhỏ dạng khe (≥ 0,8 mm) mặt dưới |
-| **Khối bánh** (xanh dương) | 64 × 32 × 19 (4×2×1) | motor LA024 có hộp số (bbox 12,0 × 52,2 × 15,5) | bánh Ø56 × 14 gắn cố định bằng vít giấu sau nắp bánh (không gỡ được) |
-| **Khối servo** (xanh dương) | 32 × 32 × 38 (2×2×2) | servo PG001/PG002 (bbox 46,9 × 12 × 30,8 – **TODO**: servo nằm ngang cần vỏ 48 mm; phương án vỏ 3×2 thay 2×2) | **đĩa xoay Ø30** gắn trên trục (horn spline 40T, vít horn Ø2,3×4,5 giấu); thanh đuôi/cánh cắm vào đĩa bằng 2 stud |
-| **Khối đèn** (tím) | 32 × 32 × 38 | hub LED XA006 / WS2812 (bộ có 2 hub + 6 LED) | chao nhựa trắng mờ mỏng 0,8 mm (TODO thử ánh sáng) |
-| **Khối pin** (xám/trắng) | TODO | 2 pin Li-ion 14500 7,4 V 800 mAh của kit | **bé không mở/ không sạc**: nắp bắt vít M2.5 giấu, lỗ thoát nhiệt, dây pin trong khối; thầy cô sạc ngoài. Khuyến nghị đặt pin ngay trong khối bộ não nếu đủ chỗ (TODO đo) |
+| Ảnh | `model-car.png`, `model-car-xray.png` | `model-dog.png` | `model-fan.png` |
+| Gồm | đế 10×6, bộ não 6×6×4, mũi đỏ, 2 khối bánh 8×4×4 + bánh Ø40, mặt đen; chạy theo +x; **cáp xanh dương** từ jack bộ não tới jack khối bánh | đế 16×8, khối servo 6×4×4 + đĩa Ø30 + đuôi đỏ 2×10, bộ não = thân, đầu cam 4×4×4, tai; cáp xanh từ não tới servo | đế 10×8, bộ não, khối motor 4×4×6 + quạt 3 cánh + vòng chắn, khối đèn tím 4×4×2 + chao |
+| Linh kiện kit | 2 motor + 1 shield thu | 1 servo 180° + LED | 1 motor + LED |
+| Hay ở chỗ | thấy xe mình chạy, dạy tiến/lùi/quay | vẫy đuôi dạy lặp, thưởng cảm xúc | gió + đèn dạy bật/tắt/chờ |
+| Rủi ro | khối bánh cao 38,4 nhìn "nặng" so với bánh Ø40 (TODO trục thật/ thử bánh to hơn) | đuôi mảnh dài 80 mm: dễ gãy – dày thêm ≥ 6 mm khi dựng CAD | cánh quạt: vòng chắn bắt buộc, cánh bo ≥ 3 mm; lực quạt TODO đo |
+Khuyến nghị làm **B Cún trước** (1 servo, 1 cáp), rồi A, rồi C.
 
-**Ổ cắm = màu + hình** (bé chưa đọc chữ, và để người mù màu phân biệt): ● bánh trái (xanh dương), ■ bánh phải (xanh dương), ▲ servo (xanh dương), ✦ đèn (tím). Cùng dấu hình xuất hiện **trên góc ô lệnh trong app** (`mockups/m3`, `m4`) → bé nối "ô ▲ trong app" với "ổ ▲ trên khối". Số cổng thật: shield XA004 có 2 DC (SH1.0), 4 servo (header 3 chân), 2 LED (SH1.0 3P) – **TODO** quyết cổng nào lộ ra ngoài.
+## 6. CMF (in đơn sắc từng part, nhiều màu thoải mái – Bambu PETG Basic, mặt dưới Textured PEI, Tuan tự lo cuộn)
+- **Khối điện tử theo chức năng (cố định, trùng ô lệnh app):** Vàng = bộ não, Xanh dương = chuyển động (bánh, servo, motor), Tím = đèn/âm; **Đỏ** = nút Dừng / điểm nhấn an toàn.
+- **Gạch cấu trúc:** Trắng, Xanh lá, Cam, Đỏ, Đen (mặt/lốp), Xanh da trời – tự do phối màu, bé chọn.
+- Tên màu hãng: TODO khi mua cuộn (Tím chưa xác nhận trong Basic).
+- Lốp Đen, nắp bánh Trắng; chao đèn Trắng mờ.
 
-**Cách cắm không lộ dây (phương án đề xuất):** mỗi khối ngoại vi (bánh/servo/đèn) có **dây ngắn đúc sẵn nằm trong rãnh có nắp** chạy dọc khối, kết thúc bằng **phích lớn 16 × 16 mm có then 1 chiều** cắm vào ổ cùng màu-hình trên bộ não; phích + ổ vỏ in, bên trong là đầu SH1.0/dây của kit. Đổi lại: phải chế phích (chưa có trong parts-library) → **TODO thử**; phương án thay thế v1 rẻ hơn: thầy cô **nối sẵn dây vào bộ não, bé chỉ ghép khối cấu trúc + chọn thiết bị trên iPad** (không cắm điện) – an toàn nhất, mất phần "bé tự nối điện". **Cần Tuan chọn.**
+## 7. App iPad (xem `mockups/`)
+Khổ ngang **1640 × 1140 (~4:3)**, iPad 10,9" ≈ 227 mm rộng (**TODO đúng đời máy**) → ≈ 7,2 px/mm: ô kho 190 px ≈ 26 mm, ô dải 150 px ≈ 21 mm, nút Chạy/Dừng Ø200 px ≈ 28 mm.
+- **m1** chọn thiết bị bằng hình; **m2** lập trình xe S3 (dải 8 ô, chạm để thêm, Chạy xanh + Dừng đỏ); **m3** lập trình cún – dấu cổng ▲/✦ ở góc ô, và **dòng ổ jack** (ổ cùng màu với dây) nhắc bé cắm đúng; **m4** làm theo hình (thẻ thử thách, ô bóng mờ, ✓); **m5** thẻ giấy để cả nhóm xếp trước rồi 1 bé nhập vào iPad.
+- **Nhận dạng khối qua chân ID** (mục 3.2) cho phép app **tự báo "đã nối" từng cổng** (đèn xanh cạnh ổ) – cần firmware (TODO).
+- Kết nối: **Wi-Fi + WebSocket** (iPad Safari không có Web Bluetooth/Serial); S3 tự phục vụ app (`robot-<màu>.local`); CyberBrick XA003/UNO ESP32 cần firmware nói cùng `PROTOCOL.md` (TODO kiểm khả thi MicroPython); mDNS `.local` + quyền "mạng cục bộ" iPadOS cần thử trên máy trường (TODO).
 
-### Phương án rẻ: bo ESP32 dạng UNO (trường có nhiều)
-- Khoang bộ não "UNO": khối **5×4 stud (80 × 64)** để chứa bo kích thước UNO (68,6 × 53,3 mm – **TODO đo bo thật của trường**, đang không có trong components.yaml) + mạch động cơ/servo (TODO chọn mạch).
-- Đổi lại: nhiều dây dupont bên trong, phải làm tấm bắt bo + kẹp dây trong; không có đầu SH1.0 sẵn → khó "không lộ dây". Hợp **xe S3/ESP32 làm nhiều bộ rẻ**; dùng làm bộ não thay XA003 khi hết bộ kit. Cùng app, cùng giao thức (`protocol/PROTOCOL.md`).
-- Số lượng tối đa theo kit: XA004 chỉ 2/bộ → **3 bộ = 6 "bộ não có cổng" (6 xe 2 motor)**; motor 12, servo 180° chỉ **3** (cún vẫy đuôi tối đa 3 con), servo 360° 6. Muốn cả lớp dùng → cần bo UNO/S3 bổ sung.
+## 8. Việc đã sửa sau khi xem ảnh (vòng 2)
+- **Lỗi vòng 1 phát hiện khi dựng lại xe:** khung xe dài theo trục y nhưng bánh quay quanh y (xe chạy ngang) – vòng 2 xếp lại: đế dài theo +x, bánh hai bên, mặt xe hướng +x.
+- Jack ban đầu bị khối bánh che (mặt −y) → dời sang **mặt sau −x**; thêm cáp xanh nối jack bộ não → khối bánh để nhìn thấy cách cắm.
+- Ảnh `model-parts.png`: framing bị cắt, đã dời mục tiêu camera; quạt: vòng chắn giảm, đèn tím để lộ.
+- Mockup: crop ảnh mô hình rộng hơn (không cắt đuôi cún), dòng ổ jack, chữ không tràn thẻ, hàng thẻ giấy không bị cắt.
+- Lõi trong xray vẫn là hộp ước lượng từ bbox, **không phải STEP**; ổ jack trong ảnh là hình mô phỏng, chưa phải model jack thật.
 
-## 3. CMF (≤ 3 màu kết cấu + màu theo chức năng + 1 nhấn)
-Bambu PETG Basic, part đơn sắc ráp lại (hạn chế AMS), mặt dưới Textured PEI. Không hỏi Tuan về cuộn.
-| Dùng cho | Màu | Ghi chú |
-|---|---|---|
-| Kết cấu chính (đế, thân, đầu, đuôi) | **Trắng** | |
-| Kết cấu phụ (mũi, tai, bánh) | **Xanh lá** | |
-| Bộ não / điều khiển | **Vàng** | trùng ô "Bắt đầu" trong app |
-| Chuyển động (khối bánh, servo) | **Xanh dương** | trùng ô lệnh đi/quay |
-| Đèn / âm | **Tím** | trùng ô lệnh đèn/kêu; tên màu Tím hãng TODO |
-| Điểm nhấn an toàn | **Đỏ** (nút Dừng ở xe S3) | luôn đỏ |
-| Mặt/mắt | **Đen** nhỏ | tấm mặt đen 30 × 15 × 4 gắn bằng stud, 2 mắt trắng = lỗ xuyên lộ thân trắng |
-→ **6–7 cuộn** (Trắng, Xanh lá, Vàng, Xanh dương, Tím, Đen + Đỏ cho nút Dừng). Bản **tiết kiệm**: bỏ Tím (đèn dùng Vàng) và bỏ Xanh lá (kết cấu phụ dùng Trắng) còn 4–5 cuộn.
+## 9. Cần quyết (Tuan)
+1. **Duyệt RJ12/6P6C 1 chiều** (khuyến nghị) và cho **mua thử** 10 jack PCB + cáp thẳng để thử lắp (TODO số lượng, giá).
+2. **Bo adapter jack:** tự vẽ PCB nhỏ (đẹp, chắc) hay giai đoạn đầu dùng module breakout RJ12 + dây (rẻ, xấu, chỉ để thử).
+3. **Mua 1–2 gạch LEGO thật** làm mẫu thử độ ép (tương thích LEGO chính hãng) hay chỉ cần STLab ghép STLab.
+4. **Mô hình đầu:** B Cún (khuyến nghị) → A → C.
+5. **UNO:** gửi 1 bo ESP32 dạng UNO của trường (hoặc báo model) để đo, và chọn mạch motor/servo (đề xuất sau).
+6. **Pin:** pin 14500 7,4 V kín trong bộ não (cô sạc) – hay khối pin riêng.
 
-## 4. Ba mô hình mẫu (`concepts/`)
-| | A – Xe lắp ghép | B – Cún vẫy đuôi | C – Quạt và đèn |
-|---|---|---|---|
-| Ảnh | `model-car.png`, `model-car-xray.png` (lộ lõi) | `model-dog.png` | `model-fan.png` |
-| Gồm | đế 3×5, bộ não 3×3×2, 2 khối bánh 4×2×1 + bánh Ø56, mũi xanh lá, mặt đen, chân trượt Ø22 | đế 7×4, khối servo, bộ não làm thân, đầu 2×2×2, tai, **đuôi gắn đĩa servo** | đế 5×4, bộ não, khối motor 2×3×3, quạt 3 cánh trong vòng chắn, đèn tím + chao |
-| Linh kiện kit | 2 motor LA024 + 1 shield thu | 1 servo PG001 180° + LED (1 hub) | 1 motor + 1 LED |
-| Vì sao hay | bé thấy "xe của mình chạy" ngay, dạy tiến/lùi/quay | vẫy đuôi là phần thưởng cảm xúc, dạy lặp | gió + đèn: nguyên nhân–kết quả, dạy bật/tắt/chờ |
-| Rủi ro | bánh to che mặt (ảnh) | đuôi **trong ảnh mảnh hơn spec** – chi tiết gỡ được phải theo quy tắc 1.2 (thanh đuôi tối thiểu 16 × 32 × 62) | cánh quạt: vòng chắn bắt buộc, cánh mềm/bo 3 mm; lực motor nhỏ (TODO đo) |
-Khuyến nghị **bắt đầu bằng B (Cún)**: chỉ cần 1 servo + 1 shield, ít cắm nhất, thưởng cảm xúc cao; A làm tiếp khi có thêm bộ não.
-
-## 5. App iPad (xem `mockups/`)
-Khổ ngang **1640 × 1140 (~4:3)**, iPad 10,9" ≈ 227 mm rộng (TODO đúng đời máy) → ≈ 7,2 px/mm: ô lệnh palette **190 px ≈ 26 mm** (≥ 20 mm), ô dải **150 px ≈ 21 mm**, nút Chạy/Dừng **Ø200 px ≈ 28 mm**.
-- **m1 Chọn thiết bị bằng hình** – 4 thẻ lớn (xe S3, xe lắp ghép, cún, quạt), chấm xanh + biểu tượng Wi-Fi = sẵn sàng, thẻ chọn viền xanh + dấu tích, 3 icon mẫu ô lệnh của thiết bị.
-- **m2 Lập trình xe S3** – sân khấu lưới 6×6 bên trái, **dải 8 ô (2×4)** giữa, **kho 7 ô** hàng dưới, Chạy (xanh) + Dừng (đỏ) tròn to bên phải; chạm ô trong kho = thêm vào ô trống kế tiếp (kéo là tùy chọn), chạm ô dải = bỏ khối đó. Ô Bắt đầu cố định (theo quyết định 2026-11-16).
-- **m3 Lập trình cún** – thay lưới bằng ảnh con vật; icon "vẫy đuôi", "đèn", "chờ", "lặp"; **dấu cổng ▲/✦ ở góc ô** khớp ổ cắm trên khối.
-- **m4 Làm theo hình** – thẻ thử thách vàng ở trên (ảnh mẫu → dãy ô mẫu + 1–3 sao); dải của bé có **ô bóng mờ** gợi ý ô cần đặt, ô đúng có viền xanh + dấu ✓; kho **chỉ 4 ô** để bớt lựa chọn. Có thể mở rộng: thẻ **lắp** mô hình theo ảnh từng bước (TODO).
-- **m5 Thẻ giấy** – khi chỉ có 1 iPad: cả nhóm xếp **thẻ ô lệnh in** (cùng icon, cỡ ~ 50–60 mm) lên thẻ nhiệm vụ trước, rồi **một bé nhập** vào iPad theo lượt (lượt luân phiên, mỗi bé một lần chạm Chạy). Thẻ in A5, TODO thầy cô duyệt.
-- Ít chữ: tên ô đọc bằng giọng nói khi chạm (TTS), nút Dừng luôn đỏ và luôn hiện.
-- **Kết nối (hạn chế iPad Safari):** không Web Bluetooth/Web Serial → **Wi-Fi + WebSocket** như `PROTOCOL.md`. Xe S3 tự phục vụ app (`robot-<màu>.local`). **CyberBrick XA003 (ESP32-C3)**: cần firmware nói cùng giao thức (MicroPython – TODO kiểm khả thi) và tự phục vụ app hoặc có cổng; iPadOS hỏi quyền "mạng cục bộ", `.local` mDNS cần thử trên iPad của trường (TODO). Nếu app tải từ trang https thì `ws://` bị chặn → để thiết bị tự phục vụ app (http) hoặc dùng `wss`.
-
-## 6. Việc đã sửa sau khi xem ảnh
-- Xe: camera đổi sang phía mặt (mặt bị khuất) – bánh Ø56 vẫn che một phần mặt → kỹ sư thử Ø48.
-- Cún: tai/mặt đổi sang trục +x, camera nhìn cạnh để thấy đuôi + mặt; đuôi tăng cỡ (ảnh vẫn mảnh hơn spec).
-- Quạt: giảm vòng chắn và cánh để lộ khối bộ não và đèn tím (đèn vẫn bị che nửa – render chốt cần camera cao hơn).
-- Ổ cắm trong render là chấm tròn trơn: **dấu hình ● ■ ▲ ✦ chưa dựng** trong CAD (ghi trong spec, mockup đã có).
-- Mockup: sửa lỗi dán ảnh sai tỉ lệ, ảnh mẫu cắt chặt, chú thích bị chồng, bỏ ký tự đặc biệt font không có.
-- Xray `model-car-xray.png`: lõi chỉ là hộp ước lượng theo bbox, **không phải model STEP**.
-
-## 7. Cần quyết (Tuan)
-1. **Khớp nối A (stud kiểu Duplo, khuyến nghị)** / B / C(không hợp).
-2. **Cách cắm điện:** bé tự cắm phích 1 chiều (cần chế phích) hay thầy cô nối sẵn (khuyến nghị v1 để an toàn, rồi thêm phích khi đã thử).
-3. **Mô hình đầu tiên:** B Cún (khuyến nghị) / A Xe / C Quạt.
-4. **Pin:** có chấp nhận khối pin Li-ion 7,4 V kín trong khối bộ não, thầy cô sạc – hay dùng nguồn khác (USB-C 5 V, TODO dòng) cho lớp mẫu giáo?
-5. **Bộ màu:** 6–7 cuộn hay bản tiết kiệm 4–5 cuộn.
-6. **Bo UNO/ESP32:** muốn làm phương án rẻ song song không (cần bo mẫu + mạch động cơ để đo).
-7. Câu hỏi còn treo: hệ thống thiết bị trong lớp (số iPad thực tế, có thêm máy không), đời iPad, Duplo của trường có không.
-
-## 8. Kỹ sư phải dựng (sau khi Tuan duyệt)
-Bộ chi tiết SolidCraft tham số: gạch n×m×h (stud, vòm khoang), tấm đế, bộ não 3×3×2, khối bánh 4×2×1, khối servo, khối đèn, bánh Ø56, đĩa xoay Ø30; ổ cắm + dấu hình; bàn thử khớp (4 độ ép), bàn thử ống vật nhỏ Ø31,7×57; gate: hộp bao ≥ quy tắc 1.2, thành ≥ 2,0, không cầu > 15 mm, kiểm lắp mọi cặp part; sau đó firmware C3 nói chung giao thức, app chọn thiết bị + ô cổng.
+## 10. Kỹ sư phải dựng (sau khi Tuan duyệt)
+Bộ gạch tham số SolidCraft theo số ép lấy từ mẫu cộng đồng + bàn thử độ ép; khối bộ não 6×6×4 và UNO 10×8×4; khối bánh/servo/đèn/motor; cửa sổ jack theo datasheet jack thật; nắp vít giấu; bo jack + mạch nhận dạng (điện tử); cáp thẳng 6P6C; gate: thành ≥ 1,6, không cầu > 15 mm, kiểm lắp mọi cặp part (jack–cáp–khối), không đầu tiếp xúc hở.
