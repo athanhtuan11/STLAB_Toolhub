@@ -42,7 +42,7 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - **Duyệt bước 0 vòng 2 (Tuan 2026-12-02):** gạch tương thích LEGO + **jack RJ12 6P6C 1 chiều** (đồng ý; mua thiết bị thì
   Tuan tự hỏi lại – không tự đề nghị mua thêm); adapter dùng **module RJ12 bán sẵn**; thử độ ép với **LEGO chính hãng Tuan có
   sẵn**; bộ não theo **chuẩn bo chính hãng** (Arduino UNO R3 footprint – nhiều bo ESP32/UNO cùng khuôn; Claude tự tra số);
-  **pin là khối riêng** – Tuan mua mạch sạc/BMS + cell tự hàn.
+  **pin là khối riêng** – Tuan mua mạch sạc/BMS + cell tự hàn; chốt **2 cell 18650 nối tiếp (2S, 7,4 V)** + BMS 2S cân bằng (cùng mức áp pin CyberBrick).
 - TODO kỹ thuật: lõi XA003 mặc định điều khiển bằng tay cầm CyberBrick – cần firmware nhận lệnh từ app qua Wi-Fi (kiểm repo
   CyberBrick_Controller_Core).
 
