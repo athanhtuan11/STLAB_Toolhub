@@ -47,17 +47,17 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   1 mạch 5 V → chân 5V. **Mạch 5 V: dùng chung Pololu S9V11F5 như xe** (BOM mục 4: Vin 2–16 V, 1,5 A khi Vin ≥ 5 V, có EN) – 1 loại mạch cho cả bộ; cần > 1,5 A (servo lấy 5 V) thì D24V22F5 (2,5 A) hoặc S13V20F5. TODO: pin PC003 có mạch bảo vệ không, dòng xả tối đa
   (components.yaml `cb-pc003-battery-14500`); thời gian chạy với 800 mAh.
   **Cùng ngày Tuan: 800 mAh quá nhỏ → ghép song song + vẫn làm 1 board pin riêng tự đóng** → nháp `hardware/power-board-spec.md` (2S2P 18650, chờ duyệt).
-- **Bàn thử độ ép núm LEGO – CHỜ IN** (2026-12-02): `print/plates-preschool-fit/print-preschool-fit.3mf` (PASS, 32 ph, 11,4 g,
-  không support, 1 màu). Nguồn `solidcraft/preschool/build_stud_test.py` + `stud-test.sc`. 10 mẫu:
-  - Tấm có núm (vàng, có khắc số): **4.75 / 4.80 / 4.85 / 4.90 / 4.95** → cắm VÀO gạch LEGO thật.
-  - Gạch rỗng 2×2 (khắc số ở mặt bên): **6.35 / 6.45 / 6.55** (ống đáy ngoài, gân vách đủ), **6.45S** (gân 30 %),
-    **6.45W** (vách 0,8) → cắm núm LEGO thật VÀO.
-  - Chấm mỗi mẫu: lọt hay không · lật ngược có giữ không · bé 5–6 tuổi tách bằng tay được không. Báo số vừa nhất của
-    mỗi loại (+ thử ghép tấm STLab vào gạch STLab).
+- **Bàn thử độ ép núm LEGO – ĐẠT** (in 2026-12-02, Tuan thử với LEGO chính hãng 2026-12-03): `print/plates-preschool-fit/print-preschool-fit.3mf`
+  (Bambu A1, PETG Basic, lớp 0,2, bù XY = 0). Nguồn `solidcraft/preschool/build_stud_test.py` + `stud-test.sc`.
+  - **Núm Ø4,95** (cao 1,8, in núm hướng lên) cắm VÀO gạch LEGO thật: **đạt**. 4,75–4,90 không đạt.
+  - **Gạch rỗng ống đáy Ø6,45** (trong 4,8, vách 1,2, gân 0,7 đầy đủ, khe 0,1/bên, in úp): **đạt**. 6,35 / 6,55 / gân 30 % / vách 0,8 không đạt.
+  - Đã vào fit-library (`verified`): `lego-stud` → `stlab/lego-stud-male`, `lego-antistud` → `stlab/lego-antistud-tube`.
+    Gạch/khối điện tử bản mẫu giáo dùng 2 số này. Chưa thử: gạch STLab ghép gạch STLab, bé tách bằng tay.
 - TODO kỹ thuật: lõi XA003 mặc định điều khiển bằng tay cầm CyberBrick – cần firmware nhận lệnh từ app qua Wi-Fi (kiểm repo
   CyberBrick_Controller_Core).
 
 ## Lịch sử sửa
+- 2026-12-03: bàn thử núm LEGO đạt – núm Ø4,95, ống đáy Ø6,45 (gân đủ, vách 1,2) → fit-library verified.
 - 2026-12-02: mở rộng bản mẫu giáo – máy tính bảng của trường, chi tiết kiểu Lego, S3 + CyberBrick XA003, app chung; bắt đầu bước 0.
 - 2026-11-16: tạo dự án, chốt S3 N16R8 + 28BYJ-48 + Wi-Fi lab, dùng chung thân xe với card-coding-robot.
 - 2026-11-16: bước 0 – 3 dáng xe (Blender), 3 mockup app, cmf, contact-sheet; báo cáo docs/research-notes/education/block-coding-car-curriculum.md.

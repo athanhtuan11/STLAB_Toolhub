@@ -733,6 +733,56 @@
    "confidence": 0.6,
    "verified": false,
    "note": "Khop luc giac banh <-> dau ra Servo-360 Brick. Chi tiet khop servo nam trong bo 'Basic Modular Bricks' CHUA tai -> chua ghep cap duoc, TODO."
+  },
+  {
+   "id": "stlab/lego-stud-male",
+   "interface": "lego-stud",
+   "fit": "press",
+   "hole_mm": null,
+   "shaft_mm": 4.95,
+   "clearance_mm": null,
+   "nominal_mm": 4.8,
+   "source": {
+    "model": "stlab-block-coding-car-stud-test-v1",
+    "parts": "tam 2x3 m495: num O4,95 cao 1,8, in num huong len",
+    "method": "print-test",
+    "ref": "maker/block-coding-car/solidcraft/preschool/build_stud_test.py"
+   },
+   "print": {
+    "printer": "Bambu A1 0.4, lop 0.2, 3 vach",
+    "material": "Bambu PETG Basic, Textured PEI",
+    "xy_hole_compensation": 0,
+    "xy_contour_compensation": 0,
+    "proven": "STLab in thu + cam LEGO chinh hang (Tuan 2026-12-03)"
+   },
+   "confidence": 1.0,
+   "verified": true,
+   "note": "Num in cam VAO gach LEGO that: O4,95 dat (4,75-4,90 khong dat). Can tham so khac (huong in nghieng/num ngang) phai thu lai."
+  },
+  {
+   "id": "stlab/lego-antistud-tube",
+   "interface": "lego-antistud",
+   "fit": "press",
+   "hole_mm": null,
+   "shaft_mm": 6.45,
+   "clearance_mm": null,
+   "nominal_mm": 6.454,
+   "source": {
+    "model": "stlab-block-coding-car-stud-test-v1",
+    "parts": "gach 2x2 f645: ong day ngoai O6,45 trong 4,8, vach 1,2, gan 0,7 day du (mat gan cach tam 6,40), khe 0,1/ben, in up",
+    "method": "print-test",
+    "ref": "maker/block-coding-car/solidcraft/preschool/build_stud_test.py"
+   },
+   "print": {
+    "printer": "Bambu A1 0.4, lop 0.2, 3 vach",
+    "material": "Bambu PETG Basic, Textured PEI",
+    "xy_hole_compensation": 0,
+    "xy_contour_compensation": 0,
+    "proven": "STLab in thu + cam LEGO chinh hang (Tuan 2026-12-03)"
+   },
+   "confidence": 1.0,
+   "verified": true,
+   "note": "Num LEGO that cam VAO gach in: ong O6,45 + gan day du dat. 6,35/6,55, gan 30 %, vach 0,8 khong dat. Kep num giua ong va gan vach."
   }
  ]
 }

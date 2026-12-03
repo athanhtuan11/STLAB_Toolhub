@@ -124,6 +124,10 @@ Nguồn:
 - Meshy blog (nhà bán công cụ, nguồn yếu): núm FDM 4,75–4,85, lỗ anti-stud 4,90–5,00, Bambu bù XY −0,10 đến −0,15: https://www.meshy.ai/blog/lego-compatible-3d-print-tolerances – **chỉ tham khảo**.
 - Chưa tìm được mẫu cộng đồng có ghi rõ **Bambu A1 + PETG** với số núm đã chốt → **TODO**: tải 1 mẫu gạch đã in chạy thật (MakerWorld) → `measure_features` → fit-library.
 
+### 1.2b Kết quả bàn thử (Tuan 2026-12-03, Bambu A1 + PETG Basic, bù XY 0)
+- Núm in **Ø4,95** cắm vào LEGO thật: đạt (4,75–4,90 không). Ống đáy **Ø6,45**, vách 1,2, gân đủ: đạt (6,35/6,55, gân 30 %, vách 0,8 không).
+- Khác preset A1 Mini PETG của LEGO.scad (gân 30 %): với A1 + PETG Basic ở STLab, **gân đủ** mới đạt.
+
 ### 1.3 Đề xuất bàn thử độ ép (1 bàn, gộp – theo `mau-thu-nho-gon`)
 - **Núm**: **Ø4,75 / 4,80 / 4,85 / 4,90 / 4,95** (cao 1,8) – phủ dải từ Meshy (4,75–4,85), số danh nghĩa cfinke 4,8, Cailliau 4,9 và preset ≈ 4,91–4,94 của cfinke.
 - Giữ cố định phía nhận: ống đáy ngoài 6,45 / trong 4,8, vách 1,2 (thêm 1 biến thể vách 0,8 theo Air & Wodehouse), khe 0,1/bên, nóc 1,0.
