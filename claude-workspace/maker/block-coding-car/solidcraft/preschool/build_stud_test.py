@@ -8,6 +8,8 @@ Nguon so: docs/preschool-fit-sources.md muc 1 (cfinke/LEGO.scad, Cailliau): buoc
   f645s: ong 6,45, gan 30 % (preset Bambu A1 Mini PETG cua LEGO.scad: wall_splines_rescale 0.3 -> mat gan 6,61);
   f645w: vach 0,8 (Air & Wodehouse 2024: boi 0,4) + gan toi 6,40.
   In up (mat noc xuong ban) -> khong can support.
+v2 (`python build_stud_test.py v2`, 2026-12-03): num 5,00/5,05/5,10; gach f650 (ong 6,50), f645r/f650r (mat gan cach tam num
+  2,3 thay 2,4 -> gan nho vao 0,1). Ra stl-v2/, stud-test-v2.sc.
 Ra: stl/<ten>.stl (dung huong in, zmin 0), stl/colors.json, stud-test.sc, build/result.json."""
 import json, os, subprocess, sys
 
@@ -21,12 +23,18 @@ PITCH, STUD_H, PLATE_T, BRICK_H = 8.0, 1.8, 3.2, 9.6
 HALF = 7.9                 # 2x2: 16 - 2 x 0,1 khe
 WALL, TOP_T = 1.2, 1.0
 TUBE_ID = 4.8
+VER = sys.argv[1] if len(sys.argv) > 1 else 'v1'
 STUDS = [4.75, 4.80, 4.85, 4.90, 4.95]
 STUD_R_LEGO = 2.4          # num LEGO that O4,8 -> mat gan o 4 + 2,4 = 6,4 tu tam
 RIB_W = 0.7
-# (ten, ong ngoai, vach, ti le gan)
-FEMALES = [('f635', 6.35, 1.2, 1.0), ('f645', 6.45, 1.2, 1.0), ('f655', 6.55, 1.2, 1.0),
-           ('f645s', 6.45, 1.2, 0.3), ('f645w', 6.45, 0.8, 1.0)]
+# (ten, ong ngoai, vach, ti le gan, ban kinh mat gan tu tam num)
+FEMALES = [('f635', 6.35, 1.2, 1.0, 2.4), ('f645', 6.45, 1.2, 1.0, 2.4), ('f655', 6.55, 1.2, 1.0, 2.4),
+           ('f645s', 6.45, 1.2, 0.3, 2.4), ('f645w', 6.45, 0.8, 1.0, 2.4)]
+if VER == 'v2':   # 2026-12-03: v1 dat voi LEGO that (num 4,95 / ong 6,45) nhung STLab-STLab hoi long -> chat hon
+    STUDS = [5.00, 5.05, 5.10]
+    FEMALES = [('f650', 6.50, 1.2, 1.0, 2.4), ('f645r', 6.45, 1.2, 1.0, 2.3), ('f650r', 6.50, 1.2, 1.0, 2.3)]
+    STLD = os.path.join(HERE, 'stl-v2'); os.makedirs(STLD, exist_ok=True)
+TAG = '' if VER == 'v1' else '-' + VER
 TXT_H, TXT_D = 3.5, 0.5
 
 cmds = []
@@ -62,7 +70,7 @@ for d in STUDS:                                    # tam co num: num nhin len (+
             cylz(n, "join", d, PLATE_T - 0.1, PLATE_T + STUD_H, sx * PITCH / 2, sy * PITCH / 2)
     text(n, {"origin": [0, 0, PLATE_T - TXT_D], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]}, '%.2f' % d, [0, HALF + 4.0], TXT_D + 0.1)
 
-for n, t, wall, rib_k in FEMALES:                # gach up: noc z 0..1, vach + ong + gan moc len toi 9,6
+for n, t, wall, rib_k, rib_r in FEMALES:                # gach up: noc z 0..1, vach + ong + gan moc len toi 9,6
     names.append(n)
     box(n, "new", (-HALF, HALF), (-HALF, HALF), (0, TOP_T))
     box(n, "join", (-HALF, HALF), (-HALF, -HALF + wall), (0, BRICK_H))
@@ -70,7 +78,7 @@ for n, t, wall, rib_k in FEMALES:                # gach up: noc z 0..1, vach + o
     box(n, "join", (-HALF, -HALF + wall), (-HALF, HALF), (0, BRICK_H))
     box(n, "join", (HALF - wall, HALF), (-HALF, HALF), (0, BRICK_H))
     inner = HALF - wall                              # mat trong vach
-    face = inner - rib_k * (inner - (PITCH / 2 + STUD_R_LEGO))   # mat gan (tu tam)
+    face = inner - rib_k * (inner - (PITCH / 2 + rib_r))   # mat gan (tu tam)
     for c in (-PITCH / 2, PITCH / 2):                # 8 gan: moi num cham 2 vach
         for sgn in (-1, 1):
             box(n, "join", (c - RIB_W / 2, c + RIB_W / 2), sorted((sgn * (inner + 0.05), sgn * face)), (TOP_T - 0.1, BRICK_H))
@@ -85,16 +93,16 @@ for n in names:
     A("file.export_stl", path=os.path.join(STLD, n + '.stl').replace(os.sep, '/'), bodies=[n], quality="fine")
 A("inspect.measure")
 
-jp = os.path.join(BUILD, 'stud-test.json')
+jp = os.path.join(BUILD, 'stud-test%s.json' % TAG)
 json.dump({"commands": cmds}, open(jp, 'w'))
-r = subprocess.run([CLI, 'run', jp, '--save', os.path.join(HERE, 'stud-test.sc'), '--results',
-                    '--json-out', os.path.join(BUILD, 'result.json'), '--quiet'],
+r = subprocess.run([CLI, 'run', jp, '--save', os.path.join(HERE, 'stud-test%s.sc' % TAG), '--results',
+                    '--json-out', os.path.join(BUILD, 'result%s.json' % TAG), '--quiet'],
                    capture_output=True, text=True, encoding='utf-8', errors='replace')
 if r.returncode != 0:
     sys.exit('SolidCraft LOI:\n' + r.stdout[-2000:] + r.stderr[-2000:])
 json.dump({n + '.stl': '#F5C400' for n in names},
           open(os.path.join(STLD, 'colors.json'), 'w'), indent=1)
-bodies = json.load(open(os.path.join(BUILD, 'result.json'), encoding='utf-8'))[-1]['bodies']
+bodies = json.load(open(os.path.join(BUILD, 'result%s.json' % TAG), encoding='utf-8'))[-1]['bodies']
 for b in bodies:
     print(b['name'], 'closed=%s' % b.get('closed'), 'vol=%.0f' % (b.get('volume_mm3') or 0), 'bbox=%s' % b['bbox'])
 print('STUD-TEST OK %d chi tiet' % len(names))

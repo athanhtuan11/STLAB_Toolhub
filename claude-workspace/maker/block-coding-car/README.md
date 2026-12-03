@@ -52,11 +52,17 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   - **Núm Ø4,95** (cao 1,8, in núm hướng lên) cắm VÀO gạch LEGO thật: **đạt**. 4,75–4,90 không đạt.
   - **Gạch rỗng ống đáy Ø6,45** (trong 4,8, vách 1,2, gân 0,7 đầy đủ, khe 0,1/bên, in úp): **đạt**. 6,35 / 6,55 / gân 30 % / vách 0,8 không đạt.
   - Đã vào fit-library (`verified`): `lego-stud` → `stlab/lego-stud-male`, `lego-antistud` → `stlab/lego-antistud-tube`.
-    Gạch/khối điện tử bản mẫu giáo dùng 2 số này. Chưa thử: gạch STLab ghép gạch STLab, bé tách bằng tay.
+    Chưa thử: bé tách bằng tay.
+  - **STLab ghép STLab (4,95 vào 6,45): hơi lỏng** (Tuan 2026-12-03) → **bàn thử v2 – CHỜ IN**:
+    `print/plates-preschool-fit-v2/print-preschool-fit-v2.3mf` (PASS, 21 ph, 7,0 g, không support), nguồn `build_stud_test.py v2`.
+    - Tấm núm **5.00 / 5.05 / 5.10** → cắm vào gạch **6.45 đã in** và vào **LEGO thật**.
+    - Gạch rỗng **6.50** (gân như cũ), **6.45R**, **6.50R** (gân nhô vào thêm 0,1 mm) → thử với **tấm 4.95 đã in** và **núm LEGO thật**.
+    - Mục tiêu: 1 cặp núm/ống vừa chặt cho cả STLab–STLab lẫn LEGO thật; nếu không có cặp chung thì ưu tiên STLab–STLab (form-spec 1.1).
 - TODO kỹ thuật: lõi XA003 mặc định điều khiển bằng tay cầm CyberBrick – cần firmware nhận lệnh từ app qua Wi-Fi (kiểm repo
   CyberBrick_Controller_Core).
 
 ## Lịch sử sửa
+- 2026-12-03: STLab–STLab hơi lỏng → bàn thử núm v2 (núm 5,00–5,10; ống 6,50; gân nhô 0,1).
 - 2026-12-03: bàn thử núm LEGO đạt – núm Ø4,95, ống đáy Ø6,45 (gân đủ, vách 1,2) → fit-library verified.
 - 2026-12-02: mở rộng bản mẫu giáo – máy tính bảng của trường, chi tiết kiểu Lego, S3 + CyberBrick XA003, app chung; bắt đầu bước 0.
 - 2026-11-16: tạo dự án, chốt S3 N16R8 + 28BYJ-48 + Wi-Fi lab, dùng chung thân xe với card-coding-robot.
