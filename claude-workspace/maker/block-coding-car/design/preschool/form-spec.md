@@ -1,4 +1,9 @@
-# Bước 0 – Bản mẫu giáo, vòng 2 (5–6 tuổi): bộ gạch tương thích LEGO + khối điện tử jack RJ12 + app iPad
+# Bước 0 – Bản mẫu giáo, vòng 2 (5–6 tuổi): bộ gạch STLab + khối điện tử jack RJ45 + app iPad
+
+> **Tuan chốt 2026-12-04:** (1) **không cần tương thích LEGO** – STLab tự phát triển hệ gạch riêng, chỉ học **concept** của LEGO Education
+> (WeDo 2.0 / SPIKE Essential: gạch + bộ não + khối điện tử cắm cáp + app kéo thả hình), không dùng tên/logo/hình nhân vật LEGO;
+> (2) **khớp gạch STLab–STLab: núm Ø5,10 + ống đáy Ø6,50** (fit-library `stlab-brick-stud` / `stlab-brick-tube`, verified);
+> (3) **jack đổi RJ12 → RJ45 (8P8C)** – xem mục 3. Các chỗ ghi "tương thích LEGO" / "RJ12" bên dưới là ghi chú cũ, theo khối này.
 
 Tuan duyệt vòng 1 (2026-12-02) và chốt: kết nối **kiểu LEGO WeDo 2.0** (gạch System bước 8 mm + Technic, khối điện tử cắm cáp); làm **cả 3 mô hình**; **bé tự cắm jack, jack bắt buộc 1 chiều**; in đơn sắc từng part, màu thoải mái; làm song song **bộ não UNO**; trường không có Duplo/LEGO nên **STLab tự in đủ bộ**, tương thích LEGO là điểm cộng; cô giáo luôn giám sát nên được dùng chi tiết nhỏ.
 Bản vòng 1 (stud 16 mm kiểu Duplo): `backup/20261202-v1/`. Ảnh vòng 2: `contact-sheet.png`, `concepts/model-*.png`, `mockups/m1…m5`. Nguồn dựng: `make_models.py` (Blender), `make_mockups.py` (PIL).
@@ -9,7 +14,7 @@ Không đổi CAD/code/firmware có sẵn. `TODO` = chưa có nguồn/chưa đo,
 
 ### 1.1 Khớp gạch tương thích LEGO System/Technic
 - **Số đã có nguồn (fit-library `ddw-kart/technic-pin-printed`, mẫu cộng đồng DDWMAKER, tác giả in + chạy thật, Bambu A1 mini 0,4 lớp 0,2 PLA):** bước **8 mm**, dày khung 8 mm; lỗ xuyên **Ø4,92** (chốt **Ø4,6**, hở 0,32); bậc lõm **Ø6,1** sâu ~0,9 (biến thể 0,7) ở 2 mặt; chốt in nằm ngang, đầu có ngạnh Ø5,84 + khe xẻ dọc 2,4–3,0 để bóp lọt lỗ; dài 15,7. **Lưu ý:** nguồn dùng PLA; STLab in PETG → độ co khác, **phải in thử** (quy tắc `maker/CLAUDE.md`: lỗ = thật + 0,2 mm là điểm xuất phát, số đã in chạy thật giữ nguyên).
-- **2026-12-03 ĐÃ CÓ số ép (in thử với LEGO chính hãng): núm Ø4,95, ống đáy Ø6,45 + vách 1,2 + gân đủ** – fit-library `lego-stud` / `lego-antistud` (verified). Đoạn dưới là ghi chú cũ.
+- **2026-12-04 CHỐT số gạch STLab: núm Ø5,10 (cao 1,8), ống đáy Ø6,50 / trong 4,8, vách 1,2 + gân 0,7 đủ, khe 0,1/bên, bước 8, tầng 9,6** – fit-library `stlab-brick-stud` / `stlab-brick-tube`. (Số ghép LEGO thật để tham khảo: núm 4,95 / ống 6,45 – `lego-stud` / `lego-antistud`.)
 - ~~Số stud/ống đáy: fit-library CHƯA có~~ → không tự đoán. Ảnh vòng 2 dùng **số danh nghĩa công khai chỉ để vẽ concept** (bước 8,0; tầng gạch 9,6; stud Ø4,8 cao 1,8; tấm 3,2) – **không dùng làm số ép in**. **TODO lấy số ép:** tìm mẫu gạch tương thích LEGO cộng đồng đã in chạy thật → `measure_features` → vào fit-library; đồng thời in bàn thử độ ép (4 độ ép) và thử với 1–2 viên LEGO thật. Kỳ vọng thấp về dung sai: LEGO chính hãng rất chặt, **tương thích LEGO chính hãng chưa chắc**; ưu tiên **các gạch STLab ghép với nhau chắc**.
 - Khối điện tử tính theo **bội 8 mm** (tầng 9,6): bộ não 48 × 48 × 38,4 (6×6 stud × 4 tầng), khối bánh 64 × 32 × 38,4, khối servo 48 × 32 × 38,4, khối đèn 32 × 32 × 19,2, khối motor 32 × 32 × 57,6.
 - Bo cạnh ngoài khối điện tử 1,6 mm; gạch thường theo mẫu LEGO; thành vỏ ≥ 1,6 mm (đủ cho in 4 đường 0,4); nóc khoang rỗng phía dưới làm **vòm/vát 45°** hoặc có gân đỡ để không cầu > 15 mm; mép đáy vát 0,8 mm; không support.
@@ -36,6 +41,27 @@ Không đổi CAD/code/firmware có sẵn. `TODO` = chưa có nguồn/chưa đo,
 Số lượng giới hạn của 3 bộ ZK003: 12 XA003, **6 shield thu (6 bộ não có cổng)**, 12 motor, 3 servo 180°, 6 servo 360°, 6 pin → cún vẫy đuôi tối đa 3 con; còn lại cần bo UNO (mục 4).
 
 ## 3. Jack – học sinh tự cắm, bắt buộc 1 chiều
+
+### 3.0 Chốt 2026-12-04: **RJ45 (8P8C)** thay RJ12
+- Lý do: Tuan có sẵn kìm bấm RJ45; đầu đực, cáp, jack hàn mạch RJ45 dễ mua hơn hẳn RJ12 (tra Shopee/Lazada 2026-12-03 gần như không có đầu 6P6C/cáp dẹt 6 lõi);
+  vẫn 1 chiều + có lẫy; 8 chân → nhân đôi chân nguồn.
+- Cáp: **cáp mạng Cat5e/Cat6 bấm thẳng T568B ở cả 2 đầu** (straight); dây khối 20–30 cm. Bấm xong **đo thông mạch 8 chân** trước khi cắm.
+- Jack cái: RJ45 hàn mạch cắm ngang **không biến áp (no magnetics)** – loại có biến áp sẽ chặn nguồn DC. **TODO đo jack mua về** (rộng × cao × sâu, lỗ chân) rồi mới vẽ khe vỏ.
+- **An toàn – cắm nhầm vào thiết bị mạng (mới so với RJ12):** phích STLab cắm vừa cổng LAN của router/máy tính/switch.
+  - Cổng LAN thường có biến áp cách ly → 5 V của STLab vào đó khó gây hỏng, nhưng **không cắm thử**.
+  - **Switch/injector PoE có thể đẩy 44–57 V** vào cáp: PoE chuẩn 802.3af/at chỉ cấp khi thấy điện trở nhận dạng ~25 kΩ giữa 2 cặp dây;
+    **PoE thụ động (24/48 V luôn bật)** thì cấp ngay → có thể cháy khối. Biện pháp: (a) **không để điện trở 15–33 kΩ giữa các cặp** (chọn giá trị ID ngoài khoảng này – TODO kiểm khi vẽ mạch);
+    (b) mỗi cổng có **PTC + TVS 5 V** (đã có ý ở 3.3); (c) cáp STLab **màu riêng + nhãn "chỉ cắm khối STLab"**; (d) ghi vào hướng dẫn cho cô: không cắm cáp/khối STLab vào ổ mạng.
+- Bảng chân 8P8C (đề xuất, **TODO xác nhận khi vẽ mạch**) – nguồn và GND đi 2 dây để giảm sụt áp, cặp xoắn ghép tín hiệu với GND:
+  | Chân (T568B) | Dùng cho |
+  |---|---|
+  | 1, 2 (cặp cam) | +5 V cổng (2 dây song song), qua PTC + công tắc bộ não |
+  | 3 (xanh lá trắng) | ID (điện trở nhận dạng, ngoài 15–33 kΩ) |
+  | 4, 5 (cặp xanh dương) | GND (2 dây) |
+  | 6 (xanh lá) | SIG_A: servo PWM / LED DIN / motor + |
+  | 7 (nâu trắng) | SIG_B: motor − / phụ |
+  | 8 (nâu) | dự phòng (VBAT 7,4 V cho motor nếu cần sau này – TODO dòng) |
+- Bảng 3.1–3.2 bên dưới (RJ12) giữ để tham khảo.
 ### 3.1 Phương án (khuyến nghị RJ12 / 6P6C)
 | Loại | 1 chiều? | Khóa | Kiếm ở VN, giá | Tiền lệ | Nhận xét |
 |---|---|---|---|---|---|

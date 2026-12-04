@@ -39,6 +39,7 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - **Duyệt bước 0 vòng 1 (Tuan 2026-12-02):** khớp nối **tương tự LEGO WeDo 2.0** (gạch System/Technic, không stud 16 mm);
   làm **cả 3 mô hình** (xe, cún vẫy đuôi, quạt + đèn); học sinh **tự cắm jack** (jack 1 chiều có khóa); in nhiều màu thoải mái;
   làm **song song bo ESP32 UNO**; trường không có Duplo/LEGO sẵn. **Giáo viên luôn giám sát khi thực hành**; **jack bắt buộc chỉ cắm được 1 chiều**. Đang làm vòng 2 `design/preschool/`.
+- **Duyệt bước 0 vòng 3 (Tuan 2026-12-04):** gạch STLab riêng (không cần tương thích LEGO, học concept LEGO Education), núm 5,10 / ống 6,50, **jack RJ45 8P8C** – thay các mục LEGO/RJ12 bên dưới.
 - **Duyệt bước 0 vòng 2 (Tuan 2026-12-02):** gạch tương thích LEGO + **jack RJ12 6P6C 1 chiều** (đồng ý; mua thiết bị thì
   Tuan tự hỏi lại – không tự đề nghị mua thêm); adapter dùng **module RJ12 bán sẵn**; thử độ ép với **LEGO chính hãng Tuan có
   sẵn**; bộ não theo **chuẩn bo chính hãng** (Arduino UNO R3 footprint – nhiều bo ESP32/UNO cùng khuôn; Claude tự tra số);
@@ -53,7 +54,8 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   - **Gạch rỗng ống đáy Ø6,45** (trong 4,8, vách 1,2, gân 0,7 đầy đủ, khe 0,1/bên, in úp): **đạt**. 6,35 / 6,55 / gân 30 % / vách 0,8 không đạt.
   - Đã vào fit-library (`verified`): `lego-stud` → `stlab/lego-stud-male`, `lego-antistud` → `stlab/lego-antistud-tube`.
     Chưa thử: bé tách bằng tay.
-  - **STLab ghép STLab (4,95 vào 6,45): hơi lỏng** (Tuan 2026-12-03) → **bàn thử v2 – CHỜ IN**:
+  - **STLab ghép STLab (4,95 vào 6,45): hơi lỏng** (Tuan 2026-12-03) → **bàn thử v2 – ĐÃ IN, CHỐT 2026-12-04: núm Ø5,10 + ống Ø6,50 (gân đủ)**
+    là cặp tốt nhất → fit-library `stlab-brick-stud` / `stlab-brick-tube`. Không cần tương thích LEGO (Tuan 2026-12-04). Bàn v2:
     `print/plates-preschool-fit-v2/print-preschool-fit-v2.3mf` (PASS, 21 ph, 7,0 g, không support), nguồn `build_stud_test.py v2`.
     - Tấm núm **5.00 / 5.05 / 5.10** → cắm vào gạch **6.45 đã in** và vào **LEGO thật**.
     - Gạch rỗng **6.50** (gân như cũ), **6.45R**, **6.50R** (gân nhô vào thêm 0,1 mm) → thử với **tấm 4.95 đã in** và **núm LEGO thật**.
@@ -61,7 +63,11 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - TODO kỹ thuật: lõi XA003 mặc định điều khiển bằng tay cầm CyberBrick – cần firmware nhận lệnh từ app qua Wi-Fi (kiểm repo
   CyberBrick_Controller_Core).
 
+## Câu hỏi chờ Tuan
+- (2026-12-04) Jack RJ45 cái hàn mạch cắm ngang **không biến áp**: anh có sẵn chưa? Có thì đo giúp thân jack rộng × cao × sâu (mm) + lẫy nằm trên hay dưới → mình vẽ khe jack cho khối đèn (khối đầu tiên, 4×4 núm × 2 tầng).
+
 ## Lịch sử sửa
+- 2026-12-04: Tuan chốt gạch STLab núm Ø5,10 / ống Ø6,50 (fit-library); bỏ mục tiêu tương thích LEGO (chỉ học concept LEGO Education); jack RJ12 → RJ45 8P8C (form-spec mục 3.0, lưu ý PoE).
 - 2026-12-03: STLab–STLab hơi lỏng → bàn thử núm v2 (núm 5,00–5,10; ống 6,50; gân nhô 0,1).
 - 2026-12-03: bàn thử núm LEGO đạt – núm Ø4,95, ống đáy Ø6,45 (gân đủ, vách 1,2) → fit-library verified.
 - 2026-12-02: mở rộng bản mẫu giáo – máy tính bảng của trường, chi tiết kiểu Lego, S3 + CyberBrick XA003, app chung; bắt đầu bước 0.

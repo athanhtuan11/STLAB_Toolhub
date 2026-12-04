@@ -175,6 +175,9 @@ Khoét vỏ: lấy thân + 0,2 mm (quy tắc `maker/CLAUDE.md`) làm điểm xu�
 ---
 
 ## 4. Jack RJ12 6P6C hàn mạch
+
+> **2026-12-04 Tuan đổi sang RJ45 8P8C** (form-spec 3.0). Bảng RJ12 dưới giữ tham khảo. **TODO RJ45:** đo jack hàn mạch cắm ngang không biến áp mua về
+> (rộng × cao × sâu, lỗ chân, lẫy trên/dưới) + tra datasheet đúng mã nếu có.
 "95001" trong tên bán hàng là **số quy cách đóng gói Molex PK-95001-001**, dòng jack thật là **Molex 95501**.
 
 | Mục | Molex 0955012661 (không bọc kim) | Same Sky CRJ051-1-TH (bọc kim, có lẫy lò xo) |
