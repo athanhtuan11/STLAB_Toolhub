@@ -63,10 +63,21 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - TODO kỹ thuật: lõi XA003 mặc định điều khiển bằng tay cầm CyberBrick – cần firmware nhận lệnh từ app qua Wi-Fi (kiểm repo
   CyberBrick_Controller_Core).
 
+- **Khối đèn v0 – NHÁP, CHỜ IN** (2026-12-04): 4×4 núm, cao **22,4 mm = 7 tấm** (2 tầng không đủ chỗ jack RJ45 cao ~13,4 mm).
+  Nguồn `solidcraft/preschool/build_light_block.py` + `light-block-params.json` (số jack lấy từ cộng đồng: KiCad Amphenol 54602 15,3 × 17,74, cao 13,4 AICO – **TODO đo hàng thật**).
+  Gate hình học 14/14 PASS. Ảnh duyệt `design/preschool/light-block-v0.png`. CAD `solidcraft/preschool/light-block.sc` (+ `.step`, `.blend`).
+  Bàn in `print/plates-preschool-light/print-preschool-light.3mf`: p1 thân tím 26 ph 7,6 g, p2 nắp trắng 10 ph 3,4 g.
+  **Không cần tô support:** printability báo sàn z 2,4 (562 mm²) nhưng sàn được 9 ống + gân đỡ, khoảng hở xa nhất ~2,4 mm → in cầu được.
+  - Thân in đứng (váy xuống bàn); nắp in phẳng (núm lên). Thân–nắp: gờ 1,0 × 1,5 / rãnh +0,2, **2 vít M2.5×6 BHCS từ đáy** qua ống váy (lục giác chữ L 1,5) ăn vào nắp tự ren Ø2,4.
+  - Jack + bo hạ từ trên xuống khe chữ U mặt trước, mặt jack bằng mặt khối; khe trên jack ~1,0 mm → dán băng keo xốp 1 mm.
+  - LED KB003 nằm trong cột vuông, chiếu lên nắp (túi Ø8 sâu 2,0 cho sáng đều). Bo jack 24 × 17,5 cần **tự vẽ PCB** (chân RJ45 so le 1,27 không vừa bo đục lỗ) – TODO.
+  - Thử khi in: núm nắp ghép gạch STLab · váy kẹp núm · nắp ráp gờ–rãnh · vít bắt chặt · (khi có jack) jack lọt khe.
+
 ## Câu hỏi chờ Tuan
 - (2026-12-04) Tuan đang mua jack **RJ45 8P8C không LED, không biến áp, cong 90 độ** (Thế Giới Module; đã đổi từ loại 180 độ) → bo jack **nằm phẳng**, jack ló ra mặt bên khối. Hàng về: đo thân jack rộng × cao × sâu + khoảng cách chân + lẫy trên/dưới (mm) → vẽ khối đèn 4×4 núm × 2 tầng.
 
 ## Lịch sử sửa
+- 2026-12-04: khối đèn v0 nháp (4×4 × 7 tấm, jack RJ45 số cộng đồng, LED KB003, 2 vít đáy) – gate 14/14, cắt lớp 36 ph 11 g không support.
 - 2026-12-04: Tuan chốt gạch STLab núm Ø5,10 / ống Ø6,50 (fit-library); bỏ mục tiêu tương thích LEGO (chỉ học concept LEGO Education); jack RJ12 → RJ45 8P8C (form-spec mục 3.0, lưu ý PoE).
 - 2026-12-03: STLab–STLab hơi lỏng → bàn thử núm v2 (núm 5,00–5,10; ống 6,50; gân nhô 0,1).
 - 2026-12-03: bàn thử núm LEGO đạt – núm Ø4,95, ống đáy Ø6,45 (gân đủ, vách 1,2) → fit-library verified.
