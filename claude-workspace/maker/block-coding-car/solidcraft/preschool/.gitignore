@@ -10,3 +10,4 @@ light-block.step
 light-block.blend
 light-block.3mf
 .cad-cache*
+*.cadhash
