@@ -133,3 +133,40 @@ Như mục 4, khác:
 - Bộ não gửi `ports` (cùng định dạng) mỗi khi cắm/rút khối → app cập nhật đèn cổng.
 - `run` nhận chương trình v2; mã lỗi thêm `bad_port`, `port_mismatch`. Không có `cal`.
 - Dừng (`stop`, nút trên bộ não, mất pin): mọi motor dừng, servo giữ vị trí, đèn tắt.
+
+---
+
+# v3 – Sự kiện cảm biến chạm (ĐỀ XUẤT, Claude 2026-12-04 – `TODO` chốt khi có khối cảm biến thật)
+Chỉ **mở rộng**: v1 (xe) và v2 (bộ não) giữ nguyên, bộ não nhận cả `v:2` lẫn `v:3`. Bản tham chiếu: `make_golden_v3.py` → `golden-v3.json`.
+
+## 10. Cổng + chương trình v3
+- `dev` thêm `"button"` (khối cảm biến chạm – nút CyberBrick XA008 trong khối, `solidcraft/preschool/build_touch_block.py`).
+- Chương trình = chuỗi chính `prog` (chạy khi bấm Chạy) + tối đa **2** chuỗi sự kiện `on`:
+```json
+{"v": 3, "prog": [ {"id": 0, "op": "light", "port": "B", "n": 1} ],
+ "on": [ {"id": 10, "op": "when_touch", "port": "C", "body": [ {"id": 11, "op": "wave", "port": "A", "n": 2} ]} ]}
+```
+| op | Nhóm (màu) | `port` | Ý nghĩa |
+|---|---|---|---|
+| `when_touch` | sự kiện (cam) | button | khối mở đầu chuỗi: "khi chạm khối ở cổng X thì chạy `body`" – chỉ được nằm trong `on` |
+
+Quy tắc hợp lệ = v2 (mục 7) với các thay đổi:
+- `v` phải = 3 (`bad_version`). `on` không có = `[]`; `on` không phải mảng → `bad_json`; > 2 phần tử → `too_many_events`.
+- `prog` được rỗng **nếu** `on` không rỗng; cả hai rỗng → `empty`.
+- Phần tử `on`: không phải object → `bad_json`; `op` ≠ `when_touch` → `bad_event`. Thứ tự kiểm: `op` → `id` (bad_arg/dup_id) → `port` (`bad_port`)
+  → trùng cổng với chuỗi trước (`dup_event`) → `body` (thiếu/rỗng → `empty_event`; > 6 khối → `too_many_blocks`) → từng khối trong `body` như chuỗi chính
+  (được có 1 `repeat`, không lồng).
+- `when_touch` trong `prog` hoặc trong `body` → `bad_op`.
+- `id` không trùng trên **mọi** chuỗi; tổng số khối mọi chuỗi (đếm cả `when_touch`) ≤ **12** (`too_many_blocks`). Kiểm `prog` trước, rồi `on` theo thứ tự.
+- Khớp cổng: `when_touch` cần cổng `dev:"button"` – sai → app tô đỏ, bộ não trả `err port_mismatch` khi `run`.
+
+## 11. Bung bước + chạy v3
+- Bung: `{"main": [bước…], "on": {"C": [bước…]}}`, mỗi bước như mục 8 `[id, op, port, arg]`; khối `when_touch` không sinh bước.
+- Sau `run` OK: `started` (`n` = số bước chuỗi chính) → chạy chuỗi chính (có thể 0 bước) → `done` có `armed:true` nếu có `on`.
+- **Đang chờ chạm (armed)**: tới khi `stop`, nút Dừng, `run` mới hoặc **5 phút** không chạm (`TODO` chỉnh) → `stopped why:"idle"`.
+- Mỗi lần nhấn nút (sườn nhấn, chống dội 30 ms – `TODO` theo nút thật) bộ não gửi `{"t":"event","ev":"touch","port":"C","run":<bool>}`.
+  `run:true` khi không chuỗi nào đang chạy → chạy chuỗi của cổng đó (gửi `step` như mục 8, xong gửi `{"t":"done","chain":"C","armed":true}`).
+  Đang chạy chuỗi nào (kể cả chuỗi chính) → `run:false`, **bỏ qua, không xếp hàng** (bé thấy rõ: chạm khi cún đang vẫy thì không có gì).
+- Nút ở cổng không có chuỗi `when_touch`: vẫn gửi `event` (`run:false`) để app nháy cổng.
+- Chuỗi chính dùng thời gian mục 8; app mô phỏng chạm bằng cách chạm vào khối "Khi chạm" hoặc hình cổng trên mô hình.
+- Mã lỗi thêm: `bad_event`, `dup_event`, `empty_event`, `too_many_events`. `hello`/`ports` thêm `"proto":[2,3]` (thiếu → app coi bộ não chỉ nói v2, ẩn khối Khi chạm).

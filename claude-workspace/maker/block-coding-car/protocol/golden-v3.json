@@ -1,0 +1,1022 @@
+{
+ "_note": "Sinh tu make_golden_v3.py theo PROTOCOL.md muc 10-11 (DE XUAT) - KHONG sua tay.",
+ "shapes": {
+  "A": "tri",
+  "B": "star",
+  "C": "circle",
+  "D": "square"
+ },
+ "max_events": 2,
+ "cases": [
+  {
+   "name": "cham-thi-vay",
+   "doc": {
+    "v": 3,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 1,
+        "op": "wave",
+        "port": "A"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "main": [],
+   "on": {
+    "C": [
+     [
+      1,
+      "wave",
+      "A",
+      1
+     ]
+    ]
+   },
+   "ms": {
+    "main": [],
+    "on": {
+     "C": [
+      1000
+     ]
+    }
+   },
+   "armed": true,
+   "ports": {
+    "A": "servo",
+    "B": "light",
+    "C": "button"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "den-roi-cham-vay",
+   "doc": {
+    "v": 3,
+    "prog": [
+     {
+      "id": 0,
+      "op": "light",
+      "n": 1,
+      "port": "B"
+     }
+    ],
+    "on": [
+     {
+      "id": 10,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 11,
+        "op": "wave",
+        "n": 2,
+        "port": "A"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "main": [
+    [
+     0,
+     "light",
+     "B",
+     1
+    ]
+   ],
+   "on": {
+    "C": [
+     [
+      11,
+      "wave",
+      "A",
+      2
+     ]
+    ]
+   },
+   "ms": {
+    "main": [
+     300
+    ],
+    "on": {
+     "C": [
+      2000
+     ]
+    }
+   },
+   "armed": true,
+   "ports": {
+    "A": "servo",
+    "B": "light",
+    "C": "button"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "cham-lap-vay",
+   "doc": {
+    "v": 3,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 1,
+        "op": "repeat",
+        "n": 2,
+        "body": [
+         {
+          "id": 2,
+          "op": "wave",
+          "port": "A"
+         },
+         {
+          "id": 3,
+          "op": "light",
+          "n": 3,
+          "port": "B"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "main": [],
+   "on": {
+    "C": [
+     [
+      2,
+      "wave",
+      "A",
+      1
+     ],
+     [
+      3,
+      "light",
+      "B",
+      3
+     ],
+     [
+      2,
+      "wave",
+      "A",
+      1
+     ],
+     [
+      3,
+      "light",
+      "B",
+      3
+     ]
+    ]
+   },
+   "ms": {
+    "main": [],
+    "on": {
+     "C": [
+      1000,
+      300,
+      1000,
+      300
+     ]
+    }
+   },
+   "armed": true,
+   "ports": {
+    "A": "servo",
+    "B": "light",
+    "C": "button"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "2-nut",
+   "doc": {
+    "v": 3,
+    "prog": [
+     {
+      "id": 0,
+      "op": "light",
+      "n": 2,
+      "port": "B"
+     }
+    ],
+    "on": [
+     {
+      "id": 1,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 2,
+        "op": "wave",
+        "port": "A"
+       }
+      ]
+     },
+     {
+      "id": 3,
+      "op": "when_touch",
+      "port": "D",
+      "body": [
+       {
+        "id": 4,
+        "op": "light",
+        "n": 5,
+        "port": "B"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "main": [
+    [
+     0,
+     "light",
+     "B",
+     2
+    ]
+   ],
+   "on": {
+    "C": [
+     [
+      2,
+      "wave",
+      "A",
+      1
+     ]
+    ],
+    "D": [
+     [
+      4,
+      "light",
+      "B",
+      5
+     ]
+    ]
+   },
+   "ms": {
+    "main": [
+     300
+    ],
+    "on": {
+     "C": [
+      1000
+     ],
+     "D": [
+      300
+     ]
+    }
+   },
+   "armed": true,
+   "ports": {
+    "A": "servo",
+    "B": "light",
+    "C": "button",
+    "D": "button"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "xe-cham-thi-chay",
+   "doc": {
+    "v": 3,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 1,
+        "op": "fwd",
+        "n": 2
+       },
+       {
+        "id": 2,
+        "op": "left"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "main": [],
+   "on": {
+    "C": [
+     [
+      1,
+      "fwd",
+      "",
+      2
+     ],
+     [
+      2,
+      "left",
+      "",
+      0
+     ]
+    ]
+   },
+   "ms": {
+    "main": [],
+    "on": {
+     "C": [
+      2000,
+      600
+     ]
+    }
+   },
+   "armed": true,
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "khong-co-on-van-v3",
+   "doc": {
+    "v": 3,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wave",
+      "port": "A"
+     }
+    ]
+   },
+   "ok": true,
+   "main": [
+    [
+     0,
+     "wave",
+     "A",
+     1
+    ]
+   ],
+   "on": {},
+   "ms": {
+    "main": [
+     1000
+    ],
+    "on": {}
+   },
+   "armed": false,
+   "ports": {
+    "A": "servo",
+    "B": "light",
+    "C": "button"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "cham-sai-cong",
+   "doc": {
+    "v": 3,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "B",
+      "body": [
+       {
+        "id": 1,
+        "op": "wave",
+        "port": "A"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "main": [],
+   "on": {
+    "B": [
+     [
+      1,
+      "wave",
+      "A",
+      1
+     ]
+    ]
+   },
+   "ms": {
+    "main": [],
+    "on": {
+     "B": [
+      1000
+     ]
+    }
+   },
+   "armed": true,
+   "ports": {
+    "A": "servo",
+    "B": "light",
+    "C": "button"
+   },
+   "mismatch": [
+    0
+   ]
+  },
+  {
+   "name": "12-khoi-tong",
+   "doc": {
+    "v": 3,
+    "prog": [
+     {
+      "id": 0,
+      "op": "light",
+      "n": 0,
+      "port": "B"
+     },
+     {
+      "id": 1,
+      "op": "light",
+      "n": 1,
+      "port": "B"
+     },
+     {
+      "id": 2,
+      "op": "light",
+      "n": 2,
+      "port": "B"
+     },
+     {
+      "id": 3,
+      "op": "light",
+      "n": 3,
+      "port": "B"
+     },
+     {
+      "id": 4,
+      "op": "light",
+      "n": 4,
+      "port": "B"
+     }
+    ],
+    "on": [
+     {
+      "id": 5,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 6,
+        "op": "wave",
+        "port": "A"
+       },
+       {
+        "id": 7,
+        "op": "wave",
+        "port": "A"
+       },
+       {
+        "id": 8,
+        "op": "wave",
+        "port": "A"
+       },
+       {
+        "id": 9,
+        "op": "wave",
+        "port": "A"
+       },
+       {
+        "id": 10,
+        "op": "wave",
+        "port": "A"
+       },
+       {
+        "id": 11,
+        "op": "wave",
+        "port": "A"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "main": [
+    [
+     0,
+     "light",
+     "B",
+     0
+    ],
+    [
+     1,
+     "light",
+     "B",
+     1
+    ],
+    [
+     2,
+     "light",
+     "B",
+     2
+    ],
+    [
+     3,
+     "light",
+     "B",
+     3
+    ],
+    [
+     4,
+     "light",
+     "B",
+     4
+    ]
+   ],
+   "on": {
+    "C": [
+     [
+      6,
+      "wave",
+      "A",
+      1
+     ],
+     [
+      7,
+      "wave",
+      "A",
+      1
+     ],
+     [
+      8,
+      "wave",
+      "A",
+      1
+     ],
+     [
+      9,
+      "wave",
+      "A",
+      1
+     ],
+     [
+      10,
+      "wave",
+      "A",
+      1
+     ],
+     [
+      11,
+      "wave",
+      "A",
+      1
+     ]
+    ]
+   },
+   "ms": {
+    "main": [
+     300,
+     300,
+     300,
+     300,
+     300
+    ],
+    "on": {
+     "C": [
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000
+     ]
+    }
+   },
+   "armed": true,
+   "ports": {
+    "A": "servo",
+    "B": "light",
+    "C": "button"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "v2-gui-v3",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wave",
+      "port": "A"
+     }
+    ],
+    "on": []
+   },
+   "ok": false,
+   "code": "bad_version"
+  },
+  {
+   "name": "ca-hai-rong",
+   "doc": {
+    "v": 3,
+    "prog": [],
+    "on": []
+   },
+   "ok": false,
+   "code": "empty"
+  },
+  {
+   "name": "on-khong-mang",
+   "doc": {
+    "v": 3,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wave",
+      "port": "A"
+     }
+    ],
+    "on": {}
+   },
+   "ok": false,
+   "code": "bad_json"
+  },
+  {
+   "name": "3-su-kien",
+   "doc": {
+    "v": 3,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "A",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "op": "when_touch",
+      "port": "B",
+      "body": [
+       {
+        "id": 3,
+        "op": "wait"
+       }
+      ]
+     },
+     {
+      "id": 4,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 5,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "code": "too_many_events"
+  },
+  {
+   "name": "su-kien-op-sai",
+   "doc": {
+    "v": 3,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "wave",
+      "port": "A",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "code": "bad_event"
+  },
+  {
+   "name": "when-touch-trong-prog",
+   "doc": {
+    "v": 3,
+    "prog": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "code": "bad_op"
+  },
+  {
+   "name": "when-touch-trong-body",
+   "doc": {
+    "v": 3,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 1,
+        "op": "when_touch",
+        "port": "D",
+        "body": [
+         {
+          "id": 2,
+          "op": "wait"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "code": "bad_op"
+  },
+  {
+   "name": "cham-thieu-cong",
+   "doc": {
+    "v": 3,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "code": "bad_port"
+  },
+  {
+   "name": "cham-trung-cong",
+   "doc": {
+    "v": 3,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 3,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "code": "dup_event"
+  },
+  {
+   "name": "cham-rong",
+   "doc": {
+    "v": 3,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "C",
+      "body": []
+     }
+    ]
+   },
+   "ok": false,
+   "code": "empty_event"
+  },
+  {
+   "name": "cham-7-khoi",
+   "doc": {
+    "v": 3,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       },
+       {
+        "id": 2,
+        "op": "wait"
+       },
+       {
+        "id": 3,
+        "op": "wait"
+       },
+       {
+        "id": 4,
+        "op": "wait"
+       },
+       {
+        "id": 5,
+        "op": "wait"
+       },
+       {
+        "id": 6,
+        "op": "wait"
+       },
+       {
+        "id": 7,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "code": "too_many_blocks"
+  },
+  {
+   "name": "id-trung-giua-chuoi",
+   "doc": {
+    "v": 3,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait"
+     }
+    ],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "code": "dup_id"
+  },
+  {
+   "name": "13-khoi-tong",
+   "doc": {
+    "v": 3,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait"
+     },
+     {
+      "id": 1,
+      "op": "wait"
+     },
+     {
+      "id": 2,
+      "op": "wait"
+     },
+     {
+      "id": 3,
+      "op": "wait"
+     },
+     {
+      "id": 4,
+      "op": "wait"
+     },
+     {
+      "id": 5,
+      "op": "wait"
+     }
+    ],
+    "on": [
+     {
+      "id": 6,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 7,
+        "op": "wait"
+       },
+       {
+        "id": 8,
+        "op": "wait"
+       },
+       {
+        "id": 9,
+        "op": "wait"
+       },
+       {
+        "id": 10,
+        "op": "wait"
+       },
+       {
+        "id": 11,
+        "op": "wait"
+       },
+       {
+        "id": 12,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "code": "too_many_blocks"
+  },
+  {
+   "name": "lap-long-trong-cham",
+   "doc": {
+    "v": 3,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 1,
+        "op": "repeat",
+        "n": 2,
+        "body": [
+         {
+          "id": 2,
+          "op": "repeat",
+          "n": 2,
+          "body": [
+           {
+            "id": 3,
+            "op": "wait"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "code": "nested_repeat"
+  }
+ ]
+}

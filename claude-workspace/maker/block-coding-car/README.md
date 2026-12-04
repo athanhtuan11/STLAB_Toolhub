@@ -48,7 +48,7 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   1 mạch 5 V → chân 5V. **Mạch 5 V: dùng chung Pololu S9V11F5 như xe** (BOM mục 4: Vin 2–16 V, 1,5 A khi Vin ≥ 5 V, có EN) – 1 loại mạch cho cả bộ; cần > 1,5 A (servo lấy 5 V) thì D24V22F5 (2,5 A) hoặc S13V20F5. TODO: pin PC003 có mạch bảo vệ không, dòng xả tối đa
   (components.yaml `cb-pc003-battery-14500`); thời gian chạy với 800 mAh.
   **Cùng ngày Tuan: 800 mAh quá nhỏ → ghép song song + vẫn làm 1 board pin riêng tự đóng** → nháp `hardware/power-board-spec.md` (2S2P 18650, chờ duyệt).
-- **Bàn thử độ ép núm LEGO – ĐẠT** (in 2026-12-02, Tuan thử với LEGO chính hãng 2026-12-03): `print/plates-preschool-fit/print-preschool-fit.3mf`
+- **Bàn thử độ ép núm LEGO – ĐẠT** (in 2026-12-02, Tuan thử với LEGO chính hãng 2026-12-03): **đã in xong, file ở `backup/20261204-block-coding-car-cu/print/plates-preschool-fit/`**
   (Bambu A1, PETG Basic, lớp 0,2, bù XY = 0). Nguồn `solidcraft/preschool/build_stud_test.py` + `stud-test.sc`.
   - **Núm Ø4,95** (cao 1,8, in núm hướng lên) cắm VÀO gạch LEGO thật: **đạt**. 4,75–4,90 không đạt.
   - **Gạch rỗng ống đáy Ø6,45** (trong 4,8, vách 1,2, gân 0,7 đầy đủ, khe 0,1/bên, in úp): **đạt**. 6,35 / 6,55 / gân 30 % / vách 0,8 không đạt.
@@ -56,7 +56,7 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
     Chưa thử: bé tách bằng tay.
   - **STLab ghép STLab (4,95 vào 6,45): hơi lỏng** (Tuan 2026-12-03) → **bàn thử v2 – ĐÃ IN, CHỐT 2026-12-04: núm Ø5,10 + ống Ø6,50 (gân đủ)**
     là cặp tốt nhất → fit-library `stlab-brick-stud` / `stlab-brick-tube`. Không cần tương thích LEGO (Tuan 2026-12-04). Bàn v2:
-    `print/plates-preschool-fit-v2/print-preschool-fit-v2.3mf` (PASS, 21 ph, 7,0 g, không support), nguồn `build_stud_test.py v2`.
+    **đã in xong, file ở `backup/20261204-block-coding-car-cu/print/plates-preschool-fit-v2/`** (PASS, 21 ph, 7,0 g, không support), nguồn `build_stud_test.py v2`.
     - Tấm núm **5.00 / 5.05 / 5.10** → cắm vào gạch **6.45 đã in** và vào **LEGO thật**.
     - Gạch rỗng **6.50** (gân như cũ), **6.45R**, **6.50R** (gân nhô vào thêm 0,1 mm) → thử với **tấm 4.95 đã in** và **núm LEGO thật**.
     - Mục tiêu: 1 cặp núm/ống vừa chặt cho cả STLab–STLab lẫn LEGO thật; nếu không có cặp chung thì ưu tiên STLab–STLab (form-spec 1.1).
@@ -109,7 +109,8 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   2 mạch RJ45 cạnh nhau mặt trước (cổng A ▲ / B ★, gờ kê 13 → jack sát nắp), DevKit ESP32-S3-DevKitC-1 **nằm ngửa** (chân lên, cắm Dupont từ trên) trên khay có viền,
   cửa sổ USB + lỗ dây pin ở vách trái, L9110S cắm đứng vào rãnh vách sau. Gate 21/21. Ảnh `design/preschool/brain-block-v0.1.png`; CAD `brain-block.sc` (+ .blend;
   .step thiếu thân do bước làm sạch lưới của export – thân kín trong SolidCraft). Bàn `print/plates-preschool-brain/`: thân 78 ph 40,8 g · nắp 46 ph 19,9 g.
-  - TODO đo: chiều cao linh kiện mặt dưới DevKit (đang kê xốp 3,5), chiều cao header/chân/Dupont, module L9110S (đang chừa 31 × 23,5 × 12), vị trí khối pin.
+  - Số DevKit đo từ STEP chính hãng (module 3,1 trên PCB, micro-USB 2,8 lồi mép 1,0, header dưới 8,5): bo nằm ngửa **tì lên vỏ module, đệm in 0,4** (bỏ kê xốp 3,5).
+  - TODO đo: chiều cao Dupont + bán kính uốn dây, module L9110S (đang chừa 31 × 23,5 × 12), vị trí khối pin.
   - L9110S (shop): 2,5–12 V, 800 mA liên tục/kênh – TODO dòng kẹt motor vàng/030 thật trước khi cấp 7,4 V.
 
 - **App máy tính bảng v0.2 – XONG (mô phỏng), CHỜ THỬ TRÊN MÁY** (2026-12-04): `app-tablet/` – web app **cài như app** trên iPad (Safari → Chia sẻ →
