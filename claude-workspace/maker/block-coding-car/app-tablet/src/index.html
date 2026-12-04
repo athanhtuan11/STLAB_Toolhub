@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="STLab">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E5A45">
+<title>STLab – Lập trình robot</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-flag" viewBox="0 0 64 64"><path d="M16 8v50" stroke="#3A2A00" stroke-width="7" stroke-linecap="round"/><path d="M20 10h34l-9 12 9 12H20z" fill="#1F9A47" stroke="#3A2A00" stroke-width="4" stroke-linejoin="round"/></symbol>
+<symbol id="i-fwd" viewBox="0 0 64 64"><path d="M32 8 12 32h13v24h14V32h13z" fill="#fff"/></symbol>
+<symbol id="i-back" viewBox="0 0 64 64"><path d="M32 56 12 32h13V8h14v24h13z" fill="#fff"/></symbol>
+<symbol id="i-left" viewBox="0 0 64 64"><path d="M52 54V34C52 24 45 18 36 18H24v-9L6 24l18 15v-9h12c4 0 6 2 6 6v18z" fill="#fff"/></symbol>
+<symbol id="i-right" viewBox="0 0 64 64"><path d="M12 54V34c0-10 7-16 16-16h12v-9l18 15-18 15v-9H28c-4 0-6 2-6 6v18z" fill="#fff"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 64 64"><path d="M14 30v-4c0-8 6-14 14-14h14V4l14 14-14 14v-8H28c-3 0-4 1-4 4v4zM50 34v4c0 8-6 14-14 14H22v8L8 46l14-14v8h14c3 0 4-1 4-4v-4z" fill="#fff"/></symbol>
+<symbol id="i-wait" viewBox="0 0 64 64"><path d="M14 6h36v6L38 32l12 20v6H14v-6l12-20L14 12z" fill="#fff"/></symbol>
+<symbol id="i-sound" viewBox="0 0 64 64"><path d="M6 24h14l16-14v44L20 40H6z" fill="#fff"/><path d="M44 22c6 6 6 14 0 20M50 14c11 11 11 25 0 36" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-eye" viewBox="0 0 64 64"><path d="M4 36C14 20 50 20 60 36 50 52 14 52 4 36z" fill="#fff"/><circle cx="32" cy="36" r="10" fill="#62339C"/><path d="M32 4v9M12 9l5 7M52 9l-5 7" stroke="#FFD84D" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 64 64"><path d="M32 12a16 16 0 0 0-9 29v6h18v-6A16 16 0 0 0 32 12z" fill="#fff"/><rect x="25" y="50" width="14" height="7" rx="3.5" fill="#fff"/><path d="M32 2v6M10 12l5 5M54 12l-5 5M3 32h6M55 32h6" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></symbol>
+<symbol id="i-wave" viewBox="0 0 64 64"><path d="M8 46A26 26 0 0 1 56 46" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M33 52 40 12" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="52" r="6" fill="#fff"/><path d="M4 40l12-2-6 10zM60 40l-12-2 6 10z" fill="#fff"/></symbol>
+<symbol id="i-spin" viewBox="0 0 64 64"><g fill="#fff"><circle cx="32" cy="32" r="6"/><ellipse cx="32" cy="17" rx="7" ry="13"/><ellipse cx="32" cy="17" rx="7" ry="13" transform="rotate(120 32 32)"/><ellipse cx="32" cy="17" rx="7" ry="13" transform="rotate(240 32 32)"/></g></symbol>
+<symbol id="i-play" viewBox="0 0 64 64"><path d="M18 8v48l40-24z" fill="#fff"/></symbol>
+<symbol id="i-stop" viewBox="0 0 64 64"><rect x="12" y="12" width="40" height="40" rx="8" fill="#fff"/></symbol>
+<symbol id="i-star" viewBox="0 0 64 64"><path d="M32 5l8 18 20 2-15 13 5 20-18-10-18 10 5-20L4 25l20-2z" fill="currentColor" stroke="#B07C00" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="i-arr" viewBox="0 0 24 24"><path d="M8 3l10 9-10 9" stroke="#16231D" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-car" viewBox="0 0 64 64"><rect x="9" y="6" width="46" height="52" rx="14" fill="#E0453A" stroke="#7A1A14" stroke-width="3"/><rect x="14" y="10" width="36" height="22" rx="9" fill="#FFF3DF"/><circle cx="24" cy="21" r="6" fill="#fff" stroke="#16231D" stroke-width="2.5"/><circle cx="40" cy="21" r="6" fill="#fff" stroke="#16231D" stroke-width="2.5"/><circle cx="24" cy="19.5" r="3" fill="#16231D"/><circle cx="40" cy="19.5" r="3" fill="#16231D"/><rect x="22" y="40" width="20" height="12" rx="5" fill="#FFF3DF" opacity=".55"/><rect x="3" y="14" width="7" height="14" rx="3" fill="#16231D"/><rect x="54" y="14" width="7" height="14" rx="3" fill="#16231D"/><rect x="3" y="38" width="7" height="14" rx="3" fill="#16231D"/><rect x="54" y="38" width="7" height="14" rx="3" fill="#16231D"/></symbol>
+<symbol id="i-home" viewBox="0 0 64 64"><path d="M32 6 4 32h9v24h14V40h10v16h14V32h9z" fill="currentColor"/></symbol>
+<symbol id="i-trash" viewBox="0 0 64 64"><path d="M8 10h48v8H8zM14 20h36l-3 38H17z" fill="currentColor"/><path d="M24 4h16v6H24z" fill="currentColor"/></symbol>
+<symbol id="i-menu" viewBox="0 0 64 64"><rect x="10" y="6" width="44" height="52" rx="8" fill="none" stroke="currentColor" stroke-width="6"/><path d="M20 22h24M20 34h24M20 46h24" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 64 64"><path d="M12 34l14 14 26-30" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-x" viewBox="0 0 64 64"><path d="M14 14l36 36M50 14 14 50" stroke="#fff" stroke-width="10" stroke-linecap="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="#B9C6C0" stroke-width="5"/><path d="M32 20v24M20 32h24" stroke="#B9C6C0" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M6 24a37 37 0 0 1 52 0"/><path d="M15 34a24 24 0 0 1 34 0"/><path d="M24 44a11 11 0 0 1 16 0"/></g><circle cx="32" cy="54" r="4.5" fill="currentColor"/></symbol>
+<symbol id="p-tri" viewBox="0 0 64 64"><path d="M32 10 56 54H8z" fill="#fff"/></symbol>
+<symbol id="p-star" viewBox="0 0 64 64"><path d="M32 5l8 18 20 2-15 13 5 20-18-10-18 10 5-20L4 25l20-2z" fill="#fff"/></symbol>
+<symbol id="p-circle" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#fff"/></symbol>
+<symbol id="p-square" viewBox="0 0 64 64"><rect x="12" y="12" width="40" height="40" rx="4" fill="#fff"/></symbol>
+</svg>
+
+<header id="topbar">
+  <button id="btn-home" class="tb" aria-label="Về màn hình chọn"><svg><use href="#i-home"/></svg></button>
+  <div id="conn"><img id="conn-img" alt=""><i id="conn-dot"></i><b id="conn-name"></b><svg id="conn-wifi"><use href="#i-wifi"/></svg></div>
+  <span class="sp"></span>
+  <button id="btn-clear" class="tb" aria-label="Xóa dải lệnh"><svg><use href="#i-trash"/></svg></button>
+  <button id="btn-teacher" class="tb" aria-label="Menu giáo viên (nhấn giữ 1 giây)"><svg><use href="#i-menu"/></svg><u></u></button>
+</header>
+
+<div id="app" class="home">
+  <div id="screens">
+    <section id="screen-home" class="screen on">
+      <h1>Chọn bạn robot</h1>
+      <div id="model-cards"></div>
+      <p class="hint">Chạm hình để chọn · mỗi bé một lượt</p>
+    </section>
+
+    <section id="screen-car" class="screen">
+      <div class="toprow">
+        <div id="grid-wrap"><div id="grid"></div></div>
+        <div class="s-strip"><div id="strip"></div></div>
+      </div>
+      <div class="s-pal"><div id="palette"></div></div>
+    </section>
+
+    <section id="screen-model" class="screen">
+      <div class="toprow">
+        <div id="model-stage"></div>
+        <div class="s-strip"></div>
+      </div>
+      <div class="s-pal"></div>
+    </section>
+
+    <section id="screen-challenge" class="screen">
+      <div id="challenge-target"></div>
+      <div class="s-strip"></div>
+      <div class="s-pal"></div>
+    </section>
+  </div>
+
+  <div id="runbar">
+    <button id="btn-run" class="round" aria-label="Chạy"><svg><use href="#i-play"/></svg></button>
+    <button id="btn-stop" class="round" aria-label="Dừng"><svg><use href="#i-stop"/></svg></button>
+  </div>
+</div>
+
+<aside id="teacher-menu" hidden>
+  <div class="tm-card">
+    <h2>Menu giáo viên</h2>
+    <div class="tm-row">
+      <button id="level-1" class="lvl">Cấp 1</button>
+      <button id="level-2" class="lvl">Cấp 2</button>
+      <button id="level-3" class="lvl">Cấp 3</button>
+    </div>
+    <div class="tm-row">
+      <input id="addr" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="nao-xanh.local hoặc 192.168.4.1">
+      <button id="btn-connect" class="tmb">Nối</button>
+    </div>
+    <p id="tm-status" class="tm-note"></p>
+    <div class="tm-row">
+      <button id="btn-challenge" class="tmb wide">Thử thách</button>
+      <button id="btn-tm-close" class="tmb">Đóng</button>
+    </div>
+    <p class="tm-note">STLab Robot v0.2.0 · giao thức xe v1 / bộ não v2</p>
+  </div>
+</aside>
+
+<div id="color-pop" hidden></div>
+<div id="toast" hidden></div>
+<!-- INLINE-SCRIPT -->
+</body>
+</html>

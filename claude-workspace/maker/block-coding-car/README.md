@@ -105,7 +105,15 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   - Giả định cần đo: bo bản ngang cũng 34 × 28; jack nằm giữa cạnh 34; mặt jack bằng mép bo; jack ~15,3 × 13,4 (cộng đồng).
   - Thử khi in: núm nắp ghép gạch STLab · váy kẹp núm · nắp ráp gờ–rãnh · vít bắt chặt · (khi có mạch) bo lọt ô + jack khớp khe.
 
+- **App máy tính bảng v0.2 – XONG (mô phỏng), CHỜ THỬ TRÊN MÁY** (2026-12-04): `app-tablet/` – web app **cài như app** trên iPad (Safari → Chia sẻ →
+  Thêm vào MH chính) và Android (Chrome → Cài đặt ứng dụng), biểu tượng logo-circuit, khổ ngang. 4 màn theo mockup m1–m4: chọn bạn robot, xe trên lưới,
+  mô hình có cổng (cún/quạt/xe lắp ghép, hình cổng ▲★●■, hoạt ảnh), làm theo hình (✓ + sao); menu giáo viên nhấn giữ 1 s (cấp 1–3, địa chỉ, thử thách).
+  Giao thức **v2 bộ não** (`protocol/PROTOCOL.md` mục 6–9, `make_golden_v2.py`, 27 ca). Gate `node --test "tests/*.test.mjs"` 52/52, gz 58 KB.
+  Build: `python app-tablet/build.py` → `dist/` (nhúng vào firmware thiết bị). Chưa: kéo đổi chỗ khối, thẻ giấy m5, thử với thiết bị thật (bộ não chưa có firmware).
+- **Hướng dẫn học theo LEGO Education** (2026-12-04): `docs/reports/Bài học LEGO Education cho STLab.md` – khung bài 35 ph 6 pha, chuỗi 12 bài, quản lý lớp, không chép IP.
+
 ## Câu hỏi chờ Tuan
+- (2026-12-04, từ báo cáo bài học) Sao ở "làm theo hình" tính thế nào để không thành xếp hạng trẻ? Có làm khối nút/cảm biến (để có bài "khi chạm")? Nhân vật dẫn chuyện (vd Cú con) + biểu tượng tự đánh giá 3 mức? Bộ STLab có cần xin trường/Phòng GD theo CV 5385?
 - (2026-12-04) Mạch RJ45 ra chân **bản ngang** về: đo bo rộng × sâu, jack nằm ở cạnh nào + lệch tâm bao nhiêu, mặt jack lồi khỏi mép bo bao nhiêu, thân jack cao, vị trí 2 lỗ Ø3 (mm). Jack lẻ 90 độ đã đặt: không cần dùng cho khối đèn nữa.
 - (2026-12-04) Tuan đang mua jack **RJ45 8P8C không LED, không biến áp, cong 90 độ** (Thế Giới Module; đã đổi từ loại 180 độ) → bo jack **nằm phẳng**, jack ló ra mặt bên khối. Hàng về: đo thân jack rộng × cao × sâu + khoảng cách chân + lẫy trên/dưới (mm) → vẽ khối đèn 4×4 núm × 2 tầng.
 
@@ -116,6 +124,7 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - (2026-12-04) Đầu cắm SH1.0 sau motor 030: cáp cắm dọc trục hay ngang? (đang chừa 12 mm dọc trục)
 
 ## Lịch sử sửa
+- 2026-12-04: giao thức v2 bộ não + app máy tính bảng v0.2 (web app cài như app iOS/Android, m1–m4, 52/52); báo cáo bài học LEGO Education → hướng dẫn học STLab.
 - 2026-12-04 (tự chạy): khối motor v0.1 (12×7 × 9 tấm, hộp số 030 nằm ngang, mayơ in + lốp LA027, lỗ double-D MEC-1) gate 32/32, 3 bàn 1 giờ 58 ph 51,8 g;
   `rj45_pocket(under=)` cho khối cao hơn 8 tấm (khối cũ không đổi).
 - 2026-12-04 (tự chạy): gạch 2×8, tấm 2×6, 6×6 (p2 37 ph 12,3 g) + tấm đế 16×16 phẳng (p3 105 ph 44,8 g; gạch 16×16 đủ ống làm SolidCraft treo); đề xuất bộ não `brain-options.md`.
