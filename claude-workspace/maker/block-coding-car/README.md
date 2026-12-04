@@ -70,10 +70,11 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   **Không cần tô support:** printability báo sàn z 2,4 (562 mm²) nhưng sàn được 9 ống + gân đỡ, khoảng hở xa nhất ~2,4 mm → in cầu được.
   - Thân in đứng (váy xuống bàn); nắp in phẳng (núm lên). Thân–nắp: gờ 1,0 × 1,5 / rãnh +0,2, **2 vít M2.5×6 BHCS từ đáy** qua ống váy (lục giác chữ L 1,5) ăn vào nắp tự ren Ø2,4.
   - Jack + bo hạ từ trên xuống khe chữ U mặt trước, mặt jack bằng mặt khối; khe trên jack ~1,0 mm → dán băng keo xốp 1 mm.
-  - LED KB003 nằm trong cột vuông, chiếu lên nắp (túi Ø8 sâu 2,0 cho sáng đều). Bo jack 24 × 17,5 cần **tự vẽ PCB** (chân RJ45 so le 1,27 không vừa bo đục lỗ) – TODO.
+  - LED KB003 nằm trong cột vuông, chiếu lên nắp (túi Ø8 sâu 2,0 cho sáng đều). Bo jack: Tuan **không vẽ PCB** (2026-12-04) → dùng **module RJ45 ra chân bán sẵn, jack nằm ngang, header 2,54** (tham khảo ~21 × 21 mm, makerselectronics) – TODO mua + đo rồi sửa ray/vị trí trụ vít (bo 21 sâu sẽ chạm trụ vít hiện tại).
   - Thử khi in: núm nắp ghép gạch STLab · váy kẹp núm · nắp ráp gờ–rãnh · vít bắt chặt · (khi có jack) jack lọt khe.
 
 ## Câu hỏi chờ Tuan
+- (2026-12-04) Module RJ45 ra chân (ngang, không LED, header 2,54) mua về: đo bo rộng × sâu × dày, vị trí jack trên bo, lỗ bắt vít (nếu có), header hướng lên hay xuống.
 - (2026-12-04) Tuan đang mua jack **RJ45 8P8C không LED, không biến áp, cong 90 độ** (Thế Giới Module; đã đổi từ loại 180 độ) → bo jack **nằm phẳng**, jack ló ra mặt bên khối. Hàng về: đo thân jack rộng × cao × sâu + khoảng cách chân + lẫy trên/dưới (mm) → vẽ khối đèn 4×4 núm × 2 tầng.
 
 ## Lịch sử sửa
