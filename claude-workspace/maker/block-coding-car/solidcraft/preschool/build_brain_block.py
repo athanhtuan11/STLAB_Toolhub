@@ -22,7 +22,8 @@ D = P['devkit']                                   # khay DevKit nam ngua: vien d
 dx0 = D['x_left']; dx1 = dx0 + D['l'] + D['ant']
 dy0 = ctx['board_y1'] + D['y_gap_board']; dy1 = dy0 + D['w']
 c = D['clear']; lt = D['lip_t']
-pcb_z0 = FLT + D['comp_h']
+pcb_z0 = FLT + D['pad'] + D['module_h']            # PCB ti len vo module (mat linh kien up xuong)
+m.box(B, "join", (dx0 + D['module_x'][0], dx0 + D['module_x'][1]), (dy0 + D['module_y'][0], dy0 + D['module_y'][1]), (FLT - 0.05, FLT + D['pad']))   # dem duoi module
 lip_top = pcb_z0 + D['lip']
 m.box(B, "join", (dx0 - c - lt, dx1 + c + lt), (dy0 - c - lt, dy0 - c), (FLT - 0.05, lip_top))       # vien truoc
 m.box(B, "join", (dx0 - c - lt, dx1 + c + lt), (dy1 + c, dy1 + c + lt), (FLT - 0.05, lip_top))       # vien sau
@@ -68,7 +69,8 @@ k = Checks()
 k.block_common(S, g, ctx)
 k.ge('2 o RJ45 khong chong nhau (x)', (P['ports_x0'][1] - P['ports_x0'][0]) - 2 * (S['rj45_board']['w'] / 2 + S['rj45_board']['clear'] + S['rj45_board']['rim']), -S['rj45_board']['rim'] * 2 - 0.01)
 k.ge('vien DevKit -> vanh bo RJ45 (y)', (dy0 - c - lt) - ctx['board_y1'], 0.0)
-k.ge('DevKit -> vach trai (USB)', dx0 - (-ix), 0.5)
+k.ge('dau micro-USB -> vach trai', dx0 - D['usb_over'] - (-ix), 0.3)
+k.ge('micro-USB ho tren san', D['pad'] + D['module_h'] - D['usb_h'], 0.5)
 k.ge('vien anten -> vach phai', ix - (dx1 + c + lt), 0.5)
 k.ge('vien DevKit sau -> driver', drv_front - (dy1 + c + lt), 1.0)
 k.ge('Dupont + uon day duoi nap', BT - dupont_top, 0.5)
