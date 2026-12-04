@@ -1,12 +1,12 @@
 {
- "_about": "Khoi den v0.1 (nhap, 2026-12-04) - jack RJ45 HAN DAY TRUC TIEP (cach A, khong PCB). Don vi mm. TODO = chua do hang that.",
+ "_about": "Khoi den v0.2 (nhap, 2026-12-04) - jack RJ45 tren MACH RA CHAN ban san (ban NGANG, robotbit.vn MusRock), khoi 6x6 num. Don vi mm. TODO = chua do hang that.",
  "grid": {
   "pitch": 8.0,
-  "studs": 4,
+  "studs": 6,
   "play": 0.1,
   "plate_h": 3.2,
   "height_plates": 8,
-  "_src": "fit-library stlab-brick-*; cao 8 tam = 25,6: jack ~13,4 + khoang chan/moi han >= 4 duoi jack"
+  "_src": "fit-library stlab-brick-*; 6x6 num de chua bo 34 x 28; cao 8 tam = 25,6 (bo ke 3 + 1,6 + jack 13,4)"
  },
  "stud": {
   "d": 5.1,
@@ -40,15 +40,7 @@
   "d": 17.74,
   "clear": 0.2,
   "_src": "RJ45 8P8C cam ngang khong boc kim: KiCad RJ45_Amphenol_54602-x08 (15,30 x 17,74), cao 13,4 AICO E59QWY119621 - TODO do hang Thegioimodule",
-  "top_gap": 0.4,
-  "peg_d": 3.3,
-  "peg_depth": 3.5,
-  "peg_dx": 11.43,
-  "peg_from_front": 7.62,
-  "pin_x": 4.445,
-  "pin_from_front": 11.43,
-  "pin_rows_dy": 2.54,
-  "_src2": "KiCad RJ45_Amphenol_54602-x08: chot 2 lo PCB O3,2 cach 11,43, cach mat truoc 7,62; 8 chan 2 hang (x -4,445..4,445 tu tam), hang gan mat truoc cach 13,97, hang sau 16,51 (gia dinh chan o phia sau jack). pin_from_front 11,43 = chu dong mo hoc chan som 2,54 de du sai so - TODO do hang that"
+  "top_gap": 0.4
  },
  "led": {
   "w": 6.0,
@@ -57,19 +49,19 @@
   "post_wall": 0.8,
   "pos": [
    0,
-   9.0
+   14.0
   ],
   "_src": "components.yaml cb-kb003-led bbox 6 x 2,9 x 6 (CyberBrick KB003)"
  },
  "screw": {
   "pos": [
    [
-    -8,
-    8
+    -16,
+    16
    ],
    [
-    8,
-    8
+    16,
+    16
    ]
   ],
   "len": 6.0,
@@ -88,10 +80,16 @@
   "body": "#8E44AD",
   "cap": "#F2F2F2"
  },
- "pedestal": {
-  "margin": 1.5,
-  "pin_pocket_margin": 1.0,
-  "min_under": 4.0,
-  "_src": "be in lien than thay PCB; hoc chan + moi han + gen co mo ve phia sau"
+ "board": {
+  "w": 34.0,
+  "d": 28.0,
+  "t": 1.6,
+  "clear": 0.2,
+  "under": 3.0,
+  "ledge": 1.5,
+  "rim": 1.2,
+  "jack_overhang": 0.0,
+  "jack_x": 0.0,
+  "_src": "robotbit.vn 'Mo-dun chuyen doi cong Ethernet RJ45' (anh Tuan gui 2026-12-04, ban DOC): 34 x 28, day 1,6, lo 1,0 buoc 2,54, lo lap O3 'cach 11-28'. Ban NGANG gia dinh cung co; w = canh mang jack; jack giua canh, mat jack bang mep bo - TODO do hang that"
  }
 }

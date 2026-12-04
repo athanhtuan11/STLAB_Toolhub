@@ -32,7 +32,7 @@ Kế hoạch đã duyệt: `C:\Users\hoang\.claude\plans\l-n-d-n-robotics-fizzy-
 | Núm gạch STLab | Ø5,10 cao 1,8 | fit-library `stlab/brick-stud` (in thật) |
 | Ống đáy / gân váy | ống Ø6,50 trong 4,8; vách 1,2 + gân 0,7, mặt gân cách tâm núm 2,4; khe 0,1/bên | fit-library `stlab/brick-tube` (in thật) |
 | Thân–nắp khối | gờ 1,0 × 1,5, rãnh +0,2 bề dày và đáy | skill mechanical-design – **TODO in thử** |
-| Khe jack RJ45 | thân jack + 0,2 (nháp 15,3 + 0,2); bệ: 2 lỗ chốt Ø3,3 sâu 3,5 cách 11,43; dưới jack ≥ 4 cho chân hàn | KiCad Amphenol 54602 – **TODO đo hàng thật** |
+| Mạch RJ45 ra chân (bản ngang) | ô bo 34 × 28 + 0,2/bên, gờ kê 3 (mối hàn dưới bo), vành 1,2; khe jack = thân jack + 0,2 (nháp 15,3 × 13,4) | robotbit.vn (bản dọc 34 × 28) + KiCad 54602 – **TODO đo hàng thật** |
 | Vít M2.5×6 BHCS | xuyên Ø2,9, bậc đầu Ø5,2; tự ren Ø2,4 sâu 2,6 | fit-library ddw-kart + maker/CLAUDE.md (in thật) |
 | LED KB003 | ô 6 + 0,4 | components.yaml bbox |
-Không cần tương thích LEGO (Tuan 2026-12-04). Jack RJ45 8P8C cắm ngang không biến áp, **hàn dây thẳng, không PCB** (Tuan 2026-12-04); đổi chân cắm → sửa form-spec mục 3.0.
+Không cần tương thích LEGO (Tuan 2026-12-04). Jack RJ45 8P8C cắm ngang không biến áp, **trên mạch ra chân bán sẵn bản ngang** (Tuan 2026-12-04, bỏ hàn chân jack trần); đổi chân cắm → sửa form-spec mục 3.0.

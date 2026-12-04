@@ -3,7 +3,7 @@ Chay: blender -b --python render_light_block.py"""
 import bpy, os, math, mathutils
 HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.join(HERE, 'asm-light')
 OUTD = os.path.join(HERE, '..', '..', 'design', 'preschool')
-PARTS = {'body': ('#8E44AD', (0, 0, 0)), 'cap': ('#EEEEEE', (0, 0, 16)), 'x-jack-rj45': ('#3A3A3A', (0, -30, 6)),
+PARTS = {'body': ('#8E44AD', (0, 0, 0)), 'cap': ('#EEEEEE', (0, 0, 16)), 'x-jack-rj45': ('#3A3A3A', (0, -40, 8)), 'x-board-rj45': ('#2E8B57', (0, -40, 8)),
          'x-led-kb003': ('#FFD000', (0, 0, 9)),
          'x-screw-m2-5x6-a': ('#9A9A9A', (0, 0, -24)), 'x-screw-m2-5x6-b': ('#9A9A9A', (0, 0, -24))}
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -26,7 +26,7 @@ def shot(fname, explode, d, ortho, target=(0, 0, 13), hide=()):
     t = mathutils.Vector(target); cam.location = t + mathutils.Vector(d)
     cam.rotation_euler = (t - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.ortho_scale = ortho
     sc.render.filepath = os.path.join(OUTD, fname); bpy.ops.render.render(write_still=True)
-shot('_lb-explode.png', True, (60, -90, 60), 95, target=(0, -10, 6))
-shot('_lb-assembled.png', False, (70, -80, 55), 50)
-shot('_lb-bottom.png', False, (45, -55, -70), 50, target=(0, 0, 8), hide=[n for n in O if n != 'body'])
-shot('_lb-inside.png', False, (40, -50, 90), 50, hide=['cap'])
+shot('_lb-explode.png', True, (60, -90, 60), 130, target=(0, -14, 6))
+shot('_lb-assembled.png', False, (70, -80, 55), 68)
+shot('_lb-bottom.png', False, (45, -55, -70), 68, target=(0, 0, 8), hide=[n for n in O if n != 'body'])
+shot('_lb-inside.png', False, (40, -50, 90), 68, hide=['cap'])
