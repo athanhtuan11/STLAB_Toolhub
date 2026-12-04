@@ -8,9 +8,9 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 WS = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
 PY = sys.executable
-BUILDS = ['build_bricks.py', 'build_light_block.py']          # them khoi moi vao day
-YAMLS = ['print-preschool-bricks.yaml', 'print-preschool-light.yaml']
-ASMS = [('asm-light', 'light-block')]
+BUILDS = ['build_bricks.py', 'build_light_block.py', 'build_servo_block.py']          # them khoi moi vao day
+YAMLS = ['print-preschool-bricks.yaml', 'print-preschool-light.yaml', 'print-preschool-servo.yaml']
+ASMS = [('asm-light', 'light-block'), ('asm-servo', 'servo-block')]
 
 
 def run(cmd, cwd):
@@ -35,7 +35,7 @@ if '--no-slice' not in sys.argv:
         rc, lines = run([PY, 'tools/print/scripts/memjob.py', '3', '--', PY, 'tools/print/scripts/slice.py',
                          'maker/block-coding-car/print/' + y], WS)
         for l in lines:
-            if any(k in l for k in ('PASS', 'WARN', 'FAIL', 'KET LUAN')):
+            if any(k in l for k in ('PASS', 'WARN', 'FAIL', 'KET LUAN', 'LOI')):
                 print('   ', l.strip())
 for d, name in ASMS:
     args = [PY, 'tools/cad-export/export_cad.py', os.path.join('maker/block-coding-car/solidcraft/preschool', d), name]

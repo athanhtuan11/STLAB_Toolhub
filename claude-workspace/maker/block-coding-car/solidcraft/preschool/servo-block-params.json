@@ -1,0 +1,18 @@
+{
+ "_about": "Khoi servo v0.1 (nhap, 2026-12-04) - so RIENG; so chung o brick-system.json. Tuan chon 6x8 num. Don vi mm.",
+ "nx": 6, "ny": 8, "plates": 8,
+ "screws": [[-16, 24], [16, 24]],
+ "servo": {
+  "stl": "community/cyberbrick-official/models/pg002-pg001-9g-servo-motor-with-clutch-protection/9g-servo-motor-with-clutch-protection.stl",
+  "body_l": 22.9, "body_w": 12.0, "tab_l": 32.5, "tab_bot": 16.31, "tab_top": 18.59, "case_top": 23.25, "tower_top": 27.45, "spline_top": 30.82,
+  "spline_dx": 5.34, "tab_hole_dx": 13.9, "tab_hole_d": 2.2, "cable_side": 1, "cable_z": [4.85, 5.75],
+  "_src": "do lat cat STL chinh hang (2026-12-04) - khop datasheet PG001: tai 16,30 / dinh vo 23,20 / lo tai O2,20 cach 27,80; tam lo = tam than +-13,9; day cap ra o dau +x (phia truc)"
+ },
+ "servo_y": 10.0, "clear": 0.2, "tab_cap_gap": 0.2,
+ "tab_pillar": {"pilot_d": 1.9, "pilot_depth": 6.0, "cable_arch_w": 5.0, "cable_arch_h": 8.0,
+                "_src": "lo moi vit tai servo O1,8-2,0 (skill mechanical-design, tipflow); vit = vit kem servo / M2 tu ren - TODO kiem bo servo"},
+ "disc": {"d": 30.0, "top_t": 1.6, "gap_tower": 0.3,
+          "bore": {"d_mouth": 5.0, "z_lead": 0.49, "d_deep": 4.64, "depth": 2.7}, "screw_d": 2.7, "screw_cb_d": 5.0, "screw_cb_depth": 0.445,
+          "_src": "lo con arm servo da in chay that: tools/parts-library/printables/servo-horn-sg90 (Print2Drive, A1 + PETG, vua PG001/PG002)"},
+ "color": "motion"
+}

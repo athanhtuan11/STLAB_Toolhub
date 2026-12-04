@@ -13,3 +13,9 @@ light-block.3mf
 *.cadhash
 stl-bricks/
 bricks.sc
+stl-servo/
+asm-servo/
+servo-block.sc
+servo-block.step
+servo-block.blend
+servo-block.3mf

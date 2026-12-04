@@ -68,6 +68,12 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   Đo hàng thật xong → sửa 1 số trong `brick-system.json` → chạy lại là mọi khối/gạch đổi theo.
 - **Bộ gạch cơ bản – CHỜ IN** (2026-12-04): `print/plates-preschool-bricks/print-preschool-bricks.3mf` – gạch 2×2, 2×4, 2×6 + tấm 2×4, 4×4 (đỏ, 34 ph, 11,5 g, không cần tô support: nóc in cầu giữa ống).
   Mục đích chính: kiểm gạch **in đứng** (chân ống nằm trên bàn) có chặt hơn gạch thử f650 in úp không. Thử: gạch–gạch, tấm–gạch, gạch lên khối đèn.
+- **Khối servo v0.1 – NHÁP, CHỜ IN** (2026-12-04, Tuan chọn 6×8): **48 × 64 × 25,6 mm**, mạch RJ45 nửa trước, servo PG001/PG002 nằm ngang nửa sau
+  (trục spline ở giữa bề ngang), tai servo bắt vít vào 2 trụ từ sàn (trụ phía dây có vòm luồn dây), nắp đè tai (khe 0,2) và khoét lỗ cho đỉnh vỏ servo,
+  **đĩa xoay Ø30 có 8 núm** (lỗ côn = arm servo đã in thật, vít horn từ trên). Số servo đo trên STL chính hãng, khớp datasheet.
+  Nguồn `build_servo_block.py` + `servo-block-params.json`; gate 25/25 PASS; ảnh `design/preschool/servo-block-v0.1.png`; CAD `servo-block.sc` (+ .step, .blend).
+  Bàn in `print/plates-preschool-servo/print-preschool-servo.3mf`: p1 thân xanh 41 ph 17,5 g · p2 nắp trắng 22 ph 8,8 g · p3 đĩa vàng 8 ph 2,6 g (tách bàn theo màu, không cần tô support).
+  - TODO: vít bắt tai servo (lỗ mồi Ø1,9 sâu 6 – dùng vít kèm servo hay M2 tự ren?); dây servo uốn từ đầu thân về phía mạch qua vòm.
 - **Khối đèn v0.2 (v0.3 = cùng hình, dựng bằng brick_lib) – NHÁP, CHỜ IN** (2026-12-04): **6×6 núm (47,8 × 47,8), cao 25,6 = 8 tấm**; jack RJ45 trên **mạch ra chân bán sẵn bản NGANG**
   (robotbit.vn "Mô-đun chuyển đổi cổng Ethernet RJ45", bo 34 × 28 × 1,6, lỗ 1,0 bước 2,54) – Tuan đổi 2026-12-04 vì hàn thẳng chân jack không có khung rất khó.
   Nguồn `solidcraft/preschool/build_light_block.py` + `light-block-params.json`. Gate hình học 16/16 PASS. Ảnh duyệt `design/preschool/light-block-v0.2.png`.
@@ -86,6 +92,7 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - (2026-12-04) Tuan đang mua jack **RJ45 8P8C không LED, không biến áp, cong 90 độ** (Thế Giới Module; đã đổi từ loại 180 độ) → bo jack **nằm phẳng**, jack ló ra mặt bên khối. Hàng về: đo thân jack rộng × cao × sâu + khoảng cách chân + lẫy trên/dưới (mm) → vẽ khối đèn 4×4 núm × 2 tầng.
 
 ## Lịch sử sửa
+- 2026-12-04: khối servo v0.1 (6×8, servo nằm ngang sau mạch RJ45, đĩa xoay 8 núm) gate 25/25, 3 bàn 71 ph 28,9 g; render_block.py + make_sheet.py dùng chung.
 - 2026-12-04: tách thư viện hệ gạch (brick-system.json + brick_lib.py + run_all.py, skill stlab-brick-block); khối đèn v0.3 dựng lại bằng thư viện (cùng hình); bộ gạch cơ bản 5 loại chờ in.
 - 2026-12-04: khối đèn v0.2 – đổi sang mạch RJ45 ra chân bản ngang 34 × 28 (Tuan: hàn chân jack trần khó), khối 6×6 núm × 8 tấm, ô định vị bo trên gờ kê 3; gate 16/16, cắt lớp 53 ph 21,9 g không support.
 - 2026-12-04: khối đèn v0.1 – hàn dây thẳng vào jack (bỏ PCB/module), bệ jack in liền thân, cao 8 tấm; gate 18/18, cắt lớp 41 ph 12,9 g không support.
