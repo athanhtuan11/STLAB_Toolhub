@@ -45,4 +45,15 @@ Ghi "Kết quả" cuối file này (việc xong / dở / TODO / câu hỏi cho T
 `C:\Users\hoang\.claude\projects\d--04-Stlab-04-STLAB-Toolhub\memory\block-coding-car-du-an.md`. Máy tự tắt (run-plan.ps1 -Shutdown, 5 phút, hủy `shutdown /a`).
 
 ## Kết quả
-(phiên tự chạy ghi vào đây)
+Phiên tự chạy 2026-12-04 chiều (Claude Opus).
+- **0. Bộ não** XONG: `run_all.py --release` 5 khối PASS; ảnh `design/preschool/brain-block-v0.1.png` render lại; README/bảng khe: "tì lên vỏ module, đệm 0,4".
+- **1. README** XONG: bàn thử núm v1/v2 → "đã in xong, file ở backup/20261204-block-coding-car-cu/".
+- **2. Khối cảm biến chạm v0.1** XONG (chờ in): 6×8 × 8 tấm, XA008 bắt 2 vít M2.5 vào trụ, mũ Ø20 có gờ chặn Ø23; gate 35/35; 2 bàn 63 ph 27,3 g; ảnh `touch-block-v0.1.png`. Commit 300b6b3.
+- **3. Giao thức v3** XONG (đề xuất): PROTOCOL mục 10–11, `make_golden_v3.py` → 22 ca; v1/v2 `--check` OK. Commit 75b20cb.
+- **4. App v0.3** XONG: spec + gate `tests/v03.test.mjs` (Claude viết trước) → opencode (vòng 1 FAIL, vòng 2 treo → dừng) → mã đạt gate; `coder` sửa 3 lỗi giao diện thấy trên ảnh
+  (kho khối dog2 khuất, thẻ Lặp đè thẻ Bắt đầu, hàng khối tràn thẻ m1). Gate 82/82. Chưa thử trên iPad (CSS `:has()`).
+- **5. Firmware bộ não v0.1** XONG (chưa nạp): `firmware/brain/`, pytest 87/87 + build thật 1,0 MB; xe cũ 45/45. Commit 4e6e286. Chân: `hardware/brain-wiring.yaml`.
+- **6. Khối motor TT** DỞ: không có nguồn số (repo không có STL/datasheet; web/ask-gpt bị chặn quyền) → không dựng bằng số đoán; câu hỏi đo ở README.
+- **7. Giáo án** XONG: `lessons/preschool/` 12 bài + 3b "Khi chạm" + README (doc-writer tự viết vì ask-gemini bị chặn). TODO mã MT bài 1, 2, 3b, 6, 7, 8, 11, 12.
+- Câu hỏi cho Tuan (README "Câu hỏi chờ Tuan"): chân motor RJ45 7/8 + điện trở ID; khối chạm 6×8 hay 6×6 cao 12 tấm; số đo/STL motor TT.
+- Chờ in: khối chạm (`print/plates-preschool-touch/`), cùng các bàn chờ in cũ (gạch, đèn, servo, motor, bộ não).

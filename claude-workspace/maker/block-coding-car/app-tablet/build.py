@@ -34,7 +34,7 @@ def wrap(src, names):
 
 
 def bundle():
-    parts = [strip_module(read(ROOT / 'src' / n)) for n in ('proto2.js', 'models.js', 'link.js')]
+    parts = [strip_module(read(ROOT / 'src' / n)) for n in ('proto2.js', 'proto3.js', 'models.js', 'link.js', 'cards.js')]
     parts.append(wrap(read(APP_V1 / 'sim.js'), ['expand', 'simulate']))
     parts.append(wrap(read(APP_V1 / 'program.js'), ['buildDoc']))
     parts.append(strip_module(read(ROOT / 'src' / 'ui.js')))

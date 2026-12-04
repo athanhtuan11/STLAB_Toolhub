@@ -26,6 +26,7 @@
 <symbol id="i-eye" viewBox="0 0 64 64"><path d="M4 36C14 20 50 20 60 36 50 52 14 52 4 36z" fill="#fff"/><circle cx="32" cy="36" r="10" fill="#62339C"/><path d="M32 4v9M12 9l5 7M52 9l-5 7" stroke="#FFD84D" stroke-width="5" stroke-linecap="round"/></symbol>
 <symbol id="i-bulb" viewBox="0 0 64 64"><path d="M32 12a16 16 0 0 0-9 29v6h18v-6A16 16 0 0 0 32 12z" fill="#fff"/><rect x="25" y="50" width="14" height="7" rx="3.5" fill="#fff"/><path d="M32 2v6M10 12l5 5M54 12l-5 5M3 32h6M55 32h6" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></symbol>
 <symbol id="i-wave" viewBox="0 0 64 64"><path d="M8 46A26 26 0 0 1 56 46" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M33 52 40 12" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="52" r="6" fill="#fff"/><path d="M4 40l12-2-6 10zM60 40l-12-2 6 10z" fill="#fff"/></symbol>
+<symbol id="i-touch" viewBox="0 0 64 64"><circle cx="32" cy="34" r="18" fill="none" stroke="#fff" stroke-width="6"/><circle cx="32" cy="34" r="7" fill="#fff"/><path d="M32 6v10M8 34h10M46 34h10" stroke="#fff" stroke-width="5" stroke-linecap="round"/></symbol>
 <symbol id="i-spin" viewBox="0 0 64 64"><g fill="#fff"><circle cx="32" cy="32" r="6"/><ellipse cx="32" cy="17" rx="7" ry="13"/><ellipse cx="32" cy="17" rx="7" ry="13" transform="rotate(120 32 32)"/><ellipse cx="32" cy="17" rx="7" ry="13" transform="rotate(240 32 32)"/></g></symbol>
 <symbol id="i-play" viewBox="0 0 64 64"><path d="M18 8v48l40-24z" fill="#fff"/></symbol>
 <symbol id="i-stop" viewBox="0 0 64 64"><rect x="12" y="12" width="40" height="40" rx="8" fill="#fff"/></symbol>
@@ -72,7 +73,13 @@
     <section id="screen-model" class="screen">
       <div class="toprow">
         <div id="model-stage"></div>
-        <div class="s-strip"></div>
+        <div class="s-strip">
+          <div id="strip-main-slot" class="strip-slot"></div>
+          <div id="strip-event-slot" class="strip-slot" hidden>
+            <div class="strip-lab">Khi chạm</div>
+            <div id="strip-event"></div>
+          </div>
+        </div>
       </div>
       <div class="s-pal"></div>
     </section>
@@ -81,6 +88,16 @@
       <div id="challenge-target"></div>
       <div class="s-strip"></div>
       <div class="s-pal"></div>
+    </section>
+
+    <section id="screen-cards" class="screen">
+      <div class="cards-tools">
+        <h2>Thẻ giấy</h2>
+        <span class="sp"></span>
+        <button id="btn-cards-print" class="tmb">In</button>
+        <button id="btn-cards-back" class="tmb">Quay lại</button>
+      </div>
+      <div id="cards-pages"></div>
     </section>
   </div>
 
@@ -105,9 +122,10 @@
     <p id="tm-status" class="tm-note"></p>
     <div class="tm-row">
       <button id="btn-challenge" class="tmb wide">Thử thách</button>
+      <button id="btn-cards" class="tmb wide">In thẻ giấy</button>
       <button id="btn-tm-close" class="tmb">Đóng</button>
     </div>
-    <p class="tm-note">STLab Robot v0.2.0 · giao thức xe v1 / bộ não v2</p>
+    <p class="tm-note">STLab Robot v0.3.0 · giao thức xe v1 / bộ não v2+v3</p>
   </div>
 </aside>
 

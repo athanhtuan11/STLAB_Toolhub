@@ -129,6 +129,11 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   Gate `..\.venv-host\Scripts\python.exe -m pytest -q tests` 87/87 (golden v2 27 + v3 22 ca) + `build.ps1` (bin 1,0 MB, 24 % slot OTA). Gate xe cũ 45/45 vẫn PASS.
   TODO: điện trở ID + ngưỡng, chia áp pin (từ chối chạy < 6600 mV – chỉ cắm USB sẽ báo pin yếu), chiều quay motor, LED trên bo GPIO38/48 theo bản DevKit, công tắc nguồn cổng.
 - **Sơ đồ dây bộ não (đề xuất)** `hardware/brain-wiring.yaml` – chân GPIO cho firmware bộ não; motor ra chân RJ45 7/8 (xem câu hỏi chờ).
+- **App máy tính bảng v0.3 – XONG (mô phỏng), CHỜ THỬ TRÊN MÁY** (2026-12-04, phiên tự chạy; opencode làm, `coder` sửa giao diện): (a) **chặn Chạy khi khung Lặp rỗng**
+  (khối rung + viền đỏ + đọc "Khung lặp còn trống"); (b) thẻ m1 thứ 5 **"Cún chạm là vẫy"** – 2 dải (chính + "Khi chạm ●" cổng C), mô phỏng chạm, giao thức v3;
+  (c) **m5 thẻ giấy**: menu giáo viên → "In thẻ giấy" → trang A4 SVG, thẻ 45 × 45 mm (4 × 5/trang), in bằng trình duyệt; (d) nhấn giữ 300 ms kéo đổi chỗ khối.
+  Gate `node --test "tests/*.test.mjs"` 82/82 (52 cũ + 30 mới `tests/v03.test.mjs`, gồm golden-v3). Spec `app-tablet/spec-app-tablet-v03.md`. Ảnh `app-tablet/review/v03-*.png` (chỉ trên máy).
+  Lưu ý: bố cục 2 dải dùng CSS `:has()` – cần Safari/Chrome đời mới trên máy tính bảng (TODO thử iPad trường).
 - **App máy tính bảng v0.2 – XONG (mô phỏng), CHỜ THỬ TRÊN MÁY** (2026-12-04): `app-tablet/` – web app **cài như app** trên iPad (Safari → Chia sẻ →
   Thêm vào MH chính) và Android (Chrome → Cài đặt ứng dụng), biểu tượng logo-circuit, khổ ngang. 4 màn theo mockup m1–m4: chọn bạn robot, xe trên lưới,
   mô hình có cổng (cún/quạt/xe lắp ghép, hình cổng ▲★●■, hoạt ảnh), làm theo hình (✓ + sao); menu giáo viên nhấn giữ 1 s (cấp 1–3, địa chỉ, thử thách).

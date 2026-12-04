@@ -1,5 +1,9 @@
 export const SHAPES = { A: 'tri', B: 'star', C: 'circle', D: 'square' };
-const OPS = { wave:[1,3,1], spin:[1,3,1], fwd:[1,3,1], back:[1,3,1], left:null, right:null, light:[0,5,0], wait:[1,3,1], repeat:[2,4,2] };
+export const PORTS = ['A', 'B', 'C', 'D'];
+export const PORT_OPS = ['wave', 'spin', 'light'];
+export const DEV_OF = { wave: 'servo', spin: 'motor', light: 'light' };
+export const OPS2 = { wave:[1,3,1], spin:[1,3,1], fwd:[1,3,1], back:[1,3,1], left:null, right:null, light:[0,5,0], wait:[1,3,1], repeat:[2,4,2] };
+const OPS = OPS2;
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), integer=Number.isInteger;
 export function expand2(doc) {
  if (!doc || typeof doc!=='object' || Array.isArray(doc) || !own(doc,'prog')) return {ok:false,code:'bad_json'};

@@ -1,6 +1,6 @@
 {
   "name": "stlab-robot-tablet",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "STLab Robot - app lập trình kéo thả cho máy tính bảng (xe lập trình + mô hình có bộ não)",
   "type": "module",

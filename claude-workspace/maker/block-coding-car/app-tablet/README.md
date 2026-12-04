@@ -1,24 +1,32 @@
-# app-tablet – STLab Robot v0.2 (máy tính bảng, bản mẫu giáo)
+# app-tablet – STLab Robot v0.3 (máy tính bảng, bản mẫu giáo)
 
 Web app kéo thả cho bé 5–6 tuổi, khổ ngang, **cài như app** trên iPad (Safari) và Android (Chrome). Một app chung cho:
 - **Xe lập trình** (giao thức v1, có lưới 6 × 6 + xe ảo),
-- **Mô hình có bộ não** (giao thức v2, khối cắm cổng A–D ▲★●■): Xe lắp ghép, Cún vẫy đuôi, Quạt và đèn.
+- **Mô hình có bộ não** (giao thức v2, khối cắm cổng A–D ▲★●■): Xe lắp ghép, Cún vẫy đuôi, Quạt và đèn,
+- **Cún chạm là vẫy** (giao thức v3, thêm khối sự kiện Khi chạm ở cổng C).
 
-HTML/CSS/JS thuần, không framework/CDN/npm. Giao thức: `../protocol/PROTOCOL.md` (mục 1–4 xe, mục 6–9 bộ não).
+HTML/CSS/JS thuần, không framework/CDN/npm. Giao thức: `../protocol/PROTOCOL.md` (mục 1–4 xe, mục 6–9 bộ não, mục 10–11 v3).
 
-## 4 màn (mockup ở `../design/preschool/mockups/m1..m4`)
+## 5 màn (mockup ở `../design/preschool/mockups/m1..m4`)
 | Màn | Nội dung |
 |---|---|
-| m1 `#screen-home` | "Chọn bạn robot": 4 thẻ + đèn trạng thái (xanh sẵn sàng · xám tắt · cam kiểm tra cổng) |
+| m1 `#screen-home` | "Chọn bạn robot": 5 thẻ + đèn trạng thái (xanh sẵn sàng · xám tắt · cam kiểm tra cổng); thẻ Cún chạm có huy hiệu nút cam |
 | m2 `#screen-car` | lưới 6 × 6 + xe ảo, dải lệnh, kho khối |
-| m3 `#screen-model` | ảnh mô hình + chú giải cổng + hoạt ảnh (servo lắc, đèn quầng màu, quạt quay, đồng hồ cát) |
+| m3 `#screen-model` | ảnh mô hình + chú giải cổng + hoạt ảnh (servo lắc, đèn quầng màu, quạt quay, đồng hồ cát); mô hình v3 có 2 dải: chính + sự kiện Khi chạm |
 | m4 `#screen-challenge` | làm theo hình: ✓ ở ô đúng, bóng mờ ô chưa đúng, xong → 3 sao + nút qua thử thách kế |
+| m5 `#screen-cards` | thẻ giấy A4: 20 thẻ 45 × 45 mm/trang, in cả bộ cho nhóm xếp trước |
+
+## v0.3
+- **Chặn Lặp rỗng:** bấm Chạy mà khung Lặp (hoặc Khi chạm) còn trống → không chạy, khối rung + viền đỏ nhấp nháy 1,5 s, đọc "Khung lặp còn trống", bíp nhẹ; ô trống hiện bóng mờ "đặt khối vào đây".
+- **Khi chạm (v3):** m3 có dải chính + dải sự kiện bắt đầu bằng khối cam "Khi chạm ●"; chạm dải để chọn dải nhận khối. Sau khi chạy chuỗi chính, app chờ chạm (đồng hồ cát); chạm khối Khi chạm / nút trên ảnh → chạy chuỗi sự kiện; chạm khi đang chạy thì bỏ qua (PROTOCOL 11). Thiết bị thật chỉ báo dog2 "sẵn sàng" khi `hello.proto` có 3 và cổng C là `button`; nhận `event` thì nháy khối Khi chạm.
+- **In thẻ giấy (m5):** menu giáo viên (nhấn giữ 1 s) → "In thẻ giấy" → các trang SVG A4 + nút In (`window.print()`); `@media print` chỉ in trang thẻ, mỗi trang một tờ A4.
+- **Kéo đổi chỗ:** nhấn giữ 300 ms một khối trong dải rồi kéo ngang để thả vào vị trí mới; kéo ra ngoài dải = xóa; chạm nhanh vẫn chọn như cũ.
 
 Cách dùng: chạm khối trong kho = thêm vào cuối dải; chạm khối trong dải = chọn (có nút xóa); chọn khối lặp rồi chạm kho = thêm vào trong lặp.
 Khối đèn/mắt: chạm để chọn màu. Cấp 3: nhấn giữ khối có chấm để đổi n (1–3 / 1–4).
 **Menu giáo viên (≡): nhấn giữ 1 giây** – chọn cấp 1/2/3, ô địa chỉ + Nối, Thử thách, trạng thái kết nối.
-Mở thẳng một màn (xem thử/chụp ảnh): thêm hash vào URL – `#home`, `#car`, `#model-dog`, `#model-car2`, `#model-fan`,
-`#challenge`, `#challenge-fan`, `#teacher`; thêm `,demo` để có sẵn khối + thiết bị giả (vd `#model-dog,demo`).
+Mở thẳng một màn (xem thử/chụp ảnh): thêm hash vào URL – `#home`, `#car`, `#model-dog`, `#model-dog2`, `#model-car2`, `#model-fan`,
+`#challenge`, `#challenge-fan`, `#cards-dog2`, `#teacher`; thêm `,demo` để có sẵn khối + thiết bị giả (vd `#model-dog2,demo`).
 
 ## Chạy thử
 ```
@@ -38,9 +46,11 @@ Service worker chỉ đăng ký khi `isSecureContext` (https/localhost) và có 
 ## Cấu trúc
 ```
 src/proto2.js   expand2 / duration / mismatches (v2, khớp golden-v2.json)
-src/models.js   MODELS, palette, buildDoc2, canAdd2, modelStatus, CHALLENGES, checkChallenge
-src/link.js     reduce (trạng thái kết nối) + msgHello/msgRun/msgStop
-src/ui.js       giao diện thật (4 màn, WebSocket, TTS vi-VN, WebAudio, hoạt ảnh); dùng simulate/expand/buildDoc v1 từ ../app/src
+src/proto3.js   expand3 / mismatches3 (v3 Khi chạm, khớp golden-v3.json)
+src/models.js   MODELS, allModels (thêm dog2), palette, buildDoc2, buildDoc3, checkBeforeRun, moveBlock, canAdd2, modelStatus, CHALLENGES, checkChallenge
+src/link.js     reduce (trạng thái kết nối, event/armed) + msgHello/msgRun/msgStop
+src/cards.js    cardPages / CARDS_PER_PAGE (thẻ giấy A4 m5)
+src/ui.js       giao diện thật (5 màn, WebSocket, TTS vi-VN, WebAudio, hoạt ảnh); dùng simulate/expand/buildDoc v1 từ ../app/src
 src/index.html  khung + biểu tượng SVG;  src/style.css  CSS (cỡ tính theo khổ 1180 × 820, co giãn)
 build.py        gộp module (bỏ import/export), nhúng CSS/JS/4 ảnh base64 -> index.html + .gz + manifest + biểu tượng
 assets/         4 ảnh mô hình + 3 biểu tượng;  tests/  gate (không sửa);  review/  ảnh chụp 4 màn
@@ -48,7 +58,6 @@ assets/         4 ảnh mô hình + 3 biểu tượng;  tests/  gate (không s�
 Kích thước chạm ở khổ 1180 × 820: ô kho 150 px, ô dải 120 px, nút Chạy/Dừng 160 px (có sàn px tối thiểu khi màn nhỏ).
 
 ## Chưa làm / cần thử trên thiết bị thật
-- Kéo thả để đổi chỗ khối (tùy chọn trong đặc tả) – hiện chỉ chạm thêm/xóa.
 - Chưa thử trên iPad/Android thật và với bộ não thật (phần cứng chưa chốt); giọng đọc vi-VN phụ thuộc máy (không có giọng thì im lặng).
-- Thời gian bước v2 là số đề xuất (`TODO` chỉnh khi có phần cứng).
-- m5 (thẻ giấy) để bản sau.
+- Thời gian bước v2/v3 là số đề xuất (`TODO` chỉnh khi có phần cứng).
+- `armed` 5 phút không chạm (`stopped why:"idle"`) do firmware lo; app chỉ hiển thị trạng thái chờ.

@@ -4,17 +4,19 @@
 import { simulate, expand } from '../../app/src/sim.js';
 import { buildDoc } from '../../app/src/program.js';
 import { SHAPES, expand2, duration, mismatches } from './proto2.js';
-import { LEVEL_MAX, MODELS, palette, buildDoc2, countBlocks2, canAdd2, modelStatus, CHALLENGES, checkChallenge } from './models.js';
+import { expand3, mismatches3 } from './proto3.js';
+import { LEVEL_MAX, MODELS, allModels, palette, buildDoc2, buildDoc3, countBlocks2, canAdd2, checkBeforeRun, moveBlock, modelStatus, CHALLENGES, checkChallenge } from './models.js';
 import { initialState, reduce, msgHello, msgStop, msgRun } from './link.js';
+import { cardPages } from './cards.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 
 // ---------- bảng tra: nhóm màu, biểu tượng, tên đọc, màu đèn, khoảng n ----------
-const GROUP = { fwd: 'move', back: 'move', left: 'move', right: 'move', wave: 'move', spin: 'move', light: 'snd', eye: 'snd', sound: 'snd', wait: 'ctrl', repeat: 'ctrl' };
-const ICON = { fwd: 'i-fwd', back: 'i-back', left: 'i-left', right: 'i-right', repeat: 'i-repeat', wait: 'i-wait', sound: 'i-sound', eye: 'i-eye', light: 'i-bulb', wave: 'i-wave', spin: 'i-spin' };
-const SAY = { fwd: 'đi tới', back: 'đi lùi', left: 'rẽ trái', right: 'rẽ phải', repeat: 'lặp lại', wait: 'chờ', sound: 'âm thanh', eye: 'đèn mắt', light: 'bật đèn', wave: 'vẫy', spin: 'quay' };
+const GROUP = { fwd: 'move', back: 'move', left: 'move', right: 'move', wave: 'move', spin: 'move', light: 'snd', eye: 'snd', sound: 'snd', wait: 'ctrl', repeat: 'ctrl', when_touch: 'event' };
+const ICON = { fwd: 'i-fwd', back: 'i-back', left: 'i-left', right: 'i-right', repeat: 'i-repeat', wait: 'i-wait', sound: 'i-sound', eye: 'i-eye', light: 'i-bulb', wave: 'i-wave', spin: 'i-spin', when_touch: 'i-touch' };
+const SAY = { fwd: 'đi tới', back: 'đi lùi', left: 'rẽ trái', right: 'rẽ phải', repeat: 'lặp lại', wait: 'chờ', sound: 'âm thanh', eye: 'đèn mắt', light: 'bật đèn', wave: 'vẫy', spin: 'quay', when_touch: 'khi chạm' };
 const COLORS = ['#E0453A', '#1F9A47', '#2F7BE0', '#F2B01E', '#8E55D6', '#CBD5D0'];
 const RANGE_CAR = { fwd: [1, 4], back: [1, 4], sound: [0, 2], eye: [0, 5], repeat: [2, 4] };
 const RANGE_BRAIN = { wave: [1, 3], spin: [1, 3], fwd: [1, 3], back: [1, 3], wait: [1, 3], light: [0, 5], repeat: [2, 4] };
@@ -25,18 +27,28 @@ const HEADS = ['N', 'E', 'S', 'W'];
 
 // ---------- trạng thái ----------
 const S = {
-  screen: 'home', modelId: 'car', level: 1, strips: {}, sel: null, uid: 0,
+  screen: 'home', modelId: 'car', level: 1, strips: {}, evs: {}, sel: null, uid: 0,
   link: initialState(), running: false, token: 0, idMap: {}, realRun: false,
-  chIdx: 0, chDone: false, chStage: null, lpFired: false, addr: ''
+  chIdx: 0, chDone: false, chStage: null, lpFired: false, addr: '',
+  active: 'main', armed: false, eventRunning: false, cardsBack: 'home', dragFired: false,
+  drag: null
 };
-let ws = null, wsHost = '', wsRetry = null, toastTimer = null, carAng = 0, carHead = 'N', modelStage = null;
+let ws = null, wsHost = '', wsRetry = null, toastTimer = null, carAng = 0, carHead = 'N', modelStage = null, touchWaiter = null;
 
 function store(k, v) { try { localStorage.setItem('stlab.' + k, String(v)); } catch (e) { /* không lưu được thì thôi */ } }
 function load(k, d) { try { const v = localStorage.getItem('stlab.' + k); return v === null ? d : v; } catch (e) { return d; } }
 
-function curModel() { return MODELS.find(m => m.id === S.modelId) || MODELS[0]; }
+function curModel() { return allModels().find(m => m.id === S.modelId) || MODELS[0]; }
 function curKey() { return S.screen === 'challenge' ? 'ch' : S.modelId; }
 function curStrip() { const k = curKey(); if (!S.strips[k]) S.strips[k] = []; return S.strips[k]; }
+function isEvModel(m) { return !!m && m.proto === 3; }
+function curEvents() {
+  const m = curModel();
+  if (!isEvModel(m)) return [];
+  if (!S.evs[m.id]) S.evs[m.id] = Object.keys(m.ports || {}).filter(p => m.ports[p] === 'button').map(p => ({ port: p, body: [] }));
+  return S.evs[m.id];
+}
+function evOf(port) { return curEvents().find(e => e.port === port) || null; }
 function currentChallenge() { const list = CHALLENGES[S.modelId]; return list[S.chIdx % list.length]; }
 function rangeOf(op) { return (curModel().kind === 'car' ? RANGE_CAR : RANGE_BRAIN)[op] || null; }
 function nOf(b) { if (b.n !== undefined) return b.n; const r = rangeOf(b.op); return r ? r[0] : 0; }
@@ -46,6 +58,11 @@ function findBlock(uid) {
     if (b.uid === uid) return b;
     if (b.op === 'repeat') for (const c of b.body || []) if (c.uid === uid) return c;
   }
+  for (const ev of curEvents()) for (const c of ev.body || []) if (c.uid === uid) return c;
+  return null;
+}
+function findEventBlock(uid) {
+  for (const ev of curEvents()) { for (const c of ev.body || []) if (c.uid === uid) return c; }
   return null;
 }
 // id gửi cho thiết bị = thứ tự duyệt trước (khối rồi tới body), khớp buildDoc / buildDoc2
@@ -78,7 +95,7 @@ function portBadge(port) {
 function blockEl(b, o) {
   o = o || {};
   const g = GROUP[b.op];
-  const el = div('blk' + (g === 'move' ? '' : ' ' + g));
+  const el = div('blk' + (g === 'move' ? '' : g === 'event' ? ' evt' : ' ' + g));
   el.appendChild(svgUse(ICON[b.op], 'ic'));
   if (b.port) el.appendChild(portBadge(b.port));
   if (o.strip) {
@@ -127,6 +144,11 @@ function repEl(b, tick) {
   const wrap = div('rep' + (S.sel === b.uid ? ' insel' : ''));
   wrap.appendChild(stripBlock(b, tick));
   for (const c of b.body || []) wrap.appendChild(stripBlock(c, false));
+  if (!(b.body || []).length) {
+    const h = div('empty-hint');
+    h.textContent = 'đặt khối vào đây';
+    wrap.appendChild(h);
+  }
   if (S.sel === b.uid && (b.body || []).length < 6) wrap.appendChild(slotEl(true));
   return wrap;
 }
@@ -167,9 +189,38 @@ function renderPalette() {
   }
   el.classList.toggle('full', countBlocks2(curStrip()) >= LEVEL_MAX[S.level]);
 }
+function renderEventStrip() {
+  const box = $('strip-event'), slot = $('strip-event-slot');
+  if (!box || !slot) return;
+  box.textContent = '';
+  const evs = curEvents();
+  if (!evs.length) { slot.hidden = true; return; }
+  slot.hidden = false;
+  box.classList.toggle('active', S.active === 'event');
+  if ($('strip-main-slot')) $('strip-main-slot').classList.toggle('active', S.active === 'main' && isEvModel(curModel()));
+  for (const ev of evs) {
+    const head = div('ev-head');
+    head.dataset.port = ev.port;
+    head.appendChild(svgUse('i-touch'));
+    const lab = document.createElement('span');
+    lab.textContent = 'Khi chạm';
+    head.appendChild(lab);
+    head.appendChild(portBadge(ev.port));
+    box.appendChild(head);
+    const body = ev.body || [];
+    for (const c of body) box.appendChild(c.op === 'repeat' ? repEl(c) : stripBlock(c));
+    if (!body.length) {
+      const h = div('empty-hint');
+      h.textContent = 'đặt khối vào đây';
+      box.appendChild(h);
+    } else if (body.length < 6) box.appendChild(slotEl(true));
+  }
+}
 function renderWork() {
   renderStrip();
   renderPalette();
+  if (isEvModel(curModel()) && S.screen === 'model') renderEventStrip();
+  else if ($('strip-event-slot')) { $('strip-event-slot').hidden = true; if ($('strip-main-slot')) $('strip-main-slot').classList.remove('active'); }
   if (S.screen === 'challenge') renderChallengeTop();
 }
 
@@ -182,7 +233,7 @@ function miniBlocks(m) {
 function renderHome() {
   const box = $('model-cards');
   box.textContent = '';
-  for (const m of MODELS) {
+  for (const m of allModels()) {
     const st = modelStatus(m, S.link.hello);
     const card = div('card' + (m.id === S.modelId ? ' sel' : ''));
     card.dataset.id = m.id;
@@ -193,6 +244,11 @@ function renderHome() {
     img.alt = m.name;
     img.src = m.img;
     card.appendChild(img);
+    if (isEvModel(m)) {
+      const tb = div('touch-badge');
+      tb.appendChild(svgUse('i-touch'));
+      card.appendChild(tb);
+    }
     const h = document.createElement('h3');
     h.textContent = m.name;
     card.appendChild(h);
@@ -223,8 +279,9 @@ function renderConn() {
   $('conn-name').textContent = l.hello && l.hello.name ? l.hello.name : '';
   $('conn-img').src = curModel().img;
   $('btn-home').hidden = S.screen === 'home';
-  $('btn-clear').hidden = S.screen === 'home';
+  $('btn-clear').hidden = S.screen === 'home' || S.screen === 'cards';
   $('app').classList.toggle('home', S.screen === 'home');
+  $('app').classList.toggle('cards', S.screen === 'cards');
   document.body.dataset.screen = S.screen;
   $('btn-run').classList.toggle('busy', S.running);
 }
@@ -257,6 +314,20 @@ function buildStage(m) {
     fx.wait = div('fx fx-wait');
     fx.wait.innerHTML = '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#F2B01E" opacity=".95"/><use href="#i-wait"/></svg>';
     [fx.glow, fx.servo, fx.spin, fx.wait].forEach(e => st.appendChild(e));
+    if (m.proto === 3) {
+      fx.touch = div('fx-touch');
+      fx.touch.dataset.port = Object.keys(m.ports || {}).find(p => m.ports[p] === 'button') || 'C';
+      fx.touch.setAttribute('role', 'button');
+      fx.touch.setAttribute('aria-label', 'Nút chạm');
+      fx.touch.appendChild(svgUse('i-touch'));
+      st.appendChild(fx.touch);
+      fx.waiting = div('fx-waiting');
+      fx.waiting.appendChild(svgUse('i-wait'));
+      const wt = document.createElement('span');
+      wt.textContent = 'đang chờ chạm';
+      fx.waiting.appendChild(wt);
+      st.appendChild(fx.waiting);
+    }
   }
   st._fx = fx;
   return st;
@@ -269,7 +340,7 @@ function buildModelStage() {
   box.appendChild(modelStage);
   const lg = div('legend');
   for (const [p, dev] of Object.entries(m.ports || {})) {
-    const t1 = div('lt' + (DEV_GROUP[dev] === 'snd' ? ' snd' : ''));
+    const t1 = div('lt' + (DEV_GROUP[dev] === 'snd' ? ' snd' : dev === 'button' ? ' evt' : ''));
     const sock = div('sock');
     sock.appendChild(svgUse('p-' + SHAPES[p]));
     t1.appendChild(sock);
@@ -435,10 +506,33 @@ function markBad(uids) {
 }
 function showError(code) {
   const msg = {
-    empty: 'Thêm khối trước nhé', empty_repeat: 'Khối lặp còn trống', too_many_blocks: 'Nhiều khối quá',
-    bad_port: 'Kiểm tra lại cổng', nested_repeat: 'Không lặp trong lặp'
+    empty: 'Thêm khối trước nhé', empty_repeat: 'Khung lặp còn trống', too_many_blocks: 'Nhiều khối quá',
+    bad_port: 'Kiểm tra lại cổng', nested_repeat: 'Không lặp trong lặp', bad_event: 'Khối Khi chạm chưa đúng',
+    dup_event: 'Hai khối Khi chạm cùng cổng', empty_event: 'Khung Khi chạm còn trống', too_many_events: 'Nhiều Khi chạm quá'
   };
   warn(msg[code] || ('Chương trình chưa đúng (' + code + ')'));
+}
+// Lặp rỗng (hay khối Khi chạm rỗng): khối rung + viền đỏ nhấp nháy 1,5 giây, đọc lời nhắc.
+function showBeforeRun(chk) {
+  if (chk.why === 'empty') { warn('Thêm khối trước nhé'); return; }
+  let target = null;
+  if (chk.why === 'empty_event') {
+    const ev = curEvents().find(e => e.port === chk.where);
+    if (ev) target = document.querySelector('#strip-event .ev-head[data-port="' + chk.where + '"]');
+  } else if (chk.where === 'main') {
+    const b = curStrip()[chk.index];
+    if (b) target = document.querySelector('#strip .blk[data-uid="' + b.uid + '"]');
+  } else {
+    const ev = curEvents().find(e => e.port === chk.where);
+    const b = ev && (ev.body || [])[chk.index];
+    if (b) target = document.querySelector('#strip-event .blk[data-uid="' + b.uid + '"]');
+  }
+  if (target) {
+    target.classList.add('bad', 'blink');
+    setTimeout(() => target.classList.remove('bad', 'blink'), 1500);
+  }
+  const text = chk.why === 'empty_event' ? 'Khung Khi chạm còn trống' : 'Khung lặp còn trống';
+  warn(text);
 }
 
 // ---------- chạy: mô phỏng trên màn + gửi thật nếu thiết bị sẵn sàng ----------
@@ -500,13 +594,61 @@ async function runCar(m, strip, tok) {
     toast('Tới ngôi sao rồi!');
   }
 }
+function buildIdMap3(strip, events) {
+  const map = {}; let id = 0;
+  function walkList(list) { for (const b of list) { map[id++] = b.uid; if (b.op === 'repeat') walkList(b.body || []); } }
+  walkList(strip || []);
+  for (const ev of events || []) { id++; walkList(ev.body || []); }
+  return map;
+}
+function flashTouch(port) {
+  const head = document.querySelector('#strip-event .ev-head[data-port="' + port + '"]');
+  if (head) { head.classList.add('bad'); setTimeout(() => head.classList.remove('bad'), 600); }
+  const st = activeStage();
+  if (st && st._fx && st._fx.touch) {
+    st._fx.touch.classList.add('press');
+    setTimeout(() => st._fx.touch.classList.remove('press'), 600);
+  }
+}
+function simTouch(port) {
+  flashTouch(port);
+  if (S.eventRunning) return; // dang chay chuoi su kien -> bo qua (PROTOCOL 11)
+  if (!S.armed || !touchWaiter || touchWaiter.tok !== S.token) return;
+  const r = touchWaiter.resolve;
+  touchWaiter = null;
+  r(port);
+}
+function waitForTouch(tok) { return new Promise(resolve => { touchWaiter = { tok, resolve }; }); }
+function setWaiting(on) {
+  S.armed = !!on;
+  const st = activeStage();
+  if (st && st._fx && st._fx.waiting) st._fx.waiting.classList.toggle('on', !!on);
+}
+async function playSteps(st, steps, tok) {
+  for (const s of steps) {
+    if (tok !== S.token) return;
+    if (!S.realRun) setActive(S.idMap[s[0]]);
+    stageFx(st, s);
+    playOp(s[1], s[3]);
+    await wait(duration(s));
+    clearFx(st, true);
+  }
+}
 async function runBrain(m, strip, tok) {
-  const doc = buildDoc2(strip);
-  const ex = expand2(doc);
+  const v3 = isEvModel(m);
+  const events = v3 ? curEvents() : [];
+  if (v3) {
+    const chk = checkBeforeRun(strip, events);
+    if (!chk.ok) { showBeforeRun(chk); return; }
+  }
+  const doc = v3 ? buildDoc3(strip, events) : buildDoc2(strip);
+  const ex = v3 ? expand3(doc) : expand2(doc);
   if (!ex.ok) { showError(ex.code); return; }
+  const steps = v3 ? ex.main : ex.steps;
+  S.idMap = v3 ? buildIdMap3(strip, events) : walkIds(strip);
   const h = S.link.hello;
   if (S.link.conn === 'on' && h && h.kind === 'brain') {
-    const bad = mismatches(ex.steps, realPorts());
+    const bad = v3 ? mismatches3(doc, ex, realPorts()) : mismatches(steps, realPorts());
     if (bad.length) {
       markBad(bad.map(id => S.idMap[id]));
       warn('Kiểm tra lại cổng');
@@ -516,20 +658,33 @@ async function runBrain(m, strip, tok) {
   }
   const st = activeStage();
   clearFx(st, false);
-  for (const s of ex.steps) {
+  await playSteps(st, steps, tok);
+  if (tok !== S.token || !v3) return;
+  const chains = ex.on || {};
+  const ports = Object.keys(chains);
+  if (!ports.length) return;
+  while (tok === S.token) {
+    setWaiting(true);
+    const port = await waitForTouch(tok);
     if (tok !== S.token) return;
-    if (!S.realRun) setActive(S.idMap[s[0]]);
-    stageFx(st, s);
-    playOp(s[1], s[3]);
-    await wait(duration(s));
-    clearFx(st, true);
+    setWaiting(false);
+    if (port === null || port === undefined) return;
+    if (!S.realRun) {
+      S.eventRunning = true;
+      await playSteps(st, chains[port] || [], tok);
+      S.eventRunning = false;
+    }
+    if (tok !== S.token) return;
   }
 }
 async function onRun() {
   if (S.running) return;
   audio();
+  const m = curModel();
   const strip = curStrip();
-  if (!strip.length) { warn('Thêm khối trước nhé'); return; }
+  const evs = isEvModel(m) ? curEvents() : [];
+  const chk = checkBeforeRun(strip, evs);
+  if (!chk.ok) { showBeforeRun(chk); return; }
   S.sel = null;
   renderWork();
   const tok = ++S.token;
@@ -538,11 +693,14 @@ async function onRun() {
   S.idMap = walkIds(strip);
   renderConn();
   try {
-    if (curModel().kind === 'car') await runCar(curModel(), strip, tok);
-    else await runBrain(curModel(), strip, tok);
+    if (m.kind === 'car') await runCar(m, strip, tok);
+    else await runBrain(m, strip, tok);
   } finally {
     if (tok === S.token) {
       S.running = false;
+      S.armed = false;
+      S.eventRunning = false;
+      setWaiting(false);
       setActive(null);
       clearFx(activeStage(), true);
       renderConn();
@@ -554,6 +712,10 @@ function onStop() {
   S.token++;
   S.running = false;
   S.realRun = false;
+  S.armed = false;
+  S.eventRunning = false;
+  if (touchWaiter) { const r = touchWaiter.resolve; touchWaiter = null; r(null); }
+  setWaiting(false);
   setActive(null);
   clearFx(activeStage(), false);
   send(msgStop());
@@ -570,10 +732,39 @@ function shakePalette(op, port) {
 }
 function addBlock(op, port) {
   if (S.running) return;
-  const strip = curStrip();
+  const m = curModel();
+  if (op === 'when_touch') {
+    S.active = 'event';
+    S.sel = null;
+    speak(SAY[op]);
+    playOp('wait', 0);
+    renderWork();
+    return;
+  }
   const blk = { uid: ++S.uid, op };
   if (port) blk.port = port;
   if (op === 'repeat') blk.body = [];
+  if (isEvModel(m) && S.active === 'event' && S.screen === 'model') {
+    const ev = curEvents()[0];
+    if (!ev) return;
+    const body = ev.body;
+    const sel = S.sel === null ? null : findEventBlock(S.sel);
+    const into = !!sel && sel.op === 'repeat' && body[body.length - 1] === sel && op !== 'repeat';
+    const dupRepeat = op === 'repeat' && body.some(b => b.op === 'repeat');
+    if (dupRepeat || (!into && body.length >= 6) || !canAdd2(body, blk, m.id, S.level, into)) {
+      shakePalette(op, port);
+      tone(180, 0, 0.15, 'square', 0.12);
+      return;
+    }
+    if (into) sel.body.push(blk); else body.push(blk);
+    S.sel = op === 'repeat' ? blk.uid : (into ? S.sel : null);
+    clearFx(activeStage(), false);
+    speak(SAY[op]);
+    playOp(op, 0);
+    renderWork();
+    return;
+  }
+  const strip = curStrip();
   const sel = S.sel === null ? null : findBlock(S.sel);
   const into = !!sel && sel.op === 'repeat' && strip[strip.length - 1] === sel && op !== 'repeat';
   if (!canAdd2(strip, blk, S.modelId, S.level, into)) {
@@ -592,7 +783,11 @@ function removeBlock(uid) {
   const strip = curStrip();
   const i = strip.findIndex(b => b.uid === uid);
   if (i >= 0) strip.splice(i, 1);
-  else for (const b of strip) if (b.op === 'repeat') { const j = b.body.findIndex(c => c.uid === uid); if (j >= 0) b.body.splice(j, 1); }
+  else {
+    let done = false;
+    for (const b of strip) if (b.op === 'repeat') { const j = b.body.findIndex(c => c.uid === uid); if (j >= 0) { b.body.splice(j, 1); done = true; } }
+    if (!done) for (const ev of curEvents()) { const j = ev.body.findIndex(c => c.uid === uid); if (j >= 0) ev.body.splice(j, 1); }
+  }
   S.sel = null;
   tone(260, 0, 0.1, 'sine', 0.15);
   renderWork();
@@ -657,20 +852,30 @@ function setLevel(lv) {
 // ---------- màn hình ----------
 function mount() {
   const scr = $('screen-' + S.screen);
-  const sl = scr.querySelector('.s-strip'), pl = scr.querySelector('.s-pal');
-  if (sl && pl) { sl.appendChild($('strip')); pl.appendChild($('palette')); }
+  const pl = scr.querySelector('.s-pal');
+  if (S.screen === 'model') {
+    const slot = $('strip-main-slot');
+    if (slot) slot.appendChild($('strip'));
+  } else {
+    const sl = scr.querySelector('.s-strip');
+    if (sl) sl.appendChild($('strip'));
+  }
+  if (pl) pl.appendChild($('palette'));
 }
 function showScreen(name) {
   if (S.running) onStop();
   S.screen = name;
   S.sel = null;
-  ['home', 'car', 'model', 'challenge'].forEach(n => $('screen-' + n).classList.toggle('on', n === name));
-  if (name !== 'home') { mount(); renderWork(); }
+  ['home', 'car', 'model', 'challenge', 'cards'].forEach(n => $('screen-' + n).classList.toggle('on', n === name));
+  if (name === 'cards') renderCards();
+  else if (name !== 'home') { mount(); renderWork(); }
   else renderHome();
   renderConn();
 }
 function openModel(id) {
   S.modelId = id;
+  S.active = 'main';
+  S.armed = false;
   speak(curModel().name);
   tone(660, 0, 0.12, 'sine', 0.2);
   if (curModel().kind === 'car') { resetCar(true); showScreen('car'); }
@@ -720,6 +925,7 @@ function loadChallenge() {
   showScreen('challenge');
 }
 function startChallenge(idx) {
+  if (!CHALLENGES[S.modelId] || !CHALLENGES[S.modelId].length) { toast('Mô hình này chưa có thử thách'); return; }
   $('teacher-menu').hidden = true;
   S.chIdx = idx || 0;
   loadChallenge();
@@ -733,13 +939,26 @@ function nextChallenge() {
 function linkMsg(msg) {
   S.link = reduce(S.link, msg);
   if (msg.t === 'step') { if (S.realRun) setActive(S.idMap[msg.id]); }
-  else if (msg.t === 'done' || msg.t === 'stopped') { S.realRun = false; setActive(null); }
+  else if (msg.t === 'event') {
+    flashTouch(msg.port);
+    if (msg.run && S.armed && !S.eventRunning && touchWaiter && touchWaiter.tok === S.token) {
+      const r = touchWaiter.resolve; touchWaiter = null; r(msg.port);
+    }
+  }
+  else if (msg.t === 'done') {
+    S.realRun = false; setActive(null);
+    if (msg.armed) setWaiting(true);
+  }
+  else if (msg.t === 'stopped') {
+    S.realRun = false; setActive(null); setWaiting(false);
+    if (touchWaiter) { const r = touchWaiter.resolve; touchWaiter = null; r(null); }
+  }
   else if (msg.t === 'err') {
     S.realRun = false;
     setActive(null);
     if (msg.code === 'port_mismatch') warn('Kiểm tra lại cổng');
     else toast(msg.msg || ('Lỗi: ' + msg.code));
-  } else if (msg.t === 'close') S.realRun = false;
+  } else if (msg.t === 'close') { S.realRun = false; setWaiting(false); }
   renderConn();
   if (S.screen === 'home') renderHome();
   if (!$('teacher-menu').hidden) renderTeacherStatus();
@@ -786,6 +1005,18 @@ function openTeacher() {
   $('teacher-menu').hidden = false;
 }
 
+// ---------- m5: thẻ giấy ----------
+function renderCards() {
+  const box = $('cards-pages');
+  if (!box) return;
+  box.innerHTML = cardPages(S.modelId, S.level, 2).join('');
+}
+function openCards() {
+  S.cardsBack = S.screen === 'home' ? 'home' : S.screen;
+  $('teacher-menu').hidden = true;
+  showScreen('cards');
+}
+
 // ---------- gắn sự kiện ----------
 function bindUI() {
   $('model-cards').addEventListener('click', ev => {
@@ -799,13 +1030,15 @@ function bindUI() {
   const stripEl = $('strip');
   stripEl.addEventListener('click', ev => {
     if (S.lpFired) { S.lpFired = false; return; }
+    if (S.dragFired) { S.dragFired = false; return; }
     if (S.running) return;
     const d = ev.target.closest('.del');
     if (d) { removeBlock(Number(d.parentElement.dataset.uid)); return; }
     const be = ev.target.closest('.blk[data-uid]');
-    if (!be) return;
+    if (!be) { S.active = 'main'; renderWork(); return; }
     const uid = Number(be.dataset.uid), b = findBlock(uid);
     if (!b) return;
+    S.active = 'main';
     speak(SAY[b.op]);
     if (b.op === 'light' || b.op === 'eye') {
       S.sel = uid;
@@ -817,18 +1050,111 @@ function bindUI() {
     S.sel = S.sel === uid ? null : uid;
     renderWork();
   });
-  // nhấn giữ khối ở cấp 3 để đổi n (chấm)
-  let lpTimer = null;
-  stripEl.addEventListener('pointerdown', ev => {
-    S.lpFired = false;
-    clearTimeout(lpTimer);
+  // giữ 300 ms rồi kéo ngang để đổi chỗ (chạm nhanh vẫn chọn như cũ); giữ 600 ms ở cấp 3 để đổi n.
+  function setupDrag(el, getList, setList) {
+    let lpTimer = null, dragTimer = null, drag = null, dragReady = false;
+    function endDrag(ev) {
+      clearTimeout(dragTimer); dragTimer = null; dragReady = false;
+      if (!drag) return;
+      const d = drag; drag = null;
+      if (d.el) { d.el.classList.remove('drag'); d.el.style.transform = ''; }
+      el.classList.remove('drop-on');
+      const r = el.getBoundingClientRect();
+      const inside = ev.clientX >= r.left - 50 && ev.clientX <= r.right + 50 && ev.clientY >= r.top - 50 && ev.clientY <= r.bottom + 50;
+      S.dragFired = true;
+      const s = getList();
+      if (!inside) { removeBlock(d.uid); return; }
+      if (d.from >= 0 && d.from < s.length && d.to >= 0 && d.to < s.length && d.from !== d.to) {
+        setList(moveBlock(s, d.from, d.to));
+        clearFx(activeStage(), false);
+      }
+      renderWork();
+    }
+    el.addEventListener('pointerdown', ev => {
+      S.lpFired = false; S.dragFired = false;
+      clearTimeout(lpTimer); clearTimeout(dragTimer);
+      if (S.running || ev.target.closest('.del') || ev.target.closest('.ev-head')) return;
+      const be = ev.target.closest('.blk[data-uid]');
+      if (!be) return;
+      const list = getList();
+      const uid = Number(be.dataset.uid);
+      const idx = list.findIndex(b => b.uid === uid);
+      if (idx < 0) return;
+      if (S.level === 3) {
+        const b = list[idx];
+        if (b.op !== 'light' && b.op !== 'eye' && rangeOf(b.op)) lpTimer = setTimeout(() => { S.lpFired = true; dragReady = false; cycleN(b); }, 600);
+      }
+      const sx = ev.clientX, sy = ev.clientY;
+      dragReady = false;
+      dragTimer = setTimeout(() => { dragReady = true; tone(520, 0, 0.05, 'sine', 0.1); }, 300);
+      function beginDrag() {
+        dragReady = false;
+        clearTimeout(lpTimer);
+        drag = { uid, from: idx, el: be, to: idx };
+        be.classList.add('drag');
+        el.classList.add('drop-on');
+      }
+      function move(ev2) {
+        const dist = Math.abs(ev2.clientX - sx) + Math.abs(ev2.clientY - sy);
+        if (!drag) {
+          if (dragReady && dist > 12) beginDrag();
+          else if (!dragReady && dist > 14) { clearTimeout(dragTimer); dragTimer = null; clearTimeout(lpTimer); }
+          if (!drag) return;
+        }
+        be.style.transform = 'translate(' + (ev2.clientX - sx) + 'px,' + (ev2.clientY - sy) + 'px)';
+        let best = idx, bd = 1e9;
+        getList().forEach((b, i) => {
+          const e = el.querySelector('.blk[data-uid="' + b.uid + '"]');
+          if (!e) return;
+          const pr = e.getBoundingClientRect(), cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2;
+          const dd = (ev2.clientX - cx) * (ev2.clientX - cx) + (ev2.clientY - cy) * (ev2.clientY - cy);
+          if (dd < bd) { bd = dd; best = i; }
+        });
+        drag.to = best;
+      }
+      function up(ev2) {
+        clearTimeout(dragTimer); dragTimer = null; clearTimeout(lpTimer); dragReady = false;
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+        document.removeEventListener('pointercancel', up);
+        if (drag) endDrag(ev2);
+      }
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
+      document.addEventListener('pointercancel', up);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, () => { clearTimeout(lpTimer); clearTimeout(dragTimer); dragReady = false; }));
+  }
+  setupDrag(stripEl, curStrip, arr => { S.strips[curKey()] = arr; });
+  const evEl = $('strip-event');
+  if (evEl) setupDrag(evEl, () => { const ev = evOf(S.modelId, 'C'); return ev ? ev.body : []; }, arr => { const ev = evOf(S.modelId, 'C'); if (ev) ev.body = arr; });
+  if (evEl) evEl.addEventListener('click', ev => {
+    if (S.lpFired) { S.lpFired = false; return; }
+    if (S.dragFired) { S.dragFired = false; return; }
+    const head = ev.target.closest('.ev-head');
+    if (head) {
+      S.active = 'event';
+      simTouch(head.dataset.port);
+      if (!S.running) renderWork();
+      return;
+    }
+    if (S.running) return;
+    const d = ev.target.closest('.del');
+    if (d) { removeBlock(Number(d.parentElement.dataset.uid)); return; }
     const be = ev.target.closest('.blk[data-uid]');
-    if (!be || S.level !== 3 || S.running) return;
-    const b = findBlock(Number(be.dataset.uid));
-    if (!b || b.op === 'light' || b.op === 'eye' || !rangeOf(b.op)) return;
-    lpTimer = setTimeout(() => { S.lpFired = true; cycleN(b); }, 600);
+    if (!be) { S.active = 'event'; renderWork(); return; }
+    const uid = Number(be.dataset.uid), b = findEventBlock(uid);
+    if (!b) return;
+    S.active = 'event';
+    speak(SAY[b.op]);
+    S.sel = S.sel === uid ? null : uid;
+    renderWork();
   });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => stripEl.addEventListener(n, () => clearTimeout(lpTimer)));
+  $('model-stage').addEventListener('click', ev => {
+    const t = ev.target.closest('.fx-touch');
+    if (t) { simTouch(t.dataset.port); return; }
+    if (isEvModel(curModel()) && S.armed) simTouch('C');
+  });
 
   $('btn-run').addEventListener('click', onRun);
   $('btn-stop').addEventListener('click', onStop);
@@ -861,6 +1187,9 @@ function bindUI() {
   $('btn-connect').addEventListener('click', () => { connectTo($('addr').value); renderTeacherStatus(); });
   $('addr').addEventListener('keydown', ev => { if (ev.key === 'Enter') { connectTo($('addr').value); renderTeacherStatus(); } });
   $('btn-challenge').addEventListener('click', () => startChallenge(0));
+  if ($('btn-cards')) $('btn-cards').addEventListener('click', openCards);
+  if ($('btn-cards-print')) $('btn-cards-print').addEventListener('click', () => window.print());
+  if ($('btn-cards-back')) $('btn-cards-back').addEventListener('click', () => showScreen(S.cardsBack || 'home'));
   $('btn-tm-close').addEventListener('click', () => { $('teacher-menu').hidden = true; });
   $('teacher-menu').addEventListener('click', ev => { if (ev.target === $('teacher-menu')) $('teacher-menu').hidden = true; });
   document.addEventListener('click', ev => {
@@ -876,13 +1205,14 @@ function bindUI() {
 function demoStrip(id) {
   const u = () => ++S.uid;
   if (id === 'car') return [{ op: 'fwd' }, { op: 'fwd' }, { op: 'right' }, { op: 'fwd' }, { op: 'fwd' }].map(b => Object.assign({ uid: u() }, b));
-  if (id === 'dog') return [{ uid: u(), op: 'wave', port: 'A' }, { uid: u(), op: 'light', port: 'B', n: 1 }, { uid: u(), op: 'wave', port: 'A' },
+  if (id === 'dog' || id === 'dog2') return [{ uid: u(), op: 'wave', port: 'A' }, { uid: u(), op: 'light', port: 'B', n: 1 }, { uid: u(), op: 'wave', port: 'A' },
     { uid: u(), op: 'repeat', n: 2, body: [{ uid: u(), op: 'wave', port: 'A' }] }];
   return [];
 }
 function demoHello(kind) {
   let s = reduce(S.link, { t: 'open' });
   if (kind === 'car') s = reduce(s, { t: 'hello', kind: 'car', name: 'Xe đỏ' });
+  else if (kind === 'brain3') s = reduce(s, { t: 'hello', kind: 'brain', name: 'Cún', proto: [2, 3], ports: [{ p: 'A', shape: 'tri', dev: 'servo' }, { p: 'B', shape: 'star', dev: 'light' }, { p: 'C', shape: 'circle', dev: 'button' }] });
   else s = reduce(s, { t: 'hello', kind: 'brain', name: 'Cún', ports: [{ p: 'A', shape: 'tri', dev: 'servo' }, { p: 'B', shape: 'star', dev: 'light' }] });
   S.link = s;
 }
@@ -895,10 +1225,18 @@ function applyHash() {
     openModel('car');
   } else if (head.indexOf('model-') === 0) {
     const id = head.slice(6);
-    if (MODELS.some(m => m.id === id && m.kind === 'brain')) {
-      if (demo) { demoHello('brain'); setLevel(2); S.strips[id] = id === 'dog' ? demoStrip('dog') : []; }
+    if (allModels().some(m => m.id === id && m.kind === 'brain')) {
+      if (demo) {
+        demoHello(id === 'dog2' ? 'brain3' : 'brain');
+        setLevel(2);
+        S.strips[id] = (id === 'dog' || id === 'dog2') ? demoStrip(id) : [];
+        if (id === 'dog2') S.evs.dog2 = [{ port: 'C', body: [{ uid: ++S.uid, op: 'wave', port: 'A' }, { uid: ++S.uid, op: 'wait' }] }];
+      }
       openModel(id);
     }
+  } else if (head.indexOf('cards') === 0) {
+    const id = head.indexOf('-') > 0 ? head.slice(6) : 'dog2';
+    if (allModels().some(m => m.id === id)) { S.modelId = id; openCards(); }
   } else if (head.indexOf('challenge') === 0) {
     const id = head.indexOf('-') > 0 ? head.slice(10) : 'dog';
     if (MODELS.some(m => m.id === id)) {
