@@ -1,0 +1,12 @@
+{
+ "_about": "Bo gach/tam co ban he STLab (so chung o brick-system.json). Ten = <loai><nx>x<ny>: b = gach (3 tam = 9,6), p = tam (1 tam = 3,2). Them/bot loai chi sua danh sach nay.",
+ "parts": [
+  {"name": "b2x2", "nx": 2, "ny": 2, "plates": 3},
+  {"name": "b2x4", "nx": 2, "ny": 4, "plates": 3},
+  {"name": "b2x6", "nx": 2, "ny": 6, "plates": 3},
+  {"name": "p2x4", "nx": 2, "ny": 4, "plates": 1},
+  {"name": "p4x4", "nx": 4, "ny": 4, "plates": 1}
+ ],
+ "test_color": "#E53935",
+ "_note": "Gach thu f650 in UP (noc xuong ban); gach that in DUNG (num len) -> chan ong/vay nam tren ban, co the hoi chat hon do elephant foot -> bo thu nay de kiem (TODO)."
+}

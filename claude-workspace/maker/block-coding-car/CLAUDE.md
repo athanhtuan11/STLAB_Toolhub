@@ -26,7 +26,7 @@ Kế hoạch đã duyệt: `C:\Users\hoang\.claude\plans\l-n-d-n-robotics-fizzy-
 - 2026-11-16: GĐ2 firmware v0.1 + GĐ3 app v0.1 PASS (chưa thử mạch). **Đổi ngữ nghĩa khối → sửa `protocol/PROTOCOL.md` + `make_golden.py` trước**, rồi chạy lại 2 gate: `firmware/car`: `..\.venv-host\Scripts\python.exe -m pytest -q tests` + `build.ps1`; `app`: `node --test "tests/*.test.mjs"`. Tiếp: Tuan duyệt ảnh app, mua linh kiện → nạp USB lần đầu, hiệu chỉnh `cal`; GĐ4 CAD.
 - 2026-11-16: GĐ4 CAD v1 PASS – `solidcraft/build_car.py` + `params.json` (nguồn số), gate `solidcraft/tests/test_build.py` (`--no-slice` khi lặp). Đổi hình học bánh/vết → tính lại `steps_90` trong PROTOCOL + firmware. Chờ Tuan in thử bàn p1–p6 + đo hàng thật (hộp 4×AA, MX, O-ring, loa, ULN2003).
 
-## Bản mẫu giáo (2026-12-02→) – bảng khe (`solidcraft/preschool/light-block-params.json` là nguồn số)
+## Bản mẫu giáo (2026-12-02→) – bảng khe (**nguồn số: `solidcraft/preschool/brick-system.json`**, skill `stlab-brick-block`, 1 lệnh `run_all.py`)
 | Mối ghép | Số | Nguồn |
 |---|---|---|
 | Núm gạch STLab | Ø5,10 cao 1,8 | fit-library `stlab/brick-stud` (in thật) |

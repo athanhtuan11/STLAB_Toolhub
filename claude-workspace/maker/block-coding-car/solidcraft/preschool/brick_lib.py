@@ -1,0 +1,245 @@
+"""brick_lib - thu vien dung hinh he gach STLab (SolidCraft CLI). So chung: brick-system.json (MOT nguon).
+Dung cho: gach/tam co ban (build_bricks.py), khoi dien tu (build_light_block.py, ...). Skill: stlab-brick-block.
+
+Quy uoc toa do: tam khoi o goc XY, z = 0 la mat duoi (mep vay), -Y la MAT TRUOC (mat co jack RJ45).
+Moi chi tiet gom cac buoc nho (box/cylinder join/cut) -> doi so trong brick-system.json la moi chi tiet doi theo.
+
+Ham chinh:
+  Grid(S, nx, ny)                       -> vi tri num / ong / nua canh ngoai
+  Model()                               -> gom lenh SolidCraft, box/cyl/frame, export, run
+  add_skirt(m, B, g, S, h, bore=..)     -> vach vay 1,2 + gan + ong (kep num khoi duoi)
+  add_studs(m, B, g, S, z, skip=..)     -> num tren mat z
+  brick(m, name, g, S, plates)          -> gach/tam thuong (vach 1,2, noc 1,0, ong + gan full chieu cao)
+  block_body(m, B, g, S, plates, ...)   -> than khoi dien tu: vay + san + vach 2,0 + go + tru vit day
+  block_cap(m, name, g, S, ctx, z0,...) -> nap khoi: ranh + num + lo tu ren + khoet tuy chon
+  rj45_pocket(m, B, ctx, S)             -> o dinh vi mach RJ45 + khe U mat truoc
+  Checks                                -> kiem hinh hoc giai tich (PASS/FAIL co so)
+"""
+import json, os, subprocess
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CLI = os.environ.get('SOLIDCRAFT_CLI', r'C:\Program Files\SolidCraft\solidcraft-cli.exe')
+
+
+def load_system(path=None):
+    return json.load(open(path or os.path.join(HERE, 'brick-system.json'), encoding='utf-8'))
+
+
+class Grid:
+    def __init__(self, S, nx, ny):
+        p = S['grid']['pitch']
+        self.nx, self.ny, self.p = nx, ny, p
+        self.hx = nx * p / 2 - S['grid']['play']          # nua canh ngoai X
+        self.hy = ny * p / 2 - S['grid']['play']
+        self.sx = [(-(nx - 1) / 2 + i) * p for i in range(nx)]       # tam num
+        self.sy = [(-(ny - 1) / 2 + i) * p for i in range(ny)]
+        self.tx = [(-(nx - 2) / 2 + i) * p for i in range(nx - 1)]   # tam ong (giua 4 num)
+        self.ty = [(-(ny - 2) / 2 + i) * p for i in range(ny - 1)]
+
+    def tubes(self):
+        return [(x, y) for x in self.tx for y in self.ty]
+
+
+class Model:
+    def __init__(self):
+        self.cmds = []
+
+    def A(self, c, **p):
+        self.cmds.append({"command": c, "params": p})
+
+    @staticmethod
+    def _op(op, tgt):
+        return {"operation": "new_body", "body_name": tgt} if op == "new" else {"operation": op, "targets": [tgt]}
+
+    def box(self, tgt, op, x, y, z):
+        (x0, x1), (y0, y1), (z0, z1) = sorted(x), sorted(y), sorted(z)
+        self.A("solid.box", corner=[x0, y0, z0], length=x1 - x0, width=y1 - y0, height=z1 - z0, **self._op(op, tgt))
+
+    def cyl(self, tgt, op, d, z0, z1, x, y):
+        self.A("solid.cylinder", diameter=d, height=z1 - z0, base=[x, y, z0], axis="Z", **self._op(op, tgt))
+
+    def frame(self, tgt, op, ix, iy, ox, oy, z0, z1, gap_front=None):
+        """Khung chu nhat giua nua canh trong (ix, iy) va ngoai (ox, oy). gap_front=(x0,x1): bo doan mat truoc."""
+        self.box(tgt, op, (-ox, ox), (iy, oy), (z0, z1))
+        self.box(tgt, op, (-ox, -ix), (-oy, oy), (z0, z1))
+        self.box(tgt, op, (ix, ox), (-oy, oy), (z0, z1))
+        if gap_front:
+            self.box(tgt, op, (-ox, gap_front[0]), (-oy, -iy), (z0, z1))
+            self.box(tgt, op, (gap_front[1], ox), (-oy, -iy), (z0, z1))
+        else:
+            self.box(tgt, op, (-ox, ox), (-oy, -iy), (z0, z1))
+
+    def export(self, body, path):
+        self.A("file.export_stl", path=path.replace(os.sep, '/'), bodies=[body], quality="fine")
+
+    def run(self, json_path, sc_path, result_path):
+        self.A("inspect.measure")
+        json.dump({"commands": self.cmds}, open(json_path, 'w'))
+        r = subprocess.run([CLI, 'run', json_path, '--save', sc_path, '--results', '--json-out', result_path, '--quiet'],
+                           capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if r.returncode != 0:
+            raise SystemExit('SolidCraft LOI:\n' + r.stdout[-2000:] + r.stderr[-2000:])
+        return json.load(open(result_path, encoding='utf-8'))[-1]['bodies']
+
+
+# ---------------------------------------------------------------- vay + num
+def add_skirt(m, B, g, S, h, bore=None, top_overlap=0.05):
+    """Vay kep num khoi duoi, z 0..h: vach 1,2 + gan (moi num hang ngoai cham vach) + ong. bore: {(x,y): d} ong doi lo."""
+    sk, tu = S['skirt'], S['tube']
+    ix, iy = g.hx - sk['wall'], g.hy - sk['wall']
+    m.frame(B, "join", ix, iy, g.hx, g.hy, 0, h + top_overlap)
+    for c in g.sx:                                   # gan tren 2 vach +-Y
+        f = g.sy[-1] + sk['rib_r']
+        if f < iy:
+            for s in (-1, 1):
+                m.box(B, "join", (c - sk['rib_w'] / 2, c + sk['rib_w'] / 2), sorted((s * (iy + 0.05), s * f)), (0, h + top_overlap))
+    for c in g.sy:                                   # gan tren 2 vach +-X
+        f = g.sx[-1] + sk['rib_r']
+        if f < ix:
+            for s in (-1, 1):
+                m.box(B, "join", sorted((s * (ix + 0.05), s * f)), (c - sk['rib_w'] / 2, c + sk['rib_w'] / 2), (0, h + top_overlap))
+    bore = bore or {}
+    for x, y in g.tubes():
+        m.cyl(B, "join", tu['od'], 0, h + top_overlap, x, y)
+        if (x, y) not in bore:
+            m.cyl(B, "cut", tu['id'], -0.1, h, x, y)
+    for (x, y), d in bore.items():
+        m.cyl(B, "cut", d, -0.1, h + 0.1, x, y)
+
+
+def add_studs(m, B, g, S, z, skip=None):
+    st = S['stud']
+    for x in g.sx:
+        for y in g.sy:
+            if skip and skip(x, y):
+                continue
+            m.cyl(B, "join", st['d'], z - 0.1, z + st['h'], x, y)
+
+
+# ---------------------------------------------------------------- gach thuong
+def brick(m, name, g, S, plates):
+    """Gach/tam thuong nx x ny, cao plates x 3,2 (+ num). Vach 1,2 + gan + ong full chieu cao, noc 1,0 (= gach thu f650).
+    In DUNG (num len): noc la cau giua ong/gan (khoang ho xa nhat ~2,4)."""
+    H = plates * S['grid']['plate_h']
+    roof = S['brick']['roof_t']
+    m.box(name, "new", (-g.hx, g.hx), (-g.hy, g.hy), (H - roof, H))
+    add_skirt(m, name, g, S, H - roof)
+    add_studs(m, name, g, S, H)
+    return {'H': H}
+
+
+# ---------------------------------------------------------------- khoi dien tu
+def block_body(m, B, g, S, plates, screws=(), jack_gap=None):
+    """Than khoi dien tu. Tra ctx (cac cao do/nua canh) cho cac ham sau.
+    screws: vi tri vit day (PHAI la vi tri ong cua luoi). jack_gap: (x0,x1) bo go o khe jack mat truoc."""
+    sk, bl, tg, sc, tu = S['skirt'], S['block'], S['tongue'], S['screw'], S['tube']
+    for p in screws:
+        assert tuple(p) in g.tubes(), 'vit %s khong o vi tri ong %s' % (p, g.tubes())
+    H = plates * S['grid']['plate_h']
+    BT = H - bl['cap_t']
+    SKH = sk['block_h']
+    FLT = SKH + bl['floor_t']
+    ix, iy = g.hx - bl['wall'], g.hy - bl['wall']
+    six, siy = g.hx - sk['wall'], g.hy - sk['wall']
+    m.box(B, "new", (-six - 0.05, six + 0.05), (-siy - 0.05, siy + 0.05), (SKH, FLT))             # san
+    add_skirt(m, B, g, S, SKH, bore={tuple(p): sc['head_bore'] for p in screws})
+    m.frame(B, "join", ix, iy, g.hx, g.hy, SKH, BT)                                               # vach tren
+    m.frame(B, "join", ix, iy, ix + tg['t'], iy + tg['t'], BT - 0.05, BT + tg['h'], gap_front=jack_gap)  # go
+    seat = BT - (sc['len'] - (sc['tap_depth'] - 0.1))
+    for x, y in screws:                                                                            # tru vit
+        m.cyl(B, "join", sc['boss_od'], FLT - 0.05, BT, x, y)
+        m.cyl(B, "cut", sc['head_bore'], -0.1, seat, x, y)
+        m.cyl(B, "cut", sc['clear_d'], seat - 0.05, BT + 0.1, x, y)
+    return dict(H=H, BT=BT, FLT=FLT, SKH=SKH, ix=ix, iy=iy, seat=seat, screws=[tuple(p) for p in screws],
+                tube_wall_at_screw=(tu['od'] - sc['head_bore']) / 2)
+
+
+def block_cap(m, name, g, S, ctx, z0, holes=(), stud_skip=None, pockets=()):
+    """Nap khoi in phang (num len), dung tai z0. holes: [(x0,x1,y0,y1)] khoet xuyen; pockets: [(x,y,d,depth)] tui tu duoi."""
+    bl, tg, sc = S['block'], S['tongue'], S['screw']
+    T = bl['cap_t']
+    m.box(name, "new", (-g.hx, g.hx), (-g.hy, g.hy), (z0, z0 + T))
+    ix, iy = ctx['ix'], ctx['iy']
+    m.frame(name, "cut", ix - tg['clear'], iy - tg['clear'], ix + tg['t'] + tg['clear'], iy + tg['t'] + tg['clear'],
+            z0 - 0.1, z0 + tg['h'] + tg['clear'])
+    add_studs(m, name, g, S, z0 + T, skip=stud_skip)
+    for x, y in ctx['screws']:
+        m.cyl(name, "cut", sc['tap_d'], z0 - 0.1, z0 + sc['tap_depth'], x, y)
+    for x, y, d, dep in pockets:
+        m.cyl(name, "cut", d, z0 - 0.1, z0 + dep, x, y)
+    for x0, x1, y0, y1 in holes:
+        m.box(name, "cut", (x0, x1), (y0, y1), (z0 - 0.1, z0 + T + 0.1))
+
+
+def rj45_pocket(m, B, ctx, S):
+    """O dinh vi mach RJ45 (mep truoc sat vach truoc) tren go ke + khe U o mat truoc cho jack. Cap nhat ctx."""
+    bd, j = S['rj45_board'], S['jack']
+    FLT, ix, iy = ctx['FLT'], ctx['ix'], ctx['iy']
+    z_b = FLT + bd['under']
+    bx = bd['w'] / 2 + bd['clear']
+    by1 = -iy + bd['d'] + bd['clear']
+    lg, rim = bd['ledge'], bd['rim']
+    for x0, x1 in [(-bx, -bx + lg), (bx - lg, bx)]:                                              # go ke 2 ben + sau
+        m.box(B, "join", (x0, x1), (-iy - 0.05, by1), (FLT - 0.05, z_b))
+    m.box(B, "join", (-bx, bx), (by1 - lg, by1), (FLT - 0.05, z_b))
+    top = z_b + bd['t']                                                                            # vanh dinh vi
+    m.box(B, "join", (-bx - rim, -bx), (-iy - 0.05, by1 + rim), (FLT - 0.05, top))
+    m.box(B, "join", (bx, bx + rim), (-iy - 0.05, by1 + rim), (FLT - 0.05, top))
+    m.box(B, "join", (-bx - rim, bx + rim), (by1, by1 + rim), (FLT - 0.05, top))
+    jx, sx = bd['jack_x'], j['w'] / 2 + j['clear'] / 2
+    jz0 = top
+    m.box(B, "cut", (jx - sx, jx + sx), (-iy - S['block']['wall'] - 0.1, -iy + 0.1), (jz0 - j['clear'], ctx['BT'] + S['tongue']['h'] + 0.1))
+    ctx.update(board_z=z_b, board_y1=by1 + rim, board_x=bx + rim, jack_z0=jz0, jack_top=jz0 + j['h'], jack_y0=-iy - bd['jack_overhang'], jack_x=jx)
+    return ctx
+
+
+def jack_gap(S):
+    j, bd = S['jack'], S['rj45_board']
+    sx = j['w'] / 2 + j['clear'] / 2
+    return (bd['jack_x'] - sx, bd['jack_x'] + sx)
+
+
+def rj45_proxies(m, ctx, S):
+    """Linh kien gia (chi xem lap rap): bo mach + than jack."""
+    bd, j = S['rj45_board'], S['jack']
+    m.box('x_board', "new", (-bd['w'] / 2, bd['w'] / 2), (-ctx['iy'], -ctx['iy'] + bd['d']), (ctx['board_z'], ctx['board_z'] + bd['t']))
+    jx = ctx['jack_x']
+    m.box('x_jack', "new", (jx - j['w'] / 2, jx + j['w'] / 2), (ctx['jack_y0'], ctx['jack_y0'] + j['d']), (ctx['jack_z0'], ctx['jack_top']))
+
+
+# ---------------------------------------------------------------- kiem
+class Checks:
+    def __init__(self):
+        self.items = []
+
+    def ge(self, name, val, lim):
+        self.items.append((val >= lim - 1e-9, '%s = %.2f (>= %.2f)' % (name, val, lim)))
+
+    def le(self, name, val, lim):
+        self.items.append((val <= lim + 1e-9, '%s = %.2f (<= %.2f)' % (name, val, lim)))
+
+    def block_common(self, S, g, ctx):
+        sc, tg, bl = S['screw'], S['tongue'], S['block']
+        tap_in = sc['len'] - (ctx['BT'] - ctx['seat'])
+        self.ge('vit an vao nap', tap_in, 2.0)
+        self.le('vit an vao nap <= sau lo', tap_in, sc['tap_depth'] - 0.05)
+        self.ge('than tru vit tren bac dau', ctx['BT'] - ctx['seat'], 3.0)
+        self.ge('mep ngoai ranh nap', bl['wall'] - tg['t'] - tg['clear'], 0.8)
+        self.ge('nap tren ranh', bl['cap_t'] - (tg['h'] + tg['clear']), 1.2)
+        self.ge('vach ong vit o vay', ctx['tube_wall_at_screw'], 0.6)
+        self.ge('so vit giu nap', len(ctx['screws']), 2)
+        if 'jack_top' in ctx:
+            gap = ctx['BT'] - ctx['jack_top']
+            self.ge('khe tren jack toi nap', gap, 0.2)
+            self.le('khe tren jack (keo xop chan)', gap, S['jack']['top_gap_max'])
+            self.ge('khoang han duoi bo RJ45', S['rj45_board']['under'], 2.5)
+            self.ge('vanh bo trong vach (x)', ctx['ix'] - ctx['board_x'], 0.0)
+
+    def report(self, bodies):
+        bad = 0
+        for b in bodies:
+            print(b['name'], 'closed=%s' % b.get('closed'), 'vol=%.0f' % (b.get('volume_mm3') or 0), 'bbox=%s' % b['bbox'])
+            bad += not b.get('closed')
+        for ok, s in self.items:
+            print('  %s %s' % ('PASS' if ok else 'FAIL', s))
+        return bad + sum(not ok for ok, _ in self.items)

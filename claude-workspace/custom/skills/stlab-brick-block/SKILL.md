@@ -1,0 +1,53 @@
+---
+name: stlab-brick-block
+description: Thiet ke gach va khoi dien tu he gach STLab (ban mau giao block-coding-car) bang thu vien tham so brick_lib + MOT file so chung brick-system.json - num O5,10 / ong O6,50 da in that, vay kep num, nap co num, go-ranh, vit M2.5 tu day, o mach RJ45 ra chan. Dung khi tao khoi moi (den, servo, motor, banh, bo nao...), them loai gach/tam, hoac khi Tuan bao doi kich thuoc (num, ong, mach RJ45, jack, vit...) - chi sua so chung roi chay run_all.py la moi chi tiet doi theo.
+---
+
+# Hệ gạch STLab – khối điện tử + gạch thường (Tuan 2026-12-04)
+
+Chỗ làm: `maker/block-coding-car/solidcraft/preschool/`. Bối cảnh: `design/preschool/form-spec.md`, bảng khe `maker/block-coding-car/CLAUDE.md`.
+
+## Một nguồn số
+| File | Chứa | Ai đọc |
+|---|---|---|
+| `brick-system.json` | **số chung**: lưới 8/3,2, núm, ống, váy+gân, nóc gạch, sàn/vách/nắp khối, gờ–rãnh, vít M2.5, mạch RJ45, jack, màu | mọi script qua `brick_lib.load_system()` |
+| `brick_lib.py` | hàm dựng: `Grid`, `Model`, `add_skirt`, `add_studs`, `brick`, `block_body`, `block_cap`, `rj45_pocket`, `rj45_proxies`, `Checks` | mọi `build_*.py` |
+| `<khoi>-params.json` | **chỉ số riêng** của khối (cỡ nx×ny, số tấm, vị trí vít, linh kiện bên trong) | `build_<khoi>.py` |
+| `bricks-params.json` | danh sách gạch/tấm thường | `build_bricks.py` |
+
+**Đổi số** (Tuan đo hàng thật, in thử khác đi): sửa đúng 1 chỗ trong `brick-system.json` (vd `rj45_board.w`, `jack.h`, `stud.d`)
+→ `python run_all.py` → đọc dòng PASS/FAIL. Không chép số chung vào params riêng hay vào script.
+Số đã in thật (núm 5,10, ống 6,50, tự ren 2,4) chỉ đổi khi Tuan báo kết quả in mới → cập nhật cả fit-library.
+
+## 1 lệnh
+`python run_all.py` = dựng mọi chi tiết song song + kiểm hình học + cắt lớp mọi yaml `print/print-preschool-*.yaml` + `.3mf` lắp ráp.
+`--release` thêm `.sc/.step/.blend` (trước khi báo Tuan đo). `--no-slice` khi lặp nhanh.
+Thêm khối mới → thêm vào `BUILDS`, `YAMLS`, `ASMS` trong `run_all.py`.
+
+## Quy tắc hình học (đã chốt, đừng phá)
+- Tọa độ: tâm XY, z = 0 mép váy, **−Y = mặt trước** (mặt có jack RJ45).
+- Khối điện tử: kích thước **bội 8 mm**, cao **bội 3,2 mm** (tấm). Váy cao 2,4 (núm 1,8 + 0,6), sàn 0,8 là cầu giữa các ống.
+- **Vít giữ nắp: ≥ 2 vít M2.5×6 từ ĐÁY, chỉ đặt ở vị trí ống của lưới** (`Grid.tubes()`; `block_body` assert) – chỗ khác sẽ cấn núm khối bên dưới.
+  Ống ở vị trí vít đổi lỗ Ø5,2 (lục giác chữ L 1,5 luồn vào), trụ vít lên tới mặt thân, nắp tự ren Ø2,4.
+- Thân–nắp luôn **gờ–rãnh** (không mặt ráp trơn); nắp in phẳng, núm lên; thân in đứng, váy xuống bàn.
+- Mạch RJ45 (bản ngang, Tuan tự hàn jack lên bo trần): ô định vị +0,2/bên trên gờ kê 3 (mối hàn dưới bo), mép trước bo sát vách trước,
+  khe chữ U mặt trước = thân jack + 0,2, khe trên jack ≤ 1,5 (băng keo xốp). **Hàn dây vào bo trước khi lắp; không hàn header đực chĩa xuống.**
+- Mạch 34 × 28 chiếm gần nửa khối 6×6 → khối có linh kiện to (servo, motor) phải xếp sau mạch hoặc chồng trên mạch (khối cao hơn);
+  kiểm chỗ cho 2 vít trên lưới ống TRƯỚC khi chọn cỡ khối.
+- Linh kiện lấy số từ `tools/parts-library/components.yaml` + model chính hãng (`community/cyberbrick-official/models/`, đo bằng lát cắt trimesh);
+  không có nguồn → `TODO`, ghi `_src` trong params.
+
+## Khối mới – các bước
+1. Chép `build_light_block.py` + `light-block-params.json` → `build_<khoi>.py` + `<khoi>-params.json`; đổi nx/ny/plates/vít.
+2. Vẽ phần riêng (giá servo, cột LED...) bằng `m.box/m.cyl`; thêm `Checks.ge/le` cho mọi khoảng hở với trụ vít, vành bo, vách.
+3. Thêm linh kiện giả `x_*` vào `asm-<khoi>/` để xem lắp ráp; `print/print-preschool-<khoi>.yaml`; thêm vào `run_all.py`.
+4. `python run_all.py` → PASS → render (`render_light_block.py` là mẫu Blender workbench) → contact sheet `design/preschool/<khoi>-vX.png`.
+5. README dự án (mục bàn in + câu hỏi chờ Tuan) + bảng khe CLAUDE.md cùng commit.
+
+## Cảnh báo cắt lớp quen thuộc
+printability báo "CẦN SUPPORT" ở nóc gạch / sàn khối (z 2,2–8,6): đó là **cầu giữa ống + gân**, khoảng hở xa nhất ≤ ~3,4 mm → in được,
+báo Tuan "không cần tô support". Chỉ lo khi khoảng hở > ~10 mm.
+
+## TODO đang mở
+Gạch thật in **đứng** (chân ống trên bàn) còn gạch thử f650 in **úp** → elephant foot có thể làm chặt hơn: kiểm bằng `p1-bricks-test`.
+Mạch RJ45 bản ngang + jack: đo hàng thật. Gờ–rãnh nắp: in thử.

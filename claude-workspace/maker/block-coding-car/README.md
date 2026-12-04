@@ -63,7 +63,12 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - TODO kỹ thuật: lõi XA003 mặc định điều khiển bằng tay cầm CyberBrick – cần firmware nhận lệnh từ app qua Wi-Fi (kiểm repo
   CyberBrick_Controller_Core).
 
-- **Khối đèn v0.2 – NHÁP, CHỜ IN** (2026-12-04): **6×6 núm (47,8 × 47,8), cao 25,6 = 8 tấm**; jack RJ45 trên **mạch ra chân bán sẵn bản NGANG**
+- **Hệ gạch tham số (2026-12-04)** – skill `stlab-brick-block`: số chung `solidcraft/preschool/brick-system.json` (núm, ống, váy, nắp, vít, mạch RJ45, jack)
+  + thư viện `brick_lib.py`; mỗi khối chỉ còn params riêng. **1 lệnh:** `python solidcraft/preschool/run_all.py` (dựng song song + kiểm + cắt lớp + .3mf; `--release` thêm .sc/.step/.blend).
+  Đo hàng thật xong → sửa 1 số trong `brick-system.json` → chạy lại là mọi khối/gạch đổi theo.
+- **Bộ gạch cơ bản – CHỜ IN** (2026-12-04): `print/plates-preschool-bricks/print-preschool-bricks.3mf` – gạch 2×2, 2×4, 2×6 + tấm 2×4, 4×4 (đỏ, 34 ph, 11,5 g, không cần tô support: nóc in cầu giữa ống).
+  Mục đích chính: kiểm gạch **in đứng** (chân ống nằm trên bàn) có chặt hơn gạch thử f650 in úp không. Thử: gạch–gạch, tấm–gạch, gạch lên khối đèn.
+- **Khối đèn v0.2 (v0.3 = cùng hình, dựng bằng brick_lib) – NHÁP, CHỜ IN** (2026-12-04): **6×6 núm (47,8 × 47,8), cao 25,6 = 8 tấm**; jack RJ45 trên **mạch ra chân bán sẵn bản NGANG**
   (robotbit.vn "Mô-đun chuyển đổi cổng Ethernet RJ45", bo 34 × 28 × 1,6, lỗ 1,0 bước 2,54) – Tuan đổi 2026-12-04 vì hàn thẳng chân jack không có khung rất khó.
   Nguồn `solidcraft/preschool/build_light_block.py` + `light-block-params.json`. Gate hình học 16/16 PASS. Ảnh duyệt `design/preschool/light-block-v0.2.png`.
   CAD `solidcraft/preschool/light-block.sc` (+ `.step`, `.blend`). Bàn in `print/plates-preschool-light/print-preschool-light.3mf`: p1 thân tím 35 ph 14,6 g, p2 nắp trắng 18 ph 7,3 g.
@@ -81,6 +86,7 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - (2026-12-04) Tuan đang mua jack **RJ45 8P8C không LED, không biến áp, cong 90 độ** (Thế Giới Module; đã đổi từ loại 180 độ) → bo jack **nằm phẳng**, jack ló ra mặt bên khối. Hàng về: đo thân jack rộng × cao × sâu + khoảng cách chân + lẫy trên/dưới (mm) → vẽ khối đèn 4×4 núm × 2 tầng.
 
 ## Lịch sử sửa
+- 2026-12-04: tách thư viện hệ gạch (brick-system.json + brick_lib.py + run_all.py, skill stlab-brick-block); khối đèn v0.3 dựng lại bằng thư viện (cùng hình); bộ gạch cơ bản 5 loại chờ in.
 - 2026-12-04: khối đèn v0.2 – đổi sang mạch RJ45 ra chân bản ngang 34 × 28 (Tuan: hàn chân jack trần khó), khối 6×6 núm × 8 tấm, ô định vị bo trên gờ kê 3; gate 16/16, cắt lớp 53 ph 21,9 g không support.
 - 2026-12-04: khối đèn v0.1 – hàn dây thẳng vào jack (bỏ PCB/module), bệ jack in liền thân, cao 8 tấm; gate 18/18, cắt lớp 41 ph 12,9 g không support.
 - 2026-12-04: khối đèn v0 nháp (4×4 × 7 tấm, jack RJ45 số cộng đồng, LED KB003, 2 vít đáy) – gate 14/14, cắt lớp 36 ph 11 g không support.

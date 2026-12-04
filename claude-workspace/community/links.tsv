@@ -51,3 +51,4 @@ maker/cyberbrick-car/.claude/agents/python-pro.md	community/voltagent-subagents/
 ~/.claude/skills/mechanical-design	custom/skills/mechanical-design
 ~/.claude/agents/product-designer.md	custom/agents/product-designer.md
 ~/.claude/agents/edu-researcher.md	custom/agents/edu-researcher.md
+~/.claude/skills/stlab-brick-block	custom/skills/stlab-brick-block

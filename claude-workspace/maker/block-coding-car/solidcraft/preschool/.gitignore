@@ -11,3 +11,5 @@ light-block.blend
 light-block.3mf
 .cad-cache*
 *.cadhash
+stl-bricks/
+bricks.sc
