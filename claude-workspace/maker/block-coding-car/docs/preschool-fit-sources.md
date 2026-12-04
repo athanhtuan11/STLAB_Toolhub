@@ -178,6 +178,20 @@ Khoét vỏ: lấy thân + 0,2 mm (quy tắc `maker/CLAUDE.md`) làm điểm xu�
 
 > **2026-12-04 Tuan đổi sang RJ45 8P8C** (form-spec 3.0). Bảng RJ12 dưới giữ tham khảo. **TODO RJ45:** đo jack hàn mạch cắm ngang không biến áp mua về
 > (rộng × cao × sâu, lỗ chân, lẫy trên/dưới) + tra datasheet đúng mã nếu có.
+
+### 4b. RJ45 8P8C cắm ngang, không bọc kim, không LED – số cộng đồng (tra 2026-12-04, **chưa đo hàng mua**)
+Hàng Tuan mua: Thế Giới Module "Cổng RJ45 8P8C không đèn LED cong 90 độ" (không datasheet). Kiểu thân này là footprint chung của
+Amphenol 54602-908LF / Molex 95501-2881 → dùng số dưới làm **nháp CAD tham số**, đo hàng thật rồi thay.
+| Mục | Giá trị | Nguồn |
+|---|---|---|
+| Mặt bằng thân (rộng × sâu) | 15,30 × 17,74 (đường F.Fab) | KiCad `RJ45_Amphenol_54602-x08_Horizontal.kicad_mod` (gitlab kicad-footprints) |
+| Mặt bằng thân Molex 95501-2881 | 15,24 × 18,1 | RS 2400935 |
+| Thân dài hàng VN | 18 (loại ngắn 58-8P8C) / 21 (loại dài 59-8P8C) | banlinhkien.com |
+| Chiều cao thân trên PCB | **TODO** – 13,4 (AICO E59QWY119621, rộng 15,15); bản vẽ Amphenol c-bmj-0102 / Molex SD bị chặn tải | aico-electronics.com |
+| Chân tín hiệu | 8 chân, 2 hàng so le: bước 2,54 trong hàng, 2 hàng cách 2,54, lệch 1,27; lỗ khoan Ø0,76, pad Ø1,5 | KiCad (như trên) |
+| Chốt nhựa định vị | 2 lỗ PCB Ø3,2, tâm cách nhau 11,43, cách hàng chân 1 khoảng 6,35 về phía sau | KiCad; Arrow 95501-2881 ("11.43") |
+| Lẫy | phía PCB hay phía trên: **TODO** nhìn hàng thật | – |
+- Lòng khối đèn 2 tầng: sàn ~4,2 + PCB 1,6 + thân ~13,4 ≈ 19,2 → **sát nóc**, phải đo chiều cao thật trước khi chốt 2 tầng.
 "95001" trong tên bán hàng là **số quy cách đóng gói Molex PK-95001-001**, dòng jack thật là **Molex 95501**.
 
 | Mục | Molex 0955012661 (không bọc kim) | Same Sky CRJ051-1-TH (bọc kim, có lẫy lò xo) |
