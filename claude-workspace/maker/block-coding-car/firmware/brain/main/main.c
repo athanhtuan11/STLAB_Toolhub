@@ -1,0 +1,886 @@
+// block-coding-brain v0.1.0: bo nao ban mau giao (ESP32-S3-DevKitC-1 N16R8). Web app tu flash + WebSocket /ws + thong dich v2/v3
+// + cong A-D (doc ID, nguon 5 V cong) + servo / motor L9110S / den / nut cam bien cham.
+// Giao thuc: maker/block-coding-car/protocol/PROTOCOL.md (muc 4, 6-11). Chan: pins.h. Chua thu tren mach that.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "freertos/queue.h"
+#include "freertos/semphr.h"
+#include "esp_log.h"
+#include "esp_err.h"
+#include "esp_attr.h"
+#include "esp_system.h"
+#include "esp_timer.h"
+#include "esp_http_server.h"
+#include "esp_ota_ops.h"
+#include "esp_app_desc.h"
+#include "nvs_flash.h"
+#include "driver/gpio.h"
+#include "cJSON.h"
+
+#include "act.h"
+#include "adc.h"
+#include "batt.h"
+#include "led.h"
+#include "netcfg.h"
+#include "pins.h"
+#include "ports.h"
+#include "prog.h"
+
+static const char *TAG = "brain";
+
+// ---- Hang so (PROTOCOL + spec-fw-brain-v01.md) ----
+#define BATT_RUN_REFUSE_MV   6600   // pin 2S: < 6600 mV tu choi run (batt_low) – TODO chinh khi do pin that
+#define BATT_RUN_STOP_MV     6400   // dang chay < 6400 mV lien tuc 2 s -> dung – TODO
+#define BATT_STOP_HOLD_MS    2000
+#define BATT_REPORT_MS       5000
+#define IDLE_ARMED_MS        (5 * 60 * 1000)   // PROTOCOL muc 11: 5 phut khong cham -> stopped idle – TODO chinh
+#define BTN_DEBOUNCE_MS      30
+#define WS_MAX_LEN           2048
+#define OTA_MAX_BYTES        0x400000   // slot OTA 4 MB
+
+extern const uint8_t index_html_gz_start[] asm("_binary_index_html_gz_start");
+extern const uint8_t index_html_gz_end[] asm("_binary_index_html_gz_end");
+
+enum { JOB_MAIN = 0, JOB_CHAIN = 1 };
+
+typedef struct {
+    int kind;
+    int ev;   // chi so chuoi `on` khi JOB_CHAIN
+} job_t;
+
+static httpd_handle_t s_server = NULL;
+static SemaphoreHandle_t s_send_lock = NULL;
+static SemaphoreHandle_t s_state_lock = NULL;   // bao ve s_busy / s_armed / s_prog
+static QueueHandle_t s_run_q = NULL;
+static TaskHandle_t s_btn_task = NULL;
+static volatile bool s_busy = false;            // dang chay 1 chuoi (chinh hoac su kien)
+static volatile bool s_armed = false;           // chuoi chinh xong, cho cham
+static volatile bool s_ota_busy = false;
+static const char *volatile s_stop_why = NULL;
+static int64_t s_armed_deadline_ms = 0;
+static prog_run_t s_prog;                       // chuong trinh dang nap (chi doi khi !s_busy, trong s_state_lock)
+
+static const char SHAPES[4][7] = {"tri", "star", "circle", "square"};
+
+static int64_t now_ms(void)
+{
+    return esp_timer_get_time() / 1000;
+}
+
+// ---------------------------------------------------------------------------
+// Gui thong diep ws
+// ---------------------------------------------------------------------------
+static void send_one(int fd, const char *txt)
+{
+    httpd_ws_frame_t f;
+    memset(&f, 0, sizeof(f));
+    f.type = HTTPD_WS_TYPE_TEXT;
+    f.payload = (uint8_t *)txt;
+    f.len = strlen(txt);
+    f.final = true;
+    httpd_ws_send_frame_async(s_server, fd, &f);
+}
+
+// fd >= 0: gui 1 client; fd < 0: gui moi client ws dang noi
+static void ws_send(int fd, const char *txt)
+{
+    if (s_server == NULL) {
+        return;
+    }
+    xSemaphoreTake(s_send_lock, portMAX_DELAY);
+    if (fd >= 0) {
+        send_one(fd, txt);
+    } else {
+        int fds[16];
+        size_t n = sizeof(fds) / sizeof(fds[0]);
+        if (httpd_get_client_list(s_server, &n, fds) == ESP_OK) {
+            for (size_t i = 0; i < n; i++) {
+                if (httpd_ws_get_fd_info(s_server, fds[i]) == HTTPD_WS_CLIENT_WEBSOCKET) {
+                    send_one(fds[i], txt);
+                }
+            }
+        }
+    }
+    xSemaphoreGive(s_send_lock);
+}
+
+static int jt(char *b, size_t n, const char *type)
+{
+    return snprintf(b, n, "{\"t\":\"%s\"", type);
+}
+
+
+static const char *err_msg(const char *code)
+{
+    static const struct {
+        const char *code;
+        const char *msg;
+    } MSGS[] = {
+        {"busy", "Bộ não đang chạy chương trình khác."},
+        {"batt_low", "Pin yếu, hãy thay pin mới."},
+        {"bad_msg", "Thông điệp không hợp lệ."},
+        {"bad_json", "Chương trình bị hỏng."},
+        {"bad_version", "Phiên bản chương trình không đúng."},
+        {"empty", "Chương trình đang trống."},
+        {"bad_op", "Có khối lệnh lạ."},
+        {"bad_arg", "Có khối lệnh sai số hoặc thiếu số."},
+        {"dup_id", "Có hai khối trùng số hiệu."},
+        {"nested_repeat", "Không đặt khối lặp trong khối lặp."},
+        {"empty_repeat", "Khối lặp đang trống."},
+        {"too_many_blocks", "Quá nhiều khối lệnh."},
+        {"bad_port", "Khối thiếu cổng hoặc cổng sai."},
+        {"bad_event", "Khối sự kiện không hợp lệ."},
+        {"dup_event", "Hai khối Khi chạm dùng cùng một cổng."},
+        {"empty_event", "Khối Khi chạm đang trống."},
+        {"too_many_events", "Chỉ được tối đa 2 khối Khi chạm."},
+        {"port_mismatch", "Khối cắm ở cổng không đúng loại."},
+    };
+    for (size_t i = 0; i < sizeof(MSGS) / sizeof(MSGS[0]); i++) {
+        if (strcmp(code, MSGS[i].code) == 0) {
+            return MSGS[i].msg;
+        }
+    }
+    return "Lỗi không rõ.";
+}
+
+static void send_err_msg(int fd, const char *code, const char *msg)
+{
+    char b[320];
+    int o = jt(b, sizeof(b), "err");
+    snprintf(b + o, sizeof(b) - (size_t)o, ",\"code\":\"%s\",\"msg\":\"%s\"}", code, msg);
+    ws_send(fd, b);
+}
+
+static void send_err(int fd, const char *code)
+{
+    send_err_msg(fd, code, err_msg(code));
+}
+
+static const char *fw_version(void)
+{
+    return esp_app_get_description()->version;
+}
+
+// ghi `"proto":[2,3],"ports":[{"p":"A","shape":"tri","dev":"servo"},...]` (khong co dau { })
+static int ports_json(char *b, size_t n)
+{
+    int o = snprintf(b, n, "\"proto\":[2,3],\"ports\":[");
+    for (int i = 0; i < PORT_COUNT && o < (int)n; i++) {
+        o += snprintf(b + o, n - (size_t)o, "%s{\"p\":\"%c\",\"shape\":\"%s\",\"dev\":\"%s\"}", i > 0 ? "," : "", 'A' + i,
+                      SHAPES[i], prog_dev_name(ports_dev(i)));
+    }
+    if (o < (int)n) {
+        o += snprintf(b + o, n - (size_t)o, "]");
+    }
+    return o;
+}
+
+static void build_hello(char *b, size_t n)
+{
+    int o = jt(b, n, "hello");
+    o += snprintf(b + o, n - (size_t)o,
+                  ",\"kind\":\"brain\",\"name\":\"%s\",\"color\":\"%s\",\"fw\":\"%s\",\"batt_mv\":%d,\"busy\":%s,", netcfg_name(),
+                  netcfg_color(), fw_version(), batt_mv(), s_busy ? "true" : "false");
+    o += ports_json(b + o, n - (size_t)o);
+    snprintf(b + o, n - (size_t)o, "}");
+}
+
+static void send_ports(int fd)
+{
+    char b[400];
+    int o = jt(b, sizeof(b), "ports");
+    o += snprintf(b + o, sizeof(b) - (size_t)o, ",");
+    o += ports_json(b + o, sizeof(b) - (size_t)o);
+    snprintf(b + o, sizeof(b) - (size_t)o, "}");
+    ws_send(fd, b);
+}
+
+// Cam/rut khoi (goi tu task ports)
+static void on_ports_change(void)
+{
+    send_ports(-1);
+}
+
+// ---------------------------------------------------------------------------
+// Dung
+// ---------------------------------------------------------------------------
+static void send_stopped(const char *why)
+{
+    char b[96];
+    int o = jt(b, sizeof(b), "stopped");
+    snprintf(b + o, sizeof(b) - (size_t)o, ",\"why\":\"%s\"}", why);
+    ws_send(-1, b);
+}
+
+// why: "client" | "button" | "batt" | "idle". Dang chay -> huy, runner gui `stopped`; ranh -> tat het + bao ngay.
+// Moi lan dung deu thoat trang thai cho cham (armed).
+static void request_stop(const char *why)
+{
+    xSemaphoreTake(s_state_lock, portMAX_DELAY);
+    bool busy = s_busy;
+    if (busy) {
+        if (s_stop_why == NULL) {
+            s_stop_why = why;
+        }
+    } else {
+        s_armed = false;
+    }
+    xSemaphoreGive(s_state_lock);
+    act_abort();   // motor IA = IB = 0 ngay (<= 50 ms), den tat, servo giu goc
+    if (!busy) {
+        act_clear_abort();
+        send_stopped(why);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Nut Dung: ngat GPIO + chong doi 30 ms
+// ---------------------------------------------------------------------------
+static void IRAM_ATTR btn_isr(void *arg)
+{
+    (void)arg;
+    BaseType_t woken = pdFALSE;
+    vTaskNotifyGiveFromISR(s_btn_task, &woken);
+    if (woken == pdTRUE) {
+        portYIELD_FROM_ISR();
+    }
+}
+
+static void btn_task(void *arg)
+{
+    (void)arg;
+    while (true) {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        vTaskDelay(pdMS_TO_TICKS(BTN_DEBOUNCE_MS));
+        if (gpio_get_level(PIN_BTN_STOP) == 0) {
+            request_stop("button");
+            while (gpio_get_level(PIN_BTN_STOP) == 0) {
+                vTaskDelay(pdMS_TO_TICKS(20));
+            }
+            vTaskDelay(pdMS_TO_TICKS(BTN_DEBOUNCE_MS));
+        }
+        ulTaskNotifyTake(pdTRUE, 0);
+    }
+}
+
+static void btn_init(void)
+{
+    gpio_config_t io;
+    memset(&io, 0, sizeof(io));
+    io.pin_bit_mask = 1ULL << PIN_BTN_STOP;
+    io.mode = GPIO_MODE_INPUT;
+    io.pull_up_en = GPIO_PULLUP_ENABLE;
+    io.intr_type = GPIO_INTR_NEGEDGE;
+    ESP_ERROR_CHECK(gpio_config(&io));
+    xTaskCreate(btn_task, "btn", 3072, NULL, 10, &s_btn_task);
+    ESP_ERROR_CHECK(gpio_install_isr_service(0));
+    ESP_ERROR_CHECK(gpio_isr_handler_add(PIN_BTN_STOP, btn_isr, NULL));
+}
+
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Chay chuong trinh
+// ---------------------------------------------------------------------------
+// Tra 0 neu xong buoc, -1 neu bi huy / khoi khong con dung cong
+static int run_step(const prog_step_t *s)
+{
+    switch (s->op) {
+    case PROG_OP_WAVE:
+        return act_wave(s->port, s->arg);
+    case PROG_OP_SPIN:
+        return act_spin(s->port, s->arg);
+    case PROG_OP_FWD:
+        return act_drive(+1, +1, s->arg * 1000);
+    case PROG_OP_BACK:
+        return act_drive(-1, -1, s->arg * 1000);
+    case PROG_OP_LEFT:
+        return act_drive(-1, +1, prog_duration_ms(s));    // A lui + B tien
+    case PROG_OP_RIGHT:
+        return act_drive(+1, -1, prog_duration_ms(s));    // A tien + B lui
+    case PROG_OP_LIGHT:
+        if (act_light(s->port, s->arg) != 0) {
+            return -1;
+        }
+        return act_wait_ms(prog_duration_ms(s));
+    case PROG_OP_WAIT:
+        return act_wait_ms(prog_duration_ms(s));
+    default:
+        return -1;
+    }
+}
+
+// Chay 1 chuoi buoc, gui `step` khi bat dau moi buoc. Tra 0 hoac -1 (huy / loi cong).
+static int run_chain(const prog_step_t *steps, int n)
+{
+    for (int i = 0; i < n; i++) {
+        if (act_aborted() || s_stop_why != NULL) {
+            return -1;
+        }
+        char b[64];
+        int o = jt(b, sizeof(b), "step");
+        snprintf(b + o, sizeof(b) - (size_t)o, ",\"i\":%d,\"id\":%d}", i, steps[i].id);
+        ws_send(-1, b);
+        if (run_step(&steps[i]) != 0) {
+            return -1;
+        }
+    }
+    return 0;
+}
+
+static void runner_task(void *arg)
+{
+    (void)arg;
+    job_t job;
+    while (true) {
+        if (xQueueReceive(s_run_q, &job, portMAX_DELAY) != pdTRUE) {
+            continue;
+        }
+        char chain = 0;
+        int rc;
+        if (job.kind == JOB_MAIN) {
+            rc = run_chain(s_prog.main, s_prog.n_main);
+        } else {
+            chain = s_prog.ev[job.ev].port;
+            rc = run_chain(s_prog.ev[job.ev].steps, s_prog.ev[job.ev].n);
+        }
+        act_motors_stop();   // luon nha motor khi xong / dung / loi; servo giu goc
+        const char *why = s_stop_why;
+        xSemaphoreTake(s_state_lock, portMAX_DELAY);
+        bool armed = (why == NULL && rc == 0) && s_prog.n_events > 0;
+        s_armed = armed;
+        if (armed) {
+            s_armed_deadline_ms = now_ms() + IDLE_ARMED_MS;
+        }
+        s_busy = false;
+        xSemaphoreGive(s_state_lock);
+        if (why != NULL) {
+            act_lights_off();
+            send_stopped(why);
+        } else if (rc != 0) {
+            // khoi bi rut/doi cong khi dang chay (khong ai bam Dung)
+            act_lights_off();
+            send_err_msg(-1, "port_mismatch", "Khối bị rút ra khi đang chạy.");
+        } else {
+            if (!armed) {
+                act_lights_off();
+            }
+            char b[96];
+            int o = jt(b, sizeof(b), "done");
+            if (chain != 0) {
+                o += snprintf(b + o, sizeof(b) - (size_t)o, ",\"chain\":\"%c\"", chain);
+            }
+            snprintf(b + o, sizeof(b) - (size_t)o, "%s}", armed ? ",\"armed\":true" : "");
+            ws_send(-1, b);
+        }
+    }
+}
+
+// Suon nhan nut cam bien cham o cong idx (goi tu task ports): gui `event`, chay chuoi cua cong do neu ranh
+static void on_touch(int idx)
+{
+    char port = (char)('A' + idx);
+    bool run = false;
+    int evi = -1;
+    xSemaphoreTake(s_state_lock, portMAX_DELAY);
+    if (s_armed) {
+        s_armed_deadline_ms = now_ms() + IDLE_ARMED_MS;   // cham la con "song"
+        if (!s_busy && !s_ota_busy && batt_mv() >= BATT_RUN_REFUSE_MV) {
+            for (int e = 0; e < s_prog.n_events; e++) {
+                if (s_prog.ev[e].port == port) {
+                    evi = e;
+                    break;
+                }
+            }
+            if (evi >= 0) {
+                run = true;
+                s_busy = true;
+                s_stop_why = NULL;
+                act_clear_abort();
+            }
+        }
+    }
+    xSemaphoreGive(s_state_lock);
+    char b[96];
+    int o = jt(b, sizeof(b), "event");
+    snprintf(b + o, sizeof(b) - (size_t)o, ",\"ev\":\"touch\",\"port\":\"%c\",\"run\":%s}", port, run ? "true" : "false");
+    ws_send(-1, b);
+    if (run) {
+        job_t job = {.kind = JOB_CHAIN, .ev = evi};
+        if (xQueueSend(s_run_q, &job, 0) != pdTRUE) {
+            xSemaphoreTake(s_state_lock, portMAX_DELAY);
+            s_busy = false;
+            xSemaphoreGive(s_state_lock);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Xu ly thong diep ws
+// ---------------------------------------------------------------------------
+// Cong cua id khoi (buoc hoac when_touch) – de bao `port_mismatch` neu ro cong
+static char port_of_id(const prog_run_t *r, int id)
+{
+    for (int i = 0; i < r->n_main; i++) {
+        if (r->main[i].id == id) {
+            return r->main[i].port;
+        }
+    }
+    for (int e = 0; e < r->n_events; e++) {
+        if (r->ev[e].id == id) {
+            return r->ev[e].port;
+        }
+        for (int i = 0; i < r->ev[e].n; i++) {
+            if (r->ev[e].steps[i].id == id) {
+                return r->ev[e].steps[i].port;
+            }
+        }
+    }
+    return 0;
+}
+
+static bool step_is_drive(prog_op_t op)
+{
+    return op == PROG_OP_FWD || op == PROG_OP_BACK || op == PROG_OP_LEFT || op == PROG_OP_RIGHT;
+}
+
+// Khop cong - loai khoi (muc 7/10) + xe lap ghep (fwd/back/left/right can motor o cong A va B). Tra true neu sai, da bao loi.
+static bool report_mismatch(int fd, const prog_run_t *r)
+{
+    prog_dev_t devs[PROG_PORT_COUNT];
+    for (int i = 0; i < PROG_PORT_COUNT; i++) {
+        devs[i] = ports_dev(i);
+    }
+    int ids[16];
+    int n = prog_mismatch(r, devs, ids, (int)(sizeof(ids) / sizeof(ids[0])));
+    char port = n > 0 ? port_of_id(r, ids[0]) : 0;
+    if (n == 0) {
+        bool drive = false;
+        for (int i = 0; i < r->n_main; i++) {
+            drive = drive || step_is_drive(r->main[i].op);
+        }
+        for (int e = 0; e < r->n_events; e++) {
+            for (int i = 0; i < r->ev[e].n; i++) {
+                drive = drive || step_is_drive(r->ev[e].steps[i].op);
+            }
+        }
+        if (drive && (devs[0] != PROG_DEV_MOTOR || devs[1] != PROG_DEV_MOTOR)) {
+            port = devs[0] != PROG_DEV_MOTOR ? 'A' : 'B';
+            n = 1;
+        }
+    }
+    if (n == 0) {
+        return false;
+    }
+    char msg[128];
+    if (port >= 'A' && port <= 'D') {
+        snprintf(msg, sizeof(msg), "Khối cắm ở cổng %c không đúng loại.", port);
+        send_err_msg(fd, "port_mismatch", msg);
+    } else {
+        send_err(fd, "port_mismatch");
+    }
+    return true;
+}
+
+static void on_run(int fd, const cJSON *root)
+{
+    static prog_run_t tmp;   // chi task httpd goi ham nay (1 task) nen dung chung duoc
+    const char *err = NULL;
+    if (prog_parse_run(root, &tmp, &err) < 0) {
+        send_err(fd, err != NULL ? err : "bad_json");
+        return;
+    }
+    if (report_mismatch(fd, &tmp)) {
+        return;
+    }
+    if (s_busy || s_ota_busy) {
+        send_err(fd, "busy");
+        return;
+    }
+    if (batt_mv() < BATT_RUN_REFUSE_MV) {
+        send_err(fd, "batt_low");
+        return;
+    }
+    xSemaphoreTake(s_state_lock, portMAX_DELAY);
+    if (s_busy) {
+        xSemaphoreGive(s_state_lock);
+        send_err(fd, "busy");
+        return;
+    }
+    memcpy(&s_prog, &tmp, sizeof(s_prog));
+    s_armed = false;   // `run` moi thay chuong trinh cu
+    s_stop_why = NULL;
+    act_clear_abort();
+    s_busy = true;
+    xSemaphoreGive(s_state_lock);
+    char b[64];
+    int o = jt(b, sizeof(b), "started");
+    snprintf(b + o, sizeof(b) - (size_t)o, ",\"n\":%d}", tmp.n_main);
+    ws_send(-1, b);
+    job_t job = {.kind = JOB_MAIN, .ev = 0};
+    if (xQueueSend(s_run_q, &job, 0) != pdTRUE) {
+        xSemaphoreTake(s_state_lock, portMAX_DELAY);
+        s_busy = false;
+        xSemaphoreGive(s_state_lock);
+        act_motors_stop();
+        send_err(fd, "busy");
+    }
+}
+
+static int steps_json(char *b, size_t n, const prog_step_t *st, int cnt)
+{
+    int o = snprintf(b, n, "[");
+    for (int i = 0; i < cnt && o < (int)n; i++) {
+        o += snprintf(b + o, n - (size_t)o, "%s[%d,\"%s\",\"%c\",%d]", i > 0 ? "," : "", st[i].id, prog_op_name(st[i].op),
+                      st[i].port != 0 ? st[i].port : ' ', st[i].arg);
+    }
+    if (o < (int)n) {
+        o += snprintf(b + o, n - (size_t)o, "]");
+    }
+    return o;
+}
+
+static void on_dry(int fd, const cJSON *root)
+{
+    static prog_run_t tmp;
+    const char *err = NULL;
+    if (prog_parse_run(root, &tmp, &err) < 0) {
+        send_err(fd, err != NULL ? err : "bad_json");
+        return;
+    }
+    char *b = (char *)malloc(4096);
+    if (b == NULL) {
+        send_err(fd, "busy");
+        return;
+    }
+    size_t n = 4096;
+    int o = jt(b, n, "dry");
+    int ver = 2;
+    const cJSON *jv = cJSON_GetObjectItemCaseSensitive(root, "v");
+    if (cJSON_IsNumber(jv)) {
+        ver = (int)jv->valuedouble;
+    }
+    if (ver == 3) {
+        o += snprintf(b + o, n - (size_t)o, ",\"main\":");
+        o += steps_json(b + o, n - (size_t)o, tmp.main, tmp.n_main);
+        o += snprintf(b + o, n - (size_t)o, ",\"on\":{");
+        for (int e = 0; e < tmp.n_events; e++) {
+            o += snprintf(b + o, n - (size_t)o, "%s\"%c\":", e > 0 ? "," : "", tmp.ev[e].port);
+            o += steps_json(b + o, n - (size_t)o, tmp.ev[e].steps, tmp.ev[e].n);
+        }
+        snprintf(b + o, n - (size_t)o, "}}");
+    } else {
+        o += snprintf(b + o, n - (size_t)o, ",\"steps\":");
+        o += steps_json(b + o, n - (size_t)o, tmp.main, tmp.n_main);
+        snprintf(b + o, n - (size_t)o, "}");
+    }
+    ws_send(fd, b);
+    free(b);
+}
+
+static void handle_msg(int fd, const char *text)
+{
+    cJSON *root = cJSON_Parse(text);
+    const cJSON *jt_ = cJSON_IsObject(root) ? cJSON_GetObjectItemCaseSensitive(root, "t") : NULL;
+    if (!cJSON_IsString(jt_) || jt_->valuestring == NULL) {
+        send_err(fd, "bad_msg");
+        cJSON_Delete(root);
+        return;
+    }
+    const char *t = jt_->valuestring;
+    if (strcmp(t, "hello") == 0) {
+        char b[512];
+        build_hello(b, sizeof(b));
+        ws_send(fd, b);
+    } else if (strcmp(t, "run") == 0) {
+        on_run(fd, root);
+    } else if (strcmp(t, "stop") == 0) {
+        request_stop("client");
+    } else if (strcmp(t, "dry") == 0) {
+        on_dry(fd, root);
+    } else {
+        send_err(fd, "bad_msg");   // bo nao khong co `cal`
+    }
+    cJSON_Delete(root);
+}
+
+static esp_err_t ws_handler(httpd_req_t *req)
+{
+    if (req->method == HTTP_GET) {
+        return ESP_OK;   // bat tay ws xong
+    }
+    int fd = httpd_req_to_sockfd(req);
+    httpd_ws_frame_t f;
+    memset(&f, 0, sizeof(f));
+    f.type = HTTPD_WS_TYPE_TEXT;
+    esp_err_t e = httpd_ws_recv_frame(req, &f, 0);
+    if (e != ESP_OK) {
+        return e;
+    }
+    if (f.len == 0) {
+        return ESP_OK;
+    }
+    if (f.len > WS_MAX_LEN) {
+        send_err(fd, "bad_msg");
+        return ESP_FAIL;
+    }
+    uint8_t *buf = (uint8_t *)calloc(1, f.len + 1);
+    if (buf == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
+    f.payload = buf;
+    e = httpd_ws_recv_frame(req, &f, f.len);
+    if (e == ESP_OK) {
+        if (f.type == HTTPD_WS_TYPE_TEXT) {
+            handle_msg(fd, (const char *)buf);
+        } else {
+            send_err(fd, "bad_msg");
+        }
+    }
+    free(buf);
+    return e;
+}
+
+// ---------------------------------------------------------------------------
+// HTTP: /, /info, /ota
+// ---------------------------------------------------------------------------
+static esp_err_t root_get(httpd_req_t *req)
+{
+    httpd_resp_set_type(req, "text/html; charset=utf-8");
+    httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
+    return httpd_resp_send(req, (const char *)index_html_gz_start, (ssize_t)(index_html_gz_end - index_html_gz_start));
+}
+
+static esp_err_t info_get(httpd_req_t *req)
+{
+    char b[512];
+    build_hello(b, sizeof(b));
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    return httpd_resp_sendstr(req, b);
+}
+
+static void ota_drain(httpd_req_t *req)
+{
+    char tmp[256];
+    size_t left = req->content_len < 16384 ? req->content_len : 16384;
+    while (left > 0) {
+        int r = httpd_req_recv(req, tmp, left < sizeof(tmp) ? left : sizeof(tmp));
+        if (r <= 0) {
+            break;
+        }
+        left -= (size_t)r;
+    }
+}
+
+// POST /ota: body = .bin tho, header X-OTA-Key (khoa trong NVS, dat bang lenh UART OTAKEY)
+static esp_err_t ota_post(httpd_req_t *req)
+{
+    char given[72] = "";
+    size_t hl = httpd_req_get_hdr_value_len(req, "X-OTA-Key");
+    bool auth = false;
+    if (hl > 0 && hl < sizeof(given)) {
+        if (httpd_req_get_hdr_value_str(req, "X-OTA-Key", given, sizeof(given)) == ESP_OK) {
+            auth = ota_key_check(given);
+        }
+    }
+    memset(given, 0, sizeof(given));
+    if (!auth) {
+        ota_drain(req);
+        ESP_LOGW(TAG, "OTA tu choi: thieu/sai khoa hoac chua cai khoa");
+        httpd_resp_set_status(req, "403 Forbidden");
+        httpd_resp_set_type(req, "text/plain");
+        return httpd_resp_sendstr(req, "Khoa OTA sai/thieu");
+    }
+    if (s_ota_busy || s_busy) {
+        httpd_resp_set_status(req, "409 Conflict");
+        httpd_resp_set_type(req, "text/plain");
+        return httpd_resp_sendstr(req, "Xe dang ban");
+    }
+    size_t total = req->content_len;
+    if (total == 0 || total > OTA_MAX_BYTES) {
+        ota_drain(req);
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "kich thuoc khong hop le (toi da 4 MB)");
+    }
+    const esp_partition_t *part = esp_ota_get_next_update_partition(NULL);
+    if (part == NULL) {
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "khong co phan vung OTA");
+    }
+    s_ota_busy = true;
+    ESP_LOGI(TAG, "OTA bat dau %u byte -> %s", (unsigned)total, part->label);
+    esp_ota_handle_t oh = 0;
+    esp_err_t e = esp_ota_begin(part, total, &oh);
+    if (e != ESP_OK) {
+        s_ota_busy = false;
+        ESP_LOGE(TAG, "esp_ota_begin loi %s", esp_err_to_name(e));
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "khong bat dau duoc OTA");
+    }
+    char *buf = malloc(4096);
+    if (buf == NULL) {
+        esp_ota_abort(oh);
+        s_ota_busy = false;
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "het bo nho");
+    }
+    size_t got = 0;
+    int timeouts = 0;
+    int bad = 0;   // 0 ok, 400 anh hong, 500 loi khac
+    while (got < total) {
+        size_t want = total - got < 4096 ? total - got : 4096;
+        int r = httpd_req_recv(req, buf, want);
+        if (r == HTTPD_SOCK_ERR_TIMEOUT) {
+            if (++timeouts > 4) {
+                bad = 500;
+                break;
+            }
+            continue;
+        }
+        if (r <= 0) {
+            bad = 500;
+            break;
+        }
+        timeouts = 0;
+        e = esp_ota_write(oh, buf, (size_t)r);
+        if (e != ESP_OK) {
+            bad = (e == ESP_ERR_OTA_VALIDATE_FAILED) ? 400 : 500;
+            break;
+        }
+        got += (size_t)r;
+    }
+    free(buf);
+    if (bad == 0) {
+        e = esp_ota_end(oh);
+        if (e != ESP_OK) {
+            bad = (e == ESP_ERR_OTA_VALIDATE_FAILED) ? 400 : 500;
+        }
+    } else {
+        esp_ota_abort(oh);
+    }
+    if (bad == 0) {
+        e = esp_ota_set_boot_partition(part);
+        if (e != ESP_OK) {
+            bad = 500;
+        }
+    }
+    if (bad != 0) {
+        s_ota_busy = false;
+        ESP_LOGE(TAG, "OTA that bai (%s) sau %u byte - giu ban cu", esp_err_to_name(e), (unsigned)got);
+        return httpd_resp_send_err(req, bad == 400 ? HTTPD_400_BAD_REQUEST : HTTPD_500_INTERNAL_SERVER_ERROR,
+                                   bad == 400 ? "anh firmware hong" : "loi ghi OTA");
+    }
+    ESP_LOGI(TAG, "OTA xong %u byte - khoi dong lai", (unsigned)got);
+    httpd_resp_set_type(req, "text/plain");
+    esp_err_t r = httpd_resp_sendstr(req, "OK, khoi dong lai");
+    vTaskDelay(pdMS_TO_TICKS(500));
+    esp_restart();
+    return r;
+}
+
+static void http_start(void)
+{
+    static const httpd_uri_t uris[] = {
+        {.uri = "/", .method = HTTP_GET, .handler = root_get, .user_ctx = NULL},
+        {.uri = "/info", .method = HTTP_GET, .handler = info_get, .user_ctx = NULL},
+        {.uri = "/ota", .method = HTTP_POST, .handler = ota_post, .user_ctx = NULL},
+        {.uri = "/ws", .method = HTTP_GET, .handler = ws_handler, .user_ctx = NULL, .is_websocket = true,
+         .handle_ws_control_frames = false},
+    };
+    httpd_config_t c = HTTPD_DEFAULT_CONFIG();
+    c.stack_size = 8192;
+    c.max_uri_handlers = 8;
+    c.lru_purge_enable = true;
+    c.send_wait_timeout = 3;
+    if (httpd_start(&s_server, &c) != ESP_OK) {
+        ESP_LOGE(TAG, "khong mo duoc HTTP server");
+        s_server = NULL;
+        return;
+    }
+    for (size_t i = 0; i < sizeof(uris) / sizeof(uris[0]); i++) {
+        ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &uris[i]));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Trong nom: pin (dung khi yeu, bao 5 s), het han cho cham, den trang thai, danh dau OTA hop le
+// ---------------------------------------------------------------------------
+static void housekeeping_task(void *arg)
+{
+    (void)arg;
+    int low_ms = 0;
+    int report_ms = 0;
+    bool marked = false;
+    led_status_t last = (led_status_t)-1;
+    while (true) {
+        vTaskDelay(pdMS_TO_TICKS(500));
+        int mv = batt_mv();
+
+        led_status_t st = (mv > 0 && mv < BATT_RUN_REFUSE_MV) ? LED_ST_BATT_LOW : netcfg_eye_status();
+        if (st != last) {
+            last = st;
+            led_set_status(st);
+        }
+
+        if (s_busy && mv > 0 && mv < BATT_RUN_STOP_MV) {
+            low_ms += 500;
+            if (low_ms >= BATT_STOP_HOLD_MS) {
+                request_stop("batt");
+                low_ms = 0;
+            }
+        } else {
+            low_ms = 0;
+        }
+
+        if (s_armed && !s_busy && now_ms() > s_armed_deadline_ms) {
+            request_stop("idle");
+        }
+
+        report_ms += 500;
+        if (report_ms >= BATT_REPORT_MS) {
+            report_ms = 0;
+            char b[48];
+            int o = jt(b, sizeof(b), "batt");
+            snprintf(b + o, sizeof(b) - (size_t)o, ",\"mv\":%d}", mv);
+            ws_send(-1, b);
+        }
+
+        // Wi-Fi (STA hoac AP) + HTTP da chay on -> bo rollback
+        if (!marked && s_server != NULL && (netcfg_sta_connected() || netcfg_ap_on())) {
+            marked = true;
+            esp_err_t e = esp_ota_mark_app_valid_cancel_rollback();
+            ESP_LOGI(TAG, "danh dau ban hop le (%s)", esp_err_to_name(e));
+        }
+    }
+}
+
+void app_main(void)
+{
+    esp_err_t e = nvs_flash_init();
+    if (e == ESP_ERR_NVS_NO_FREE_PAGES || e == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        e = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(e);
+
+    s_send_lock = xSemaphoreCreateMutex();
+    s_state_lock = xSemaphoreCreateMutex();
+    s_run_q = xQueueCreate(1, sizeof(job_t));
+
+    act_init();       // motor IA = IB = 0 ngay khi len dien
+    led_init();
+    ESP_ERROR_CHECK(adc_hub_init() ? ESP_OK : ESP_FAIL);
+    batt_init();
+    btn_init();
+    xTaskCreate(runner_task, "runner", 6144, NULL, 5, NULL);
+    ports_init(on_ports_change, on_touch);
+
+    netcfg_start();
+    http_start();
+    xTaskCreate(housekeeping_task, "house", 4096, NULL, 3, NULL);
+    ESP_LOGI(TAG, "block-coding-brain %s san sang (%d cong)", fw_version(), PORT_COUNT);
+}

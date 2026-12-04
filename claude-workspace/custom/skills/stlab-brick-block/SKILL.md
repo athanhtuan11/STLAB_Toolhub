@@ -14,7 +14,7 @@ Chỗ làm: `maker/block-coding-car/solidcraft/preschool/`. Bối cảnh: `desig
 | `brick_lib.py` | hàm dựng: `Grid`, `Model`, `add_skirt`, `add_studs`, `brick`, `block_body`, `block_cap`, `rj45_pocket`, `rj45_proxies`, `Checks` | mọi `build_*.py` |
 | `<khoi>-params.json` | **chỉ số riêng** của khối (cỡ nx×ny, số tấm, vị trí vít, linh kiện bên trong) | `build_<khoi>.py` |
 | `bricks-params.json` | danh sách gạch/tấm thường | `build_bricks.py` |
-| Mẫu khối có sẵn | `build_light_block.py` (LED, 6×6), `build_servo_block.py` (servo + đĩa xoay, 6×8; servo giả từ STL hãng), `build_motor_block.py` (motor 030 + hộp số nằm ngang, 12×7 × 9 tấm, mayơ + lốp LA027; kiểm điểm mẫu linh kiện không xuyên thân) | chép làm mẫu |
+| Mẫu khối có sẵn | `build_light_block.py` (LED, 6×6), `build_servo_block.py` (servo + đĩa xoay, 6×8; servo giả từ STL hãng), `build_motor_block.py` (motor 030 + hộp số nằm ngang, 12×7 × 9 tấm, mayơ + lốp LA027; kiểm điểm mẫu linh kiện không xuyên thân), `build_touch_block.py` (nút XA008 bắt 2 vít từ trên vào trụ + mũ Ø20 có gờ chặn dưới nắp, 6×8; nắp `stud_skip` quanh lỗ; kiểm STL hãng nâng 0,1 bỏ mặt tì) | chép làm mẫu |
 | Tấm đế lớn | `bricks-params.json` mục `"kind": "base"` (tấm phẳng + núm, không ống, file `baseplate.sc` riêng) | gạch ≥ 16×16 đủ ống làm SolidCraft treo (> 20 ph, 4,7 GB) |
 
 **Đổi số** (Tuan đo hàng thật, in thử khác đi): sửa đúng 1 chỗ trong `brick-system.json` (vd `rj45_board.w`, `jack.h`, `stud.d`)

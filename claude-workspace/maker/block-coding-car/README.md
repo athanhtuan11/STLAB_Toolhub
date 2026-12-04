@@ -124,6 +124,10 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - **Giao thức v3 – sự kiện chạm (ĐỀ XUẤT)**: `protocol/PROTOCOL.md` mục 10–11 – `dev:"button"`, khối `when_touch` mở đầu chuỗi thứ 2 (≤ 2 chuỗi), thông điệp `event`,
   chạm khi đang chạy thì bỏ qua (không xếp hàng), chờ chạm tối đa 5 phút; bản tham chiếu `make_golden_v3.py` → `golden-v3.json` 22 ca; v1/v2 không đổi.
 - **Giáo án 12 bài + bài 3b "Khi chạm"**: `lessons/preschool/` (35 ph, 6 pha, cô quan sát – không nhân vật/tự đánh giá; sao chỉ báo hoàn thành). TODO: mã MT bài 1, 2, 3b, 6, 7, 8, 11, 12.
+- **Firmware bộ não v0.1 – BUILD PASS, CHƯA NẠP** (2026-12-04, phiên tự chạy, `coder`): `firmware/brain/` (ESP-IDF 5.5.4, ESP32-S3): thông dịch v2 + v3, đọc ID cổng ADC,
+  servo LEDC 50 Hz, L9110S PWM 20 kHz (duty tối đa 60 % – TODO theo motor), WS2812 RMT, nút chạm → `event`, nút Dừng, Wi-Fi STA/AP `brain-<màu>`, mDNS, app nhúng gzip từ `app-tablet/dist`, WS, OTA.
+  Gate `..\.venv-host\Scripts\python.exe -m pytest -q tests` 87/87 (golden v2 27 + v3 22 ca) + `build.ps1` (bin 1,0 MB, 24 % slot OTA). Gate xe cũ 45/45 vẫn PASS.
+  TODO: điện trở ID + ngưỡng, chia áp pin (từ chối chạy < 6600 mV – chỉ cắm USB sẽ báo pin yếu), chiều quay motor, LED trên bo GPIO38/48 theo bản DevKit, công tắc nguồn cổng.
 - **Sơ đồ dây bộ não (đề xuất)** `hardware/brain-wiring.yaml` – chân GPIO cho firmware bộ não; motor ra chân RJ45 7/8 (xem câu hỏi chờ).
 - **App máy tính bảng v0.2 – XONG (mô phỏng), CHỜ THỬ TRÊN MÁY** (2026-12-04): `app-tablet/` – web app **cài như app** trên iPad (Safari → Chia sẻ →
   Thêm vào MH chính) và Android (Chrome → Cài đặt ứng dụng), biểu tượng logo-circuit, khổ ngang. 4 màn theo mockup m1–m4: chọn bạn robot, xe trên lưới,
@@ -148,6 +152,9 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - (2026-12-04) Đầu cắm SH1.0 sau motor 030: cáp cắm dọc trục hay ngang? (đang chừa 12 mm dọc trục)
 - (2026-12-04, phiên tự chạy) Chân RJ45 cho motor: đề xuất **L9110S ra chân 7 + 8**, chân 6 (SIG_A) chỉ cho servo/đèn/nút – tránh đầu ra L9110S và GPIO chung 1 dây
   (form-spec 3.0 đang ghi motor + = 6, − = 7; chưa khối motor nào hàn). Đồng ý đổi form-spec không? Điện trở ID đề xuất: servo 1 k · nút 2,2 k · đèn 4,7 k · motor 10 k (ngoài 15–33 kΩ chống PoE).
+- (2026-12-04, phiên tự chạy) **Khối motor vàng TT chưa dựng**: repo không có STL/datasheet motor TT và phiên tự chạy không được tra web → không dựng bằng số đoán.
+  Cần 1 trong 2: (a) Tuan tải STL/STEP motor TT cộng đồng (đã in/chạy thật) vào `community/`, hoặc (b) đo motor Tuan có: thân hộp số dài × rộng × cao,
+  tổng dài cả motor, tâm trục cách đầu hộp số + cách đáy, trục Ø tròn / 2 mặt phẳng / dài ló mỗi bên, 2 lỗ vít xuyên thân (Ø, khoảng cách, vị trí), chốt định vị, Ø đuôi motor (mm).
 - (2026-12-04, phiên tự chạy) Khối cảm biến 6×8 (cùng cỡ khối servo) được không, hay muốn khối nhỏ hơn (6×6 cao 12 tấm, nút chồng trên mạch RJ45)?
 
 ## Lịch sử sửa
