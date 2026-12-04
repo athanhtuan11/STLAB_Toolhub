@@ -64,7 +64,7 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   CyberBrick_Controller_Core).
 
 ## Câu hỏi chờ Tuan
-- (2026-12-04) Jack RJ45 cái hàn mạch cắm ngang **không biến áp**: anh có sẵn chưa? Có thì đo giúp thân jack rộng × cao × sâu (mm) + lẫy nằm trên hay dưới → mình vẽ khe jack cho khối đèn (khối đầu tiên, 4×4 núm × 2 tầng).
+- (2026-12-04) Tuan đang mua jack **RJ45 8P8C không LED, không biến áp, chân 180 độ** (Thế Giới Module, mã C1-T17-RJ45-180DO) → bo jack đặt **đứng** sát vách khối. Hàng về: đo thân jack rộng × cao × sâu + lỗ chân → vẽ khối đèn (nếu jack cao > ~14 mm thì khối đèn phải 3 tầng = 28,8 mm). ~~Jack RJ45 cái hàn mạch cắm ngang **không biến áp**: anh có sẵn chưa? Có thì đo giúp thân jack rộng × cao × sâu (mm) + lẫy nằm trên hay dưới → mình vẽ khe jack cho khối đèn (khối đầu tiên, 4×4 núm × 2 tầng).~~
 
 ## Lịch sử sửa
 - 2026-12-04: Tuan chốt gạch STLab núm Ø5,10 / ống Ø6,50 (fit-library); bỏ mục tiêu tương thích LEGO (chỉ học concept LEGO Education); jack RJ12 → RJ45 8P8C (form-spec mục 3.0, lưu ý PoE).
