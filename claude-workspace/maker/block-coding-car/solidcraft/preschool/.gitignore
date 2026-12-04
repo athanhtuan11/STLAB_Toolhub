@@ -19,3 +19,10 @@ servo-block.sc
 servo-block.step
 servo-block.blend
 servo-block.3mf
+stl-motor/
+asm-motor/
+motor-block.sc
+motor-block.step
+motor-block.blend
+motor-block.3mf
+baseplate.sc

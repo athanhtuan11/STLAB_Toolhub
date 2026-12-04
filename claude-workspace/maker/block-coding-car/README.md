@@ -74,6 +74,24 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   Nguồn `build_servo_block.py` + `servo-block-params.json`; gate 25/25 PASS; ảnh `design/preschool/servo-block-v0.1.png`; CAD `servo-block.sc` (+ .step, .blend).
   Bàn in `print/plates-preschool-servo/print-preschool-servo.3mf`: p1 thân xanh 41 ph 17,5 g · p2 nắp trắng 22 ph 8,8 g · p3 đĩa vàng 8 ph 2,6 g (tách bàn theo màu, không cần tô support).
   - TODO: vít bắt tai servo (lỗ mồi Ø1,9 sâu 6 – dùng vít kèm servo hay M2 tự ren?); dây servo uốn từ đầu thân về phía mạch qua vòm.
+- **Khối motor v0.1 – NHÁP, CHỜ IN** (2026-12-04, phiên tự chạy): **12×7 núm × 9 tấm = 96 × 56 × 28,8 mm**. Motor **030 + hộp số 1 trục
+  CyberBrick** (có trong ZK003; hộp số dài 78,9 nên khối to – không dùng N20 vì bộ không có). Mạch RJ45 nửa trước (gờ kê nâng 6,2 để khe trên
+  jack vẫn 1,2 khi khối cao 9 tấm), hộp số nằm ngang nửa sau, **thả từ trên xuống**: trục double-D ra mặt sau +Y qua khe vách mở lên
+  (bánh che khe), ray trước + gối đỡ dưới hộp số và đuôi motor, nắp đè vỏ hộp số (khe 0,2), chừa 12 mm sau motor cho đầu cắm SH1.0.
+  **Bánh = mayơ in vàng Ø27 + lốp cao su LA027** (ZK003 có 4 lốp/bộ), lỗ double-D ép số MEC-1 đã in thật (Ø5,53 / vát 3,80), mặt ngoài 4 núm 2×2.
+  Số hộp số/lốp đo trên STL chính hãng. Nguồn `build_motor_block.py` + `motor-block-params.json`; gate 32/32 PASS (gồm kiểm điểm mẫu hộp số
+  không xuyên thân/nắp); ảnh `design/preschool/motor-block-v0.1.png`; CAD `motor-block.sc` (+ .step thiếu hộp số/lốp vì lưới hãng không kín, xem .sc/.blend).
+  Bàn in `print/plates-preschool-motor/print-preschool-motor.3mf`: p1 thân xanh 58 ph 29,7 g · p2 nắp trắng 39 ph 16,8 g · p3 mayơ vàng 21 ph 5,3 g
+  (tổng 1 giờ 58 ph, 51,8 g; không cần tô support – cảnh báo ở sàn z 2,4 là cầu giữa ống).
+  - Xe 2 bánh = 2 khối motor (1 khối = 1 motor), xoay 180° cho bánh ra 2 bên. **Lốp chỉ thấp hơn đáy khối 2,4 mm** → khối motor phải là lớp dưới
+    cùng của xe (không đặt lên tấm), bánh/chân đỡ khác phải cùng độ cao – xem câu hỏi chờ.
+  - Dây motor (SH1.0 2P) hàn vào lỗ 2,54 của mạch RJ45 trước khi lắp; chân theo form-spec 3.2 (SIG_A/SIG_B). Tháo mayơ khỏi trục dễ hỏng hộp số (ép chặt).
+  - TODO in thử: mayơ Ø27 giữ lốp đủ chặt; lỗ double-D (số MEC-1 cho bánh, nay dùng cho mayơ); hướng cắm đầu SH sau motor (đang chừa 12 mm dọc trục).
+- **Gạch thêm cho bộ học sinh – CHỜ IN** (2026-12-04): `print/plates-preschool-bricks/print-preschool-bricks.3mf` p2: gạch 2×8, tấm 2×6, tấm 6×6
+  (đỏ, 37 ph, 12,3 g, không cần tô support) · p3 **tấm đế 16×16** (127,8 × 127,8, phẳng dày 2,0 + núm, không ống đáy – chỉ gắn lên; 105 ph, 44,8 g,
+  bàn riêng). p1 (bàn thử gạch cơ bản) giữ nguyên. Tấm đế dày 2,0: TODO in thử cong vênh.
+- **Bộ não – ĐỀ XUẤT, chưa dựng** (2026-12-04): `design/preschool/brain-options.md` – A XA003 + XA004 / B ESP32 dạng UNO / C bo tự làm 4 jack;
+  khuyến nghị **A, 2 cổng RJ45 (trước + sau), khối 6×8 × ~14 tấm, pin PC003 + XA007 ở khối pin riêng**. Chờ Tuan chọn.
 - **Khối đèn v0.2 (v0.3 = cùng hình, dựng bằng brick_lib) – NHÁP, CHỜ IN** (2026-12-04): **6×6 núm (47,8 × 47,8), cao 25,6 = 8 tấm**; jack RJ45 trên **mạch ra chân bán sẵn bản NGANG**
   (robotbit.vn "Mô-đun chuyển đổi cổng Ethernet RJ45", bo 34 × 28 × 1,6, lỗ 1,0 bước 2,54) – Tuan đổi 2026-12-04 vì hàn thẳng chân jack không có khung rất khó.
   Nguồn `solidcraft/preschool/build_light_block.py` + `light-block-params.json`. Gate hình học 16/16 PASS. Ảnh duyệt `design/preschool/light-block-v0.2.png`.
@@ -91,7 +109,16 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - (2026-12-04) Mạch RJ45 ra chân **bản ngang** về: đo bo rộng × sâu, jack nằm ở cạnh nào + lệch tâm bao nhiêu, mặt jack lồi khỏi mép bo bao nhiêu, thân jack cao, vị trí 2 lỗ Ø3 (mm). Jack lẻ 90 độ đã đặt: không cần dùng cho khối đèn nữa.
 - (2026-12-04) Tuan đang mua jack **RJ45 8P8C không LED, không biến áp, cong 90 độ** (Thế Giới Module; đã đổi từ loại 180 độ) → bo jack **nằm phẳng**, jack ló ra mặt bên khối. Hàng về: đo thân jack rộng × cao × sâu + khoảng cách chân + lẫy trên/dưới (mm) → vẽ khối đèn 4×4 núm × 2 tầng.
 
+- (2026-12-04) Khối motor: lốp LA027 chỉ thấp hơn đáy khối 2,4 mm (trục hộp số cách đáy vỏ 11) → chấp nhận "khối motor là lớp dưới cùng", hay làm
+  bánh in to hơn (vd Ø44 + dây chun) để khối motor đặt được lên tấm?
+- (2026-12-04) Khối motor 96 × 56 mm (hộp số 030 dài 78,9) có to quá cho bé không? Phương án gọn hơn: để đuôi motor ló ra ngoài khối (khối 8×7).
+- (2026-12-04) Bộ não: chọn A / B / C (`design/preschool/brain-options.md`)? Bản 1 chỉ 2 cổng RJ45 được không? Pin: khối PC003 + XA007 hay board 2S2P tự đóng?
+- (2026-12-04) Đầu cắm SH1.0 sau motor 030: cáp cắm dọc trục hay ngang? (đang chừa 12 mm dọc trục)
+
 ## Lịch sử sửa
+- 2026-12-04 (tự chạy): khối motor v0.1 (12×7 × 9 tấm, hộp số 030 nằm ngang, mayơ in + lốp LA027, lỗ double-D MEC-1) gate 32/32, 3 bàn 1 giờ 58 ph 51,8 g;
+  `rj45_pocket(under=)` cho khối cao hơn 8 tấm (khối cũ không đổi).
+- 2026-12-04 (tự chạy): gạch 2×8, tấm 2×6, 6×6 (p2 37 ph 12,3 g) + tấm đế 16×16 phẳng (p3 105 ph 44,8 g; gạch 16×16 đủ ống làm SolidCraft treo); đề xuất bộ não `brain-options.md`.
 - 2026-12-04: khối servo v0.1 (6×8, servo nằm ngang sau mạch RJ45, đĩa xoay 8 núm) gate 25/25, 3 bàn 71 ph 28,9 g; render_block.py + make_sheet.py dùng chung.
 - 2026-12-04: tách thư viện hệ gạch (brick-system.json + brick_lib.py + run_all.py, skill stlab-brick-block); khối đèn v0.3 dựng lại bằng thư viện (cùng hình); bộ gạch cơ bản 5 loại chờ in.
 - 2026-12-04: khối đèn v0.2 – đổi sang mạch RJ45 ra chân bản ngang 34 × 28 (Tuan: hàn chân jack trần khó), khối 6×6 núm × 8 tấm, ô định vị bo trên gờ kê 3; gate 16/16, cắt lớp 53 ph 21,9 g không support.

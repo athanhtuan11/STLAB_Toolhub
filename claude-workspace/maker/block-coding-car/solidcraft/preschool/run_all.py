@@ -8,9 +8,9 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 WS = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
 PY = sys.executable
-BUILDS = ['build_bricks.py', 'build_light_block.py', 'build_servo_block.py']          # them khoi moi vao day
-YAMLS = ['print-preschool-bricks.yaml', 'print-preschool-light.yaml', 'print-preschool-servo.yaml']
-ASMS = [('asm-light', 'light-block'), ('asm-servo', 'servo-block')]
+BUILDS = ['build_bricks.py', 'build_light_block.py', 'build_servo_block.py', 'build_motor_block.py']   # them khoi moi vao day
+YAMLS = ['print-preschool-bricks.yaml', 'print-preschool-light.yaml', 'print-preschool-servo.yaml', 'print-preschool-motor.yaml']
+ASMS = [('asm-light', 'light-block'), ('asm-servo', 'servo-block'), ('asm-motor', 'motor-block')]
 
 
 def run(cmd, cwd):

@@ -1,0 +1,25 @@
+{
+ "_about": "Khoi motor v0.1 (nhap, 2026-12-04, phien tu chay) - so RIENG; so chung o brick-system.json. Don vi mm. Motor 030 + hop so 1 truc CyberBrick (co trong bo ZK003: 4 motor + 4 hop so/bo). Hop so dai 78,9 -> khoi 12x7 num x 9 tam (11 num khong du cho dau cam SH sau motor; 8 tam thap hon hop so 22).",
+ "nx": 12, "ny": 7, "plates": 9,
+ "screws": [[-32, -4], [32, -4]],
+ "board_under": 6.2, "_src_board_under": "go ke mach RJ45 nang 3,0 + 3,2 (khoi cao 9 tam) -> khe tren jack 1,2 nhu khoi 8 tam",
+ "gearbox": {
+  "stl": "community/cyberbrick-official/models/la024-030-micro-dc-motor-with-sh1-0/030-micro-dc-motor-with-sh1-0-reducer.stl",
+  "w": 22.0, "w_rear": 18.0, "z_step": -8.0, "y0": -2.8, "y_face": 15.2, "z0": -32.2, "z1": 22.15, "out_z": 11.15,
+  "shaft_d": 5.3, "shaft_flat": 3.6, "shaft_y1": 23.3,
+  "motor_x": 7.75, "motor_y0": -1.8, "motor_y1": 10.2, "motor_z0": -56.79,
+  "_src": "do lat cat STL chinh hang 030-micro-dc-motor-with-sh1-0-reducer (2026-12-04), toa do STL: truc motor = Z, truc ra = +Y tai (x 0, z 11,15). Vo hop so 22 (x) x 18 (y -2,8..15,2) x 54,35 (z -32,2..22,15), nua sau z < -8 hep +-9. Truc ra O5,3 double-D (vat 3,6 - MEC-1) lo khoi mat vo 8,1 (toi y 23,3). Motor 15,5 x 12 lo sau vo toi z -54, dau cam SH1.0 toi z -56,79"
+ },
+ "clear": 0.2, "seat_pad": 0.2, "face_gap": 0.1, "_src_face_gap": "mat truc ra cach vach trong 0,1 (truc trong khe dinh vi, banh ep vao khong day vo vao vach)",
+ "conn_space": 12.0, "_src_conn": "cho cam day SH1.0 sau motor (dau cam doc truc motor - TODO kiem huong cam that); >= 10",
+ "rail": {"t": 1.2, "top_gap": 0.3, "_src": "ray truoc hop so 1,2 (= vach vay), cach nap 0,3"},
+ "saddle_gap": 0.2, "_src_saddle": "goi do duoi duoi motor (motor treo cong-xon tu vo hop so), khe 0,2",
+ "wall_slot_d": 5.7, "_src_slot": "vo do truc ra O5,7 (skill mechanical-design: MEC-1 + tipflow cung so); khe mo len de tha hop so tu tren xuong - banh che khe",
+ "hub": {
+  "tire_id": 26.76, "tire_od": 33.6, "tire_w": 13.7,
+  "body_d": 27.0, "flange_d": 29.0, "flange_t": 1.0, "face_t": 1.6, "wall_gap": 0.5,
+  "bore_d": 5.53, "bore_flat": 3.80, "bore_depth": 6.6, "studs": [[-4, -4], [-4, 4], [4, -4], [4, 4]],
+  "_src": "lop CyberBrick LA027 (lat cat STL chinh hang: trong O26,76, ngoai O33,6, rong 13,7; bo ZK003 co 4 lop) - than may o O27,0 = lop cang 0,24 (cao su) TODO in thu. Lo double-D ep: tron O5,53 / vat 3,80 = fit-library mec1/wheel-hub-double-d (in that). Num 2x2 buoc 8"
+ },
+ "color": "motion"
+}

@@ -36,5 +36,9 @@ Kế hoạch đã duyệt: `C:\Users\hoang\.claude\plans\l-n-d-n-robotics-fizzy-
 | Vít M2.5×6 BHCS | xuyên Ø2,9, bậc đầu Ø5,2; tự ren Ø2,4 sâu 2,6 | fit-library ddw-kart + maker/CLAUDE.md (in thật) |
 | LED KB003 | ô 6 + 0,4 | components.yaml bbox |
 | Servo PG001/PG002 trong khối | tai trên 2 trụ, lỗ mồi Ø1,9 sâu 6; nắp cách tai 0,2; lỗ nắp = thân + 0,2/bên | STL chính hãng + skill mechanical-design – **TODO vít tai** |
+| Hộp số 030 trong khối motor | thả từ trên, đế ngồi 0,2, ray 1,2 khe 0,2, nắp cách vỏ 0,2; khe trục vách Ø5,7 mở lên; mặt trục cách vách 0,1 | STL chính hãng + skill mechanical-design (vỏ đỡ trục Ø5,7) |
+| Mayơ bánh trên trục hộp số 030 | lỗ double-D ép Ø5,53 / vát 3,80, sâu 6,6 (trục ăn 5,5); cách vách 0,5 | fit-library `mec1/wheel-hub-double-d` (in thật) |
+| Lốp LA027 trên mayơ | thân Ø27,0 (lốp trong Ø26,76, căng 0,24), gờ Ø29 hai bên | STL chính hãng – **TODO in thử** |
+| Mạch RJ45 trong khối cao 9 tấm | gờ kê 6,2 (thay 3,0) → khe trên jack 1,2 | `rj45_pocket(under=)` |
 | Đĩa xoay servo | lỗ côn miệng Ø5,00 sâu 0,49 → Ø4,64 ở sâu 2,70; vít Ø2,7 + bậc Ø5,0 | printables/servo-horn-sg90 (in thật) |
 Không cần tương thích LEGO (Tuan 2026-12-04). Jack RJ45 8P8C cắm ngang không biến áp, **trên mạch ra chân bán sẵn bản ngang** (Tuan 2026-12-04, bỏ hàn chân jack trần); đổi chân cắm → sửa form-spec mục 3.0.

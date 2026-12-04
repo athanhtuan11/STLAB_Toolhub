@@ -14,7 +14,8 @@ Chỗ làm: `maker/block-coding-car/solidcraft/preschool/`. Bối cảnh: `desig
 | `brick_lib.py` | hàm dựng: `Grid`, `Model`, `add_skirt`, `add_studs`, `brick`, `block_body`, `block_cap`, `rj45_pocket`, `rj45_proxies`, `Checks` | mọi `build_*.py` |
 | `<khoi>-params.json` | **chỉ số riêng** của khối (cỡ nx×ny, số tấm, vị trí vít, linh kiện bên trong) | `build_<khoi>.py` |
 | `bricks-params.json` | danh sách gạch/tấm thường | `build_bricks.py` |
-| Mẫu khối có sẵn | `build_light_block.py` (LED, 6×6), `build_servo_block.py` (servo + đĩa xoay, 6×8; servo giả từ STL hãng) | chép làm mẫu |
+| Mẫu khối có sẵn | `build_light_block.py` (LED, 6×6), `build_servo_block.py` (servo + đĩa xoay, 6×8; servo giả từ STL hãng), `build_motor_block.py` (motor 030 + hộp số nằm ngang, 12×7 × 9 tấm, mayơ + lốp LA027; kiểm điểm mẫu linh kiện không xuyên thân) | chép làm mẫu |
+| Tấm đế lớn | `bricks-params.json` mục `"kind": "base"` (tấm phẳng + núm, không ống, file `baseplate.sc` riêng) | gạch ≥ 16×16 đủ ống làm SolidCraft treo (> 20 ph, 4,7 GB) |
 
 **Đổi số** (Tuan đo hàng thật, in thử khác đi): sửa đúng 1 chỗ trong `brick-system.json` (vd `rj45_board.w`, `jack.h`, `stud.d`)
 → `python run_all.py` → đọc dòng PASS/FAIL. Không chép số chung vào params riêng hay vào script.
@@ -33,6 +34,9 @@ Thêm khối mới → thêm vào `BUILDS`, `YAMLS`, `ASMS` trong `run_all.py`.
 - Thân–nắp luôn **gờ–rãnh** (không mặt ráp trơn); nắp in phẳng, núm lên; thân in đứng, váy xuống bàn.
 - Mạch RJ45 (bản ngang, Tuan tự hàn jack lên bo trần): ô định vị +0,2/bên trên gờ kê 3 (mối hàn dưới bo), mép trước bo sát vách trước,
   khe chữ U mặt trước = thân jack + 0,2, khe trên jack ≤ 1,5 (băng keo xốp). **Hàn dây vào bo trước khi lắp; không hàn header đực chĩa xuống.**
+- Khối cao hơn 8 tấm: `rj45_pocket(m, B, ctx, S, under=...)` nâng gờ kê để khe trên jack vẫn ≤ 1,5 (9 tấm → under 6,2).
+- Linh kiện đặt bằng trimesh từ STL hãng: kiểm `body.contains(mesh.sample(8000))` = 0 (mặt tựa chạm đúng vách cũng bị đếm → chừa khe 0,1);
+  `contains` chậm, đừng lấy > 10 000 điểm.
 - Mạch 34 × 28 chiếm gần nửa khối 6×6 → khối có linh kiện to (servo, motor) phải xếp sau mạch hoặc chồng trên mạch (khối cao hơn);
   kiểm chỗ cho 2 vít trên lưới ống TRƯỚC khi chọn cỡ khối.
 - Linh kiện lấy số từ `tools/parts-library/components.yaml` + model chính hãng (`community/cyberbrick-official/models/`, đo bằng lát cắt trimesh);

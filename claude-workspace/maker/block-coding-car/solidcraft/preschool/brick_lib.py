@@ -171,11 +171,12 @@ def block_cap(m, name, g, S, ctx, z0, holes=(), stud_skip=None, pockets=()):
         m.box(name, "cut", (x0, x1), (y0, y1), (z0 - 0.1, z0 + T + 0.1))
 
 
-def rj45_pocket(m, B, ctx, S):
-    """O dinh vi mach RJ45 (mep truoc sat vach truoc) tren go ke + khe U o mat truoc cho jack. Cap nhat ctx."""
+def rj45_pocket(m, B, ctx, S, under=None):
+    """O dinh vi mach RJ45 (mep truoc sat vach truoc) tren go ke + khe U o mat truoc cho jack. Cap nhat ctx.
+    under: cao go ke rieng (khoi cao hon 8 tam -> nang bo de khe tren jack van <= top_gap_max); mac dinh so chung."""
     bd, j = S['rj45_board'], S['jack']
     FLT, ix, iy = ctx['FLT'], ctx['ix'], ctx['iy']
-    z_b = FLT + bd['under']
+    z_b = FLT + (bd['under'] if under is None else under)
     bx = bd['w'] / 2 + bd['clear']
     by1 = -iy + bd['d'] + bd['clear']
     lg, rim = bd['ledge'], bd['rim']
