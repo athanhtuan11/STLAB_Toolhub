@@ -40,4 +40,15 @@ memory `C:\Users\hoang\.claude\projects\d--04-Stlab-04-STLAB-Toolhub\memory\bloc
 (run-plan.ps1 -Shutdown, còn 5 phút, hủy: `shutdown /a`).
 
 ## Kết quả
-(phiên tự chạy ghi vào đây)
+(phiên tự chạy 2026-12-04, commit `0f77cce` + `35a41d6`)
+1. **Khối motor v0.1 – XONG, chờ in.** Dùng **motor 030 + hộp số 1 trục** (bộ ZK003 có 4/bộ; không có N20). Hộp số dài 78,9 → khối
+   **12×7 núm × 9 tấm (96 × 56 × 28,8)**: mạch RJ45 trước (gờ kê nâng 6,2 qua `rj45_pocket(under=)`), hộp số thả từ trên, trục double-D ra mặt sau
+   qua khe vách mở lên, mayơ in Ø27 + lốp LA027 (lỗ double-D MEC-1 Ø5,53/3,80). Gate 32/32 (gồm kiểm điểm mẫu hộp số không xuyên thân/nắp).
+   Bàn `print/plates-preschool-motor/print-preschool-motor.3mf`: thân 58 ph 29,7 g · nắp 39 ph 16,8 g · mayơ 21 ph 5,3 g. Ảnh `design/preschool/motor-block-v0.1.png`.
+   TODO: lốp chỉ thấp hơn đáy khối 2,4 mm (khối motor phải là lớp dưới cùng); hướng cắm SH sau motor; mayơ giữ lốp – in thử.
+2. **Gạch thêm – XONG, chờ in.** p2: gạch 2×8, tấm 2×6, 6×6 (37 ph, 12,3 g); p3: tấm đế 16×16 (105 ph, 44,8 g) – làm **phẳng dày 2,0 + núm, không ống**
+   vì gạch 16×16 đủ ống làm SolidCraft treo > 20 ph, 4,7 GB RAM (đã dừng). Cảnh báo "cần support" chỉ ở nóc/sàn z 2,2–8,6 → không cần tô.
+3. **Bộ não – ĐỀ XUẤT** `design/preschool/brain-options.md`: khuyến nghị A (XA003 + XA004, 2 cổng RJ45 trước + sau, khối 6×8 × ~14 tấm, pin ở khối riêng).
+4. **Không làm thêm khối:** nút XA008 có STL, nhưng XA004 không có cổng nút vào (K1–K4 chỉ ở shield phát XA005) → chờ Tuan chọn bộ não rồi mới làm khối nút.
+- Câu hỏi đã ghi README "Câu hỏi chờ Tuan": cao gầm lốp, cỡ khối motor (phương án đuôi motor ló ra, 8×7), chọn bộ não + số cổng + pin, hướng cắm SH.
+- Sự cố trong phiên: lỡ ghi README bằng PowerShell `Set-Content` làm hỏng mã hóa → đã khôi phục từ HEAD và sửa lại trước khi commit (bản commit sạch).
