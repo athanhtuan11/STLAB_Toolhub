@@ -14,5 +14,5 @@
                 "_src": "robotbit.vn 'Mo-dun chuyen doi cong Ethernet RJ45' ban NGANG (Tuan mua bo tran + tu han jack 90 do): 34 x 28 x 1,6 theo ban DOC - TODO do ban ngang; w = canh mang jack"},
  "jack": {"w": 15.3, "h": 13.4, "d": 17.74, "clear": 0.2, "top_gap_max": 1.5,
           "_src": "RJ45 8P8C cam ngang khong boc kim: KiCad RJ45_Amphenol_54602-x08 (15,30 x 17,74), cao 13,4 AICO E59QWY119621 - TODO do hang that"},
- "colors": {"light": "#8E44AD", "motion": "#2E6FD8", "brain": "#F5C400", "cap": "#F2F2F2", "brick": ["#E53935", "#1E88E5", "#43A047", "#FDD835"]}
+ "colors": {"light": "#8E44AD", "motion": "#2E6FD8", "brain": "#F5C400", "event": "#F28C28","cap": "#F2F2F2", "brick": ["#E53935", "#1E88E5", "#43A047", "#FDD835"]}
 }

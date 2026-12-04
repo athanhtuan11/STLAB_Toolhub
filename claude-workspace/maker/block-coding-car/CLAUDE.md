@@ -41,5 +41,7 @@ Kế hoạch đã duyệt: `C:\Users\hoang\.claude\plans\l-n-d-n-robotics-fizzy-
 | Lốp LA027 trên mayơ | thân Ø27,0 (lốp trong Ø26,76, căng 0,24), gờ Ø29 hai bên | STL chính hãng – **TODO in thử** |
 | Mạch RJ45 trong khối cao 9 tấm | gờ kê 6,2 (thay 3,0) → khe trên jack 1,2 | `rj45_pocket(under=)` |
 | Bộ não ESP32-S3 | DevKitC-1 nằm ngửa trên khay: viền 1,2 cao 2 quanh PCB, khe 0,3, tì lên vỏ module + đệm in 0,4; L9110S cắm rãnh 1,8 sâu 1,5 | STEP DevKitC-1 chính hãng + shop L9110S – **TODO đo L9110S, Dupont** |
+| Nút XA008 trong khối chạm | PCB trên 2 trụ Ø6 cao 4,5 (đầu SH dưới PCB 3,1 → khe 1,4), vít M2.5×6 từ trên qua lỗ Ø2,7 vào tự ren Ø2,4; PCB cách vách sau 0,2 | STL chính hãng – **TODO in thử** |
+| Mũ nút khối chạm | thân Ø20 trong lỗ nắp Ø20,4; gờ chặn Ø23 dày 2,9 dưới nắp, khe 0,2 khi nhả; nhô 2,0 trên nắp | skill mechanical-design – **TODO hành trình nút** |
 | Đĩa xoay servo | lỗ côn miệng Ø5,00 sâu 0,49 → Ø4,64 ở sâu 2,70; vít Ø2,7 + bậc Ø5,0 | printables/servo-horn-sg90 (in thật) |
 Không cần tương thích LEGO (Tuan 2026-12-04). Jack RJ45 8P8C cắm ngang không biến áp, **trên mạch ra chân bán sẵn bản ngang** (Tuan 2026-12-04, bỏ hàn chân jack trần); đổi chân cắm → sửa form-spec mục 3.0.

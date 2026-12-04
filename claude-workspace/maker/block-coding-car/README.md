@@ -113,6 +113,18 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   - TODO đo: chiều cao Dupont + bán kính uốn dây, module L9110S (đang chừa 31 × 23,5 × 12), vị trí khối pin.
   - L9110S (shop): 2,5–12 V, 800 mA liên tục/kênh – TODO dòng kẹt motor vàng/030 thật trước khi cấp 7,4 V.
 
+- **Khối cảm biến chạm v0.1 – NHÁP, CHỜ IN** (2026-12-04, phiên tự chạy): **6×8 núm × 8 tấm = 48 × 64 × 25,6 mm** (6×6 không đủ chỗ: mạch RJ45 + bo nút 29 mm
+  đụng trụ vít). Mạch RJ45 nửa trước; **nút CyberBrick XA008** (có trong ZK003) nằm phẳng nửa sau, bắt **2 vít M2.5×6 từ trên** qua 2 lỗ Ø2,7 của bo vào 2 trụ tự ren;
+  **mũ nút cam Ø20** nhô 2,0 trên nắp (cao hơn núm), gờ chặn Ø23 dưới nắp → mũ không rơi ra (không chi tiết rời nhỏ), tì lên đỉnh nút, khe 0,2 khi nhả.
+  Số nút đo lát cắt STL chính hãng (PCB 29 × 13 × 1,6, đỉnh nút cao 10,0 trên PCB, đầu SH1.0 dưới PCB 3,1). Nguồn `build_touch_block.py` + `touch-block-params.json`;
+  gate 35/35 PASS (gồm điểm mẫu nút thật không xuyên thân/nắp); ảnh `design/preschool/touch-block-v0.1.png`; CAD `touch-block.sc` (+ .blend; .step thiếu nút giả – lưới hãng).
+  Bàn `print/plates-preschool-touch/print-preschool-touch.3mf`: p1 thân + mũ cam 42 ph 18,7 g · p2 nắp trắng 21 ph 8,6 g (không cần tô support – cầu sàn giữa ống).
+  - Dây: cắt cáp SH1.0 của nút, hàn vào mạch RJ45: SIG → chân 6 (SIG_A), GND → 4/5, điện trở ID 2,2 kΩ chân 3 → GND (đề xuất, `hardware/brain-wiring.yaml`).
+  - TODO in thử: hành trình nút (STL không có) – mũ có đủ ấn không; mũ xoay/kẹt trong lỗ Ø20,4; vít M2.5 ăn vào trụ tự ren (bo XA008 dày 1,6).
+- **Giao thức v3 – sự kiện chạm (ĐỀ XUẤT)**: `protocol/PROTOCOL.md` mục 10–11 – `dev:"button"`, khối `when_touch` mở đầu chuỗi thứ 2 (≤ 2 chuỗi), thông điệp `event`,
+  chạm khi đang chạy thì bỏ qua (không xếp hàng), chờ chạm tối đa 5 phút; bản tham chiếu `make_golden_v3.py` → `golden-v3.json` 22 ca; v1/v2 không đổi.
+- **Giáo án 12 bài + bài 3b "Khi chạm"**: `lessons/preschool/` (35 ph, 6 pha, cô quan sát – không nhân vật/tự đánh giá; sao chỉ báo hoàn thành). TODO: mã MT bài 1, 2, 3b, 6, 7, 8, 11, 12.
+- **Sơ đồ dây bộ não (đề xuất)** `hardware/brain-wiring.yaml` – chân GPIO cho firmware bộ não; motor ra chân RJ45 7/8 (xem câu hỏi chờ).
 - **App máy tính bảng v0.2 – XONG (mô phỏng), CHỜ THỬ TRÊN MÁY** (2026-12-04): `app-tablet/` – web app **cài như app** trên iPad (Safari → Chia sẻ →
   Thêm vào MH chính) và Android (Chrome → Cài đặt ứng dụng), biểu tượng logo-circuit, khổ ngang. 4 màn theo mockup m1–m4: chọn bạn robot, xe trên lưới,
   mô hình có cổng (cún/quạt/xe lắp ghép, hình cổng ▲★●■, hoạt ảnh), làm theo hình (✓ + sao); menu giáo viên nhấn giữ 1 s (cấp 1–3, địa chỉ, thử thách).
@@ -134,8 +146,13 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - (2026-12-04) Khối motor 96 × 56 mm (hộp số 030 dài 78,9) có to quá cho bé không? Phương án gọn hơn: để đuôi motor ló ra ngoài khối (khối 8×7).
 - (2026-12-04) Bộ não: chọn A / B / C (`design/preschool/brain-options.md`)? Bản 1 chỉ 2 cổng RJ45 được không? Pin: khối PC003 + XA007 hay board 2S2P tự đóng?
 - (2026-12-04) Đầu cắm SH1.0 sau motor 030: cáp cắm dọc trục hay ngang? (đang chừa 12 mm dọc trục)
+- (2026-12-04, phiên tự chạy) Chân RJ45 cho motor: đề xuất **L9110S ra chân 7 + 8**, chân 6 (SIG_A) chỉ cho servo/đèn/nút – tránh đầu ra L9110S và GPIO chung 1 dây
+  (form-spec 3.0 đang ghi motor + = 6, − = 7; chưa khối motor nào hàn). Đồng ý đổi form-spec không? Điện trở ID đề xuất: servo 1 k · nút 2,2 k · đèn 4,7 k · motor 10 k (ngoài 15–33 kΩ chống PoE).
+- (2026-12-04, phiên tự chạy) Khối cảm biến 6×8 (cùng cỡ khối servo) được không, hay muốn khối nhỏ hơn (6×6 cao 12 tấm, nút chồng trên mạch RJ45)?
 
 ## Lịch sử sửa
+- 2026-12-04 (tự chạy b): khối cảm biến chạm v0.1 (6×8 × 8 tấm, XA008 + mũ Ø20) gate 35/35, 2 bàn 63 ph 27,3 g; giao thức v3 đề xuất (golden-v3 22 ca);
+  13 giáo án mẫu giáo; sơ đồ dây bộ não đề xuất; ảnh bộ não v0.1 render lại theo số DevKit mới; README trỏ bàn thử núm vào backup.
 - 2026-12-04: khối bộ não v0.1 (ESP32-S3 + 2 RJ45 + L9110S, 10×10 × 11 tấm) gate 21/21; brick_lib hỗ trợ nhiều mạch RJ45 cạnh nhau.
 - 2026-12-04: giao thức v2 bộ não + app máy tính bảng v0.2 (web app cài như app iOS/Android, m1–m4, 52/52); báo cáo bài học LEGO Education → hướng dẫn học STLab.
 - 2026-12-04 (tự chạy): khối motor v0.1 (12×7 × 9 tấm, hộp số 030 nằm ngang, mayơ in + lốp LA027, lỗ double-D MEC-1) gate 32/32, 3 bàn 1 giờ 58 ph 51,8 g;

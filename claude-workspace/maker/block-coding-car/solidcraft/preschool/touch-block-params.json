@@ -1,0 +1,17 @@
+{
+ "_about": "Khoi cam bien cham v0.1 (nhap, 2026-12-04) - so RIENG; so chung o brick-system.json. Don vi mm. 6x8 num x 8 tam: mach RJ45 nua truoc, nut XA008 nam phang nua sau, mu nut O20 nho len khoi nap.",
+ "nx": 6, "ny": 8, "plates": 8,
+ "screws": [[-16, 16], [16, 16]],
+ "button": {
+  "stl": "community/cyberbrick-official/models/xa008-button-board-with-2pin-sh1-0-connector/button-board-with-2pin-sh1-0-connector.stl",
+  "pcb_l": 29.0, "pcb_w": 13.0, "pcb_t": 1.6, "pcb_y0_src": -4.25,
+  "hole_d": 2.7, "hole_off": 11.5,
+  "plunger_above_pcb": 10.0, "under_pcb": 3.1,
+  "_src": "do lat cat STL chinh hang XA008 (components.yaml cb-xa008-button, 2026-12-04): PCB 29 x 13 x 1,6; 2 lo O2,7 tren truc doc cach tam 11,5; nut bam 12x12 cao 3,4 + num tron O6,7->6,4 dinh cao 10,0 tren mat PCB; dau SH1.0 duoi PCB sau 3,1. Hanh trinh nut: TODO (STL khong co)",
+  "yc": 15.0, "pcb_clear": 0.2,
+  "post_d": 6.0, "post_h": 4.5, "pcb_screw_len": 6.0
+ },
+ "cap": {"d": 20.0, "flange_d": 23.0, "proud": 2.0, "top_gap": 0.2, "hole_clear": 0.2, "chamfer": 0.8,
+         "_src": "mu to cho tay be (ke hoach >= O20); lo nap = than + 0,2/ben (maker/CLAUDE.md khe truot); go chan duoi nap giu mu khong roi ra (khong chi tiet roi nho)"},
+ "color": "event"
+}
