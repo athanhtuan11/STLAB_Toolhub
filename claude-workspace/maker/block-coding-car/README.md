@@ -72,6 +72,7 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
     Chưa dùng 2 lỗ Ø3 của bo (shop ghi "cách 11–28 mm", chưa rõ) – nắp chặn trên jack (khe 1,2 → băng keo xốp 1 mm).
   - **Hàn dây vào lỗ 2,54 của bo trước khi lắp; không hàn hàng header đực chĩa xuống** (dài hơn gờ kê). Cần 4–5 dây: 5 V (1,2), GND (4,5), DIN (6), ID (3) + điện trở ID.
   - Thân–nắp: gờ 1,0 × 1,5 / rãnh +0,2, **2 vít M2.5×6 BHCS từ đáy** (lục giác chữ L 1,5) ăn vào nắp tự ren Ø2,4. LED KB003 trong cột vuông, túi sáng Ø8 trên nắp.
+  - Tuan mua **bo trần bản ngang + tự hàn jack RJ45 90 độ đã đặt** (tiết kiệm). Trước khi hàn: ướm jack vào bo xem 8 chân + 2 chốt lọt lỗ, mặt jack ra đúng mép bo.
   - Giả định cần đo: bo bản ngang cũng 34 × 28; jack nằm giữa cạnh 34; mặt jack bằng mép bo; jack ~15,3 × 13,4 (cộng đồng).
   - Thử khi in: núm nắp ghép gạch STLab · váy kẹp núm · nắp ráp gờ–rãnh · vít bắt chặt · (khi có mạch) bo lọt ô + jack khớp khe.
 
