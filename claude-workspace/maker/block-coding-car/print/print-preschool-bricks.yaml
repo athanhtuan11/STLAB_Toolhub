@@ -1,5 +1,6 @@
 # block-coding-car ban mau giao - bo gach/tam co ban (solidcraft/preschool/build_bricks.py). In dung, num len.
 # Cat lop: python tools/print/scripts/slice.py maker/block-coding-car/print/print-preschool-bricks.yaml
+# p1 = ban thu goc (giu nguyen); p2 = gach them cho bo hoc sinh; p3 = tam de 16x16 ban rieng.
 machine: Bambu Lab A1 0.4 nozzle
 filament: Bambu PETG Basic @BBL A1
 stl: ../solidcraft/preschool/stl-bricks
@@ -9,4 +10,12 @@ plates:
   p1-bricks-test:
     process: 0.20mm Standard @BBL A1
     overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
-    stl: ["b*.stl", "p*.stl"]
+    stl: ["b2x2.stl", "b2x4.stl", "b2x6.stl", "p2x4.stl", "p4x4.stl"]
+  p2-bricks-more:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
+    stl: ["b2x8.stl", "p2x6.stl", "p6x6.stl"]
+  p3-baseplate-16x16:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
+    stl: ["base16x16.stl"]

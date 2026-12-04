@@ -5,7 +5,11 @@
   {"name": "b2x4", "nx": 2, "ny": 4, "plates": 3},
   {"name": "b2x6", "nx": 2, "ny": 6, "plates": 3},
   {"name": "p2x4", "nx": 2, "ny": 4, "plates": 1},
-  {"name": "p4x4", "nx": 4, "ny": 4, "plates": 1}
+  {"name": "p4x4", "nx": 4, "ny": 4, "plates": 1},
+  {"name": "b2x8", "nx": 2, "ny": 8, "plates": 3},
+  {"name": "p2x6", "nx": 2, "ny": 6, "plates": 1},
+  {"name": "p6x6", "nx": 6, "ny": 6, "plates": 1},
+  {"name": "base16x16", "kind": "base", "nx": 16, "ny": 16, "base_t": 2.0, "_note": "tam de 127,8 x 127,8, phang day 2,0 + num (khong ong day: chi gan len) - in ban rieng (ten khong bat dau b/p de khong lot vao ban thu). Day 2,0: TODO in thu cong venh"}
  ],
  "test_color": "#E53935",
  "_note": "Gach thu f650 in UP (noc xuong ban); gach that in DUNG (num len) -> chan ong/vay nam tren ban, co the hoi chat hon do elephant foot -> bo thu nay de kiem (TODO)."
