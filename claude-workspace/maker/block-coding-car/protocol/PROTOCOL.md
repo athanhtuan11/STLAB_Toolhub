@@ -85,3 +85,51 @@ Xe → app:
   hoặc 20 s không nối được → bật AP `robot-<màu>` (không mật khẩu, IP 192.168.4.1) để dạy không cần mạng lab.
 - Tên: NVS `car`/`name` (mặc định `robot-do`), `color` (mặc định `#E0453A`); lệnh UART `NAME <ten> <#mau>`. mDNS `<name>.local`.
 - HTTP: `/` = app (gzip nhúng flash), `/ws`, `/info` (JSON như `hello`), `POST /ota` (khóa `X-OTA-Key`, như esp32-s3-cam), rollback bật.
+
+---
+
+# v2 – Bộ não có cổng + khối cắm cáp RJ45 (bản mẫu giáo, Claude chốt 2026-12-04)
+Áp dụng cho thiết bị `kind:"brain"` (bộ não bản mẫu giáo – phần cứng chưa chốt, xem `design/preschool/brain-options.md`).
+Xe lập trình (`kind:"car"`) giữ **nguyên v1** ở trên. App máy tính bảng (`app-tablet/`) nói cả 2 bản.
+Số thời gian là **mặc định đề xuất, `TODO` chỉnh khi có phần cứng**; app dùng cùng số để mô phỏng.
+
+## 6. Cổng
+- Tối đa 4 cổng `"A"`–`"D"`. Mỗi cổng có **hình** để bé nhận (in trên khối + góc khối lệnh trong app):
+  A `tri` ▲ · B `star` ★ · C `circle` ● · D `square` ■.
+- Loại khối cắm ở cổng (`dev`): `servo` · `light` · `motor` · `none` – bộ não đọc điện trở ID (form-spec 3.2, TODO firmware).
+
+## 7. Chương trình v2
+```json
+{"v": 2, "prog": [ {"id": 0, "op": "wave", "port": "A"}, {"id": 1, "op": "light", "port": "B", "n": 3},
+                   {"id": 2, "op": "repeat", "n": 2, "body": [ {"id": 3, "op": "wave", "port": "A", "n": 2} ]} ]}
+```
+| op | Nhóm (màu) | `port` | `n` (mặc định) | Ý nghĩa | Thời gian 1 bước |
+|---|---|---|---|---|---|
+| `wave` | chuyển động (xanh dương) | servo | 1–3 (1) | vẫy n lần (90° → 150° → 30° → 90°) | 1,0 s × n |
+| `spin` | chuyển động | motor | 1–3 (1) | motor quay tới n giây rồi dừng | 1,0 s × n |
+| `fwd` `back` | chuyển động | – | 1–3 (1) | xe lắp ghép: motor cổng A (bánh trái) + B (bánh phải) cùng tiến/lùi n giây | 1,0 s × n |
+| `left` `right` | chuyển động | – | bỏ qua | quay tại chỗ (A lùi + B tiến / ngược lại) | 0,6 s |
+| `light` | đèn (tím) | light | 0–5 (0) | màu đèn: như `eye` v1 (0 đỏ · 1 xanh lá · 2 xanh dương · 3 vàng · 4 tím · 5 tắt) | 0,3 s |
+| `wait` | điều khiển (vàng) | – | 1–3 (1) | chờ n giây | 1,0 s × n |
+| `repeat` | điều khiển | – | 2–4 (2) | lặp `body` n lần (như v1) | – |
+
+Quy tắc hợp lệ = v1 (mục 1) với các thay đổi:
+- `v` phải = 2 (`bad_version`). `op` ngoài bảng trên → `bad_op` (v2 KHÔNG có `sound`, `eye`).
+- `wave`, `spin`, `light`: `port` bắt buộc, là `"A"`–`"D"` → sai/thiếu → `bad_port`. Op khác: `port` bị bỏ qua.
+- Thứ tự kiểm trong 1 khối: kiểu khối → `op` → `id` (bad_arg/dup_id) → `port` → `n` → `body`.
+- Giới hạn khối, `repeat`, `body`, lồng: y như v1 (≤ 12 khối, body 1–6, không lồng).
+- **Khớp cổng – loại khối** (vd `wave` ở cổng đang cắm đèn) chỉ kiểm khi chạy thật: bộ não trả `err port_mismatch`
+  (`msg` nêu cổng). App kiểm trước bằng `ports` trong `hello` và tô đỏ khối sai cổng.
+
+## 8. Bung bước v2
+Như mục 2, mỗi bước = `[id, op, port, arg]`: `port` = `""` với op không dùng cổng; `arg` = n đã áp mặc định
+(`left/right` → 0). Thời gian bước theo bảng mục 7 (`left/right` 0,6 s; `light` 0,3 s; còn lại 1,0 s × arg) – hàm
+`duration(step)` trả mili giây. Bộ não gửi `step` như v1 khi bắt đầu mỗi bước.
+
+## 9. WebSocket bộ não `ws://<bo-nao>/ws`
+Như mục 4, khác:
+- `hello` (bộ não → app): `kind:"brain"`, `name`, `color`, `fw`, `batt_mv`, `busy`, `ports`: `[{"p":"A","shape":"tri","dev":"servo"}, …]`.
+  Xe v1 gửi thêm `kind:"car"` (thiếu `kind` → app coi là `car`).
+- Bộ não gửi `ports` (cùng định dạng) mỗi khi cắm/rút khối → app cập nhật đèn cổng.
+- `run` nhận chương trình v2; mã lỗi thêm `bad_port`, `port_mismatch`. Không có `cal`.
+- Dừng (`stop`, nút trên bộ não, mất pin): mọi motor dừng, servo giữ vị trí, đèn tắt.

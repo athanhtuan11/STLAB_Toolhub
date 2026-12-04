@@ -1,0 +1,1212 @@
+{
+ "_note": "Sinh tu make_golden_v2.py theo PROTOCOL.md muc 6-8 - KHONG sua tay.",
+ "shapes": {
+  "A": "tri",
+  "B": "star",
+  "C": "circle",
+  "D": "square"
+ },
+ "cases": [
+  {
+   "name": "cun-vay-1",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wave",
+      "port": "A"
+     }
+    ]
+   },
+   "ok": true,
+   "steps": [
+    [
+     0,
+     "wave",
+     "A",
+     1
+    ]
+   ],
+   "ms": [
+    1000
+   ],
+   "total_ms": 1000,
+   "ports": {
+    "A": "servo",
+    "B": "light"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "cun-vay-den",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wave",
+      "port": "A"
+     },
+     {
+      "id": 1,
+      "op": "light",
+      "n": 3,
+      "port": "B"
+     },
+     {
+      "id": 2,
+      "op": "wave",
+      "n": 2,
+      "port": "A"
+     }
+    ]
+   },
+   "ok": true,
+   "steps": [
+    [
+     0,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     1,
+     "light",
+     "B",
+     3
+    ],
+    [
+     2,
+     "wave",
+     "A",
+     2
+    ]
+   ],
+   "ms": [
+    1000,
+    300,
+    2000
+   ],
+   "total_ms": 3300,
+   "ports": {
+    "A": "servo",
+    "B": "light"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "cun-lap-vay",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "n": 3,
+      "body": [
+       {
+        "id": 1,
+        "op": "wave",
+        "port": "A"
+       },
+       {
+        "id": 2,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "steps": [
+    [
+     1,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     2,
+     "wait",
+     "",
+     1
+    ],
+    [
+     1,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     2,
+     "wait",
+     "",
+     1
+    ],
+    [
+     1,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     2,
+     "wait",
+     "",
+     1
+    ]
+   ],
+   "ms": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "total_ms": 6000,
+   "ports": {
+    "A": "servo",
+    "B": "light"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "den-doi-mau",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "light",
+      "port": "B"
+     },
+     {
+      "id": 1,
+      "op": "wait"
+     },
+     {
+      "id": 2,
+      "op": "light",
+      "n": 1,
+      "port": "B"
+     },
+     {
+      "id": 3,
+      "op": "wait",
+      "n": 2
+     },
+     {
+      "id": 4,
+      "op": "light",
+      "n": 5,
+      "port": "B"
+     }
+    ]
+   },
+   "ok": true,
+   "steps": [
+    [
+     0,
+     "light",
+     "B",
+     0
+    ],
+    [
+     1,
+     "wait",
+     "",
+     1
+    ],
+    [
+     2,
+     "light",
+     "B",
+     1
+    ],
+    [
+     3,
+     "wait",
+     "",
+     2
+    ],
+    [
+     4,
+     "light",
+     "B",
+     5
+    ]
+   ],
+   "ms": [
+    300,
+    1000,
+    300,
+    2000,
+    300
+   ],
+   "total_ms": 3900,
+   "ports": {
+    "A": "servo",
+    "B": "light"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "quat-quay-den",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "light",
+      "n": 2,
+      "port": "B"
+     },
+     {
+      "id": 1,
+      "op": "spin",
+      "n": 3,
+      "port": "A"
+     },
+     {
+      "id": 2,
+      "op": "light",
+      "n": 5,
+      "port": "B"
+     }
+    ]
+   },
+   "ok": true,
+   "steps": [
+    [
+     0,
+     "light",
+     "B",
+     2
+    ],
+    [
+     1,
+     "spin",
+     "A",
+     3
+    ],
+    [
+     2,
+     "light",
+     "B",
+     5
+    ]
+   ],
+   "ms": [
+    300,
+    3000,
+    300
+   ],
+   "total_ms": 3600,
+   "ports": {
+    "A": "motor",
+    "B": "light"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "xe2-hinh-chu-L",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "fwd"
+     },
+     {
+      "id": 1,
+      "op": "fwd",
+      "n": 2
+     },
+     {
+      "id": 2,
+      "op": "right"
+     },
+     {
+      "id": 3,
+      "op": "fwd"
+     }
+    ]
+   },
+   "ok": true,
+   "steps": [
+    [
+     0,
+     "fwd",
+     "",
+     1
+    ],
+    [
+     1,
+     "fwd",
+     "",
+     2
+    ],
+    [
+     2,
+     "right",
+     "",
+     0
+    ],
+    [
+     3,
+     "fwd",
+     "",
+     1
+    ]
+   ],
+   "ms": [
+    1000,
+    2000,
+    600,
+    1000
+   ],
+   "total_ms": 4600,
+   "ports": {
+    "A": "motor",
+    "B": "motor"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "xe2-lui-quay",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "back",
+      "n": 3
+     },
+     {
+      "id": 1,
+      "op": "left"
+     },
+     {
+      "id": 2,
+      "op": "left"
+     }
+    ]
+   },
+   "ok": true,
+   "steps": [
+    [
+     0,
+     "back",
+     "",
+     3
+    ],
+    [
+     1,
+     "left",
+     "",
+     0
+    ],
+    [
+     2,
+     "left",
+     "",
+     0
+    ]
+   ],
+   "ms": [
+    3000,
+    600,
+    600
+   ],
+   "total_ms": 4200,
+   "ports": {
+    "A": "motor",
+    "B": "motor"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "bo-qua-port-khong-dung",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait",
+      "port": "C"
+     },
+     {
+      "id": 1,
+      "op": "fwd",
+      "n": 1,
+      "port": "D"
+     }
+    ]
+   },
+   "ok": true,
+   "steps": [
+    [
+     0,
+     "wait",
+     "",
+     1
+    ],
+    [
+     1,
+     "fwd",
+     "",
+     1
+    ]
+   ],
+   "ms": [
+    1000,
+    1000
+   ],
+   "total_ms": 2000,
+   "ports": {
+    "A": "motor",
+    "B": "motor"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "sai-cong-van-hop-le",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wave",
+      "port": "B"
+     },
+     {
+      "id": 1,
+      "op": "light",
+      "port": "A"
+     }
+    ]
+   },
+   "ok": true,
+   "steps": [
+    [
+     0,
+     "wave",
+     "B",
+     1
+    ],
+    [
+     1,
+     "light",
+     "A",
+     0
+    ]
+   ],
+   "ms": [
+    1000,
+    300
+   ],
+   "total_ms": 1300,
+   "ports": {
+    "A": "servo",
+    "B": "light"
+   },
+   "mismatch": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "12-khoi",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "light",
+      "n": 0,
+      "port": "B"
+     },
+     {
+      "id": 1,
+      "op": "light",
+      "n": 1,
+      "port": "B"
+     },
+     {
+      "id": 2,
+      "op": "light",
+      "n": 2,
+      "port": "B"
+     },
+     {
+      "id": 3,
+      "op": "light",
+      "n": 3,
+      "port": "B"
+     },
+     {
+      "id": 4,
+      "op": "light",
+      "n": 4,
+      "port": "B"
+     },
+     {
+      "id": 5,
+      "op": "light",
+      "n": 5,
+      "port": "B"
+     },
+     {
+      "id": 6,
+      "op": "light",
+      "n": 0,
+      "port": "B"
+     },
+     {
+      "id": 7,
+      "op": "light",
+      "n": 1,
+      "port": "B"
+     },
+     {
+      "id": 8,
+      "op": "light",
+      "n": 2,
+      "port": "B"
+     },
+     {
+      "id": 9,
+      "op": "light",
+      "n": 3,
+      "port": "B"
+     },
+     {
+      "id": 10,
+      "op": "light",
+      "n": 4,
+      "port": "B"
+     },
+     {
+      "id": 11,
+      "op": "light",
+      "n": 5,
+      "port": "B"
+     }
+    ]
+   },
+   "ok": true,
+   "steps": [
+    [
+     0,
+     "light",
+     "B",
+     0
+    ],
+    [
+     1,
+     "light",
+     "B",
+     1
+    ],
+    [
+     2,
+     "light",
+     "B",
+     2
+    ],
+    [
+     3,
+     "light",
+     "B",
+     3
+    ],
+    [
+     4,
+     "light",
+     "B",
+     4
+    ],
+    [
+     5,
+     "light",
+     "B",
+     5
+    ],
+    [
+     6,
+     "light",
+     "B",
+     0
+    ],
+    [
+     7,
+     "light",
+     "B",
+     1
+    ],
+    [
+     8,
+     "light",
+     "B",
+     2
+    ],
+    [
+     9,
+     "light",
+     "B",
+     3
+    ],
+    [
+     10,
+     "light",
+     "B",
+     4
+    ],
+    [
+     11,
+     "light",
+     "B",
+     5
+    ]
+   ],
+   "ms": [
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "total_ms": 3600,
+   "ports": {
+    "A": "servo",
+    "B": "light"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "lap-4-body-6",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "n": 4,
+      "body": [
+       {
+        "id": 1,
+        "op": "wave",
+        "port": "A"
+       },
+       {
+        "id": 2,
+        "op": "wait",
+        "port": "A"
+       },
+       {
+        "id": 3,
+        "op": "wave",
+        "port": "A"
+       },
+       {
+        "id": 4,
+        "op": "wait",
+        "port": "A"
+       },
+       {
+        "id": 5,
+        "op": "wave",
+        "port": "A"
+       },
+       {
+        "id": 6,
+        "op": "wait",
+        "port": "A"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "steps": [
+    [
+     1,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     2,
+     "wait",
+     "",
+     1
+    ],
+    [
+     3,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     4,
+     "wait",
+     "",
+     1
+    ],
+    [
+     5,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     6,
+     "wait",
+     "",
+     1
+    ],
+    [
+     1,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     2,
+     "wait",
+     "",
+     1
+    ],
+    [
+     3,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     4,
+     "wait",
+     "",
+     1
+    ],
+    [
+     5,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     6,
+     "wait",
+     "",
+     1
+    ],
+    [
+     1,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     2,
+     "wait",
+     "",
+     1
+    ],
+    [
+     3,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     4,
+     "wait",
+     "",
+     1
+    ],
+    [
+     5,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     6,
+     "wait",
+     "",
+     1
+    ],
+    [
+     1,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     2,
+     "wait",
+     "",
+     1
+    ],
+    [
+     3,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     4,
+     "wait",
+     "",
+     1
+    ],
+    [
+     5,
+     "wave",
+     "A",
+     1
+    ],
+    [
+     6,
+     "wait",
+     "",
+     1
+    ]
+   ],
+   "ms": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+   ],
+   "total_ms": 24000,
+   "ports": {
+    "A": "servo",
+    "B": "light"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "v1",
+   "doc": {
+    "v": 1,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wave",
+      "port": "A"
+     }
+    ]
+   },
+   "ok": false,
+   "code": "bad_version"
+  },
+  {
+   "name": "thieu-prog",
+   "doc": {
+    "v": 2
+   },
+   "ok": false,
+   "code": "bad_json"
+  },
+  {
+   "name": "rong",
+   "doc": {
+    "v": 2,
+    "prog": []
+   },
+   "ok": false,
+   "code": "empty"
+  },
+  {
+   "name": "op-sound-v2",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "sound"
+     }
+    ]
+   },
+   "ok": false,
+   "code": "bad_op"
+  },
+  {
+   "name": "op-eye-v2",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "eye",
+      "n": 1
+     }
+    ]
+   },
+   "ok": false,
+   "code": "bad_op"
+  },
+  {
+   "name": "thieu-cong",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wave"
+     }
+    ]
+   },
+   "ok": false,
+   "code": "bad_port"
+  },
+  {
+   "name": "cong-E",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "light",
+      "port": "E"
+     }
+    ]
+   },
+   "ok": false,
+   "code": "bad_port"
+  },
+  {
+   "name": "cong-chu-thuong",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "spin",
+      "port": "a"
+     }
+    ]
+   },
+   "ok": false,
+   "code": "bad_port"
+  },
+  {
+   "name": "wave-4",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wave",
+      "n": 4,
+      "port": "A"
+     }
+    ]
+   },
+   "ok": false,
+   "code": "bad_arg"
+  },
+  {
+   "name": "light-6",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "light",
+      "n": 6,
+      "port": "B"
+     }
+    ]
+   },
+   "ok": false,
+   "code": "bad_arg"
+  },
+  {
+   "name": "wait-0",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait",
+      "n": 0
+     }
+    ]
+   },
+   "ok": false,
+   "code": "bad_arg"
+  },
+  {
+   "name": "cong-truoc-n",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wave",
+      "n": 9,
+      "port": "X"
+     }
+    ]
+   },
+   "ok": false,
+   "code": "bad_port"
+  },
+  {
+   "name": "id-trung",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait"
+     },
+     {
+      "id": 0,
+      "op": "wait"
+     }
+    ]
+   },
+   "ok": false,
+   "code": "dup_id"
+  },
+  {
+   "name": "lap-long",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "n": 2,
+      "body": [
+       {
+        "id": 1,
+        "op": "repeat",
+        "n": 2,
+        "body": [
+         {
+          "id": 2,
+          "op": "wait"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "code": "nested_repeat"
+  },
+  {
+   "name": "lap-rong",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "n": 2,
+      "body": []
+     }
+    ]
+   },
+   "ok": false,
+   "code": "empty_repeat"
+  },
+  {
+   "name": "13-khoi",
+   "doc": {
+    "v": 2,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait"
+     },
+     {
+      "id": 1,
+      "op": "wait"
+     },
+     {
+      "id": 2,
+      "op": "wait"
+     },
+     {
+      "id": 3,
+      "op": "wait"
+     },
+     {
+      "id": 4,
+      "op": "wait"
+     },
+     {
+      "id": 5,
+      "op": "wait"
+     },
+     {
+      "id": 6,
+      "op": "wait"
+     },
+     {
+      "id": 7,
+      "op": "wait"
+     },
+     {
+      "id": 8,
+      "op": "wait"
+     },
+     {
+      "id": 9,
+      "op": "wait"
+     },
+     {
+      "id": 10,
+      "op": "wait"
+     },
+     {
+      "id": 11,
+      "op": "wait"
+     },
+     {
+      "id": 12,
+      "op": "wait"
+     }
+    ]
+   },
+   "ok": false,
+   "code": "too_many_blocks"
+  }
+ ]
+}
