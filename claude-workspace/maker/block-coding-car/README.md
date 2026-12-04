@@ -113,7 +113,11 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - **Hướng dẫn học theo LEGO Education** (2026-12-04): `docs/reports/Bài học LEGO Education cho STLab.md` – khung bài 35 ph 6 pha, chuỗi 12 bài, quản lý lớp, không chép IP.
 
 ## Câu hỏi chờ Tuan
-- (2026-12-04, từ báo cáo bài học) Sao ở "làm theo hình" tính thế nào để không thành xếp hạng trẻ? Có làm khối nút/cảm biến (để có bài "khi chạm")? Nhân vật dẫn chuyện (vd Cú con) + biểu tượng tự đánh giá 3 mức? Bộ STLab có cần xin trường/Phòng GD theo CV 5385?
+- ~~(2026-12-04, từ báo cáo bài học) sao / khối cảm biến / nhân vật + biểu tượng tự đánh giá / bộ não~~ → **Tuan trả lời 2026-12-04:**
+  sao = chỉ báo hoàn thành (3 sao khi xong, không tính lần thử/thời gian, không lưu, không so sánh), cô hướng dẫn bé đang vướng;
+  **sẽ làm khối cảm biến** (bài "khi chạm", giao thức thêm sự kiện); **không dùng nhân vật dẫn chuyện / biểu tượng tự đánh giá** (cô quan sát);
+  **bộ não = ESP32** – chốt **bo ESP32 dạng UNO** (phương án B; Arduino UNO R3 không có Wi-Fi nên không dùng được với máy tính bảng).
+- (2026-12-04) Bo ESP32 dạng UNO của trường là mẫu nào (ảnh/tên in trên bo)? Đo 4 lỗ bắt + vị trí cổng USB → vẽ khối bộ não 10×8. Driver motor có sẵn loại nào (không mua thêm)?
 - (2026-12-04) Mạch RJ45 ra chân **bản ngang** về: đo bo rộng × sâu, jack nằm ở cạnh nào + lệch tâm bao nhiêu, mặt jack lồi khỏi mép bo bao nhiêu, thân jack cao, vị trí 2 lỗ Ø3 (mm). Jack lẻ 90 độ đã đặt: không cần dùng cho khối đèn nữa.
 - (2026-12-04) Tuan đang mua jack **RJ45 8P8C không LED, không biến áp, cong 90 độ** (Thế Giới Module; đã đổi từ loại 180 độ) → bo jack **nằm phẳng**, jack ló ra mặt bên khối. Hàng về: đo thân jack rộng × cao × sâu + khoảng cách chân + lẫy trên/dưới (mm) → vẽ khối đèn 4×4 núm × 2 tầng.
 

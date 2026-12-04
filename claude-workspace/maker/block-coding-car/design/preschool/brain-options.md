@@ -1,5 +1,7 @@
 # Bộ não khối gạch STLab – đề xuất phương án (CHỈ ĐỀ XUẤT, chưa dựng CAD)
 
+> **Tuan chốt 2026-12-04: ESP32 → phương án B (bo ESP32 dạng UNO).** Arduino UNO R3 (AVR) không có Wi-Fi → không dùng được với app máy tính bảng. Chờ: mẫu bo của trường (đo lỗ, cổng USB), driver motor có sẵn.
+
 Phiên tự chạy 2026-12-04 soạn theo `docs/plans/auto-run-20261204-brick-blocks.md` việc 3. Chờ Tuan chọn rồi mới dựng CAD.
 Số linh kiện lấy từ `tools/parts-library/components.yaml`; chưa có nguồn → `TODO`. Đơn vị mm.
 
