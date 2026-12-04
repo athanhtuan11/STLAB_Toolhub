@@ -1,9 +1,9 @@
-"""Khoi den v0 (NHAP 2026-12-04) - block-coding-car ban mau giao, SolidCraft CLI. So: light-block-params.json.
-4x4 num, cao 7 tam (22,4) = than (tim, z 0..19,2) + nap chup sang (trang, 3,2) co 16 num O5,10.
+"""Khoi den v0.1 (NHAP 2026-12-04, cach A: han day thang vao jack) - block-coding-car ban mau giao, SolidCraft CLI. So: light-block-params.json.
+4x4 num, cao 8 tam (25,6) = than (tim, z 0..22,4) + nap chup sang (trang, 3,2) co 16 num O5,10.
 - Than in dung (vay xuong ban): vay 2,4 co vach 1,2 + gan + 9 ong O6,50 (kep num khoi duoi), san 0,8, vach 2,0,
   go 1,0 x 1,5 tren mep vach -> nap co ranh (go-ranh, khong mat rap tron).
-- Jack RJ45 cam ngang tren bo nam phang (2 ray dan bo), mat jack bang mat truoc qua khe chu U ho tren -> lap tu tren xuong,
-  nap de xuong. Khe tren jack ~1,0 -> dan bang keo xop 1 mm (TODO khi co chieu cao jack that).
+- Jack RJ45 cam ngang HAN DAY THANG (khong PCB): ngoi tren BE in lien than (2 lo chot nhua O3,3 cach 11,43 + hoc chan/moi han
+  mo ve phia sau de di day sang cot LED). Mat jack bang mat truoc qua khe chu U ho tren -> han day truoc, ha tu tren xuong, nap de xuong.
 - LED KB003 nam trong cot vuong rong (go do LED), chieu len nap; nap khoet tui O8 sau 2,0 cho sang deu.
 - 2 vit M2.5x6 BHCS tu DAY len qua ong vay (lo bac O5,2 dai 15,7 -> luc giac chu L 1,5), an vao nap tu ren O2,4.
 Ra: stl-light/<ten>.stl (huong in), asm-light/<ten>.stl (vi tri lap + linh kien gia), light-block.sc, build/light-result.json.
@@ -17,7 +17,7 @@ STLD, ASMD, BUILD = (os.path.join(HERE, d) for d in ('stl-light', 'asm-light', '
 for d in (STLD, ASMD, BUILD):
     os.makedirs(d, exist_ok=True)
 
-G, ST, TU, SK, TG, J, PCB, LED, SC = (P[k] for k in ('grid', 'stud', 'tube', 'skirt', 'tongue', 'jack', 'pcb', 'led', 'screw'))
+G, ST, TU, SK, TG, J, PD, LED, SC = (P[k] for k in ('grid', 'stud', 'tube', 'skirt', 'tongue', 'jack', 'pedestal', 'led', 'screw'))
 PITCH = G['pitch']
 HALF = G['studs'] * PITCH / 2 - G['play']           # 15,9
 H = G['height_plates'] * G['plate_h']                # 22,4
@@ -30,7 +30,7 @@ OUTER_C = (G['studs'] / 2 - 0.5) * PITCH             # tam num hang ngoai 12
 STUD_POS = [(-OUTER_C + i * PITCH) for i in range(G['studs'])]
 TUBE_POS = [(-OUTER_C + PITCH / 2 + i * PITCH) for i in range(G['studs'] - 1)]
 SEAT = BT - (SC['len'] - (SC['tap_depth'] - 0.1))    # mat tua dau vit
-JACK_Z0 = FLT + PCB['t']
+JACK_Z0 = BT - J['top_gap'] - J['h']                # day jack = mat be
 JACK_Y0 = -HALF                                      # mat jack bang mat truoc
 LED_TOP = BT - 0.5
 POST_TOP = LED_TOP - 0.5
@@ -88,9 +88,15 @@ for x, y in screw_xy:                                # tru vit: bac dau tu day, 
     cylz(B, "join", SC['boss_od'], FLT - 0.05, BT, x, y)
     cylz(B, "cut", SC['head_bore'], -0.1, SEAT, x, y)
     cylz(B, "cut", SC['clear_d'], SEAT - 0.05, BT + 0.1, x, y)
-ry1 = -W_IN + PCB['d'] + 0.1                         # 2 ray dan bo jack
-for s in (-1, 1):
-    box(B, "join", sorted((s * (PCB['w'] / 2 + J['clear']), s * (W_IN + 0.05))), (-W_IN - 0.05, ry1), (FLT - 0.05, FLT + PCB['t']))
+# be do jack (thay PCB): khoi dac tu san len day jack, 2 lo chot, hoc chan mo ve sau
+PED_X = J['w'] / 2 + PD['margin']
+PED_Y1 = JACK_Y0 + J['d'] + 0.8
+box(B, "join", (-PED_X, PED_X), (-W_IN - 0.05, PED_Y1), (FLT - 0.05, JACK_Z0))
+for sx in (-1, 1):
+    cylz(B, "cut", J['peg_d'], JACK_Z0 - J['peg_depth'], JACK_Z0 + 0.1, sx * J['peg_dx'] / 2, JACK_Y0 + J['peg_from_front'])
+pin_y0 = JACK_Y0 + J['pin_from_front'] - PD['pin_pocket_margin']
+pk_x = J['pin_x'] + PD['pin_pocket_margin'] + 0.6
+box(B, "cut", (-pk_x, pk_x), (pin_y0, PED_Y1 + 0.1), (FLT, JACK_Z0 + 0.1))
 lx, ly = LED['pos']                                  # cot LED: rong, go do LED, cua so day cho day cap
 box(B, "join", (lx - POST_O / 2, lx + POST_O / 2), (ly - POST_O / 2, ly + POST_O / 2), (FLT - 0.05, POST_TOP))
 pk = LED['w'] / 2 + LED['clear']
@@ -116,13 +122,12 @@ cap('cap_asm', BT)
 
 # ---------------- LINH KIEN GIA (chi de xem lap rap) ----------------
 box('x_jack', "new", (-J['w'] / 2, J['w'] / 2), (JACK_Y0, JACK_Y0 + J['d']), (JACK_Z0, JACK_Z0 + J['h']))
-box('x_pcb', "new", (-PCB['w'] / 2, PCB['w'] / 2), (-W_IN, -W_IN + PCB['d']), (FLT, FLT + PCB['t']))
 box('x_led', "new", (lx - LED['w'] / 2, lx + LED['w'] / 2), (ly - LED['w'] / 2, ly + LED['w'] / 2), (LED_Z0, POST_TOP))
 for i, (x, y) in enumerate(screw_xy):
     cylz('x_screw%d' % i, "new", 2.5, SEAT, SEAT + SC['len'], x, y)
 
 PRINT = ['body', 'cap']
-ASM = {'body': 'body', 'cap_asm': 'cap', 'x_jack': 'x-jack-rj45', 'x_pcb': 'x-pcb', 'x_led': 'x-led-kb003',
+ASM = {'body': 'body', 'cap_asm': 'cap', 'x_jack': 'x-jack-rj45', 'x_led': 'x-led-kb003',
        'x_screw0': 'x-screw-m2-5x6-a', 'x_screw1': 'x-screw-m2-5x6-b'}
 for n in PRINT:
     A("file.export_stl", path=os.path.join(STLD, 'light-' + n + '.stl').replace(os.sep, '/'), bodies=[n], quality="fine")
@@ -138,7 +143,11 @@ def need(name, val, lim, ge=True):
 need('khe tren jack toi nap', BT - (JACK_Z0 + J['h']), 0.2)
 need('jack sau -> tru vit', (screw_xy[0][1] - SC['boss_od'] / 2) - (JACK_Y0 + J['d']), 0.5)
 need('jack sau -> cot LED', (ly - POST_O / 2) - (JACK_Y0 + J['d']), 0.5)
-need('bo jack -> tru vit', (screw_xy[0][1] - SC['boss_od'] / 2) - ry1, 0.2)
+need('be jack -> tru vit', (screw_xy[0][1] - SC['boss_od'] / 2) - PED_Y1, 0.2)
+need('khoang chan duoi jack', JACK_Z0 - FLT, PD['min_under'])
+need('lo chot trong be (khong thung san)', JACK_Z0 - J['peg_depth'] - FLT, 0.6)
+need('hoc chan sau hon chot (khong cat lo chot)', pin_y0 - (JACK_Y0 + J['peg_from_front'] + J['peg_d'] / 2), 0.8)
+need('be -> cot LED', (ly - POST_O / 2) - PED_Y1, 0.5)
 need('cot LED -> tru vit (x)', (abs(screw_xy[0][0]) - SC['boss_od'] / 2) - (abs(lx) + POST_O / 2), 0.2)
 need('cot LED -> vach sau', W_IN - (ly + POST_O / 2), 0.5)
 need('tui sang -> ranh nap', (W_IN - TG['clear']) - (ly + P['diffuser_pocket']['d'] / 2), 0.4)
@@ -148,7 +157,7 @@ need('than tru vit tren bac dau', BT - SEAT, 3.0)
 need('mep ngoai ranh nap', HALF - (W_IN + TG['t'] + TG['clear']), 0.8)
 need('nap tren ranh', CAP_T - (TG['h'] + TG['clear']), 1.2)
 need('vach ong vit o vay', (TU['od'] - SC['head_bore']) / 2, 0.6)
-need('jack lot giua 2 ray', (PCB['w'] / 2 + J['clear']) - J['w'] / 2, 0.2)
+need('be trong vach (x)', W_IN - PED_X, 0.0)
 
 jp = os.path.join(BUILD, 'light-block.json')
 json.dump({"commands": cmds}, open(jp, 'w'))

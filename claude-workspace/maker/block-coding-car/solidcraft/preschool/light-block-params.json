@@ -1,22 +1,97 @@
 {
- "_about": "Khoi den v0 (nhap, 2026-12-04) - block-coding-car ban mau giao. Don vi mm. Nguon so: xem _src tung muc. TODO = chua do hang that.",
- "grid": {"pitch": 8.0, "studs": 4, "play": 0.1, "plate_h": 3.2, "height_plates": 7,
-          "_src": "fit-library stlab-brick-* (buoc 8, tang 9,6 = 3 tam); cao 7 tam = 22,4 de chua jack ~13,4"},
- "stud": {"d": 5.10, "h": 1.8, "_src": "fit-library stlab/brick-stud (verified)"},
- "tube": {"od": 6.50, "id": 4.8, "_src": "fit-library stlab/brick-tube (verified)"},
- "skirt": {"h": 2.4, "wall": 1.2, "rib_w": 0.7, "rib_r": 2.4,
-           "_src": "vach 1,2 + gan 0,7, mat gan cach tam num 2,4 = gach f650 da in; cao vay 2,4 = num 1,8 + 0,6 ho"},
+ "_about": "Khoi den v0.1 (nhap, 2026-12-04) - jack RJ45 HAN DAY TRUC TIEP (cach A, khong PCB). Don vi mm. TODO = chua do hang that.",
+ "grid": {
+  "pitch": 8.0,
+  "studs": 4,
+  "play": 0.1,
+  "plate_h": 3.2,
+  "height_plates": 8,
+  "_src": "fit-library stlab-brick-*; cao 8 tam = 25,6: jack ~13,4 + khoang chan/moi han >= 4 duoi jack"
+ },
+ "stud": {
+  "d": 5.1,
+  "h": 1.8,
+  "_src": "fit-library stlab/brick-stud (verified)"
+ },
+ "tube": {
+  "od": 6.5,
+  "id": 4.8,
+  "_src": "fit-library stlab/brick-tube (verified)"
+ },
+ "skirt": {
+  "h": 2.4,
+  "wall": 1.2,
+  "rib_w": 0.7,
+  "rib_r": 2.4,
+  "_src": "vach 1,2 + gan 0,7, mat gan cach tam num 2,4 = gach f650 da in; cao vay 2,4 = num 1,8 + 0,6 ho"
+ },
  "floor_t": 0.8,
  "wall": 2.0,
- "tongue": {"t": 1.0, "h": 1.5, "clear": 0.2, "_src": "skill mechanical-design: go >= 1,0 x 1,5; ranh +0,2"},
+ "tongue": {
+  "t": 1.0,
+  "h": 1.5,
+  "clear": 0.2,
+  "_src": "skill mechanical-design: go >= 1,0 x 1,5; ranh +0,2"
+ },
  "cap_t": 3.2,
- "jack": {"w": 15.3, "h": 13.4, "d": 17.74, "clear": 0.2,
-          "_src": "RJ45 8P8C cam ngang khong boc kim: KiCad RJ45_Amphenol_54602-x08 (15,30 x 17,74), cao 13,4 AICO E59QWY119621 - TODO do hang Thegioimodule"},
- "pcb": {"w": 24.0, "d": 17.5, "t": 1.6, "_src": "TODO: bo jack tu ve (chan RJ45 so le 1,27 khong vua bo duc lo 2,54)"},
- "led": {"w": 6.0, "h": 2.9, "clear": 0.2, "post_wall": 0.8, "pos": [0, 9.0],
-         "_src": "components.yaml cb-kb003-led bbox 6 x 2,9 x 6 (CyberBrick KB003)"},
- "screw": {"pos": [[-8, 8], [8, 8]], "len": 6.0, "head_bore": 5.2, "clear_d": 2.9, "tap_d": 2.4, "tap_depth": 2.6, "boss_od": 7.6,
-           "_src": "M2.5x6 BHCS (AA050 trong bo CyberBrick); bac dau 5,2 + xuyen 2,9 (fit-library ddw-kart/m2.5-clearance); tu ren 2,4 PETG (maker/CLAUDE.md, da in that)"},
- "diffuser_pocket": {"d": 8.0, "depth": 2.0},
- "colors": {"body": "#8E44AD", "cap": "#F2F2F2"}
+ "jack": {
+  "w": 15.3,
+  "h": 13.4,
+  "d": 17.74,
+  "clear": 0.2,
+  "_src": "RJ45 8P8C cam ngang khong boc kim: KiCad RJ45_Amphenol_54602-x08 (15,30 x 17,74), cao 13,4 AICO E59QWY119621 - TODO do hang Thegioimodule",
+  "top_gap": 0.4,
+  "peg_d": 3.3,
+  "peg_depth": 3.5,
+  "peg_dx": 11.43,
+  "peg_from_front": 7.62,
+  "pin_x": 4.445,
+  "pin_from_front": 11.43,
+  "pin_rows_dy": 2.54,
+  "_src2": "KiCad RJ45_Amphenol_54602-x08: chot 2 lo PCB O3,2 cach 11,43, cach mat truoc 7,62; 8 chan 2 hang (x -4,445..4,445 tu tam), hang gan mat truoc cach 13,97, hang sau 16,51 (gia dinh chan o phia sau jack). pin_from_front 11,43 = chu dong mo hoc chan som 2,54 de du sai so - TODO do hang that"
+ },
+ "led": {
+  "w": 6.0,
+  "h": 2.9,
+  "clear": 0.2,
+  "post_wall": 0.8,
+  "pos": [
+   0,
+   9.0
+  ],
+  "_src": "components.yaml cb-kb003-led bbox 6 x 2,9 x 6 (CyberBrick KB003)"
+ },
+ "screw": {
+  "pos": [
+   [
+    -8,
+    8
+   ],
+   [
+    8,
+    8
+   ]
+  ],
+  "len": 6.0,
+  "head_bore": 5.2,
+  "clear_d": 2.9,
+  "tap_d": 2.4,
+  "tap_depth": 2.6,
+  "boss_od": 7.6,
+  "_src": "M2.5x6 BHCS (AA050 trong bo CyberBrick); bac dau 5,2 + xuyen 2,9 (fit-library ddw-kart/m2.5-clearance); tu ren 2,4 PETG (maker/CLAUDE.md, da in that)"
+ },
+ "diffuser_pocket": {
+  "d": 8.0,
+  "depth": 2.0
+ },
+ "colors": {
+  "body": "#8E44AD",
+  "cap": "#F2F2F2"
+ },
+ "pedestal": {
+  "margin": 1.5,
+  "pin_pocket_margin": 1.0,
+  "min_under": 4.0,
+  "_src": "be in lien than thay PCB; hoc chan + moi han + gen co mo ve phia sau"
+ }
 }
