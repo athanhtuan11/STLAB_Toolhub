@@ -63,11 +63,14 @@ class Model:
         self.box(tgt, op, (-ox, ox), (iy, oy), (z0, z1))
         self.box(tgt, op, (-ox, -ix), (-oy, oy), (z0, z1))
         self.box(tgt, op, (ix, ox), (-oy, oy), (z0, z1))
-        if gap_front:
-            self.box(tgt, op, (-ox, gap_front[0]), (-oy, -iy), (z0, z1))
-            self.box(tgt, op, (gap_front[1], ox), (-oy, -iy), (z0, z1))
-        else:
-            self.box(tgt, op, (-ox, ox), (-oy, -iy), (z0, z1))
+        gaps = [] if not gap_front else ([gap_front] if not isinstance(gap_front[0], (tuple, list)) else sorted(gap_front))
+        x = -ox                                                     # gap_front: (x0,x1) hoac danh sach [(x0,x1), ...]
+        for g0, g1 in gaps:
+            if g0 > x:
+                self.box(tgt, op, (x, g0), (-oy, -iy), (z0, z1))
+            x = max(x, g1)
+        if x < ox:
+            self.box(tgt, op, (x, ox), (-oy, -iy), (z0, z1))
 
     def export(self, body, path):
         self.A("file.export_stl", path=path.replace(os.sep, '/'), bodies=[body], quality="fine")
@@ -171,41 +174,49 @@ def block_cap(m, name, g, S, ctx, z0, holes=(), stud_skip=None, pockets=()):
         m.box(name, "cut", (x0, x1), (y0, y1), (z0 - 0.1, z0 + T + 0.1))
 
 
-def rj45_pocket(m, B, ctx, S, under=None):
+def rj45_pocket(m, B, ctx, S, under=None, x0=0.0):
     """O dinh vi mach RJ45 (mep truoc sat vach truoc) tren go ke + khe U o mat truoc cho jack. Cap nhat ctx.
-    under: cao go ke rieng (khoi cao hon 8 tam -> nang bo de khe tren jack van <= top_gap_max); mac dinh so chung."""
+    under: cao go ke rieng (khoi cao hon 8 tam -> nang bo de khe tren jack van <= top_gap_max); mac dinh so chung.
+    x0: tam bo theo x (nhieu cong canh nhau o mat truoc, vd bo nao: x0 = -18,6 / +18,6). Moi lan goi them 1 muc vao ctx['boards']."""
     bd, j = S['rj45_board'], S['jack']
     FLT, ix, iy = ctx['FLT'], ctx['ix'], ctx['iy']
     z_b = FLT + (bd['under'] if under is None else under)
     bx = bd['w'] / 2 + bd['clear']
     by1 = -iy + bd['d'] + bd['clear']
     lg, rim = bd['ledge'], bd['rim']
-    for x0, x1 in [(-bx, -bx + lg), (bx - lg, bx)]:                                              # go ke 2 ben + sau
-        m.box(B, "join", (x0, x1), (-iy - 0.05, by1), (FLT - 0.05, z_b))
-    m.box(B, "join", (-bx, bx), (by1 - lg, by1), (FLT - 0.05, z_b))
+    for a0, a1 in [(-bx, -bx + lg), (bx - lg, bx)]:                                              # go ke 2 ben + sau
+        m.box(B, "join", (x0 + a0, x0 + a1), (-iy - 0.05, by1), (FLT - 0.05, z_b))
+    m.box(B, "join", (x0 - bx, x0 + bx), (by1 - lg, by1), (FLT - 0.05, z_b))
     top = z_b + bd['t']                                                                            # vanh dinh vi
-    m.box(B, "join", (-bx - rim, -bx), (-iy - 0.05, by1 + rim), (FLT - 0.05, top))
-    m.box(B, "join", (bx, bx + rim), (-iy - 0.05, by1 + rim), (FLT - 0.05, top))
-    m.box(B, "join", (-bx - rim, bx + rim), (by1, by1 + rim), (FLT - 0.05, top))
-    jx, sx = bd['jack_x'], j['w'] / 2 + j['clear'] / 2
+    m.box(B, "join", (x0 - bx - rim, x0 - bx), (-iy - 0.05, by1 + rim), (FLT - 0.05, top))
+    m.box(B, "join", (x0 + bx, x0 + bx + rim), (-iy - 0.05, by1 + rim), (FLT - 0.05, top))
+    m.box(B, "join", (x0 - bx - rim, x0 + bx + rim), (by1, by1 + rim), (FLT - 0.05, top))
+    jx, sx = x0 + bd['jack_x'], j['w'] / 2 + j['clear'] / 2
     jz0 = top
     m.box(B, "cut", (jx - sx, jx + sx), (-iy - S['block']['wall'] - 0.1, -iy + 0.1), (jz0 - j['clear'], ctx['BT'] + S['tongue']['h'] + 0.1))
-    ctx.update(board_z=z_b, board_y1=by1 + rim, board_x=bx + rim, jack_z0=jz0, jack_top=jz0 + j['h'], jack_y0=-iy - bd['jack_overhang'], jack_x=jx)
+    ctx.update(board_z=z_b, board_y1=by1 + rim, board_x=max(ctx.get('board_x', 0), abs(x0) + bx + rim), jack_z0=jz0, jack_top=jz0 + j['h'],
+               jack_y0=-iy - bd['jack_overhang'], jack_x=jx)
+    ctx.setdefault('boards', []).append(dict(x0=x0, z=z_b, jack_x=jx))
     return ctx
 
 
-def jack_gap(S):
+def jack_gap(S, x0=0.0):
     j, bd = S['jack'], S['rj45_board']
     sx = j['w'] / 2 + j['clear'] / 2
-    return (bd['jack_x'] - sx, bd['jack_x'] + sx)
+    return (x0 + bd['jack_x'] - sx, x0 + bd['jack_x'] + sx)
 
 
 def rj45_proxies(m, ctx, S):
-    """Linh kien gia (chi xem lap rap): bo mach + than jack."""
+    """Linh kien gia (chi xem lap rap): bo mach + than jack cho moi bo trong ctx['boards'] (ten x_board, x_jack, x_board2, x_jack2...)."""
     bd, j = S['rj45_board'], S['jack']
-    m.box('x_board', "new", (-bd['w'] / 2, bd['w'] / 2), (-ctx['iy'], -ctx['iy'] + bd['d']), (ctx['board_z'], ctx['board_z'] + bd['t']))
-    jx = ctx['jack_x']
-    m.box('x_jack', "new", (jx - j['w'] / 2, jx + j['w'] / 2), (ctx['jack_y0'], ctx['jack_y0'] + j['d']), (ctx['jack_z0'], ctx['jack_top']))
+    names = []
+    for i, b in enumerate(ctx.get('boards') or [dict(x0=0.0, z=ctx['board_z'], jack_x=ctx['jack_x'])]):
+        sfx = '' if i == 0 else str(i + 1)
+        z_top = b['z'] + bd['t']
+        m.box('x_board' + sfx, "new", (b['x0'] - bd['w'] / 2, b['x0'] + bd['w'] / 2), (-ctx['iy'], -ctx['iy'] + bd['d']), (b['z'], z_top))
+        m.box('x_jack' + sfx, "new", (b['jack_x'] - j['w'] / 2, b['jack_x'] + j['w'] / 2), (ctx['jack_y0'], ctx['jack_y0'] + j['d']), (z_top, z_top + j['h']))
+        names += ['x_board' + sfx, 'x_jack' + sfx]
+    return names
 
 
 # ---------------------------------------------------------------- kiem

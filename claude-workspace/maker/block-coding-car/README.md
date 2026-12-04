@@ -105,6 +105,13 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   - Giả định cần đo: bo bản ngang cũng 34 × 28; jack nằm giữa cạnh 34; mặt jack bằng mép bo; jack ~15,3 × 13,4 (cộng đồng).
   - Thử khi in: núm nắp ghép gạch STLab · váy kẹp núm · nắp ráp gờ–rãnh · vít bắt chặt · (khi có mạch) bo lọt ô + jack khớp khe.
 
+- **Khối bộ não v0.1 – NHÁP, CHỜ IN** (2026-12-04, Tuan chốt **ESP32-S3**; bộ não UNO làm sau; driver **L9110S** có sẵn): **80 × 80 × 35,2 mm** (10×10 núm, 11 tấm),
+  2 mạch RJ45 cạnh nhau mặt trước (cổng A ▲ / B ★, gờ kê 13 → jack sát nắp), DevKit ESP32-S3-DevKitC-1 **nằm ngửa** (chân lên, cắm Dupont từ trên) trên khay có viền,
+  cửa sổ USB + lỗ dây pin ở vách trái, L9110S cắm đứng vào rãnh vách sau. Gate 21/21. Ảnh `design/preschool/brain-block-v0.1.png`; CAD `brain-block.sc` (+ .blend;
+  .step thiếu thân do bước làm sạch lưới của export – thân kín trong SolidCraft). Bàn `print/plates-preschool-brain/`: thân 78 ph 40,8 g · nắp 46 ph 19,9 g.
+  - TODO đo: chiều cao linh kiện mặt dưới DevKit (đang kê xốp 3,5), chiều cao header/chân/Dupont, module L9110S (đang chừa 31 × 23,5 × 12), vị trí khối pin.
+  - L9110S (shop): 2,5–12 V, 800 mA liên tục/kênh – TODO dòng kẹt motor vàng/030 thật trước khi cấp 7,4 V.
+
 - **App máy tính bảng v0.2 – XONG (mô phỏng), CHỜ THỬ TRÊN MÁY** (2026-12-04): `app-tablet/` – web app **cài như app** trên iPad (Safari → Chia sẻ →
   Thêm vào MH chính) và Android (Chrome → Cài đặt ứng dụng), biểu tượng logo-circuit, khổ ngang. 4 màn theo mockup m1–m4: chọn bạn robot, xe trên lưới,
   mô hình có cổng (cún/quạt/xe lắp ghép, hình cổng ▲★●■, hoạt ảnh), làm theo hình (✓ + sao); menu giáo viên nhấn giữ 1 s (cấp 1–3, địa chỉ, thử thách).
@@ -117,7 +124,7 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   sao = chỉ báo hoàn thành (3 sao khi xong, không tính lần thử/thời gian, không lưu, không so sánh), cô hướng dẫn bé đang vướng;
   **sẽ làm khối cảm biến** (bài "khi chạm", giao thức thêm sự kiện); **không dùng nhân vật dẫn chuyện / biểu tượng tự đánh giá** (cô quan sát);
   **bộ não = ESP32** – chốt **bo ESP32 dạng UNO** (phương án B; Arduino UNO R3 không có Wi-Fi nên không dùng được với máy tính bảng).
-- (2026-12-04) Bo ESP32 dạng UNO của trường là mẫu nào (ảnh/tên in trên bo)? Đo 4 lỗ bắt + vị trí cổng USB → vẽ khối bộ não 10×8. Driver motor có sẵn loại nào (không mua thêm)?
+- ~~Bo ESP32 dạng UNO / driver~~ → Tuan 2026-12-04: **ESP32-S3** (các ESP32 khác sau; UNO là bộ não riêng làm sau khi S3 ổn), driver **L9110S**, motor nhiều loại (vd motor vàng ~70 × 22 × 19).
 - (2026-12-04) Mạch RJ45 ra chân **bản ngang** về: đo bo rộng × sâu, jack nằm ở cạnh nào + lệch tâm bao nhiêu, mặt jack lồi khỏi mép bo bao nhiêu, thân jack cao, vị trí 2 lỗ Ø3 (mm). Jack lẻ 90 độ đã đặt: không cần dùng cho khối đèn nữa.
 - (2026-12-04) Tuan đang mua jack **RJ45 8P8C không LED, không biến áp, cong 90 độ** (Thế Giới Module; đã đổi từ loại 180 độ) → bo jack **nằm phẳng**, jack ló ra mặt bên khối. Hàng về: đo thân jack rộng × cao × sâu + khoảng cách chân + lẫy trên/dưới (mm) → vẽ khối đèn 4×4 núm × 2 tầng.
 
@@ -128,6 +135,7 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - (2026-12-04) Đầu cắm SH1.0 sau motor 030: cáp cắm dọc trục hay ngang? (đang chừa 12 mm dọc trục)
 
 ## Lịch sử sửa
+- 2026-12-04: khối bộ não v0.1 (ESP32-S3 + 2 RJ45 + L9110S, 10×10 × 11 tấm) gate 21/21; brick_lib hỗ trợ nhiều mạch RJ45 cạnh nhau.
 - 2026-12-04: giao thức v2 bộ não + app máy tính bảng v0.2 (web app cài như app iOS/Android, m1–m4, 52/52); báo cáo bài học LEGO Education → hướng dẫn học STLab.
 - 2026-12-04 (tự chạy): khối motor v0.1 (12×7 × 9 tấm, hộp số 030 nằm ngang, mayơ in + lốp LA027, lỗ double-D MEC-1) gate 32/32, 3 bàn 1 giờ 58 ph 51,8 g;
   `rj45_pocket(under=)` cho khối cao hơn 8 tấm (khối cũ không đổi).

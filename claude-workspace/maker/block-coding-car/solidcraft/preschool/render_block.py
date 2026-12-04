@@ -15,6 +15,8 @@ def rule(n):
     if n.startswith('x-jack'): return '#3A3A3A', (0, -SIZE * 0.9, 8)
     if n.startswith('x-screw'): return '#9A9A9A', (0, 0, -24)
     if n.startswith('x-servo'): return '#2B2B2B', (0, 0, 10)
+    if n.startswith('x-devkit') or n.startswith('x-header'): return '#2B2B2B', (0, 0, 22)
+    if n.startswith('x-driver'): return '#C62828', (0, 0, 22)
     if n.startswith('x-gearbox'): return '#5A5A5A', (0, 0, 10)
     if n == 'hub': return '#F5C400', (0, SIZE * 0.5, 0)
     if n.startswith('x-tire'): return '#222222', (0, SIZE * 0.5, 0)
