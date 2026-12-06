@@ -1,5 +1,5 @@
 // Thong dich chuong trinh khoi lenh – C thuan, bien dich duoc tren may tinh (gate host test).
-// Nguon so lieu duy nhat: maker/block-coding-car/protocol/PROTOCOL.md muc 1-2.
+// Nguon so lieu duy nhat: maker/stlab-goedu/protocol/PROTOCOL.md muc 1-2.
 #pragma once
 
 #include <stdbool.h>

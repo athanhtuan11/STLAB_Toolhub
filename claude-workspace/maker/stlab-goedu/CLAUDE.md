@@ -1,0 +1,36 @@
+# STLab GoEdu – hệ gạch robot kiểu SPIKE (Tuan 2026-12-06)
+
+Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng thái, lộ trình cấp 0 / A / B, câu hỏi chờ: `README.md`.
+
+## Đã chốt
+- Hệ giống **LEGO Education SPIKE**: cấp A (6–10, kiểu Essential) trước rồi nâng cấp B (10–14, kiểu Prime/Mindstorms); bản mẫu giáo = **cấp 0**, giữ.
+- Thiết kế STLab riêng – học cách dạy của LEGO Education, **không** chép tên/logo/chi tiết LEGO; không cần tương thích LEGO.
+- Cổng khối: **RJ45 8P8C** (form-spec 3.0: 1-2 5 V, 3 ID, 4-5 GND, 6 SIG_A, 7-8 motor). Pin **không** đi qua RJ45.
+- Hub cấp A: **pin trong hub** (2S1P 18650 + BMS + mạch sạc USB-C) – thay khối pin riêng của cấp 0.
+- Bộ não ESP32-S3 (ESP-IDF), app = web app cài như app trên iPad/Android, nói chuyện qua Wi-Fi.
+- Mỗi cấp mới: **bước 0 giao diện** (dáng + mockup, duyệt ảnh) trước cơ khí.
+
+## Gate
+- App: `cd app-tablet && node --test "tests/*.test.mjs"` · Firmware: `cd firmware/brain && ..\.venv-host\Scripts\python.exe -m pytest -q tests` + `build.ps1`
+  (`firmware/.venv-host` là junction tới `../block-coding-car/firmware/.venv-host`, không lên git).
+- CAD: `python solidcraft/preschool/run_all.py` (skill `stlab-brick-block`). Đổi giao thức → sửa `protocol/PROTOCOL.md` + `make_golden*.py` trước, chạy lại gate app + firmware **cả 2 dự án**.
+
+## Bảng khe (cấp 0, dùng chung mọi cấp) – (**nguồn số: `solidcraft/preschool/brick-system.json`**, skill `stlab-brick-block`, 1 lệnh `run_all.py`)
+| Mối ghép | Số | Nguồn |
+|---|---|---|
+| Núm gạch STLab | Ø5,10 cao 1,8 | fit-library `stlab/brick-stud` (in thật) |
+| Ống đáy / gân váy | ống Ø6,50 trong 4,8; vách 1,2 + gân 0,7, mặt gân cách tâm núm 2,4; khe 0,1/bên | fit-library `stlab/brick-tube` (in thật) |
+| Thân–nắp khối | gờ 1,0 × 1,5, rãnh +0,2 bề dày và đáy | skill mechanical-design – **TODO in thử** |
+| Mạch RJ45 ra chân (bản ngang) | ô bo 34 × 28 + 0,2/bên, gờ kê 3 (mối hàn dưới bo), vành 1,2; khe jack = thân jack + 0,2 (nháp 15,3 × 13,4) | robotbit.vn (bản dọc 34 × 28) + KiCad 54602 – **TODO đo hàng thật** |
+| Vít M2.5×6 BHCS | xuyên Ø2,9, bậc đầu Ø5,2; tự ren Ø2,4 sâu 2,6 | fit-library ddw-kart + maker/CLAUDE.md (in thật) |
+| LED KB003 | ô 6 + 0,4 | components.yaml bbox |
+| Servo PG001/PG002 trong khối | tai trên 2 trụ, lỗ mồi Ø1,9 sâu 6; nắp cách tai 0,2; lỗ nắp = thân + 0,2/bên | STL chính hãng + skill mechanical-design – **TODO vít tai** |
+| Hộp số 030 trong khối motor | thả từ trên, đế ngồi 0,2, ray 1,2 khe 0,2, nắp cách vỏ 0,2; khe trục vách Ø5,7 mở lên; mặt trục cách vách 0,1 | STL chính hãng + skill mechanical-design (vỏ đỡ trục Ø5,7) |
+| Mayơ bánh trên trục hộp số 030 | lỗ double-D ép Ø5,53 / vát 3,80, sâu 6,6 (trục ăn 5,5); cách vách 0,5 | fit-library `mec1/wheel-hub-double-d` (in thật) |
+| Bánh in khối motor (v0.2) | Ø44 × 12, 2 rãnh chun rộng 3,0 sâu 1,5, gờ 2,0; trục cách đáy khối 14,4 → bánh ló dưới đáy 7,6 | Tuan chọn 2026-12-06 – **TODO thử chun thật** (v0.1 lốp LA027 trên thân Ø27,0) |
+| Mạch RJ45 trong khối cao 9 tấm | gờ kê 6,2 (thay 3,0) → khe trên jack 1,2 | `rj45_pocket(under=)` |
+| Bộ não ESP32-S3 | DevKitC-1 nằm ngửa trên khay: viền 1,2 cao 2 quanh PCB, khe 0,3, tì lên vỏ module + đệm in 0,4; L9110S cắm rãnh 1,8 sâu 1,5 | STEP DevKitC-1 chính hãng + shop L9110S – **TODO đo L9110S, Dupont** |
+| Nút XA008 trong khối chạm | PCB trên 2 trụ Ø6 cao 4,5 (đầu SH dưới PCB 3,1 → khe 1,4), vít M2.5×6 từ trên qua lỗ Ø2,7 vào tự ren Ø2,4; PCB cách vách sau 0,2 | STL chính hãng – **TODO in thử** |
+| Mũ nút khối chạm | thân Ø20 trong lỗ nắp Ø20,4; gờ chặn Ø23 dày 2,9 dưới nắp, khe 0,2 khi nhả; nhô 2,0 trên nắp | skill mechanical-design – **TODO hành trình nút** |
+| Đĩa xoay servo | lỗ côn miệng Ø5,00 sâu 0,49 → Ø4,64 ở sâu 2,70; vít Ø2,7 + bậc Ø5,0 | printables/servo-horn-sg90 (in thật) |
+Không cần tương thích LEGO (Tuan 2026-12-04). Jack RJ45 8P8C cắm ngang không biến áp, **trên mạch ra chân bán sẵn bản ngang** (Tuan 2026-12-04, bỏ hàn chân jack trần); đổi chân cắm → sửa form-spec mục 3.0.

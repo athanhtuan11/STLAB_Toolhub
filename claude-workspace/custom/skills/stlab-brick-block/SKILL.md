@@ -1,11 +1,11 @@
 ---
 name: stlab-brick-block
-description: Thiet ke gach va khoi dien tu he gach STLab (ban mau giao block-coding-car) bang thu vien tham so brick_lib + MOT file so chung brick-system.json - num O5,10 / ong O6,50 da in that, vay kep num, nap co num, go-ranh, vit M2.5 tu day, o mach RJ45 ra chan. Dung khi tao khoi moi (den, servo, motor, banh, bo nao...), them loai gach/tam, hoac khi Tuan bao doi kich thuoc (num, ong, mach RJ45, jack, vit...) - chi sua so chung roi chay run_all.py la moi chi tiet doi theo.
+description: Thiet ke gach va khoi dien tu he gach STLab (STLab GoEdu - cap 0 mau giao) bang thu vien tham so brick_lib + MOT file so chung brick-system.json - num O5,10 / ong O6,50 da in that, vay kep num, nap co num, go-ranh, vit M2.5 tu day, o mach RJ45 ra chan. Dung khi tao khoi moi (den, servo, motor, banh, bo nao...), them loai gach/tam, hoac khi Tuan bao doi kich thuoc (num, ong, mach RJ45, jack, vit...) - chi sua so chung roi chay run_all.py la moi chi tiet doi theo.
 ---
 
 # Hệ gạch STLab – khối điện tử + gạch thường (Tuan 2026-12-04)
 
-Chỗ làm: `maker/block-coding-car/solidcraft/preschool/`. Bối cảnh: `design/preschool/form-spec.md`, bảng khe `maker/block-coding-car/CLAUDE.md`.
+Chỗ làm: `maker/stlab-goedu/solidcraft/preschool/`. Bối cảnh: `maker/stlab-goedu/design/preschool/form-spec.md`, bảng khe `maker/stlab-goedu/CLAUDE.md`.
 
 ## Một nguồn số
 | File | Chứa | Ai đọc |

@@ -1,0 +1,18 @@
+{
+ "_about": "SO CHUNG he gach STLab (ban mau giao block-coding-car). MOI khoi/gach doc file nay qua brick_lib.py. Doi 1 so o day -> chay lai run_all.py, moi chi tiet lien quan tu doi. Don vi mm. TODO = chua do/in that.",
+ "grid": {"pitch": 8.0, "play": 0.1, "plate_h": 3.2, "_src": "buoc 8, tam 3,2, gach 9,6; khe 0,1/ben (gach f650 da in)"},
+ "stud": {"d": 5.10, "h": 1.8, "_src": "fit-library stlab/brick-stud (in that 2026-12-04)"},
+ "tube": {"od": 6.50, "id": 4.8, "_src": "fit-library stlab/brick-tube (in that 2026-12-04)"},
+ "skirt": {"wall": 1.2, "rib_w": 0.7, "rib_r": 2.4, "block_h": 2.4,
+           "_src": "vach 1,2 + gan 0,7, mat gan cach tam num 2,4 = gach f650 da in. block_h: vay khoi dien tu (num 1,8 + 0,6)"},
+ "brick": {"roof_t": 1.0, "_src": "noc 1,0 = gach thu f650"},
+ "block": {"floor_t": 0.8, "wall": 2.0, "cap_t": 3.2, "_src": "khoi dien tu: san 0,8 (cau giua ong), vach 2,0, nap 3,2"},
+ "tongue": {"t": 1.0, "h": 1.5, "clear": 0.2, "_src": "skill mechanical-design: go >= 1,0 x 1,5; ranh +0,2 - TODO in thu"},
+ "screw": {"len": 6.0, "head_bore": 5.2, "clear_d": 2.9, "tap_d": 2.4, "tap_depth": 2.6, "boss_od": 7.6,
+           "_src": "M2.5x6 BHCS (AA050 bo CyberBrick); bac dau 5,2 + xuyen 2,9 (fit-library ddw-kart/m2.5-clearance); tu ren 2,4 PETG (maker/CLAUDE.md, in that). Vit tu DAY qua ong vay o vi tri ong (khong can num khoi duoi)"},
+ "rj45_board": {"w": 34.0, "d": 28.0, "t": 1.6, "clear": 0.2, "under": 3.0, "ledge": 1.5, "rim": 1.2, "jack_overhang": 0.0, "jack_x": 0.0,
+                "_src": "robotbit.vn 'Mo-dun chuyen doi cong Ethernet RJ45' ban NGANG (Tuan mua bo tran + tu han jack 90 do): 34 x 28 x 1,6 theo ban DOC - TODO do ban ngang; w = canh mang jack"},
+ "jack": {"w": 15.3, "h": 13.4, "d": 17.74, "clear": 0.2, "top_gap_max": 1.5,
+          "_src": "RJ45 8P8C cam ngang khong boc kim: KiCad RJ45_Amphenol_54602-x08 (15,30 x 17,74), cao 13,4 AICO E59QWY119621 - TODO do hang that"},
+ "colors": {"light": "#8E44AD", "motion": "#2E6FD8", "brain": "#F5C400", "event": "#F28C28", "power": "#2E7D32", "cap": "#F2F2F2", "brick": ["#E53935", "#1E88E5", "#43A047", "#FDD835"]}
+}

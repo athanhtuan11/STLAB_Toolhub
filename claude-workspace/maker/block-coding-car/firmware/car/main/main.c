@@ -1,5 +1,5 @@
 // block-coding-car v0.1.0: web app tu flash + WebSocket /ws + thong dich chuong trinh khoi lenh.
-// Giao thuc: maker/block-coding-car/protocol/PROTOCOL.md (muc 4-5). Phan cung: hardware/wiring.yaml.
+// Giao thuc: maker/stlab-goedu/protocol/PROTOCOL.md (muc 4-5). Phan cung: hardware/wiring.yaml.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,0 +1,22 @@
+{
+ "_about": "Khoi pin v0 (NHAP 2026-12-06) - so RIENG; so chung o brick-system.json. Don vi mm. Khoi RIENG (Tuan 2026-12-06): 2S1P 18650 nam doc + BMS JH-886108 trong ranh giua 2 cell + mach sac USB-C 2S o dau +X; day ra bo nao XH2.54 2P (co cam). 14x6 num x 9 tam (13 num thieu ~4 cho mach sac 22).",
+ "nx": 14, "ny": 6, "plates": 9,
+ "screws": [[-48, 0], [48, -16], [48, 16]],
+ "_src_screws": "3 vit M2.5x6 tu day o vi tri ong, ngoai vung cell: 1 o dau -X (giua 2 cell), 2 o dau +X hai ben mach sac",
+ "cell": {
+  "d": 18.4, "len": 65.2, "clear_d": 0.4, "end_allow": 0.6, "bay_clear": 0.6, "pad": 0.6,
+  "_src": "Molicel ICR18650H datasheet: O18,40 x 65,15 (ban 2011: 65,2) max. Cell Tuan nhan la cell QUAN LAI VO (power-board-spec) -> TODO do thuoc kep O + dai that. end_allow = la niken + moi han diem moi dau (TODO do). pad = san goi duoi cell"
+ },
+ "saddle": {"t": 3.0, "top_below_center": 2.0, "inset": 8.0, "_src": "3 goi do cat cung O cell + 0,4; dinh goi thap hon tam cell 2,0 -> tha cell tu tren xuong"},
+ "end_stop": {"t": 1.2, "_src": "go chan 2 dau khoang cell cao toi tam cell; la niken vat qua dinh go"},
+ "bms": {"l": 45.0, "w": 10.0, "t": 2.0, "_src": "Tuan do 2026-12-06: 10 x 45 x 2 (day ke ca linh kien). Nam trong ranh giua 2 cell, dau P+/P- ve phia +X"},
+ "foam_t": 3.0, "_src_foam": "xop dan duoi nap ep cell (nap in up mat duoi xuong ban -> khong lam gan duoi nap)",
+ "charger": {
+  "l": 22.0, "w": 17.0, "t": 1.6, "parts_h": 4.0, "under": 2.0, "clear": 0.2, "rim": 1.2, "rim_above": 0.6,
+  "usb_overhang": 0.6, "usb_h": 3.2, "usb_open_w": 12.5, "usb_open_h": 7.0,
+  "_src": "NHAP - mach sac 2S USB-C 2,2 A (Tuan dang mua) CHUA CO SO: l/w/t/parts_h/vi tri cong la SO GIU CHO (TODO do hang that). usb_open = mieng chup dau cam USB-C (TODO do dau cam that). under = khe han duoi bo"
+ },
+ "wire": {"notch_x": 32.0, "notch_w": 4.6, "notch_depth": 3.0, "post_d": 3.0, "posts": [[29.0, 15.5], [35.0, 15.5]],
+          "_src": "2 day 22 AWG ra qua khe mo tren vach +Y (nap dong lai), 2 coc quan chong giat; XH2.54 2P o dau day ngoai khoi (Tuan co san)"},
+ "color": "power"
+}

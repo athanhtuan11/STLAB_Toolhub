@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { expand, simulate } from '../src/sim.js';
 
-const golden = JSON.parse(readFileSync(new URL('../../protocol/golden.json', import.meta.url), 'utf8'));
+const golden = JSON.parse(readFileSync(new URL('../../../stlab-goedu/protocol/golden.json', import.meta.url), 'utf8'));
 
 for (const c of golden.cases) {
   test(`golden ${c.name}`, () => {

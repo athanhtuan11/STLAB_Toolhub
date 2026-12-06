@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 CAR = Path(__file__).resolve().parents[1]
-GOLDEN = CAR.parents[1] / "protocol" / "golden.json"
+GOLDEN = CAR.parents[2] / "stlab-goedu" / "protocol" / "golden.json"
 CJSON = Path(r"C:\Espressif\frameworks\esp-idf-v5.5.4\components\json\cJSON")
 OUT = CAR / ".host-build"
 EXE = OUT / "run_golden.exe"
