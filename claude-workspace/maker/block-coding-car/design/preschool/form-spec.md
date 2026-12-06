@@ -37,7 +37,7 @@ Không đổi CAD/code/firmware có sẵn. `TODO` = chưa có nguồn/chưa đo,
 | **Khối servo** (xanh dương) | 48 × 32 × 38,4 | servo PG001/PG002 (46,9 × 12 × 30,8) | 1 jack; đĩa xoay Ø30 trên trục (horn 40T, vít horn giấu); cánh/đuôi cắm vào đĩa bằng stud |
 | **Khối đèn** (tím) | 32 × 32 × 19,2 | LED WS2812 / hub XA006 | chao trắng mờ mỏng 0,8 mm (TODO thử ánh sáng); 1 jack |
 | **Khối motor** (xanh dương) | 32 × 32 × 57,6 | motor LA024/N20 | 1 jack; trục + cánh quạt |
-| **Khối pin** | TODO | 2 pin 14500 7,4 V 800 mAh của kit | kín, nắp vít giấu, lỗ thoát nhiệt; khuyến nghị đặt trong bộ não nếu đủ chỗ (TODO đo) |
+| **Khối pin** | ~6×10 núm × 8 tấm (TODO theo mạch sạc) | 2S1P 18650 + BMS JH-886108 + mạch sạc 2S (power-board-spec) | **khối riêng** (Tuan 2026-12-06), kín, nắp vít giấu, lỗ thoát nhiệt; dây ra bộ não **XH2.54 2P** (không dùng RJ45 – chống cắm nhầm 7,4 V vào cổng khối), cô cắm |
 Số lượng giới hạn của 3 bộ ZK003: 12 XA003, **6 shield thu (6 bộ não có cổng)**, 12 motor, 3 servo 180°, 6 servo 360°, 6 pin → cún vẫy đuôi tối đa 3 con; còn lại cần bo UNO (mục 4).
 
 ## 3. Jack – học sinh tự cắm, bắt buộc 1 chiều

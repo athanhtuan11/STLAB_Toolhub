@@ -79,8 +79,17 @@ Kiểm khi nhận, **cell nào trượt 1 mục thì loại** (không dùng cho 
 - Linh kiện: 1 IC bảo vệ 6 chân (U1, SOT-23-6 – TODO đọc chữ trên chip bằng kính lúp) + R1–R4 + 1 tụ + **6 MOSFET SOP-8 in "8205A"** (mắc song song để chịu dòng).
 - **Chỉ bảo vệ** (quá sạc / quá xả / quá dòng / chập) – **KHÔNG có điện trở cân bằng** → không cân bằng cell; **không có mạch sạc**.
 - Pad: đầu trên 1 lá niken = **BM** (điểm giữa 2 cell); đầu dưới **B+ / B−** (lá niken sẵn) + **P+ / P−** (pad hàn dây ra).
-- Kiểu bo dài hẹp đặt **trong rãnh giữa 2 cell nằm cạnh nhau** (pack 2S kiểu "bánh mì"). Ước lượng từ ảnh ~40 × 8 mm – **TODO đo thước kẹp**: dài × rộng × dày (kể cả linh kiện), dài + rộng lá niken.
+- Kiểu bo dài hẹp đặt **trong rãnh giữa 2 cell nằm cạnh nhau** (pack 2S kiểu "bánh mì"). **Tuan đo 2026-12-06: 10 × 45 mm.** TODO: dày (kể cả linh kiện), dài + rộng lá niken.
 - TODO: ngưỡng quá sạc/quá xả, dòng cắt (phụ thuộc IC – đọc chữ chip rồi tra datasheet IC).
+
+- 2026-12-06 Tuan đang mua **mạch sạc 2S 4A** (Tuan đính chính: sạc, không phải BMS). ⚠️ 4 A gấp ~3 lần dòng sạc khuyến nghị của cell (≤ 1,25 A; cell quấn lại vỏ → đặt ≤ 1,0 A).
+  Chỉ dùng nếu **chỉnh được dòng sạc** (biến trở / điện trở đặt dòng) xuống ≤ 1 A – TODO khi hàng về: chip, cách đặt dòng, áp vào, kích thước bo, đo dòng sạc thật bằng đồng hồ.
+
+### Chốt 2026-12-06 (Tuan)
+- **Khối pin riêng** (không gộp vào bộ não): tách cell khỏi L9110S/ESP32 nóng; pin hỏng chỉ thay khối pin.
+- Dây pin → bộ não: **XH2.54 2P** (Tuan có sẵn), cô cắm, giắc giấu trong rãnh khối. **Không dùng RJ45 cho pin** – phích giống cổng khối, bé cắm nhầm thì 7,4–8,4 V vào chân 5 V/GPIO.
+  TODO: đối chiếu dòng định mức XH với datasheet JST (nhớ ~3 A với dây 22 AWG – chưa kiểm); dây 22 AWG.
+- Bố cục dự kiến: 2 cell nằm cạnh nhau, BMS 10 × 45 trong rãnh giữa 2 cell, mạch sạc + công tắc 1 đầu, dây XH ra 1 bên. Vẽ khi có kích thước mạch sạc.
 
 ### Hệ quả cho khối pin
 - Không cân bằng → 2 cell phải **ghép đôi kỹ** (dung lượng lệch ≤ 5 %, áp lệch ≤ 0,05 V) và **mỗi tháng đo áp B+–BM, BM–B−**: lệch > 0,1 V → tháo sạc riêng từng cell. Chừa lỗ đo trong khối (TODO vị trí).

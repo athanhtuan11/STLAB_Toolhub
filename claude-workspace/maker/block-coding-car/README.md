@@ -160,7 +160,8 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 
 - (2026-12-06) **Khối pin** (`hardware/power-board-spec.md` mục "Hàng đã về"): cell nhận về là **cell quấn lại vỏ** (nhãn 3500 mAh sai so với ICR18650H 2100–2200 mAh) –
   kiểm đủ 6 bước rồi báo kết quả (áp, cân nặng, dung lượng đo từng cell). Đo bo BMS JH-886108 (dài × rộng × dày, lá niken) + đọc chữ trên chip U1.
-  Sạc chọn (a) module USB-C 2S trong khối hay (b) cục sạc 8,4 V ngoài + jack DC? (BMS không có mạch sạc, không cân bằng.)
+  Mạch sạc 2S 4A đang mua → khi về: chỉnh được dòng xuống ≤ 1 A không, áp vào (USB-C/DC), tên chip, kích thước bo. BMS đo 10 × 45 mm.
+  Đã chốt 2026-12-06: **khối pin riêng**, dây ra bộ não **XH2.54 2P** (không RJ45 – chống cắm nhầm).
 
 ## Lịch sử sửa
 - 2026-12-06: Tuan chốt chân RJ45 motor 7 + 8 + điện trở ID (form-spec 3.0, brain-wiring.yaml; firmware đã khớp sẵn); khối motor v0.2 – **bánh in Ø44 + 2 rãnh chun**
