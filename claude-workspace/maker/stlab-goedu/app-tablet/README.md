@@ -7,7 +7,7 @@ Web app kéo thả cho bé 5–6 tuổi, khổ ngang, **cài như app** trên iP
 
 HTML/CSS/JS thuần, không framework/CDN/npm. Giao thức: `../protocol/PROTOCOL.md` (mục 1–4 xe, mục 6–9 bộ não, mục 10–11 v3).
 
-## 5 màn (mockup ở `../design/preschool/mockups/m1..m4`)
+## 5 màn (mockup ở `../level-1-preschool/design/mockups/m1..m4`)
 | Màn | Nội dung |
 |---|---|
 | m1 `#screen-home` | "Chọn bạn robot": 5 thẻ + đèn trạng thái (xanh sẵn sàng · xám tắt · cam kiểm tra cổng); thẻ Cún chạm có huy hiệu nút cam |

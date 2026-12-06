@@ -1,20 +1,21 @@
-# STLab GoEdu cap 0 (mau giao) - khoi bo nao v0.2 (pin trong: khay pin + tang mach ESP32-S3/2 RJ45/L9110S + nap) (solidcraft/preschool/build_brain_block.py)
-# Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/print/print-preschool-brain.yaml
+# STLab GoEdu cap 0 (mau giao) - bo gach/tam co ban (level-1-preschool/solidcraft/build_bricks.py). In dung, num len.
+# Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/level-1-preschool/print/print-preschool-bricks.yaml
+# p1 = ban thu goc (giu nguyen); p2 = gach them cho bo hoc sinh; p3 = tam de 16x16 ban rieng.
 machine: Bambu Lab A1 0.4 nozzle
 filament: Bambu PETG Basic @BBL A1
-stl: ../solidcraft/preschool/stl-brain
-plates_dir: plates-preschool-brain
+stl: ../solidcraft/stl-bricks
+plates_dir: plates-preschool-bricks
 common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
 plates:
-  p0-brain-tray:
+  p1-bricks-test:
     process: 0.20mm Standard @BBL A1
     overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
-    stl: ["brain-tray.stl"]
-  p1-brain-body:
+    stl: ["b2x2.stl", "b2x4.stl", "b2x6.stl", "p2x4.stl", "p4x4.stl"]
+  p2-bricks-more:
     process: 0.20mm Standard @BBL A1
     overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
-    stl: ["brain-body.stl"]
-  p2-brain-cap:
+    stl: ["b2x8.stl", "p2x6.stl", "p6x6.stl"]
+  p3-baseplate-16x16:
     process: 0.20mm Standard @BBL A1
     overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
-    stl: ["brain-cap.stl"]
+    stl: ["base16x16.stl"]

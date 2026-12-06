@@ -12,7 +12,7 @@ gate: "node --test \"tests/*.test.mjs\""
 timeout_min: 40
 max_rounds: 2
 executor: auto
-read: ["maker/stlab-goedu/protocol", "maker/stlab-goedu/app/src", "maker/stlab-goedu/design/preschool/mockups", "maker/stlab-goedu/design/ui-mockups"]
+read: ["maker/stlab-goedu/protocol", "maker/stlab-goedu/app/src", "maker/stlab-goedu/level-1-preschool/design/mockups", "maker/stlab-goedu/design/ui-mockups"]
 ---
 
 # Mục tiêu
@@ -26,7 +26,7 @@ không npm. Thiết bị (xe/bộ não) tự phục vụ app qua Wi-Fi, nên b�
 - `../protocol/golden-v2.json` (+ `make_golden_v2.py` = bản tham chiếu Python của v2; `src/proto2.js` phải cho kết quả y hệt).
 - `../app/src/sim.js` (`expand`, `simulate` – v1, ĐÃ KIỂM, dùng lại nguyên bằng `import '../../app/src/sim.js'`; KHÔNG chép sửa)
   và `../app/src/program.js` (`buildDoc` v1). `../app/src/ui.js` để tham khảo cách làm lưới/xe ảo/TTS/WebAudio.
-- Mockup đã duyệt (ảnh): `../design/preschool/mockups/m1-chon-thiet-bi.png`, `m2-lap-trinh-xe.png`, `m3-lap-trinh-cun.png`,
+- Mockup đã duyệt (ảnh): `../level-1-preschool/design/mockups/m1-chon-thiet-bi.png`, `m2-lap-trinh-xe.png`, `m3-lap-trinh-cun.png`,
   `m4-lam-theo-hinh.png`. Màu và icon SVG `<symbol>`: lấy từ `../design/ui-mockups/u1-stage-top.html` (như app v0.1).
 - Ảnh có sẵn trong `assets/`: `model-car.jpg`, `model-car2.jpg`, `model-dog.jpg`, `model-fan.jpg` (360 × 270),
   `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` (logo STLab). Không tạo ảnh mới.

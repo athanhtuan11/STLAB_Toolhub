@@ -1,8 +1,8 @@
-# STLab GoEdu cap 0 (mau giao) - ban thu do ep num LEGO (solidcraft/preschool/build_stud_test.py). Tuan cam thu voi LEGO chinh hang.
-# Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/print/print-preschool-fit.yaml
+# STLab GoEdu cap 0 (mau giao) - ban thu do ep num LEGO (level-1-preschool/solidcraft/build_stud_test.py). Tuan cam thu voi LEGO chinh hang.
+# Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/level-1-preschool/print/print-preschool-fit.yaml
 machine: Bambu Lab A1 0.4 nozzle
 filament: Bambu PETG Basic @BBL A1
-stl: ../solidcraft/preschool/stl
+stl: ../solidcraft/stl
 plates_dir: plates-preschool-fit
 common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
 plates:

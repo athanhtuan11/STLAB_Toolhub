@@ -746,7 +746,7 @@
     "model": "stlab-block-coding-car-stud-test-v1",
     "parts": "tam 2x3 m495: num O4,95 cao 1,8, in num huong len",
     "method": "print-test",
-    "ref": "maker/stlab-goedu/solidcraft/preschool/build_stud_test.py"
+    "ref": "maker/stlab-goedu/level-1-preschool/solidcraft/build_stud_test.py"
    },
    "print": {
     "printer": "Bambu A1 0.4, lop 0.2, 3 vach",
@@ -771,7 +771,7 @@
     "model": "stlab-block-coding-car-stud-test-v1",
     "parts": "gach 2x2 f645: ong day ngoai O6,45 trong 4,8, vach 1,2, gan 0,7 day du (mat gan cach tam 6,40), khe 0,1/ben, in up",
     "method": "print-test",
-    "ref": "maker/stlab-goedu/solidcraft/preschool/build_stud_test.py"
+    "ref": "maker/stlab-goedu/level-1-preschool/solidcraft/build_stud_test.py"
    },
    "print": {
     "printer": "Bambu A1 0.4, lop 0.2, 3 vach",
@@ -796,7 +796,7 @@
     "model": "stlab-block-coding-car-stud-test-v2",
     "parts": "tam m510: num O5,10 cao 1,8, in num huong len",
     "method": "print-test",
-    "ref": "maker/stlab-goedu/solidcraft/preschool/build_stud_test.py v2"
+    "ref": "maker/stlab-goedu/level-1-preschool/solidcraft/build_stud_test.py v2"
    },
    "print": {
     "printer": "Bambu A1 0.4, lop 0.2, 3 vach",
@@ -821,7 +821,7 @@
     "model": "stlab-block-coding-car-stud-test-v2",
     "parts": "gach 2x2 f650: ong day ngoai O6,50 trong 4,8, vach 1,2, gan 0,7 day du (mat gan cach tam num 2,4), khe 0,1/ben, in up",
     "method": "print-test",
-    "ref": "maker/stlab-goedu/solidcraft/preschool/build_stud_test.py v2"
+    "ref": "maker/stlab-goedu/level-1-preschool/solidcraft/build_stud_test.py v2"
    },
    "print": {
     "printer": "Bambu A1 0.4, lop 0.2, 3 vach",

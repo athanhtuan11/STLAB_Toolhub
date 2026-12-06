@@ -1,3 +1,9 @@
+build/
+out/
+car.sc
+*.sc.bak
+build-report.json
+__pycache__/
 stl/
 stud-test.sc
 stl-v2/
@@ -44,3 +50,9 @@ battery-block.sc
 battery-block.step
 battery-block.blend
 battery-block.3mf
+asm-tt-motor/
+stl-tt-motor/
+tt-motor-block.sc
+tt-motor-block.step
+tt-motor-block.3mf
+tt-motor-block.blend

@@ -1,21 +1,21 @@
-# STLab GoEdu cap 0 (mau giao) - bo gach/tam co ban (solidcraft/preschool/build_bricks.py). In dung, num len.
-# Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/print/print-preschool-bricks.yaml
-# p1 = ban thu goc (giu nguyen); p2 = gach them cho bo hoc sinh; p3 = tam de 16x16 ban rieng.
+# STLab GoEdu cap 0 (mau giao) - khoi motor v0.1 (level-1-preschool/solidcraft/build_motor_block.py)
+# Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/level-1-preschool/print/print-preschool-motor.yaml
+# Moi ban 1 mau (han che AMS): than + nem xanh, nap trang, banh O44 vang (v0.2, quan 2 day chun vao 2 ranh).
 machine: Bambu Lab A1 0.4 nozzle
 filament: Bambu PETG Basic @BBL A1
-stl: ../solidcraft/preschool/stl-bricks
-plates_dir: plates-preschool-bricks
+stl: ../solidcraft/stl-motor
+plates_dir: plates-preschool-motor
 common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
 plates:
-  p1-bricks-test:
+  p1-motor-body:
     process: 0.20mm Standard @BBL A1
     overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
-    stl: ["b2x2.stl", "b2x4.stl", "b2x6.stl", "p2x4.stl", "p4x4.stl"]
-  p2-bricks-more:
+    stl: ["motor-body.stl"]
+  p2-motor-cap:
     process: 0.20mm Standard @BBL A1
     overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
-    stl: ["b2x8.stl", "p2x6.stl", "p6x6.stl"]
-  p3-baseplate-16x16:
+    stl: ["motor-cap.stl"]
+  p3-motor-hub:
     process: 0.20mm Standard @BBL A1
     overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
-    stl: ["base16x16.stl"]
+    stl: ["motor-hub.stl"]

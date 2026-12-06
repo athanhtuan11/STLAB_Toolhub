@@ -89,7 +89,7 @@ Xe → app:
 ---
 
 # v2 – Bộ não có cổng + khối cắm cáp RJ45 (bản mẫu giáo, Claude chốt 2026-12-04)
-Áp dụng cho thiết bị `kind:"brain"` (bộ não bản mẫu giáo – phần cứng chưa chốt, xem `design/preschool/brain-options.md`).
+Áp dụng cho thiết bị `kind:"brain"` (bộ não bản mẫu giáo – phần cứng chưa chốt, xem `level-1-preschool/design/brain-options.md`).
 Xe lập trình (`kind:"car"`) giữ **nguyên v1** ở trên. App máy tính bảng (`app-tablet/`) nói cả 2 bản.
 Số thời gian là **mặc định đề xuất, `TODO` chỉnh khi có phần cứng**; app dùng cùng số để mô phỏng.
 
@@ -140,7 +140,7 @@ Như mục 4, khác:
 Chỉ **mở rộng**: v1 (xe) và v2 (bộ não) giữ nguyên, bộ não nhận cả `v:2` lẫn `v:3`. Bản tham chiếu: `make_golden_v3.py` → `golden-v3.json`.
 
 ## 10. Cổng + chương trình v3
-- `dev` thêm `"button"` (khối cảm biến chạm – nút CyberBrick XA008 trong khối, `solidcraft/preschool/build_touch_block.py`).
+- `dev` thêm `"button"` (khối cảm biến chạm – nút CyberBrick XA008 trong khối, `level-1-preschool/solidcraft/build_touch_block.py`).
 - Chương trình = chuỗi chính `prog` (chạy khi bấm Chạy) + tối đa **2** chuỗi sự kiện `on`:
 ```json
 {"v": 3, "prog": [ {"id": 0, "op": "light", "port": "B", "n": 1} ],

@@ -1,0 +1,28 @@
+{
+ "_about": "Khoi motor vang TT v0.1 (2026-12-06, tu datasheet - CHUA co hang) - so RIENG; so chung o brick-system.json. Don vi mm. 11x8 num x 10 tam: dau motor rong 22,40 -> 7 num dung mach RJ45; hop so cao 22,44 > 030 (22) -> 9 tam khong du, khoet nap thi nap in up can support -> 10 tam + de nang.",
+ "nx": 11, "ny": 8, "plates": 10,
+ "screws": [[-36, 0], [36, 0]],
+ "board_under": 9.4, "_src_board_under": "khoi 10 tam: go ke mach RJ45 3,0 + 2 x 3,2 -> khe tren jack 1,2 nhu khoi 8 tam",
+ "tt": {
+  "len": 70.0, "to_can_rear": 62.2, "to_shell": 48.2, "gb_len": 37.0, "tab_len": 4.8,
+  "gb_h": 22.44, "gb_t": 18.6, "motor_t": 22.4, "can_h": 20.38, "can_t": 19.0, "endcap_h": 12.73,
+  "shaft_from_gb_end": 12.05, "shaft_d": 5.4, "shaft_flat": 3.7, "shaft_center_hole": 1.95,
+  "shaft_out_wheel": 9.3, "shaft_out_back": 8.7,
+  "holes_d": 3.0, "holes_pitch": 17.6, "holes_from_gb_motor_face": 2.4,
+  "tab_t": 2.8, "tab_h": 7.0, "tab_hole_d": 3.0,
+  "_src": "Shenzhen LC Dynamics TT motor gear box MJ-22ZC-RJ00-001 (1:90, truc D kim loai 2 dau, 3-6 V), spec PDF 2022-10-28 muc 3 Dimension. Doc so: tong 70,00; 62,20 / 48,20 tinh tu dau tai; hop so 37,00 x 22,44 day 18,60; tai 4,80 lo O3,00; truc O5,40 vat 3,70 (double-D) lo tam O1,95, lo 8,70 / 9,30 (dau-dau 36,60); 2 lo xuyen O3,00 cach 17,60; motor 22,40 x 22,44 (kep) / lon 19,00 x 20,38, nap duoi 12,73. Chuoi kich thuoc 11,30-11,25-14,00 -> truc cach mat hop so phia motor 24,95 = cach dau hop so 12,05. TODO do hang that: vi tri truc theo chieu cao (dang coi giua), kep motor co doi xung 2 ben hop so khong, tai cao bao nhieu (tab_h doan 7 chi de xem lap)."
+ },
+ "clear": 0.2, "seat_gap_top": 0.2, "end_gap": 0.5, "face_gap": 0.1,
+ "_src_gaps": "nap cach dinh hop so 0,2 (de giu chat); dau tai cach vach +X 0,5; kep motor cach vach +Y 0,1 (hop so hep hon kep 1,9/ben -> dem vach 1,8 giu hop so)",
+ "rail": {"t": 1.2, "top_gap": 0.3, "shaft_notch": 0.9, "_src": "ray phia mach 1,2 (= vach vay) cach nap 0,3; khoet quanh truc sau ban kinh + 0,9"},
+ "wall_slot_d": 5.8, "_src_slot": "truc O5,40 + 0,4 (cung cach 030: O5,3 -> khe 5,7); khe mo len de tha tu tren - banh che khe",
+ "hub": {
+  "wheel_d": 44.0, "wheel_w": 12.0, "wall_gap": 0.5,
+  "grooves": [3.5, 8.5], "groove_w": 3.0, "groove_d": 1.5,
+  "bore_d": 5.63, "bore_flat": 3.90, "bore_depth": 6.6,
+  "screw_clear": 2.2, "screw_head_d": 4.2, "screw_head_depth": 2.0,
+  "studs": [[-4, -4], [-4, 4], [4, -4], [4, 4]],
+  "_src": "giong banh khoi motor 030 v0.2 (O44 + 2 ranh chun). Lo double-D = truc TT 5,40/3,70 + cung do du nhu fit-library mec1/wheel-hub-double-d (5,3/3,6 -> 5,53/3,80) -> 5,63/3,90 - TODO in thu. Truc chi an ~4,8 (kep motor ep hop so lui 1,9 khoi vach) -> them vit M2 qua tam banh vao lo O1,95 dau truc (kieu banh TT ban san) - TODO dai vit (dang tinh M2x8), lo vit thong O2,2, bac dau O4,2 sau 2,0 giua 4 num"
+ },
+ "color": "motion"
+}

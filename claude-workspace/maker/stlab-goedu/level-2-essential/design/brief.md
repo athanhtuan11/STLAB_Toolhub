@@ -6,7 +6,7 @@ Claude viết 2026-12-06 cho `product-designer`. Tuan duyệt bằng **ảnh** (
 - STLab GoEdu = hệ gạch robot in 3D của STLab, học **cách dạy** của LEGO Education SPIKE (Essential → Prime).
   **Thiết kế riêng STLab**: không chép dáng hub SPIKE/WeDo, không logo/tên LEGO, không màu nhận diện LEGO.
 - Cấp 0 (mẫu giáo) đã có: khối hộp có núm trên nóc, váy kẹp núm dưới đáy, nắp trắng, thân màu theo chức năng.
-  Xem `../preschool/brain-block-v0.2.png`, `../preschool/light-block-v0.2.png`, `../preschool/motor-block-v0.1.png`.
+  Xem `../../level-1-preschool/design/brain-block-v0.2.png`, `../../level-1-preschool/design/light-block-v0.2.png`, `../../level-1-preschool/design/motor-block-v0.1.png`.
   Cấp A phải **nhìn ra cùng họ** với cấp 0 nhưng "lớn hơn, kỹ thuật hơn" (bé 6–10).
 - Logo STLab: `studio/design/brand/` (đầu cú + chữ STLAB 5 màu).
 

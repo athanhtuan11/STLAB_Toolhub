@@ -2,7 +2,7 @@
 
 # Nguồn thông số – bản mẫu giáo (gạch LEGO in FDM, UNO R3, jack RJ12, khối pin 2S)
 
-Bối cảnh: `design/preschool/form-spec.md` (bước 0 vòng 2). Ngày tra: **2026-12-02** (mọi link dưới đây truy cập ngày này nếu không ghi khác).
+Bối cảnh: `level-1-preschool/design/form-spec.md` (bước 0 vòng 2). Ngày tra: **2026-12-02** (mọi link dưới đây truy cập ngày này nếu không ghi khác).
 Quy tắc: số nào chưa có nguồn hoặc nguồn mâu thuẫn → `TODO`, không đoán. Đây là **số tham khảo để dựng CAD + bàn thử**, chưa phải số đã in chạy thật trên Bambu A1 + PETG.
 
 ---

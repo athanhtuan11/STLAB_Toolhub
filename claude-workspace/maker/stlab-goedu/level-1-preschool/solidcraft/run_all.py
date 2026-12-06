@@ -8,9 +8,9 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 WS = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
 PY = sys.executable
-BUILDS = ['build_bricks.py', 'build_light_block.py', 'build_servo_block.py', 'build_motor_block.py', 'build_brain_block.py', 'build_touch_block.py']   # them khoi moi vao day
-YAMLS = ['print-preschool-bricks.yaml', 'print-preschool-light.yaml', 'print-preschool-servo.yaml', 'print-preschool-motor.yaml', 'print-preschool-brain.yaml', 'print-preschool-touch.yaml']
-ASMS = [('asm-light', 'light-block'), ('asm-servo', 'servo-block'), ('asm-motor', 'motor-block'), ('asm-brain', 'brain-block'), ('asm-touch', 'touch-block')]
+BUILDS = ['build_bricks.py', 'build_light_block.py', 'build_servo_block.py', 'build_motor_block.py', 'build_brain_block.py', 'build_touch_block.py', 'build_tt_motor_block.py']   # them khoi moi vao day
+YAMLS = ['print-preschool-bricks.yaml', 'print-preschool-light.yaml', 'print-preschool-servo.yaml', 'print-preschool-motor.yaml', 'print-preschool-brain.yaml', 'print-preschool-touch.yaml', 'print-preschool-tt-motor.yaml']
+ASMS = [('asm-light', 'light-block'), ('asm-servo', 'servo-block'), ('asm-motor', 'motor-block'), ('asm-brain', 'brain-block'), ('asm-touch', 'touch-block'), ('asm-tt-motor', 'tt-motor-block')]
 
 
 def run(cmd, cwd):
@@ -33,12 +33,12 @@ if bad:
 if '--no-slice' not in sys.argv:
     for y in YAMLS:
         rc, lines = run([PY, 'tools/print/scripts/memjob.py', '3', '--', PY, 'tools/print/scripts/slice.py',
-                         'maker/stlab-goedu/print/' + y], WS)
+                         'maker/stlab-goedu/level-1-preschool/print/' + y], WS)
         for l in lines:
             if any(k in l for k in ('PASS', 'WARN', 'FAIL', 'KET LUAN', 'LOI')):
                 print('   ', l.strip())
 for d, name in ASMS:
-    args = [PY, 'tools/cad-export/export_cad.py', os.path.join('maker/stlab-goedu/solidcraft/preschool', d), name]
+    args = [PY, 'tools/cad-export/export_cad.py', os.path.join('maker/stlab-goedu/level-1-preschool/solidcraft', d), name]
     if '--release' not in sys.argv:
         args.append('--fast')
     rc, lines = run(args, WS)

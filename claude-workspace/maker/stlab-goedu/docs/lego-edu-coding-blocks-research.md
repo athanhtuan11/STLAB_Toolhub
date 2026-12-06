@@ -1,7 +1,7 @@
 # Nghiên cứu khối lệnh lập trình trong phần mềm LEGO giáo dục và đồ chơi lập trình mầm non
 
 Mục đích: rút cách thiết kế bộ khối lệnh cho **app kéo thả trên iPad của STLab** (bé mẫu giáo 5–6 tuổi, theo hình, ít chữ;
-xem `design/preschool/form-spec.md` mục 7 + `mockups/m1…m5`). Ngày tra: **2026-12-02** (mọi link truy cập ngày này).
+xem `level-1-preschool/design/form-spec.md` mục 7 + `mockups/m1…m5`). Ngày tra: **2026-12-02** (mọi link truy cập ngày này).
 Quy tắc: mỗi ý có link nguồn; nguồn không chính hãng ghi **(bên thứ ba)**; chưa có nguồn hoặc nguồn mâu thuẫn → `TODO`.
 
 > **Sở hữu trí tuệ:** tài liệu này chỉ học **cách tổ chức** (nhóm, số khối, cách biểu diễn tham số, tiến trình theo tuổi).

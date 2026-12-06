@@ -1,8 +1,8 @@
-# STLab GoEdu cap 0 (mau giao) - khoi cam bien cham v0.1 (nhap). Nguon: solidcraft/preschool/build_touch_block.py
-# Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/print/print-preschool-touch.yaml
+# STLab GoEdu cap 0 (mau giao) - khoi cam bien cham v0.1 (nhap). Nguon: level-1-preschool/solidcraft/build_touch_block.py
+# Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/level-1-preschool/print/print-preschool-touch.yaml
 machine: Bambu Lab A1 0.4 nozzle
 filament: Bambu PETG Basic @BBL A1
-stl: ../solidcraft/preschool/stl-touch
+stl: ../solidcraft/stl-touch
 plates_dir: plates-preschool-touch
 common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
 plates:

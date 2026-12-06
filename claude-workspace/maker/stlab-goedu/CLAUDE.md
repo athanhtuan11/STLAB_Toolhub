@@ -3,7 +3,9 @@
 Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng thái, lộ trình cấp 0 / A / B, câu hỏi chờ: `README.md`.
 
 ## Đã chốt
-- Hệ giống **LEGO Education SPIKE**: cấp A (6–10, kiểu Essential) trước rồi nâng cấp B (10–14, kiểu Prime/Mindstorms); bản mẫu giáo = **cấp 0**, giữ.
+- Hệ giống **LEGO Education SPIKE**, **3 cấp – 3 thư mục** (Tuan 2026-12-06): `level-1-preschool/` (cấp 1, 5 tuổi), `level-2-essential/` (cấp 2 "STLab SPIKE Essential", 6–10),
+  `level-3-prime/` (cấp 3 "STLab SPIKE Prime", 10–14). Mỗi cấp có `design/ solidcraft/ print/ lessons/ README.md`; app-tablet, protocol, firmware, hardware, docs dùng chung ở gốc.
+  Tên cũ: cấp 0 = cấp 1, cấp A = cấp 2, cấp B = cấp 3.
 - Thiết kế STLab riêng – học cách dạy của LEGO Education, **không** chép tên/logo/chi tiết LEGO; không cần tương thích LEGO.
 - Cổng khối: **RJ45 8P8C** (form-spec 3.0: 1-2 5 V, 3 ID, 4-5 GND, 6 SIG_A, 7-8 motor). Pin **không** đi qua RJ45.
 - **Pin nằm trong bộ não ở MỌI cấp** (Tuan 2026-12-06: như WeDo 2.0, cho gọn) – 2S1P 18650 + BMS JH-886108 + mạch sạc USB-C 2S. Không có khối pin riêng.
@@ -14,9 +16,9 @@ Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng
 ## Gate
 - App: `cd app-tablet && node --test "tests/*.test.mjs"` · Firmware: `cd firmware/brain && ..\.venv-host\Scripts\python.exe -m pytest -q tests` + `build.ps1`
   (`firmware/.venv-host` là junction tới `../block-coding-car/firmware/.venv-host`, không lên git).
-- CAD: `python solidcraft/preschool/run_all.py` (skill `stlab-brick-block`). Đổi giao thức → sửa `protocol/PROTOCOL.md` + `make_golden*.py` trước, chạy lại gate app + firmware **cả 2 dự án**.
+- CAD cấp 1: `python level-1-preschool/solidcraft/run_all.py` (skill `stlab-brick-block`). Đổi giao thức → sửa `protocol/PROTOCOL.md` + `make_golden*.py` trước, chạy lại gate app + firmware **cả 2 dự án**.
 
-## Bảng khe (cấp 0, dùng chung mọi cấp) – (**nguồn số: `solidcraft/preschool/brick-system.json`**, skill `stlab-brick-block`, 1 lệnh `run_all.py`)
+## Bảng khe (cấp 1, dùng chung mọi cấp) – (**nguồn số: `level-1-preschool/solidcraft/brick-system.json`**, skill `stlab-brick-block`, 1 lệnh `run_all.py`)
 | Mối ghép | Số | Nguồn |
 |---|---|---|
 | Núm gạch STLab | Ø5,10 cao 1,8 | fit-library `stlab/brick-stud` (in thật) |
@@ -27,6 +29,8 @@ Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng
 | LED KB003 | ô 6 + 0,4 | components.yaml bbox |
 | Servo PG001/PG002 trong khối | tai trên 2 trụ, lỗ mồi Ø1,9 sâu 6; nắp cách tai 0,2; lỗ nắp = thân + 0,2/bên | STL chính hãng + skill mechanical-design – **TODO vít tai** |
 | Hộp số 030 trong khối motor | thả từ trên, đế ngồi 0,2, ray 1,2 khe 0,2, nắp cách vỏ 0,2; khe trục vách Ø5,7 mở lên; mặt trục cách vách 0,1 | STL chính hãng + skill mechanical-design (vỏ đỡ trục Ø5,7) |
+| Motor vàng TT trong khối (v0.1) | thả từ trên, đế nâng 2,96, ray 1,2 khe 0,2 (khoét quanh trục sau r + 0,9), đệm vách +Y 1,9 giữ mặt hộp số (kẹp motor rộng hơn 1,9/bên), nắp cách hộp số 0,2, khe trục vách Ø5,8 mở lên, đầu tai cách vách 0,5 | datasheet LC Dynamics MJ-22ZC (bản vẽ) – **TODO đo hàng thật** |
+| Bánh trên trục TT | lỗ double-D Ø5,63 / vát 3,90 (trục 5,40/3,70 + dư như MEC-1), trục ăn 4,8 + vít M2 qua tâm (lỗ Ø2,2, bậc đầu Ø4,2 sâu 2,0) | suy từ fit-library mec1 – **TODO in thử, dài vít** |
 | Mayơ bánh trên trục hộp số 030 | lỗ double-D ép Ø5,53 / vát 3,80, sâu 6,6 (trục ăn 5,5); cách vách 0,5 | fit-library `mec1/wheel-hub-double-d` (in thật) |
 | Bánh in khối motor (v0.2) | Ø44 × 12, 2 rãnh chun rộng 3,0 sâu 1,5, gờ 2,0; trục cách đáy khối 14,4 → bánh ló dưới đáy 7,6 | Tuan chọn 2026-12-06 – **TODO thử chun thật** (v0.1 lốp LA027 trên thân Ø27,0) |
 | Mạch RJ45 trong khối cao 9 tấm | gờ kê 6,2 (thay 3,0) → khe trên jack 1,2 | `rj45_pocket(under=)` |

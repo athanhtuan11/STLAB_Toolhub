@@ -5,7 +5,7 @@ description: Thiet ke gach va khoi dien tu he gach STLab (STLab GoEdu - cap 0 ma
 
 # Hệ gạch STLab – khối điện tử + gạch thường (Tuan 2026-12-04)
 
-Chỗ làm: `maker/stlab-goedu/solidcraft/preschool/`. Bối cảnh: `maker/stlab-goedu/design/preschool/form-spec.md`, bảng khe `maker/stlab-goedu/CLAUDE.md`.
+Chỗ làm: `maker/stlab-goedu/level-1-preschool/solidcraft/`. Bối cảnh: `maker/stlab-goedu/level-1-preschool/design/form-spec.md`, bảng khe `maker/stlab-goedu/CLAUDE.md`.
 
 ## Một nguồn số
 | File | Chứa | Ai đọc |
@@ -47,7 +47,7 @@ Thêm khối mới → thêm vào `BUILDS`, `YAMLS`, `ASMS` trong `run_all.py`.
 2. Vẽ phần riêng (giá servo, cột LED...) bằng `m.box/m.cyl`; thêm `Checks.ge/le` cho mọi khoảng hở với trụ vít, vành bo, vách.
 3. Thêm linh kiện giả `x_*` vào `asm-<khoi>/` để xem lắp ráp; `print/print-preschool-<khoi>.yaml`; thêm vào `run_all.py`.
 4. `python run_all.py` → PASS → ảnh duyệt: `blender -b --python render_block.py -- asm-<khoi> <abs/prefix> <canh_mm> "<mau>"` rồi
-   `python make_sheet.py <prefix> design/preschool/<khoi>-vX.png "<tiêu đề>" "<dòng phụ>" "<c1>|<c2>|<c3>|<c4>"` (`
+   `python make_sheet.py <prefix> level-1-preschool/design/<khoi>-vX.png "<tiêu đề>" "<dòng phụ>" "<c1>|<c2>|<c3>|<c4>"` (`
 ` = xuống dòng). Đường dẫn ra phải tuyệt đối.
    Linh kiện giả từ STL hãng: cắt bỏ đoạn dây cứng (dây thật mềm) để ảnh không xuyên vách.
    **Mỗi bàn in 1 màu** (slice.py chặn bàn 2 màu – hạn chế AMS): nắp trắng, đĩa vàng, thân màu chức năng → bàn riêng.

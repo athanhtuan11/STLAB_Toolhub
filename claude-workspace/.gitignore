@@ -24,6 +24,11 @@ __pycache__/
 /maker/*/print/plates/
 /maker/*/print/plates-*/
 /maker/*/print/_*
+# du an nhieu cap (vd stlab-goedu/level-1-preschool/print) - 2026-12-06
+/maker/*/*/print/stl/
+/maker/*/*/print/plates/
+/maker/*/*/print/plates-*/
+/maker/*/*/print/_*
 # Anh/video/am thanh sinh ra trong du an maker: chi de tren may, khong len git (Tuan 2026-10-30: ton dung luong cloud)
 /maker/**/*.png
 /maker/**/*.jpg
@@ -62,6 +67,8 @@ credentials*.json
 /maker/*/freecad/images/assembly/raw/
 /maker/*/print/stl-*/*
 !/maker/*/print/stl-*/colors.json
+/maker/*/*/print/stl-*/*
+!/maker/*/*/print/stl-*/colors.json
 
 # Thu muc tam cua executor (tools/delegate/delegate.py), xoa sau moi run
 .delegate-tmp/
