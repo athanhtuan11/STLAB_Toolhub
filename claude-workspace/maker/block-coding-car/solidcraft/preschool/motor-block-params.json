@@ -16,10 +16,11 @@
  "saddle_gap": 0.2, "_src_saddle": "goi do duoi duoi motor (motor treo cong-xon tu vo hop so), khe 0,2",
  "wall_slot_d": 5.7, "_src_slot": "vo do truc ra O5,7 (skill mechanical-design: MEC-1 + tipflow cung so); khe mo len de tha hop so tu tren xuong - banh che khe",
  "hub": {
-  "tire_id": 26.76, "tire_od": 33.6, "tire_w": 13.7,
-  "body_d": 27.0, "flange_d": 29.0, "flange_t": 1.0, "face_t": 1.6, "wall_gap": 0.5,
+  "wheel_d": 44.0, "wheel_w": 12.0, "wall_gap": 0.5,
+  "grooves": [3.5, 8.5], "groove_w": 3.0, "groove_d": 1.5,
   "bore_d": 5.53, "bore_flat": 3.80, "bore_depth": 6.6, "studs": [[-4, -4], [-4, 4], [4, -4], [4, 4]],
-  "_src": "lop CyberBrick LA027 (lat cat STL chinh hang: trong O26,76, ngoai O33,6, rong 13,7; bo ZK003 co 4 lop) - than may o O27,0 = lop cang 0,24 (cao su) TODO in thu. Lo double-D ep: tron O5,53 / vat 3,80 = fit-library mec1/wheel-hub-double-d (in that). Num 2x2 buoc 8"
+  "_src": "v0.2 (Tuan chon 2026-12-06): banh in O44 + chun thay may o O27 + lop LA027 (lop chi thap hon day khoi 2,4 -> khoi motor khong dat len tam duoc). Truc cach day khoi 14,4 -> banh thap hon day 7,6 = dat len 1 tam 3,2 van du 4,4. In dac (infill thua), mat trong xuong ban, num len. 2 ranh chun rong 3,0 sau 1,5 - TODO in thu voi chun that (do day chun). Lo double-D ep = fit-library mec1/wheel-hub-double-d (in that). Num 2x2 buoc 8",
+  "_old_la027": "v0.1: than O27,0 + go O29 cho lop LA027 (trong O26,76 / ngoai O33,6 / rong 13,7)"
  },
  "color": "motion"
 }

@@ -1,6 +1,6 @@
 # block-coding-car ban mau giao - khoi motor v0.1 (solidcraft/preschool/build_motor_block.py)
 # Cat lop: python tools/print/scripts/slice.py maker/block-coding-car/print/print-preschool-motor.yaml
-# Moi ban 1 mau (han che AMS): than + nem xanh, nap trang, may o vang. Lop LA027 la lop cao su CyberBrick (khong in).
+# Moi ban 1 mau (han che AMS): than + nem xanh, nap trang, banh O44 vang (v0.2, quan 2 day chun vao 2 ranh).
 machine: Bambu Lab A1 0.4 nozzle
 filament: Bambu PETG Basic @BBL A1
 stl: ../solidcraft/preschool/stl-motor
@@ -10,7 +10,7 @@ plates:
   p1-motor-body:
     process: 0.20mm Standard @BBL A1
     overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
-    stl: ["motor-body.stl", "motor-wedge.stl"]
+    stl: ["motor-body.stl"]
   p2-motor-cap:
     process: 0.20mm Standard @BBL A1
     overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}

@@ -52,15 +52,26 @@ Số lượng giới hạn của 3 bộ ZK003: 12 XA003, **6 shield thu (6 bộ 
   - **Switch/injector PoE có thể đẩy 44–57 V** vào cáp: PoE chuẩn 802.3af/at chỉ cấp khi thấy điện trở nhận dạng ~25 kΩ giữa 2 cặp dây;
     **PoE thụ động (24/48 V luôn bật)** thì cấp ngay → có thể cháy khối. Biện pháp: (a) **không để điện trở 15–33 kΩ giữa các cặp** (chọn giá trị ID ngoài khoảng này – TODO kiểm khi vẽ mạch);
     (b) mỗi cổng có **PTC + TVS 5 V** (đã có ý ở 3.3); (c) cáp STLab **màu riêng + nhãn "chỉ cắm khối STLab"**; (d) ghi vào hướng dẫn cho cô: không cắm cáp/khối STLab vào ổ mạng.
-- Bảng chân 8P8C (đề xuất, **TODO xác nhận khi vẽ mạch**) – nguồn và GND đi 2 dây để giảm sụt áp, cặp xoắn ghép tín hiệu với GND:
+- Bảng chân 8P8C (**Tuan chốt 2026-12-06**: motor ra chân 7 + 8, chân 6 chỉ cho tín hiệu GPIO) – nguồn và GND đi 2 dây để giảm sụt áp:
   | Chân (T568B) | Dùng cho |
   |---|---|
   | 1, 2 (cặp cam) | +5 V cổng (2 dây song song), qua PTC + công tắc bộ não |
-  | 3 (xanh lá trắng) | ID (điện trở nhận dạng, ngoài 15–33 kΩ) |
+  | 3 (xanh lá trắng) | ID (điện trở nhận dạng trong khối, xuống GND) |
   | 4, 5 (cặp xanh dương) | GND (2 dây) |
-  | 6 (xanh lá) | SIG_A: servo PWM / LED DIN / motor + |
-  | 7 (nâu trắng) | SIG_B: motor − / phụ |
-  | 8 (nâu) | dự phòng (VBAT 7,4 V cho motor nếu cần sau này – TODO dòng) |
+  | 6 (xanh lá) | SIG_A: servo PWM / LED DIN / nút (GPIO bộ não – **không bao giờ nối đầu ra driver motor**) |
+  | 7 (nâu trắng) | MOT_A: đầu ra L9110S (motor dây 1) |
+  | 8 (nâu) | MOT_B: đầu ra L9110S (motor dây 2) – cặp nâu xoắn đôi cho dòng motor |
+- Lý do tách: nếu motor + nằm chung chân 6 với GPIO thì cắm nhầm khối hoặc lỗi firmware có thể đẩy 7,4 V từ L9110S vào GPIO 3,3 V → hỏng chip.
+  Khối không phải motor để chân 7/8 hở; khối motor để chân 6 hở.
+- Điện trở ID (**chốt 2026-12-06**, kéo lên 10 kΩ → 3,3 V trong bộ não; mọi giá trị nằm ngoài 15–33 kΩ chống PoE):
+  | Khối | R ID | Áp ADC lý thuyết (V) |
+  |---|---|---|
+  | servo | 1 kΩ | 0,30 |
+  | nút chạm | 2,2 kΩ | 0,60 |
+  | đèn | 4,7 kΩ | 1,05 |
+  | motor | 10 kΩ | 1,65 |
+  | (không cắm) | – | 3,3 |
+  TODO: đo ADC thật từng khối rồi chốt ngưỡng trong firmware (điện trở 1 %).
 - Bảng 3.1–3.2 bên dưới (RJ12) giữ để tham khảo.
 ### 3.1 Phương án (khuyến nghị RJ12 / 6P6C)
 | Loại | 1 chiều? | Khóa | Kiếm ở VN, giá | Tiền lệ | Nhận xét |

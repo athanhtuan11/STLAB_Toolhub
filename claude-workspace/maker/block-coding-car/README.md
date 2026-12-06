@@ -78,15 +78,15 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   CyberBrick** (có trong ZK003; hộp số dài 78,9 nên khối to – không dùng N20 vì bộ không có). Mạch RJ45 nửa trước (gờ kê nâng 6,2 để khe trên
   jack vẫn 1,2 khi khối cao 9 tấm), hộp số nằm ngang nửa sau, **thả từ trên xuống**: trục double-D ra mặt sau +Y qua khe vách mở lên
   (bánh che khe), ray trước + gối đỡ dưới hộp số và đuôi motor, nắp đè vỏ hộp số (khe 0,2), chừa 12 mm sau motor cho đầu cắm SH1.0.
-  **Bánh = mayơ in vàng Ø27 + lốp cao su LA027** (ZK003 có 4 lốp/bộ), lỗ double-D ép số MEC-1 đã in thật (Ø5,53 / vát 3,80), mặt ngoài 4 núm 2×2.
+  **Bánh (v0.2, 2026-12-06) = bánh in vàng Ø44 × 12, 2 rãnh quấn chun (rộng 3,0 sâu 1,5 – TODO thử chun thật)**, thay mayơ Ø27 + lốp LA027 (lốp chỉ thấp hơn đáy 2,4).
+  Lỗ double-D ép số MEC-1 đã in thật (Ø5,53 / vát 3,80), mặt ngoài 4 núm 2×2. Bánh ló dưới đáy khối 7,6 và trên nóc 7,6 → **lắp khối motor ở mép tấm** (bánh ra ngoài tấm), không chồng gạch che bánh.
   Số hộp số/lốp đo trên STL chính hãng. Nguồn `build_motor_block.py` + `motor-block-params.json`; gate 32/32 PASS (gồm kiểm điểm mẫu hộp số
   không xuyên thân/nắp); ảnh `design/preschool/motor-block-v0.1.png`; CAD `motor-block.sc` (+ .step thiếu hộp số/lốp vì lưới hãng không kín, xem .sc/.blend).
-  Bàn in `print/plates-preschool-motor/print-preschool-motor.3mf`: p1 thân xanh 58 ph 29,7 g · p2 nắp trắng 39 ph 16,8 g · p3 mayơ vàng 21 ph 5,3 g
-  (tổng 1 giờ 58 ph, 51,8 g; không cần tô support – cảnh báo ở sàn z 2,4 là cầu giữa ống).
-  - Xe 2 bánh = 2 khối motor (1 khối = 1 motor), xoay 180° cho bánh ra 2 bên. **Lốp chỉ thấp hơn đáy khối 2,4 mm** → khối motor phải là lớp dưới
-    cùng của xe (không đặt lên tấm), bánh/chân đỡ khác phải cùng độ cao – xem câu hỏi chờ.
-  - Dây motor (SH1.0 2P) hàn vào lỗ 2,54 của mạch RJ45 trước khi lắp; chân theo form-spec 3.2 (SIG_A/SIG_B). Tháo mayơ khỏi trục dễ hỏng hộp số (ép chặt).
-  - TODO in thử: mayơ Ø27 giữ lốp đủ chặt; lỗ double-D (số MEC-1 cho bánh, nay dùng cho mayơ); hướng cắm đầu SH sau motor (đang chừa 12 mm dọc trục).
+  Bàn in `print/plates-preschool-motor/print-preschool-motor.3mf`: p1 thân xanh 58 ph 29,7 g · p2 nắp trắng 39 ph 16,8 g · p3 bánh Ø44 vàng 22 ph 9,4 g (1 bánh/bàn – xe in 2 lần)
+  (tổng 1 giờ 59 ph, 55,9 g; không cần tô support – cảnh báo ở sàn z 2,4 là cầu giữa ống).
+  - Xe 2 bánh = 2 khối motor (1 khối = 1 motor), xoay 180° cho bánh ra 2 bên, gắn dưới 1 tấm đế; chân đỡ thứ 3 phải cao đúng mức bánh (TODO khối bi đỡ).
+  - Dây motor (SH1.0 2P) hàn vào lỗ 2,54 của mạch RJ45 trước khi lắp; 2 dây motor → chân RJ45 **7 + 8** (MOT_A/MOT_B, form-spec 3.0, chốt 2026-12-06), ID 10 kΩ chân 3 → GND. Tháo mayơ khỏi trục dễ hỏng hộp số (ép chặt).
+  - TODO in thử: chun đủ bám + không tuột rãnh; lỗ double-D (số MEC-1 cho bánh, nay dùng cho mayơ); hướng cắm đầu SH sau motor (đang chừa 12 mm dọc trục).
 - **Gạch thêm cho bộ học sinh – CHỜ IN** (2026-12-04): `print/plates-preschool-bricks/print-preschool-bricks.3mf` p2: gạch 2×8, tấm 2×6, tấm 6×6
   (đỏ, 37 ph, 12,3 g, không cần tô support) · p3 **tấm đế 16×16** (127,8 × 127,8, phẳng dày 2,0 + núm, không ống đáy – chỉ gắn lên; 105 ph, 44,8 g,
   bàn riêng). p1 (bàn thử gạch cơ bản) giữ nguyên. Tấm đế dày 2,0: TODO in thử cong vênh.
@@ -128,7 +128,7 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   servo LEDC 50 Hz, L9110S PWM 20 kHz (duty tối đa 60 % – TODO theo motor), WS2812 RMT, nút chạm → `event`, nút Dừng, Wi-Fi STA/AP `brain-<màu>`, mDNS, app nhúng gzip từ `app-tablet/dist`, WS, OTA.
   Gate `..\.venv-host\Scripts\python.exe -m pytest -q tests` 87/87 (golden v2 27 + v3 22 ca) + `build.ps1` (bin 1,0 MB, 24 % slot OTA). Gate xe cũ 45/45 vẫn PASS.
   TODO: điện trở ID + ngưỡng, chia áp pin (từ chối chạy < 6600 mV – chỉ cắm USB sẽ báo pin yếu), chiều quay motor, LED trên bo GPIO38/48 theo bản DevKit, công tắc nguồn cổng.
-- **Sơ đồ dây bộ não (đề xuất)** `hardware/brain-wiring.yaml` – chân GPIO cho firmware bộ não; motor ra chân RJ45 7/8 (xem câu hỏi chờ).
+- **Sơ đồ dây bộ não (đề xuất)** `hardware/brain-wiring.yaml` – chân GPIO cho firmware bộ não; motor ra chân RJ45 7/8 (Tuan chốt 2026-12-06).
 - **App máy tính bảng v0.3 – XONG (mô phỏng), CHỜ THỬ TRÊN MÁY** (2026-12-04, phiên tự chạy; opencode làm, `coder` sửa giao diện): (a) **chặn Chạy khi khung Lặp rỗng**
   (khối rung + viền đỏ + đọc "Khung lặp còn trống"); (b) thẻ m1 thứ 5 **"Cún chạm là vẫy"** – 2 dải (chính + "Khi chạm ●" cổng C), mô phỏng chạm, giao thức v3;
   (c) **m5 thẻ giấy**: menu giáo viên → "In thẻ giấy" → trang A4 SVG, thẻ 45 × 45 mm (4 × 5/trang), in bằng trình duyệt; (d) nhấn giữ 300 ms kéo đổi chỗ khối.
@@ -150,19 +150,21 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - (2026-12-04) Mạch RJ45 ra chân **bản ngang** về: đo bo rộng × sâu, jack nằm ở cạnh nào + lệch tâm bao nhiêu, mặt jack lồi khỏi mép bo bao nhiêu, thân jack cao, vị trí 2 lỗ Ø3 (mm). Jack lẻ 90 độ đã đặt: không cần dùng cho khối đèn nữa.
 - (2026-12-04) Tuan đang mua jack **RJ45 8P8C không LED, không biến áp, cong 90 độ** (Thế Giới Module; đã đổi từ loại 180 độ) → bo jack **nằm phẳng**, jack ló ra mặt bên khối. Hàng về: đo thân jack rộng × cao × sâu + khoảng cách chân + lẫy trên/dưới (mm) → vẽ khối đèn 4×4 núm × 2 tầng.
 
-- (2026-12-04) Khối motor: lốp LA027 chỉ thấp hơn đáy khối 2,4 mm (trục hộp số cách đáy vỏ 11) → chấp nhận "khối motor là lớp dưới cùng", hay làm
-  bánh in to hơn (vd Ø44 + dây chun) để khối motor đặt được lên tấm?
+- ~~(2026-12-04) Lốp LA027 chỉ thấp hơn đáy 2,4 mm~~ → **Tuan chọn 2026-12-06: bánh in Ø44 + chun** (khối motor v0.2, đặt được lên 1 tấm).
 - (2026-12-04) Khối motor 96 × 56 mm (hộp số 030 dài 78,9) có to quá cho bé không? Phương án gọn hơn: để đuôi motor ló ra ngoài khối (khối 8×7).
 - (2026-12-04) Bộ não: chọn A / B / C (`design/preschool/brain-options.md`)? Bản 1 chỉ 2 cổng RJ45 được không? Pin: khối PC003 + XA007 hay board 2S2P tự đóng?
 - (2026-12-04) Đầu cắm SH1.0 sau motor 030: cáp cắm dọc trục hay ngang? (đang chừa 12 mm dọc trục)
-- (2026-12-04, phiên tự chạy) Chân RJ45 cho motor: đề xuất **L9110S ra chân 7 + 8**, chân 6 (SIG_A) chỉ cho servo/đèn/nút – tránh đầu ra L9110S và GPIO chung 1 dây
-  (form-spec 3.0 đang ghi motor + = 6, − = 7; chưa khối motor nào hàn). Đồng ý đổi form-spec không? Điện trở ID đề xuất: servo 1 k · nút 2,2 k · đèn 4,7 k · motor 10 k (ngoài 15–33 kΩ chống PoE).
-- (2026-12-04, phiên tự chạy) **Khối motor vàng TT chưa dựng**: repo không có STL/datasheet motor TT và phiên tự chạy không được tra web → không dựng bằng số đoán.
-  Cần 1 trong 2: (a) Tuan tải STL/STEP motor TT cộng đồng (đã in/chạy thật) vào `community/`, hoặc (b) đo motor Tuan có: thân hộp số dài × rộng × cao,
-  tổng dài cả motor, tâm trục cách đầu hộp số + cách đáy, trục Ø tròn / 2 mặt phẳng / dài ló mỗi bên, 2 lỗ vít xuyên thân (Ø, khoảng cách, vị trí), chốt định vị, Ø đuôi motor (mm).
+- ~~(2026-12-04) Chân RJ45 cho motor 7/8 + điện trở ID~~ → **Tuan đồng ý 2026-12-06** (form-spec 3.0 đã đổi).
+- (2026-12-04) **Khối motor vàng TT chưa dựng** → Tuan 2026-12-06: tra datasheet trên web (làm sau khối pin).
 - (2026-12-04, phiên tự chạy) Khối cảm biến 6×8 (cùng cỡ khối servo) được không, hay muốn khối nhỏ hơn (6×6 cao 12 tấm, nút chồng trên mạch RJ45)?
 
+- (2026-12-06) **Khối pin** (`hardware/power-board-spec.md` mục "Hàng đã về"): cell nhận về là **cell quấn lại vỏ** (nhãn 3500 mAh sai so với ICR18650H 2100–2200 mAh) –
+  kiểm đủ 6 bước rồi báo kết quả (áp, cân nặng, dung lượng đo từng cell). Đo bo BMS JH-886108 (dài × rộng × dày, lá niken) + đọc chữ trên chip U1.
+  Sạc chọn (a) module USB-C 2S trong khối hay (b) cục sạc 8,4 V ngoài + jack DC? (BMS không có mạch sạc, không cân bằng.)
+
 ## Lịch sử sửa
+- 2026-12-06: Tuan chốt chân RJ45 motor 7 + 8 + điện trở ID (form-spec 3.0, brain-wiring.yaml; firmware đã khớp sẵn); khối motor v0.2 – **bánh in Ø44 + 2 rãnh chun**
+  thay mayơ Ø27 + lốp LA027 (bánh thấp hơn đáy khối 7,6 → đặt lên 1 tấm vẫn chạm đất), gate PASS; khối pin: soi cell + BMS về (power-board-spec).
 - 2026-12-04 (tự chạy b): khối cảm biến chạm v0.1 (6×8 × 8 tấm, XA008 + mũ Ø20) gate 35/35, 2 bàn 63 ph 27,3 g; giao thức v3 đề xuất (golden-v3 22 ca);
   13 giáo án mẫu giáo; sơ đồ dây bộ não đề xuất; ảnh bộ não v0.1 render lại theo số DevKit mới; README trỏ bàn thử núm vào backup.
 - 2026-12-04: khối bộ não v0.1 (ESP32-S3 + 2 RJ45 + L9110S, 10×10 × 11 tấm) gate 21/21; brick_lib hỗ trợ nhiều mạch RJ45 cạnh nhau.

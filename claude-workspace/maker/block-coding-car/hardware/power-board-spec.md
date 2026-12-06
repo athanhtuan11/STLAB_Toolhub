@@ -46,6 +46,48 @@ LED: đang sạc / đầy (của module sạc), LED nguồn sau công tắc.
 - Cơ khí: board + 2 cell nằm trong **khối pin in 3D** có núm LEGO trên nóc (form-spec), nắp vít, lỗ USB-C + công tắc
   cho cô; giắc ra XH2.54. Kích thước khối: TODO sau khi đo module thật + khung 2S1P.
 
+
+## Hàng đã về (2026-12-06): cell "IRC18650H" + BMS "JH-886108 V1.0 2S"
+### Cell – đối chiếu datasheet Molicel ICR18650H (E-One Moli Energy, bản 2005/1 + bản V5 2011)
+| Thông số | Datasheet | Ghi chú |
+|---|---|---|
+| Hóa học | LiCoO2 / graphite | cell laptop đời cũ |
+| Dung lượng | điển hình 2200 mAh, tối thiểu 2100 mAh | 2S1P ≈ 7,4 V × 2,1 Ah ≈ 15,5 Wh |
+| Áp danh định / sạc đầy / cắt xả | 3,7 V / 4,2 V ± 0,05 V / 3,0 V | |
+| Dòng sạc | khuyến nghị < 1250 mA (bản 2011 ghi < 2,2 A) | **lấy 1,0–1,25 A** |
+| Dòng xả tối đa | 5,0 A (≤ 45 °C), 4,0 A (≤ 60 °C) | cầu chì phải < 4 A |
+| Nhiệt độ | sạc 0–45 °C, xả −20–60 °C | |
+| Kích thước tối đa | Ø18,40 × 65,15 mm (bản 2011: 65,2) | số vẽ khung: Ø18,4 + 0,2 khe, dài 65,2 + lò xo/lá niken (TODO đo) |
+| Khối lượng tối đa | 47,1 g (bản 2011: 47,5 g) | |
+| Bắt buộc | hãng ghi: pack nhiều cell **phải có thiết bị chống quá dòng (PTC hoặc cầu chì nhiệt)** + mạch bảo vệ | cầu chì sau P+ (đã có trong sơ đồ) |
+
+**Cảnh báo nguồn gốc:** ICR18650H là mã cell laptop đã ngưng sản xuất từ lâu; vỏ in "IRC" (đảo chữ so với "ICR") → có thể là cell tháo pin cũ hoặc hàng nhái dán nhãn.
+Kiểm khi nhận, **cell nào trượt 1 mục thì loại** (không dùng cho bé):
+1. Nhìn: vỏ co không rách/phồng, đầu + không móp, không gỉ, không dấu hàn cũ (dấu lá niken cắt = cell tháo pack).
+2. Đo áp mở mạch: 3,0–4,2 V. **< 2,5 V → loại** (đã xả sâu, nguy cơ chập trong khi sạc lại).
+3. Cân: 40–47,5 g (TODO: cell nhái thường nhẹ hơn hẳn – cân xong ghi số vào đây).
+4. Sạc 1 cell riêng bằng sạc đơn 4,2 V / 1 A có người trông → xả đo dung lượng (máy test có sẵn thì dùng): **< 1700 mAh (~80 % tối thiểu) → loại**; nóng bất thường khi sạc → loại.
+5. Để 7 ngày sau khi sạc đầy: áp tụt > 0,1 V → loại (tự xả cao).
+6. Ghép đôi 2 cell cùng dung lượng (lệch ≤ 5 %) và cùng áp (lệch ≤ 0,05 V) trước khi nối.
+
+**Soi ảnh Tuan gửi 2026-12-06 → cell QUẤN LẠI VỎ (không chính hãng):** nhãn ngoài "IRC18650H · FM-Li-ion HH1979 · 3,7 V/4,2 V **3500 mAh**"
+(ICR18650H thật chỉ 2100–2200 mAh → nhãn sai); 1 cell khác nhãn "Panasonic · Christ 1138" (không phải cách ghi mã của Panasonic);
+đầu + lộ lớp vỏ đen bên dưới nhãn xanh. → Dung lượng/tuổi thật **chưa biết**; số datasheet Molicel ở trên chỉ để tham khảo.
+**Bắt buộc qua đủ 6 bước kiểm** mới đưa vào khối cho bé; dùng giới hạn an toàn: sạc ≤ 1,0 A, xả ≤ 3 A (TODO chỉnh theo kết quả đo dung lượng).
+
+### BMS "JH-886108 V1.0 2S" – soi ảnh 2026-12-06 (tra web không ra mã này)
+- Linh kiện: 1 IC bảo vệ 6 chân (U1, SOT-23-6 – TODO đọc chữ trên chip bằng kính lúp) + R1–R4 + 1 tụ + **6 MOSFET SOP-8 in "8205A"** (mắc song song để chịu dòng).
+- **Chỉ bảo vệ** (quá sạc / quá xả / quá dòng / chập) – **KHÔNG có điện trở cân bằng** → không cân bằng cell; **không có mạch sạc**.
+- Pad: đầu trên 1 lá niken = **BM** (điểm giữa 2 cell); đầu dưới **B+ / B−** (lá niken sẵn) + **P+ / P−** (pad hàn dây ra).
+- Kiểu bo dài hẹp đặt **trong rãnh giữa 2 cell nằm cạnh nhau** (pack 2S kiểu "bánh mì"). Ước lượng từ ảnh ~40 × 8 mm – **TODO đo thước kẹp**: dài × rộng × dày (kể cả linh kiện), dài + rộng lá niken.
+- TODO: ngưỡng quá sạc/quá xả, dòng cắt (phụ thuộc IC – đọc chữ chip rồi tra datasheet IC).
+
+### Hệ quả cho khối pin
+- Không cân bằng → 2 cell phải **ghép đôi kỹ** (dung lượng lệch ≤ 5 %, áp lệch ≤ 0,05 V) và **mỗi tháng đo áp B+–BM, BM–B−**: lệch > 0,1 V → tháo sạc riêng từng cell. Chừa lỗ đo trong khối (TODO vị trí).
+- Cần **mạch sạc 2S CC/CV 8,4 V** riêng, dòng sạc đặt **≤ 1,0 A** (cell chưa rõ dung lượng). Hai cách: (a) module sạc USB-C 2S (IP2326, đặt ISET ~1 A) trong khối – cô cắm sạc điện thoại;
+  (b) cục sạc 2S 8,4 V 1 A ngoài + jack DC – khối gọn hơn. Cả 2 đều đi vào **P+/P−** để BMS vẫn bảo vệ quá sạc.
+- Cầu chì sau P+: < 3 A (giới hạn xả an toàn ở trên) – TODO chốt sau khi đo dòng motor/servo thật.
+
 ## Bước tiếp
 1. Khi Tuan mua module (sạc IP2326, BMS 2S, S9V11F5, đế cầu chì, công tắc, giắc XH2.54) → đo kích thước thật → vẽ board mang module (PCB 2 lớp hoặc bo đục lỗ v0) + khối pin in 3D.
 2. Đo dòng motor/servo CyberBrick → chốt cầu chì.

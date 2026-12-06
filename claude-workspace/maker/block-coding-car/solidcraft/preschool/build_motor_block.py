@@ -1,7 +1,7 @@
 """Khoi motor v0.1 (NHAP 2026-12-04, phien tu chay) - block-coding-car ban mau giao. brick_lib + brick-system.json + motor-block-params.json.
 12x7 num, cao 9 tam: mach RJ45 nua truoc (go ke nang de khe tren jack giu 1,2); motor 030 + hop so 1 truc CyberBrick nam ngang
 nua sau (truc motor doc X, mat truc ra tua vach sau +Y), tha tu tren xuong: truc double-D qua khe vach mo len (banh che khe),
-ray truoc + goi do duoi hop so/duoi motor, nap de len vo hop so (khe 0,2). May o in (lop cao su LA027) lo double-D ep MEC-1,
+ray truoc + goi do duoi hop so/duoi motor, nap de len vo hop so (khe 0,2). v0.2: banh in O44 + 2 ranh chun, lo double-D ep MEC-1,
 mat ngoai 4 num 2x2. Ra: stl-motor/, asm-motor/ (+ hop so, lop chinh hang), motor-block.sc."""
 import json, os, sys
 import numpy as np, trimesh
@@ -50,22 +50,19 @@ m.box(B, "cut", (xa - sd / 2, xa + sd / 2), (iy - 0.2, g.hy + 0.2), (za, BT + S[
 for name, z0 in (('cap', 0.0), ('cap_asm', BT)):
     block_cap(m, name, g, S, ctx, z0)
 
-# may o: in phang mat trong xuong ban, num len; lo double-D tu day
+# banh O44 + chun (v0.2): in phang mat trong xuong ban, num len; lo double-D tu day; 2 ranh chun o vanh
 st = S['stud']
-hz1 = H['flange_t'] + H['tire_w'] + 0.2
-hz2 = hz1 + H['face_t']
-cone_h = (H['flange_d'] - H['body_d']) / 2
-m.cyl('hub', "new", H['flange_d'], 0, H['flange_t'], 0, 0)
-m.cyl('hub', "join", H['body_d'], H['flange_t'] - 0.05, hz1 + 0.05, 0, 0)
-m.A("solid.cone", base=[0, 0, hz1 - cone_h], axis="Z", height=cone_h, radius=H['body_d'] / 2, top_radius=H['flange_d'] / 2,
-    operation="join", targets=['hub'])
-m.cyl('hub', "join", H['flange_d'], hz1 - 0.05, hz2, 0, 0)
+WD, WW = H['wheel_d'], H['wheel_w']
+m.cyl('hub', "new", WD - 2 * H['groove_d'], 0, WW, 0, 0)            # loi = day ranh
+edges = [0.0] + [e for zc in H['grooves'] for e in (zc - H['groove_w'] / 2, zc + H['groove_w'] / 2)] + [WW]
+for k in range(0, len(edges), 2):                                  # dap vanh O44 giua cac ranh (chi join - cut lat bi loi)
+    m.cyl('hub', "join", WD, edges[k], edges[k + 1], 0, 0)
 for x, y in H['studs']:
-    m.cyl('hub', "join", st['d'], hz2 - 0.1, hz2 + st['h'], x, y)
+    m.cyl('hub', "join", st['d'], WW - 0.1, WW + st['h'], x, y)
 r, f = H['bore_d'] / 2, H['bore_flat'] / 2
 m.cyl('hub', "cut", H['bore_d'], -0.1, H['bore_depth'], 0, 0)
-for s in (-1, 1):                                               # 2 mat vat
-    m.box('hub', "join", (-r - 0.1, r + 0.1), sorted((s * f, s * (r + 0.1))), (-0.05, H['bore_depth'] + 0.05))
+for s_ in (-1, 1):                                              # 2 mat vat
+    m.box('hub', "join", (-r - 0.1, r + 0.1), sorted((s_ * f, s_ * (r + 0.1))), (-0.05, H['bore_depth'] + 0.05))
 
 rj45_proxies(m, ctx, S)
 sc = S['screw']
@@ -95,11 +92,13 @@ c.ge('khe vach rong hon truc', sd - G['shaft_d'], 0.2)
 c.ge('truc an vao lo double-D', shaft_tip - hub_y0, 5.0)
 c.le('truc ngan hon lo double-D', shaft_tip - hub_y0, H['bore_depth'] - 0.5)
 c.ge('may o -> vach (y)', H['wall_gap'], 0.4)
-c.ge('may o che khe vach (z)', za + H['flange_d'] / 2 - (BT + S['tongue']['h']), 0.5)
-c.ge('cao gam: lop thap hon day khoi', H['tire_od'] / 2 - za, 2.0)
-c.ge('lop rong <= than may o', hz1 - H['flange_t'] - H['tire_w'], 0.1)
-c.ge('num may o trong mat', H['flange_d'] / 2 - (4 * 2 ** 0.5 + st['d'] / 2), 0.8)
-c.ge('vanh lo double-D', H['body_d'] / 2 - r, 8.0)
+c.ge('banh che khe vach (z)', za + WD / 2 - (BT + S['tongue']['h']), 0.5)
+c.ge('banh thap hon day khoi >= 1 tam + 1', WD / 2 - za, S['grid']['plate_h'] + 1.0)
+c.ge('vanh ngoai ranh chun (z)', H['grooves'][0] - H['groove_w'] / 2, 1.5)
+c.ge('go giua 2 ranh chun (z)', H['grooves'][1] - H['grooves'][0] - H['groove_w'], 1.5)
+c.ge('vanh trong ranh chun (z)', WW - H['grooves'][1] - H['groove_w'] / 2, 1.5)
+c.ge('day ranh -> lo double-D (thit)', WD / 2 - H['groove_d'] - r, 8.0)
+c.ge('num trong mat banh', WD / 2 - H['groove_d'] - (4 * 2 ** 0.5 + st['d'] / 2), 0.8)
 
 bodies = m.run(os.path.join(BUILD, 'motor-block.json'), os.path.join(HERE, 'motor-block.sc'), os.path.join(BUILD, 'motor-result.json'))
 ROT = np.array([[0, 0, 1, 0], [0, 1, 0, 0], [-1, 0, 0, 0], [0, 0, 0, 1]], float)     # x_stl -> -Z, z_stl -> X
@@ -112,11 +111,6 @@ hm = trimesh.load(os.path.join(STLD, 'motor-hub.stl'))
 hm.apply_transform(CYC)
 hm.apply_translation([xa, hub_y0, za])
 hm.export(os.path.join(ASMD, 'hub.stl'))
-tm = trimesh.load(os.path.join(WS, 'community/cyberbrick-official/models/la027-phi33-7x13-85mm-rubber-tire/phi33-7x13-85mm-rubber-tire.stl'))
-tm.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [0, 0, 1]))   # truc lop x -> y
-tb = tm.bounds
-tm.apply_translation([xa - tb[:, 0].mean(), hub_y0 + H['flange_t'] + 0.1 - tb[0, 1], za - tb[:, 2].mean()])
-tm.export(os.path.join(ASMD, 'x-tire-la027.stl'))
 json.dump({'motor-body.stl': S['colors'][P['color']], 'motor-cap.stl': S['colors']['cap'], 'motor-hub.stl': S['colors']['brain']},
           open(os.path.join(STLD, 'colors.json'), 'w'), indent=1)
 # va cham linh kien gia voi than / nap (diem mau nam trong)
@@ -124,8 +118,12 @@ body_m, cap_m = trimesh.load(os.path.join(ASMD, 'body.stl')), trimesh.load(os.pa
 pts = gm.sample(8000)
 c.le('hop so gia xuyen than (diem)', int(body_m.contains(pts).sum()), 0)
 c.le('hop so gia xuyen nap (diem)', int(cap_m.contains(pts).sum()), 0)
+c.le('banh: so khoi roi', len(trimesh.load(os.path.join(STLD, 'motor-hub.stl')).split()), 1)
+for zc in [H['grooves'][0] - H['groove_w'] / 2 - 1.0, (H['grooves'][0] + H['grooves'][1]) / 2, WW - 1.0]:   # 3 vanh O44 con du
+    sec = trimesh.load(os.path.join(STLD, 'motor-hub.stl')).section([0, 0, 1], [0, 0, zc])
+    c.ge('banh: vanh O44 tai z %.1f (mm2)' % zc, 0 if sec is None else sec.to_2D()[0].area, 1400.0)
 c.le('may o xuyen than (diem)', int(body_m.contains(hm.sample(4000)).sum()), 0)
 nf = c.report(bodies)
-print('MOTOR-BLOCK %s (%d loi) %dx%d num, cao %.1f, truc ra x %.1f z %.1f, lop thap hon day khoi %.1f' % (
-    'PASS' if nf == 0 else 'FAIL', nf, g.nx, g.ny, ctx['H'], xa, za, H['tire_od'] / 2 - za))
+print('MOTOR-BLOCK %s (%d loi) %dx%d num, cao %.1f, truc ra x %.1f z %.1f, banh O%.0f thap hon day khoi %.1f' % (
+    'PASS' if nf == 0 else 'FAIL', nf, g.nx, g.ny, ctx['H'], xa, za, WD, WD / 2 - za))
 sys.exit(1 if nf else 0)
