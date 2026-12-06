@@ -6,7 +6,8 @@ Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng
 - Hệ giống **LEGO Education SPIKE**: cấp A (6–10, kiểu Essential) trước rồi nâng cấp B (10–14, kiểu Prime/Mindstorms); bản mẫu giáo = **cấp 0**, giữ.
 - Thiết kế STLab riêng – học cách dạy của LEGO Education, **không** chép tên/logo/chi tiết LEGO; không cần tương thích LEGO.
 - Cổng khối: **RJ45 8P8C** (form-spec 3.0: 1-2 5 V, 3 ID, 4-5 GND, 6 SIG_A, 7-8 motor). Pin **không** đi qua RJ45.
-- Hub cấp A: **pin trong hub** (2S1P 18650 + BMS + mạch sạc USB-C) – thay khối pin riêng của cấp 0.
+- **Pin nằm trong bộ não ở MỌI cấp** (Tuan 2026-12-06: như WeDo 2.0, cho gọn) – 2S1P 18650 + BMS JH-886108 + mạch sạc USB-C 2S. Không có khối pin riêng.
+- Bộ não cấp 0 v0.2: **chồng 2 tầng** trên đế 10×10 núm – khay pin (dưới, váy kẹp núm) + tầng mạch (trên) + nắp.
 - Bộ não ESP32-S3 (ESP-IDF), app = web app cài như app trên iPad/Android, nói chuyện qua Wi-Fi.
 - Mỗi cấp mới: **bước 0 giao diện** (dáng + mockup, duyệt ảnh) trước cơ khí.
 
@@ -32,5 +33,8 @@ Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng
 | Bộ não ESP32-S3 | DevKitC-1 nằm ngửa trên khay: viền 1,2 cao 2 quanh PCB, khe 0,3, tì lên vỏ module + đệm in 0,4; L9110S cắm rãnh 1,8 sâu 1,5 | STEP DevKitC-1 chính hãng + shop L9110S – **TODO đo L9110S, Dupont** |
 | Nút XA008 trong khối chạm | PCB trên 2 trụ Ø6 cao 4,5 (đầu SH dưới PCB 3,1 → khe 1,4), vít M2.5×6 từ trên qua lỗ Ø2,7 vào tự ren Ø2,4; PCB cách vách sau 0,2 | STL chính hãng – **TODO in thử** |
 | Mũ nút khối chạm | thân Ø20 trong lỗ nắp Ø20,4; gờ chặn Ø23 dày 2,9 dưới nắp, khe 0,2 khi nhả; nhô 2,0 trên nắp | skill mechanical-design – **TODO hành trình nút** |
+| Khay pin bộ não v0.2 | cell Ø18,4 + 0,4 trên 3 gối (đỉnh gối thấp hơn tâm 2,0), gờ chặn 1,2; BMS trong rãnh giữa 2 cell; đỉnh cell → sàn tầng mạch 3,2 = xốp 3 mm | datasheet Molicel ICR18650H (max) – **TODO đo cell thật** |
+| Khay ↔ tầng mạch | gờ khay 1,0 × 1,5 vào rãnh đáy tầng mạch +0,2 (như nắp); 4 vít M2.5×6 từ đáy khay vào sàn tầng mạch tự ren Ø2,4 | như thân–nắp – **TODO in thử** |
+| Mạch sạc trong khay | ô định vị + gờ kê 2,0, cổng USB-C ra vách sau (miệng 12,5 × 7) | **SỐ GIỮ CHỖ 22 × 17 – TODO đo mạch thật** |
 | Đĩa xoay servo | lỗ côn miệng Ø5,00 sâu 0,49 → Ø4,64 ở sâu 2,70; vít Ø2,7 + bậc Ø5,0 | printables/servo-horn-sg90 (in thật) |
 Không cần tương thích LEGO (Tuan 2026-12-04). Jack RJ45 8P8C cắm ngang không biến áp, **trên mạch ra chân bán sẵn bản ngang** (Tuan 2026-12-04, bỏ hàn chân jack trần); đổi chân cắm → sửa form-spec mục 3.0.

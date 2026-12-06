@@ -7,7 +7,7 @@ không cần tương thích LEGO (Tuan 2026-12-04).
 ## Lộ trình (Tuan chốt 2026-12-06)
 | Cấp | Tuổi | Tham khảo | Bộ não | Khối | Lập trình |
 |---|---|---|---|---|---|
-| **0 – mẫu giáo** (đã làm, giữ làm cấp nhỏ nhất) | 5–6 | WeDo 2.0 | ESP32-S3 2 cổng, pin ngoài | đèn, servo, motor 030, nút chạm, gạch núm Ø5,10 | khối hình, cô hướng dẫn |
+| **0 – mẫu giáo** (đã làm, giữ làm cấp nhỏ nhất) | 5–6 | WeDo 2.0 | ESP32-S3 2 cổng, **pin trong** (bộ não v0.2 chồng 2 tầng) | đèn, servo, motor 030, nút chạm, gạch núm Ø5,10 | khối hình, cô hướng dẫn |
 | **A – kiểu SPIKE Essential** (làm tiếp) | 6–10 | SPIKE Essential | **hub có pin sạc bên trong**, 2–4 cổng RJ45, ma trận đèn, loa, gyro | **motor có encoder**, cảm biến màu / khoảng cách / chạm; thêm **Technic in 3D** (thanh, chốt, trục) | khối hình + khối chữ |
 | **B – kiểu SPIKE Prime / Mindstorms** (sau A) | 10–14 | SPIKE Prime | hub 6 cổng | motor góc lớn/vừa, cảm biến lực… | khối chữ + Python |
 
@@ -109,7 +109,15 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   - Giả định cần đo: bo bản ngang cũng 34 × 28; jack nằm giữa cạnh 34; mặt jack bằng mép bo; jack ~15,3 × 13,4 (cộng đồng).
   - Thử khi in: núm nắp ghép gạch STLab · váy kẹp núm · nắp ráp gờ–rãnh · vít bắt chặt · (khi có mạch) bo lọt ô + jack khớp khe.
 
-- **Khối bộ não v0.1 – NHÁP, CHỜ IN** (2026-12-04, Tuan chốt **ESP32-S3**; bộ não UNO làm sau; driver **L9110S** có sẵn): **80 × 80 × 35,2 mm** (10×10 núm, 11 tấm),
+- **Khối bộ não v0.2 – PIN NẰM TRONG, NHÁP, CHỜ DUYỆT ẢNH** (2026-12-06, Tuan: như WeDo 2.0, cho gọn; chọn chồng 2 tầng): **79,8 × 79,8 × 60,8 mm** (10×10 núm, 19 tấm)
+  = **khay pin** 25,6 (váy kẹp núm; 2 cell 18650 nằm dọc nửa trước trên 3 gối đỡ, BMS 10×45×2 trong rãnh giữa 2 cell, mạch sạc USB-C nằm dọc nửa sau – cổng ra vách sau)
+  + **tầng mạch** 35,2 (giữ nguyên bố trí v0.1; sàn đặc có rãnh ăn gờ khay; lỗ luồn dây pin Ø6; cửa sổ công tắc nguồn vách sau – NHÁP) + nắp.
+  4 vít M2.5×6 từ đáy khay vào sàn tầng mạch; 2 vít nắp bắt từ **mặt dưới** sàn tầng mạch (tháo khay mới thấy). Xốp 3 mm dưới sàn tầng mạch ép cell.
+  Gate PASS (gồm điểm mẫu cell/BMS/sạc không xuyên khay/tầng mạch). Bàn `print/plates-preschool-brain/`: p0 khay 66 ph 31,8 g · p1 tầng mạch 79 ph 46,5 g · p2 nắp 46 ph 19,9 g
+  (tổng 3 giờ 11 ph, 98,2 g; cảnh báo sàn khay z 2,4 = cầu giữa ống, không cần tô support). Ảnh `design/preschool/brain-block-v0.2.png`, `brain-tray-v0.2.png`.
+  - TODO: kích thước mạch sạc (đang số giữ chỗ 22 × 17), chọn công tắc nguồn, đo Ø + dài cell thật + lá niken, vị trí LED báo sạc (lỗ nhìn).
+  - Thứ tự lắp: cell + BMS + sạc vào khay, luồn dây P+/P− lên lỗ → mạch vào tầng mạch → vít nắp từ dưới sàn → úp tầng mạch lên khay → vít khay từ đáy.
+- **Khối bộ não v0.1 (thay bằng v0.2)** (2026-12-04, Tuan chốt **ESP32-S3**; bộ não UNO làm sau; driver **L9110S** có sẵn): **80 × 80 × 35,2 mm** (10×10 núm, 11 tấm),
   2 mạch RJ45 cạnh nhau mặt trước (cổng A ▲ / B ★, gờ kê 13 → jack sát nắp), DevKit ESP32-S3-DevKitC-1 **nằm ngửa** (chân lên, cắm Dupont từ trên) trên khay có viền,
   cửa sổ USB + lỗ dây pin ở vách trái, L9110S cắm đứng vào rãnh vách sau. Gate 21/21. Ảnh `design/preschool/brain-block-v0.1.png`; CAD `brain-block.sc` (+ .blend;
   .step thiếu thân do bước làm sạch lưới của export – thân kín trong SolidCraft). Bàn `print/plates-preschool-brain/`: thân 78 ph 40,8 g · nắp 46 ph 19,9 g.
@@ -165,13 +173,15 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
 - (2026-12-06) **Khối pin** (`hardware/power-board-spec.md` mục "Hàng đã về"): cell nhận về là **cell quấn lại vỏ** (nhãn 3500 mAh sai so với ICR18650H 2100–2200 mAh) –
   kiểm đủ 6 bước rồi báo kết quả (áp, cân nặng, dung lượng đo từng cell). Đo bo BMS JH-886108 (dài × rộng × dày, lá niken) + đọc chữ trên chip U1.
   Mạch sạc 2S 4A đang mua → khi về: chỉnh được dòng xuống ≤ 1 A không, áp vào (USB-C/DC), tên chip, kích thước bo. BMS đo 10 × 45 mm.
-  Đã chốt 2026-12-06: **khối pin riêng**, dây ra bộ não **XH2.54 2P** (không RJ45 – chống cắm nhầm).
+  ~~Khối pin riêng + dây XH2.54~~ → Tuan 2026-12-06: **pin nằm trong bộ não** (bộ não v0.2), không cần dây pin ngoài.
+- (2026-12-06) **Bộ não v0.2 pin trong**: duyệt ảnh `design/preschool/brain-block-v0.2.png` + `brain-tray-v0.2.png` (cao 60,8 mm có ổn cho bé không?); khi mạch sạc về: kích thước bo + vị trí cổng/LED; chọn công tắc nguồn.
 - (2026-12-06) **Cấp A – bước 0**: duyệt dáng hub có pin trong + khối motor encoder + khối cảm biến màu/khoảng cách (contact sheet) trước khi làm cơ khí.
 
 ## Lịch sử sửa
+- 2026-12-06: Tuan chốt **pin nằm trong bộ não ở mọi cấp** → bộ não v0.2 chồng 2 tầng (khay pin + tầng mạch + nắp, 79,8 × 79,8 × 60,8), gate PASS, 3 bàn 3 giờ 11 ph 98,2 g; bỏ khối pin riêng (→ backup).
 - 2026-12-06: **tách khỏi `block-coding-car` thành dự án STLab GoEdu** (Tuan: hệ giống SPIKE, cấp A → B, bản mẫu giáo giữ làm cấp 0); chuyển design/preschool,
   solidcraft/preschool, print preschool, firmware/brain, app-tablet, protocol, lessons/preschool, docs LEGO Education, hardware bộ não + pin. Gate sau khi chuyển:
-  app-tablet 82/82, firmware brain 87/87, khối chạm dựng lại PASS. Khối pin riêng (nháp, chưa chạy) sẽ đổi thành pin trong hub cấp A.
+  app-tablet 82/82, firmware brain 87/87, khối chạm dựng lại PASS. Khối pin riêng (nháp) bỏ – pin nằm trong bộ não.
 - 2026-12-06: Tuan chốt chân RJ45 motor 7 + 8 + điện trở ID (form-spec 3.0, brain-wiring.yaml; firmware đã khớp sẵn); khối motor v0.2 – **bánh in Ø44 + 2 rãnh chun**
   thay mayơ Ø27 + lốp LA027 (bánh thấp hơn đáy khối 7,6 → đặt lên 1 tấm vẫn chạm đất), gate PASS; khối pin: soi cell + BMS về (power-board-spec).
 - 2026-12-04 (tự chạy b): khối cảm biến chạm v0.1 (6×8 × 8 tấm, XA008 + mũ Ø20) gate 35/35, 2 bàn 63 ph 27,3 g; giao thức v3 đề xuất (golden-v3 22 ca);

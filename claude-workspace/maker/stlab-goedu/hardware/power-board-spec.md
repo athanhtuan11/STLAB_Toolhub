@@ -88,7 +88,7 @@ Kiểm khi nhận, **cell nào trượt 1 mục thì loại** (không dùng cho 
   Hướng xử lý: (1) soi chip trên bo → nếu dòng đặt bằng điện trở thì đổi điện trở xuống ~1 A; (2) nếu không đổi được: chỉ cắm sạc 5 V 1 A (5 W) – công suất vào giới hạn dòng sạc ~0,5 A
   (5 W × ~0,9 / 8,4 V – ước tính, **TODO đo thật**: module có thể kéo quá sức sạc rồi chập chờn).
 
-### Chốt 2026-12-06 (Tuan)
+### Chốt 2026-12-06 (Tuan) – CẬP NHẬT: pin NẰM TRONG bộ não (bộ não v0.2 chồng 2 tầng, khay pin dưới); 2 dòng dưới về khối riêng + XH2.54 không còn dùng.
 - **Khối pin riêng** (không gộp vào bộ não): tách cell khỏi L9110S/ESP32 nóng; pin hỏng chỉ thay khối pin.
 - Dây pin → bộ não: **XH2.54 2P** (Tuan có sẵn), cô cắm, giắc giấu trong rãnh khối. **Không dùng RJ45 cho pin** – phích giống cổng khối, bé cắm nhầm thì 7,4–8,4 V vào chân 5 V/GPIO.
   TODO: đối chiếu dòng định mức XH với datasheet JST (nhớ ~3 A với dây 22 AWG – chưa kiểm); dây 22 AWG.

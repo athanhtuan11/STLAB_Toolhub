@@ -1,4 +1,4 @@
-# STLab GoEdu cap 0 (mau giao) - khoi bo nao v0.1 (ESP32-S3 + 2 RJ45 + L9110S) (solidcraft/preschool/build_brain_block.py)
+# STLab GoEdu cap 0 (mau giao) - khoi bo nao v0.2 (pin trong: khay pin + tang mach ESP32-S3/2 RJ45/L9110S + nap) (solidcraft/preschool/build_brain_block.py)
 # Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/print/print-preschool-brain.yaml
 machine: Bambu Lab A1 0.4 nozzle
 filament: Bambu PETG Basic @BBL A1
@@ -6,6 +6,10 @@ stl: ../solidcraft/preschool/stl-brain
 plates_dir: plates-preschool-brain
 common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
 plates:
+  p0-brain-tray:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
+    stl: ["brain-tray.stl"]
   p1-brain-body:
     process: 0.20mm Standard @BBL A1
     overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}

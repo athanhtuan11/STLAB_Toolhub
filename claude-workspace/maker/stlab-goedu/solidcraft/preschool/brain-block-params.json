@@ -1,18 +1,8 @@
 {
- "_about": "Khoi bo nao v0.1 (nhap, 2026-12-04) - Tuan chot: ESP32-S3 (UNO lam sau), driver L9110S co san. So rieng; so chung o brick-system.json. Don vi mm. TODO = chua do hang that.",
+ "_about": "Khoi bo nao v0.2 (nhap 2026-12-06) - Tuan chot: pin NAM TRONG bo nao, chong 2 tang (khay pin duoi + tang mach tren + nap), de 10x10 num. Tang mach giu nguyen v0.1 (ESP32-S3 + 2 RJ45 + L9110S). So rieng; so chung o brick-system.json. Don vi mm. TODO = chua do hang that.",
  "nx": 10,
  "ny": 10,
  "plates": 11,
- "screws": [
-  [
-   -32,
-   32
-  ],
-  [
-   32,
-   32
-  ]
- ],
  "ports_x0": [
   -18.6,
   18.6
@@ -61,11 +51,90 @@
   "back_gap": 1.9,
   "_src": "L9110S module: cac shop ghi 27x19 -> 31x23,5, cao 2,5-12 (makerlab, elecrow, maplin, cirkit) -> lay bao lon nhat, cam dung vao ranh - TODO do module Tuan co; 2,5-12 V, 800 mA lien tuc/kenh (shop, chua co datasheet goc)"
  },
- "battery_hole": {
-  "d": 6.0,
-  "y": 26.0,
-  "z": 9.0,
-  "_src": "day XH2.54 tu khoi pin (PC003 + cong tac XA007) - TODO vi tri khoi pin"
+ "color": "brain",
+ "cap_screws": [
+  [
+   -22,
+   32
+  ],
+  [
+   22,
+   32
+  ]
+ ],
+ "_src_cap_screws": "vit M2.5x6 bat nap tu MAT DUOI san tang mach (thao khay pin moi thay); doi tu (+-32,32) v0.1 de nhuong goc cho vit khay",
+ "tray_screws": [
+  [
+   -32,
+   8
+  ],
+  [
+   32,
+   8
+  ],
+  [
+   -32,
+   32
+  ],
+  [
+   32,
+   32
+  ]
+ ],
+ "_src_tray_screws": "4 vit M2.5x6 tu day khay (vi tri ong vay) an vao san tang mach (tu ren 2,4 sau 2,6); nua sau khay (nua truoc la cell)",
+ "tray_plates": 9,
+ "_src_tray": "khay cao 9 tam: vach toi 25,6 (dinh BMS ~23,3 + 1,5 day), go 1,5 an vao ranh day tang mach",
+ "cell": {
+  "d": 18.4,
+  "len": 65.2,
+  "clear_d": 0.4,
+  "end_allow": 0.6,
+  "bay_clear": 0.6,
+  "pad": 0.6,
+  "y_front_gap": 0.3,
+  "_src": "Molicel ICR18650H datasheet O18,40 x 65,15/65,2 max; cell Tuan nhan la cell QUAN LAI VO -> TODO do thuoc kep. end_allow = la niken + moi han moi dau (TODO do)"
  },
- "color": "brain"
+ "saddle": {
+  "t": 3.0,
+  "top_below_center": 2.0,
+  "inset": 8.0
+ },
+ "end_stop": {
+  "t": 1.2
+ },
+ "bms": {
+  "l": 45.0,
+  "w": 10.0,
+  "t": 2.0,
+  "_src": "Tuan do 2026-12-06: 10 x 45 x 2"
+ },
+ "foam_t": 3.0,
+ "charger": {
+  "l": 22.0,
+  "w": 17.0,
+  "t": 1.6,
+  "parts_h": 4.0,
+  "under": 2.0,
+  "clear": 0.2,
+  "rim": 1.2,
+  "rim_above": 0.6,
+  "usb_overhang": 0.6,
+  "usb_h": 3.2,
+  "usb_open_w": 12.5,
+  "usb_open_h": 7.0,
+  "_src": "NHAP: mach sac 2S USB-C 2,2 A Tuan dang mua - SO GIU CHO (TODO do hang that). Nam doc Y o nua sau khay, cong USB-C qua vach sau"
+ },
+ "wire_hole": {
+  "d": 6.0,
+  "x": 32.0,
+  "y": 24.0,
+  "_src": "day P+/P- tu khay len tang mach (qua cong tac)"
+ },
+ "switch": {
+  "w": 9.0,
+  "h": 5.0,
+  "x": 32.5,
+  "z": 14.0,
+  "_src": "NHAP: cua so cong tac nguon vach SAU tang mach, canh lo day pin - CHUA CHON cong tac (TODO)"
+ }
 }
