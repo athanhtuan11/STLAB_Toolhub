@@ -115,7 +115,9 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   4 vít M2.5×6 từ đáy khay vào sàn tầng mạch; 2 vít nắp bắt từ **mặt dưới** sàn tầng mạch (tháo khay mới thấy). Xốp 3 mm dưới sàn tầng mạch ép cell.
   Gate PASS (gồm điểm mẫu cell/BMS/sạc không xuyên khay/tầng mạch). Bàn `print/plates-preschool-brain/`: p0 khay 66 ph 31,8 g · p1 tầng mạch 79 ph 46,5 g · p2 nắp 46 ph 19,9 g
   (tổng 3 giờ 11 ph, 98,2 g; cảnh báo sàn khay z 2,4 = cầu giữa ống, không cần tô support). Ảnh `design/preschool/brain-block-v0.2.png`, `brain-tray-v0.2.png`.
-  - TODO: kích thước mạch sạc (đang số giữ chỗ 22 × 17), chọn công tắc nguồn, đo Ø + dài cell thật + lá niken, vị trí LED báo sạc (lỗ nhìn).
+  - Tuan duyệt ảnh v0.2 (2026-12-06: bé 5 tuổi lắp giỏi, có cô hỗ trợ – cao 60,8 OK). Công tắc: khuyến nghị **nút nhấn kim loại tự giữ có vòng LED Ø12/16** (LED 5–6 V) –
+    Tuan chưa có; khi mua về sẽ **dời cửa sổ công tắc xuống vách sau khay pin** (cạnh USB-C, đủ chỗ thân nút ~25 mm; tầng mạch vướng anten DevKit).
+  - TODO: kích thước mạch sạc (đang số giữ chỗ 22 × 17), kích thước nút nguồn (Ø lỗ + dài thân), đo Ø + dài cell thật + lá niken, vị trí LED báo sạc (lỗ nhìn).
   - Thứ tự lắp: cell + BMS + sạc vào khay, luồn dây P+/P− lên lỗ → mạch vào tầng mạch → vít nắp từ dưới sàn → úp tầng mạch lên khay → vít khay từ đáy.
 - **Khối bộ não v0.1 (thay bằng v0.2)** (2026-12-04, Tuan chốt **ESP32-S3**; bộ não UNO làm sau; driver **L9110S** có sẵn): **80 × 80 × 35,2 mm** (10×10 núm, 11 tấm),
   2 mạch RJ45 cạnh nhau mặt trước (cổng A ▲ / B ★, gờ kê 13 → jack sát nắp), DevKit ESP32-S3-DevKitC-1 **nằm ngửa** (chân lên, cắm Dupont từ trên) trên khay có viền,
@@ -174,8 +176,8 @@ Mục tiêu: bé **mẫu giáo** tự lắp chi tiết kiểu Lego + kéo thả 
   kiểm đủ 6 bước rồi báo kết quả (áp, cân nặng, dung lượng đo từng cell). Đo bo BMS JH-886108 (dài × rộng × dày, lá niken) + đọc chữ trên chip U1.
   Mạch sạc 2S 4A đang mua → khi về: chỉnh được dòng xuống ≤ 1 A không, áp vào (USB-C/DC), tên chip, kích thước bo. BMS đo 10 × 45 mm.
   ~~Khối pin riêng + dây XH2.54~~ → Tuan 2026-12-06: **pin nằm trong bộ não** (bộ não v0.2), không cần dây pin ngoài.
-- (2026-12-06) **Bộ não v0.2 pin trong**: duyệt ảnh `design/preschool/brain-block-v0.2.png` + `brain-tray-v0.2.png` (cao 60,8 mm có ổn cho bé không?); khi mạch sạc về: kích thước bo + vị trí cổng/LED; chọn công tắc nguồn.
-- (2026-12-06) **Cấp A – bước 0**: duyệt dáng hub có pin trong + khối motor encoder + khối cảm biến màu/khoảng cách (contact sheet) trước khi làm cơ khí.
+- ~~Bộ não v0.2 duyệt ảnh~~ → Tuan duyệt 2026-12-06. Còn: khi mạch sạc về – kích thước bo + vị trí cổng/LED; nút nguồn LED (Ø lỗ, dài thân) khi mua.
+- (2026-12-06) **Cấp A – bước 0 đang làm** (`design/level-a/brief.md`, hub 4 cổng theo khuyến nghị – Tuan muốn 2 cổng thì báo): chờ contact sheet 3 dáng hub + motor encoder + cảm biến màu/khoảng cách.
 
 ## Lịch sử sửa
 - 2026-12-06: Tuan chốt **pin nằm trong bộ não ở mọi cấp** → bộ não v0.2 chồng 2 tầng (khay pin + tầng mạch + nắp, 79,8 × 79,8 × 60,8), gate PASS, 3 bàn 3 giờ 11 ph 98,2 g; bỏ khối pin riêng (→ backup).
