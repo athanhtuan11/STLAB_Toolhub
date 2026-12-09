@@ -182,6 +182,13 @@ for i, R in enumerate(ws_rects):
         k.ge('khe day %d -> vit (%g,%g)' % (i + 1, x, y), circ_rect_gap(x, y, sc['boss_od'] / 2, R), 0.5)
     for j, Rb in enumerate(bp_rects):
         k.ge('khe day %d -> o cong sau %d' % (i + 1, j + 1), rgap(R, Rb), 0.5)
+BFH = P.get('button_floor_hole')
+for b in (P['buttons'] if BFH else []):
+    m.cyl(B, "cut", BFH['d'], -0.1, FLT + 0.1, b['x'], b['y'])
+    for x, y in list(ctx['screws']) + [tuple(t) for t in TS]:
+        k.ge('lo san duoi nut %s -> vit (%g,%g)' % (b['name'], x, y), math.hypot(b['x'] - x, b['y'] - y) - BFH['d'] / 2 - sc['boss_od'] / 2, 0.5)
+    k.ge('lo san duoi nut %s trong ranh day (x)' % b['name'], (ix - tg['clear']) - (abs(b['x']) + BFH['d'] / 2), 0.5)
+    k.ge('than nut %s + uon day <= san + thong khay' % b['name'], (BT + 0.0) - b['body'][2] - 3.0 - (0 - BFH['dip']), 0.0)
 dmin = min(math.hypot(a[0] - b[0], a[1] - b[1]) for a in ctx['screws'] for b in TS)
 k.ge('bac dau vit nap -> lo tu ren khay (XY)', dmin - sc['head_bore'] / 2 - sc['tap_d'] / 2, 1.0)
 k.ge('lo tu ren khay khong cham ranh day', min(min(ix - abs(x), iy - abs(y)) for x, y in TS) - tg['clear'] - sc['tap_d'] / 2, 1.0)
@@ -292,6 +299,12 @@ for nm, bay_ in (('loa', SP), ('gyro', GY)):
     for i, Rp in enumerate(sp_rects):
         k.ge('khoang %s -> o cong hong %d' % (nm, i + 1), rgap(R, Rp), 0.3)
     k.ge('khoang %s duoi san tang mach' % nm, TBT - (TFLT + bay_['h']), 1.0)
+for b in (P['buttons'] if BFH else []):
+    zdip = TBT - BFH['dip']
+    k.ge('day nut %s thong khay -> dinh khoang loa/gyro' % b['name'], zdip - (TFLT + max(SP['h'], GY['h'])), 1.0)
+    k.ge('day nut %s thong khay -> dinh mach cong hong' % b['name'], zdip - max(p['top'] for p in sports), 1.0)
+    for p in sports:
+        k.ge('day nut %s -> jack cong hong (y)' % b['name'], min(abs((p['u0'] - jk['w'] / 2) - (b['y'] + BFH['d'] / 2)), abs(b['y'] - BFH['d'] / 2 - (p['u0'] + jk['w'] / 2))), 1.0)
 for x, y in TS:
     k.ge('vit khay (%g,%g) -> cell' % (x, y), circ_rect_gap(x, y, sc['boss_od'] / 2, cell_rect), 0.3)
     k.ge('vit khay (%g,%g) -> mach sac' % (x, y), circ_rect_gap(x, y, sc['boss_od'] / 2, ch_rect), 0.5)

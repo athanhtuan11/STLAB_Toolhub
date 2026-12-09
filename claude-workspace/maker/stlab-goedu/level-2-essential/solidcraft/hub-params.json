@@ -43,8 +43,8 @@
   "_src": "giong bo nao cap 1 v0.2 (STEP DevKitC-1 chinh hang, nam NGUA tren vo module). O tang tren, nua truoc, dau micro-USB sat vach trai (cua so nap code). dupont_h/wire_bend = TODO do"
  },
  "driver": {
-  "l": 31.0,
-  "h": 23.5,
+  "l": 30.0,
+  "h": 20.0,
   "t": 1.6,
   "comp_t": 10.4,
   "slot": 1.8,
@@ -55,7 +55,7 @@
    19.0
   ],
   "gap_to_ports": 1.0,
-  "_src": "2 module L9110S (4 cong -> 4 kenh motor), cam dung, linh kien quay ve truoc. Kich thuoc bao lon nhat tu shop - TODO do module Tuan co"
+  "_src": "Tuan 2026-12-09: module L9110 (shop: PCB 30 x 20, VCC 5 V, 0,8 A/kenh, 2 kenh) x 2 -> 4 cong motor; cam dung canh 30 ngang. comp_t 10,4 (header/tu/LED) = SO GIU CHO - TODO do be day + header o canh nao"
  },
  "cap_screws": [
   [
@@ -194,34 +194,34 @@
    "name": "run",
    "x": 45.5,
    "y": -1.0,
-   "d": 12.2,
+   "d": 12.0,
    "body": [
     15.0,
     15.0,
-    24.0
+    22.0
    ]
   },
   {
    "name": "select",
    "x": -45.5,
    "y": -1.0,
-   "d": 12.2,
+   "d": 12.0,
    "body": [
     15.0,
     15.0,
-    24.0
+    22.0
    ]
   }
  ],
- "_src_buttons": "Tuan 2026-12-09: nut inox O12 nhan nha LED 3-6 V (Chay phai, Chon trai) bat oc tren nap. Lo = 12 + 0,2. body 15x15x24 duoi nap = than <= 23 + oc - SO GIU CHO (TODO do: dai than, O oc). LED 3-6 V: KHONG noi pin 2S, noi 5 V/qua transistor tu ESP32",
+ "_src_buttons": "Tuan 2026-12-09: nut kim loai O12 vong LED (nhan tam: Chay phai, Chon trai), ban LED 5V, bat oc tren nap. Anh shop: ren O11,8 dai 11,5; mat O14 (num bam O9); than sau mat 19,5 (ca chan). Lo = 11,8 + 0,2 = 12,0. body 15x15x22 = 19,5 + uon day, oc 15 la SO GIU CHO (TODO do oc)",
  "power": {
   "y": -23.5,
   "z": 17.6,
-  "d": 12.2,
-  "body_len": 24.0,
+  "d": 12.0,
+  "body_len": 23.0,
   "body_d": 15.0,
   "nut_d": 16.0,
-  "face_d": 15.0,
-  "_src": "Tuan 2026-12-09: dong bo O12 - nut nguon = inox O12 TU KHOA LED 3-6 V tren VACH PHAI tang mach (khong len nap de be khoi bam nham). Lo = 12 + 0,2. Than 24 / oc 16 / mat 15 = SO GIU CHO (TODO do hang that). Tiep diem COM-NO dong cat P+ pin 2S (3 A, sau cau chi); LED noi 5 V SAU cong tac, KHONG noi pin"
+  "face_d": 14.0,
+  "_src": "Tuan 2026-12-09: dong bo O12 - nut nguon = kim loai O12 TU KHOA LED 5V tren VACH PHAI tang mach. Anh shop (cung ho): ren O11,8 dai 11,5, mat O14, than sau mat 19,5 -> body_len 23 tinh tu mat trong vach (19,5 - vach 2 + uon day). Lo 12,0. Oc 16 = SO GIU CHO (TODO). COM-NO dong cat P+ pin 2S (3 A, sau cau chi); LED noi 5 V SAU cong tac, KHONG noi pin"
  }
 }

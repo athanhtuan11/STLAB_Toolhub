@@ -42,6 +42,7 @@ Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng
 | Mạch sạc trong khay | ô định vị + gờ kê 2,0, cổng USB-C ra vách sau (miệng 12,5 × 7) | **SỐ GIỮ CHỖ 22 × 17 – TODO đo mạch thật** |
 | Đĩa xoay servo | lỗ côn miệng Ø5,00 sâu 0,49 → Ø4,64 ở sâu 2,70; vít Ø2,7 + bậc Ø5,0 | printables/servo-horn-sg90 (in thật) |
 | Hub cấp 2 v0.1 (2 tầng 14×10) | khay 9 tấm + tầng mạch 11 tấm (sàn đặc 3,2, rãnh ăn gờ khay); cổng hông trong khay gờ kê 6,6, cổng sau tầng mạch gờ kê 13 → khe trên jack 0,8 | `level-2-essential/solidcraft/hub-params.json` – gate `build_hub.py` |
-| Nút inox Ø12 nhấn nhả (Chạy/Chọn) | lỗ nắp Ø12,2; chừa thân 15 × 15 × 24 dưới nắp | shop (lỗ khoét 12) – **TODO đo dài thân, Ø ốc** |
-| Nút inox Ø12 tự khóa (nguồn hub cấp 2) | lỗ vách phải Ø12,2; chừa thân Ø15 × 24, ốc Ø16 | shop (khoét 12) – **SỐ GIỮ CHỖ, TODO đo** |
+| Nút kim loại Ø12 nhấn tạm (Chạy/Chọn) | lỗ nắp Ø12,0 (ren 11,8 + 0,2); chừa thân 15 × 15 × 22 dưới nắp (19,5 + uốn dây) | ảnh shop: ren Ø11,8 dài 11,5, mặt Ø14, thân 19,5 – **TODO đo ốc** |
+| Nút kim loại Ø12 tự khóa (nguồn hub cấp 2) | lỗ vách phải Ø12,0; chừa thân Ø15 × 23 từ mặt trong vách, ốc Ø16 giữ chỗ | ảnh shop (cùng họ) – **TODO đo ốc** |
+| Module L9110 trong hub cấp 2 | PCB 30 × 20 cắm đứng trong rãnh 1,8 sâu 1,5, khe 0,2/bên; linh kiện 10,4 giữ chỗ | shop (30 × 20) – **TODO đo bề dày linh kiện, cạnh header** |
 Không cần tương thích LEGO (Tuan 2026-12-04). Jack RJ45 8P8C cắm ngang không biến áp, **trên mạch ra chân bán sẵn bản ngang** (Tuan 2026-12-04, bỏ hàn chân jack trần); đổi chân cắm → sửa form-spec mục 3.0.

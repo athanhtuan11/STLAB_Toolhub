@@ -64,12 +64,12 @@ Nguyên tắc: cùng 1 giao thức cổng RJ45 (form-spec mục 3.0) và cùng s
   2. Hub cấp 2 nối **Wi-Fi** (như cấp 1, iPad Safari không có Web Bluetooth) hay BLE? Claude khuyên giữ Wi-Fi.
   3. Khối điều khiển (Lặp/Chờ/Nếu) giữ vàng như cấp 1 hay đổi màu cho khỏi trùng vàng "bộ não"?
 
-- (2026-12-09) **Hub cấp 2 v0.1 – duyệt ảnh** `level-2-essential/design/hub-v0.1.png` (111,8 × 79,8 × 60,8, 2 tầng). Hàng về thì đo:
-  nút Ø12 nhấn nhả: **dài phần sau mặt nút (cả chân)** (cần ≤ 23) + Ø ốc; nút Ø12 tự khóa (nguồn, vách phải): như trên (đang chừa thân 24, ốc Ø16).
+- (2026-12-09) **Hub cấp 2 v0.1 – Tuan duyệt ảnh 2026-12-09 ("A")** `level-2-essential/design/hub-v0.1.png` (111,8 × 79,8 × 60,8, 2 tầng). Hàng về thì đo:
+  nút Ø12 (ảnh shop đủ số – thân 19,5, ren 11,8): chỉ còn **ốc** (bề rộng giác, dày); module L9110: **bề dày cả linh kiện + header ở cạnh nào**. Ảnh v0.1: **Tuan duyệt 2026-12-09**.
   Chưa chọn: module ma trận 5×5 (đang ô vuông 3,0 bước 4,4), loa, gyro (khoang 17,8 × 27). Khối motor TT + encoder: dùng **đĩa encoder 1 kênh quang** (1 tín hiệu → chân SIG_A 6, không đổi giao thức) – Tuan có loại nào?
 
 ## Lịch sử sửa
-- 2026-12-09: **hub cấp 2 v0.1** (gate PASS, 3 bàn 4 giờ 11 ph 126,4 g): ruột không vừa dáng C 12×8 → Tuan chọn giữ linh kiện, hub 2 tầng 111,8 × 79,8 × 60,8; 4 cổng = 2 sau + 2 hông; nút inox đồng bộ Ø12 – nguồn tự khóa (vách phải), Chạy/Chọn nhấn nhả, LED 3–6 V nối 5 V.
+- 2026-12-09: **hub cấp 2 v0.1** (gate PASS, 3 bàn 4 giờ 10 ph 126,3 g): ruột không vừa dáng C 12×8 → Tuan chọn giữ linh kiện, hub 2 tầng 111,8 × 79,8 × 60,8; 4 cổng = 2 sau + 2 hông; nút inox đồng bộ Ø12 – nguồn tự khóa (vách phải), Chạy/Chọn nhấn nhả, LED 3–6 V nối 5 V.
 - 2026-12-09: Tuan duyệt bước 0 cấp 2 – hub C "Bậc thang", motor TT + đĩa encoder, app B "Hub ở giữa", Wi-Fi.
 - 2026-12-06: **tách 3 cấp** (Tuan): `level-1-preschool/` (design, solidcraft, print, lessons), `level-2-essential/` (bước 0), `level-3-prime/`; phần dùng chung ở gốc.
   Cấp 1: **khối motor vàng TT v0.1** từ datasheet LC Dynamics MJ-22ZC. Cấp 2: bước 0 xong (3 dáng hub + motor encoder + 2 cảm biến; 3 bố cục app cấp 2 × 5 màn – `product-designer`).
