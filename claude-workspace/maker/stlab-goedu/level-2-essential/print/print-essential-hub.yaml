@@ -1,0 +1,20 @@
+# STLab GoEdu cap 2 (Essential) - hub v0.1 (khay pin + 2 cong hong / tang mach DevKit + 2 cong sau + 2 L9110S / nap ma tran + 2 nut) (level-2-essential/solidcraft/build_hub.py)
+# Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/level-2-essential/print/print-essential-hub.yaml
+machine: Bambu Lab A1 0.4 nozzle
+filament: Bambu PETG Basic @BBL A1
+stl: ../solidcraft/stl-hub
+plates_dir: plates-essential-hub
+common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
+plates:
+  p0-hub-tray:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
+    stl: ["hub-tray.stl"]
+  p1-hub-body:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
+    stl: ["hub-body.stl"]
+  p2-hub-cap:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
+    stl: ["hub-cap.stl"]

@@ -16,7 +16,7 @@ Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng
 ## Gate
 - App: `cd app-tablet && node --test "tests/*.test.mjs"` · Firmware: `cd firmware/brain && ..\.venv-host\Scripts\python.exe -m pytest -q tests` + `build.ps1`
   (`firmware/.venv-host` là junction tới `../block-coding-car/firmware/.venv-host`, không lên git).
-- CAD cấp 1: `python level-1-preschool/solidcraft/run_all.py` (skill `stlab-brick-block`). Đổi giao thức → sửa `protocol/PROTOCOL.md` + `make_golden*.py` trước, chạy lại gate app + firmware **cả 2 dự án**.
+- CAD cấp 1: `python level-1-preschool/solidcraft/run_all.py` (skill `stlab-brick-block`). Hub cấp 2: `python level-2-essential/solidcraft/build_hub.py` (~15 ph) + `slice.py level-2-essential/print/print-essential-hub.yaml`. Đổi giao thức → sửa `protocol/PROTOCOL.md` + `make_golden*.py` trước, chạy lại gate app + firmware **cả 2 dự án**.
 
 ## Bảng khe (cấp 1, dùng chung mọi cấp) – (**nguồn số: `level-1-preschool/solidcraft/brick-system.json`**, skill `stlab-brick-block`, 1 lệnh `run_all.py`)
 | Mối ghép | Số | Nguồn |
@@ -41,4 +41,7 @@ Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng
 | Khay ↔ tầng mạch | gờ khay 1,0 × 1,5 vào rãnh đáy tầng mạch +0,2 (như nắp); 4 vít M2.5×6 từ đáy khay vào sàn tầng mạch tự ren Ø2,4 | như thân–nắp – **TODO in thử** |
 | Mạch sạc trong khay | ô định vị + gờ kê 2,0, cổng USB-C ra vách sau (miệng 12,5 × 7) | **SỐ GIỮ CHỖ 22 × 17 – TODO đo mạch thật** |
 | Đĩa xoay servo | lỗ côn miệng Ø5,00 sâu 0,49 → Ø4,64 ở sâu 2,70; vít Ø2,7 + bậc Ø5,0 | printables/servo-horn-sg90 (in thật) |
+| Hub cấp 2 v0.1 (2 tầng 14×10) | khay 9 tấm + tầng mạch 11 tấm (sàn đặc 3,2, rãnh ăn gờ khay); cổng hông trong khay gờ kê 6,6, cổng sau tầng mạch gờ kê 13 → khe trên jack 0,8 | `level-2-essential/solidcraft/hub-params.json` – gate `build_hub.py` |
+| Nút inox Ø12 nhấn nhả (Chạy/Chọn) | lỗ nắp Ø12,2; chừa thân 15 × 15 × 24 dưới nắp | shop (lỗ khoét 12) – **TODO đo dài thân, Ø ốc** |
+| Nút inox Ø16 tự khóa (nguồn hub cấp 2) | lỗ vách Ø16,2; ốc Ø22 trong vách; chừa thân Ø16 × 34 | shop (khoét 16, mặt 19, ốc 22, dài 36) – **TODO đo** |
 Không cần tương thích LEGO (Tuan 2026-12-04). Jack RJ45 8P8C cắm ngang không biến áp, **trên mạch ra chân bán sẵn bản ngang** (Tuan 2026-12-04, bỏ hàn chân jack trần); đổi chân cắm → sửa form-spec mục 3.0.

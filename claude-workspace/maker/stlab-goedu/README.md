@@ -8,7 +8,7 @@ không cần tương thích LEGO (Tuan 2026-12-04).
 | Cấp | Thư mục | Tuổi | Tham khảo | Bộ não | Khối | Lập trình |
 |---|---|---|---|---|---|---|
 | **1 – Mẫu giáo** (đã làm) | `level-1-preschool/` | 5–6 | WeDo 2.0 | ESP32-S3 2 cổng, **pin trong** (bộ não v0.2 chồng 2 tầng) | đèn, servo, motor 030, motor vàng TT, nút chạm, gạch núm Ø5,10 | khối hình, cô hướng dẫn |
-| **2 – STLab SPIKE Essential** (bước 0 xong, chờ duyệt) | `level-2-essential/` | 6–10 | SPIKE Essential | **hub pin trong**, 4 cổng RJ45, ma trận đèn 5×5, loa, gyro | **motor có encoder**, cảm biến màu / khoảng cách / chạm; **Technic in 3D** (thanh, chốt, trục) | khối hình + khối chữ |
+| **2 – STLab SPIKE Essential** (hub v0.1 2026-12-09, 2 tầng 14×10, gate PASS) | `level-2-essential/` | 6–10 | SPIKE Essential | **hub pin trong**, 4 cổng RJ45, ma trận đèn 5×5, loa, gyro | **motor có encoder**, cảm biến màu / khoảng cách / chạm; **Technic in 3D** (thanh, chốt, trục) | khối hình + khối chữ |
 | **3 – STLab SPIKE Prime** (sau cấp 2) | `level-3-prime/` | 10–14 | SPIKE Prime / Mindstorms | hub 6 cổng | motor góc lớn/vừa, cảm biến lực… | khối chữ + Python |
 
 Tên cũ trong lịch sử/memory: cấp 0 = cấp 1 mẫu giáo, cấp A = cấp 2, cấp B = cấp 3.
@@ -50,7 +50,9 @@ Nguyên tắc: cùng 1 giao thức cổng RJ45 (form-spec mục 3.0) và cùng s
   Mạch sạc 2S 4A đang mua → khi về: chỉnh được dòng xuống ≤ 1 A không, áp vào (USB-C/DC), tên chip, kích thước bo. BMS đo 10 × 45 mm.
   ~~Khối pin riêng + dây XH2.54~~ → Tuan 2026-12-06: **pin nằm trong bộ não** (bộ não v0.2), không cần dây pin ngoài.
 - ~~Bộ não v0.2 duyệt ảnh~~ → Tuan duyệt 2026-12-06. Còn: khi mạch sạc về – kích thước bo + vị trí cổng/LED; nút nguồn LED (Ø lỗ, dài thân) khi mua.
-- (2026-12-06) **Cấp 2 – bước 0 XONG, chờ Tuan duyệt ảnh** `level-2-essential/design/contact-sheet.png` (+ `design-spec.md`):
+- ~~Cấp 2 bước 0 – dáng hub / motor / app / kết nối~~ → **Tuan chốt 2026-12-09:** hub **C "Bậc thang"**, motor encoder = **motor TT + đĩa encoder**,
+  app bố cục **B "Hub ở giữa"**, kết nối **Wi-Fi** như cấp 1. Câu nhỏ Claude tự chọn mặc định: hub **2 nút (Chạy + Chọn)** như ảnh, màu 4 cổng giữ như ảnh (đổi được sau).
+- (2026-12-06, đã trả lời 2026-12-09 – giữ để tra) **Cấp 2 – bước 0 XONG, chờ Tuan duyệt ảnh** `level-2-essential/design/contact-sheet.png` (+ `design-spec.md`):
   1. Hub: **C "Bậc thang"** (khuyến nghị – mặt dốc 45° đưa ma trận + nút lên tầm mắt; nhược: vỏ 2 mức, tháp sau 31,9 vừa khít DevKit 25,4) /
      **A "Phiên ngang"** 12×8 (dự phòng – cùng đế, cùng ruột với C, dễ in nhất) / **B "Khối vuông"** 10×10 (cùng chân bộ não cấp 1, nhưng cổng chen 2 hàng)?
   2. Hub 2 nút (Chạy + Chọn) hay 1 nút Chạy?
@@ -62,7 +64,13 @@ Nguyên tắc: cùng 1 giao thức cổng RJ45 (form-spec mục 3.0) và cùng s
   2. Hub cấp 2 nối **Wi-Fi** (như cấp 1, iPad Safari không có Web Bluetooth) hay BLE? Claude khuyên giữ Wi-Fi.
   3. Khối điều khiển (Lặp/Chờ/Nếu) giữ vàng như cấp 1 hay đổi màu cho khỏi trùng vàng "bộ não"?
 
+- (2026-12-09) **Hub cấp 2 v0.1 – duyệt ảnh** `level-2-essential/design/hub-v0.1.png` (111,8 × 79,8 × 60,8, 2 tầng). Hàng về thì đo:
+  nút Ø12 nhấn nhả: **dài phần sau mặt nút (cả chân)** (cần ≤ 23) + Ø ốc; nút Ø16 tự khóa: dài phần sau mặt nút (đang chừa 34), dày tối đa vách siết được.
+  Chưa chọn: module ma trận 5×5 (đang ô vuông 3,0 bước 4,4), loa, gyro (khoang 17,8 × 27). Khối motor TT + encoder: dùng **đĩa encoder 1 kênh quang** (1 tín hiệu → chân SIG_A 6, không đổi giao thức) – Tuan có loại nào?
+
 ## Lịch sử sửa
+- 2026-12-09: **hub cấp 2 v0.1** (gate PASS, 3 bàn 4 giờ 11 ph 126,2 g): ruột không vừa dáng C 12×8 → Tuan chọn giữ linh kiện, hub 2 tầng 111,8 × 79,8 × 60,8; 4 cổng = 2 sau + 2 hông; nút nguồn inox Ø16 tự khóa (Tuan mua), Chạy/Chọn inox Ø12 nhấn nhả LED 3–6 V.
+- 2026-12-09: Tuan duyệt bước 0 cấp 2 – hub C "Bậc thang", motor TT + đĩa encoder, app B "Hub ở giữa", Wi-Fi.
 - 2026-12-06: **tách 3 cấp** (Tuan): `level-1-preschool/` (design, solidcraft, print, lessons), `level-2-essential/` (bước 0), `level-3-prime/`; phần dùng chung ở gốc.
   Cấp 1: **khối motor vàng TT v0.1** từ datasheet LC Dynamics MJ-22ZC. Cấp 2: bước 0 xong (3 dáng hub + motor encoder + 2 cảm biến; 3 bố cục app cấp 2 × 5 màn – `product-designer`).
 - 2026-12-06: Tuan chốt **pin nằm trong bộ não ở mọi cấp** → bộ não v0.2 chồng 2 tầng (khay pin + tầng mạch + nắp, 79,8 × 79,8 × 60,8), gate PASS, 3 bàn 3 giờ 11 ph 98,2 g; bỏ khối pin riêng (→ backup).

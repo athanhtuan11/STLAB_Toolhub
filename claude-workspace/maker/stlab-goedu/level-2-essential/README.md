@@ -6,9 +6,17 @@ Thiết kế STLab riêng – không chép dáng/tên/logo LEGO. Tổng quan + c
 
 ## Thư mục
 - `design/` – bước 0: `brief.md`, `concepts/`, `contact-sheet.png`, `design-spec.md`, script `make_levela.py` (Blender) + `compose.py`.
-- Chưa có `solidcraft/`, `print/`, `lessons/` (làm sau khi Tuan duyệt ảnh). Hệ gạch dùng chung: `../level-1-preschool/solidcraft/brick_lib.py` + `brick-system.json`.
+- `solidcraft/` – **hub v0.1**: `build_hub.py` + `hub-params.json` (số riêng), `render_hub.py` (ảnh). Lệnh: `python solidcraft/build_hub.py` (~15 ph, SolidCraft) → PASS/FAIL.
+- `print/print-essential-hub.yaml` – 3 bàn in. Chưa có `lessons/`. Hệ gạch dùng chung: `../level-1-preschool/solidcraft/brick_lib.py` + `brick-system.json`.
 
 ## Trạng thái
+- 2026-12-09: **hub v0.1 – gate PASS** (`design/hub-v0.1.png`). Ruột không vừa dáng C 12×8 → Tuan chọn **giữ linh kiện, hub to**: chồng 2 tầng như bộ não cấp 1,
+  **14×10 núm = 111,8 × 79,8 × 60,8 mm**. Khay: 2×18650 + BMS (nửa trước), mạch sạc USB-C (giữa vách sau), **2 cổng RJ45 hông**, khoang loa (góc trước phải, 6 lỗ thoát âm đáy) + gyro (góc trước trái).
+  Tầng mạch: **2 cổng RJ45 vách sau**, DevKit ESP32-S3 nửa trước (micro-USB ra vách trái), 2 L9110S cắm đứng (4 kênh motor), **nút nguồn inox Ø16 tự khóa vách phải**.
+  Nắp: ma trận 5×5 (ô giữ chỗ) góc trước phải, **nút Chạy (phải) + Chọn (trái) inox Ø12 nhấn nhả LED 3–6 V**. 3 vít nắp từ dưới sàn tầng mạch, 4 vít khay từ đáy.
+  Cắt lớp: khay 89 ph 42,2 g (WARN sàn bắc cầu giữa ống váy z 2,4 – như bộ não cấp 1, **không cần tô support**), tầng mạch 98 ph 57,6 g, nắp 64 ph 26,4 g → **4 giờ 11 ph, 126,2 g**.
+  Bỏ dáng bậc thang (không còn chỗ cho mặt dốc); 4 cổng thành 2 sau + 2 hông (mạch 34×28 không xếp 4 cái 1 hàng).
+- 2026-12-09: **Tuan duyệt bước 0** – hub **C "Bậc thang"**, motor **TT + đĩa encoder** (khối motor có thể lên 4 tầng), app **B "Hub ở giữa"**, kết nối **Wi-Fi**.
 - 2026-12-06: **bước 0 xong – chờ Tuan chọn dáng hub** (A Phiên ngang 12×8 / B Khối vuông 10×10 / **C Bậc thang 12×8 – khuyến nghị**),
   cùng khối motor encoder (xanh dương, 8×4 núm), cảm biến màu (cam, 6×4) và cảm biến khoảng cách (cam, 8×4). 4 câu cần quyết: `../README.md` mục "Câu hỏi chờ Tuan".
 - TODO (từ `design-spec.md`): in thử lỗ chốt Technic Ø4,92 PETG; chọn module màu / khoảng cách / loa / nút nguồn; khoang motor 40×24×24 có thể cần khối 4 tầng;

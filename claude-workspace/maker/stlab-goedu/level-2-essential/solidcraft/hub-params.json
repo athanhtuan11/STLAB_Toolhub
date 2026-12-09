@@ -1,0 +1,227 @@
+{
+ "_about": "Hub cap 2 v0.1 (2026-12-09) - Tuan chot: giu linh kien dang co (DevKitC-1 + Dupont, 4 mach RJ45 34x28, 2 L9110S, 2x18650) -> hub to, chong 2 tang nhu bo nao cap 1 v0.2, de 14x10 num. 4 cong: 2 vach sau (tang tren) + 1 moi hong (khay). So rieng; so chung o ../../level-1-preschool/solidcraft/brick-system.json. Don vi mm. TODO = chua do / chua chon linh kien.",
+ "nx": 14,
+ "ny": 10,
+ "plates": 11,
+ "tray_plates": 9,
+ "color": "brain",
+ "back_ports_x0": [
+  -23.5,
+  23.5
+ ],
+ "back_under": 13.0,
+ "side_port_u": 19.4,
+ "side_under": 6.6,
+ "_src_ports": "Tuan 2026-12-09: 2 cong vach sau + 1 cong moi hong (mach RJ45 ra chan 34x28 dang co). Cong hong nam trong khay (tang duoi), sau cell; cong sau o tang tren. under chon de khe tren jack 0,8 (<= 1,5 keo xop)",
+ "devkit": {
+  "l": 62.74,
+  "ant": 6.41,
+  "w": 25.4,
+  "t": 1.6,
+  "hdr_h": 2.5,
+  "pin_h": 6.0,
+  "dupont_h": 14.0,
+  "wire_bend": 6.0,
+  "lip": 2.0,
+  "lip_t": 1.2,
+  "clear": 0.3,
+  "front_gap": 0.1,
+  "left_gap": 0.5,
+  "module_h": 3.1,
+  "module_x": [
+   43.65,
+   62.74
+  ],
+  "module_y": [
+   3.75,
+   21.75
+  ],
+  "pad": 0.4,
+  "usb_h": 2.8,
+  "usb_over": 1.0,
+  "usb_window_h": 7.0,
+  "_src": "giong bo nao cap 1 v0.2 (STEP DevKitC-1 chinh hang, nam NGUA tren vo module). O tang tren, nua truoc, dau micro-USB sat vach trai (cua so nap code). dupont_h/wire_bend = TODO do"
+ },
+ "driver": {
+  "l": 31.0,
+  "h": 23.5,
+  "t": 1.6,
+  "comp_t": 10.4,
+  "slot": 1.8,
+  "slot_depth": 1.5,
+  "rib": 1.2,
+  "x_centers": [
+   -19.0,
+   19.0
+  ],
+  "gap_to_ports": 1.0,
+  "_src": "2 module L9110S (4 cong -> 4 kenh motor), cam dung, linh kien quay ve truoc. Kich thuoc bao lon nhat tu shop - TODO do module Tuan co"
+ },
+ "cap_screws": [
+  [
+   0,
+   32
+  ],
+  [
+   -48,
+   24
+  ],
+  [
+   48,
+   24
+  ]
+ ],
+ "_src_cap_screws": "3 vit M2.5x6 bat nap tu MAT DUOI san tang mach (thao khay moi thay), nhu bo nao cap 1",
+ "tray_screws": [
+  [
+   -48,
+   -32
+  ],
+  [
+   48,
+   -32
+  ],
+  [
+   -16,
+   32
+  ],
+  [
+   16,
+   32
+  ]
+ ],
+ "_src_tray_screws": "4 vit M2.5x6 tu day khay (vi tri ong vay) vao san tang mach; tranh cell (truoc), mach cong hong (sau 2 ben), mach sac (sau giua)",
+ "cell": {
+  "d": 18.4,
+  "len": 65.2,
+  "clear_d": 0.4,
+  "end_allow": 0.6,
+  "bay_clear": 0.6,
+  "pad": 0.6,
+  "y_front_gap": 0.3,
+  "_src": "Molicel ICR18650H datasheet max; cell Tuan nhan la cell QUAN LAI VO -> TODO do"
+ },
+ "saddle": {
+  "t": 3.0,
+  "top_below_center": 2.0,
+  "inset": 8.0
+ },
+ "end_stop": {
+  "t": 1.2
+ },
+ "bms": {
+  "l": 45.0,
+  "w": 10.0,
+  "t": 2.0,
+  "_src": "Tuan do 2026-12-06: 10 x 45 x 2"
+ },
+ "foam_t": 3.0,
+ "charger": {
+  "l": 22.0,
+  "w": 17.0,
+  "t": 1.6,
+  "parts_h": 4.0,
+  "under": 2.0,
+  "clear": 0.2,
+  "rim": 1.2,
+  "rim_above": 0.6,
+  "usb_overhang": 0.6,
+  "usb_h": 3.2,
+  "usb_open_w": 12.5,
+  "usb_open_h": 7.0,
+  "_src": "SO GIU CHO giong bo nao cap 1 - TODO do mach sac that. Giua vach sau khay, cong USB-C qua vach sau"
+ },
+ "bays": {
+  "speaker": {
+   "x": [
+    35.6,
+    53.4
+   ],
+   "y": [
+    -27.4,
+    -0.4
+   ],
+   "h": 12.0,
+   "_src": "khoang loa goc truoc phai khay - CHUA CHON loa (TODO); lo thoat am o day khay"
+  },
+  "gyro": {
+   "x": [
+    -53.4,
+    -35.6
+   ],
+   "y": [
+    -27.4,
+    -0.4
+   ],
+   "h": 6.0,
+   "_src": "khoang gyro goc truoc trai khay (vd GY-521 ~21x16 - TODO chon module)"
+  }
+ },
+ "sound_holes": {
+  "d": 2.0,
+  "_src": "lo thoat am O2 o vi tri num cua luoi (giua 4 ong vay) duoi khoang loa - loa CHUA CHON (TODO)"
+ },
+ "wire_slots": [
+  [
+   -47,
+   3,
+   10,
+   5
+  ],
+  [
+   47,
+   3,
+   10,
+   5
+  ]
+ ],
+ "_src_wire_slots": "khe luon day giua 2 tang (x, y, dai x, rong y): day cong hong + day pin/sac len DevKit",
+ "matrix": {
+  "x": 36.5,
+  "y": -23.5,
+  "n": 5,
+  "pitch": 4.4,
+  "hole": 3.0,
+  "module": [
+   24.0,
+   24.0,
+   5.0
+  ],
+  "_src": "ma tran 5x5 - CHUA CHON module (TODO): o vuong 3,0 buoc 4,4 la SO GIU CHO; module gia 24x24x5 duoi nap"
+ },
+ "buttons": [
+  {
+   "name": "run",
+   "x": 45.5,
+   "y": -1.0,
+   "d": 12.2,
+   "body": [
+    15.0,
+    15.0,
+    24.0
+   ]
+  },
+  {
+   "name": "select",
+   "x": -45.5,
+   "y": -1.0,
+   "d": 12.2,
+   "body": [
+    15.0,
+    15.0,
+    24.0
+   ]
+  }
+ ],
+ "_src_buttons": "Tuan 2026-12-09: nut inox O12 nhan nha LED 3-6 V (Chay phai, Chon trai) bat oc tren nap. Lo = 12 + 0,2. body 15x15x24 duoi nap = than <= 23 + oc - SO GIU CHO (TODO do: dai than, O oc). LED 3-6 V: KHONG noi pin 2S, noi 5 V/qua transistor tu ESP32",
+ "power": {
+  "y": -23.5,
+  "z": 17.6,
+  "d": 16.2,
+  "body_len": 34.0,
+  "body_d": 16.0,
+  "nut_d": 22.0,
+  "face_d": 19.0,
+  "_src": "Tuan mua 2026-12-09: nut tu khoa inox O16 vong LED (shop: khoet 16, mat 19, oc 22, dai 36, 5 chan LED+/LED-/COM/NO/NC, 3 A, ban LED 3-24 V). Lo = 16 + 0,2. body_len = than sau mat trong vach (36 tong - mat/vach, han day thang khong jack) - TODO do hang that"
+ }
+}
