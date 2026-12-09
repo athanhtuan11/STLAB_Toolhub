@@ -217,11 +217,11 @@
  "power": {
   "y": -23.5,
   "z": 17.6,
-  "d": 16.2,
-  "body_len": 34.0,
-  "body_d": 16.0,
-  "nut_d": 22.0,
-  "face_d": 19.0,
-  "_src": "Tuan mua 2026-12-09: nut tu khoa inox O16 vong LED (shop: khoet 16, mat 19, oc 22, dai 36, 5 chan LED+/LED-/COM/NO/NC, 3 A, ban LED 3-24 V). Lo = 16 + 0,2. body_len = than sau mat trong vach (36 tong - mat/vach, han day thang khong jack) - TODO do hang that"
+  "d": 12.2,
+  "body_len": 24.0,
+  "body_d": 15.0,
+  "nut_d": 16.0,
+  "face_d": 15.0,
+  "_src": "Tuan 2026-12-09: dong bo O12 - nut nguon = inox O12 TU KHOA LED 3-6 V tren VACH PHAI tang mach (khong len nap de be khoi bam nham). Lo = 12 + 0,2. Than 24 / oc 16 / mat 15 = SO GIU CHO (TODO do hang that). Tiep diem COM-NO dong cat P+ pin 2S (3 A, sau cau chi); LED noi 5 V SAU cong tac, KHONG noi pin"
  }
 }

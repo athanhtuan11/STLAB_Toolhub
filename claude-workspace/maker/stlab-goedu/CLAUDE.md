@@ -43,5 +43,5 @@ Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng
 | Đĩa xoay servo | lỗ côn miệng Ø5,00 sâu 0,49 → Ø4,64 ở sâu 2,70; vít Ø2,7 + bậc Ø5,0 | printables/servo-horn-sg90 (in thật) |
 | Hub cấp 2 v0.1 (2 tầng 14×10) | khay 9 tấm + tầng mạch 11 tấm (sàn đặc 3,2, rãnh ăn gờ khay); cổng hông trong khay gờ kê 6,6, cổng sau tầng mạch gờ kê 13 → khe trên jack 0,8 | `level-2-essential/solidcraft/hub-params.json` – gate `build_hub.py` |
 | Nút inox Ø12 nhấn nhả (Chạy/Chọn) | lỗ nắp Ø12,2; chừa thân 15 × 15 × 24 dưới nắp | shop (lỗ khoét 12) – **TODO đo dài thân, Ø ốc** |
-| Nút inox Ø16 tự khóa (nguồn hub cấp 2) | lỗ vách Ø16,2; ốc Ø22 trong vách; chừa thân Ø16 × 34 | shop (khoét 16, mặt 19, ốc 22, dài 36) – **TODO đo** |
+| Nút inox Ø12 tự khóa (nguồn hub cấp 2) | lỗ vách phải Ø12,2; chừa thân Ø15 × 24, ốc Ø16 | shop (khoét 12) – **SỐ GIỮ CHỖ, TODO đo** |
 Không cần tương thích LEGO (Tuan 2026-12-04). Jack RJ45 8P8C cắm ngang không biến áp, **trên mạch ra chân bán sẵn bản ngang** (Tuan 2026-12-04, bỏ hàn chân jack trần); đổi chân cắm → sửa form-spec mục 3.0.

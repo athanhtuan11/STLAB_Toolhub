@@ -12,9 +12,9 @@ Thiết kế STLab riêng – không chép dáng/tên/logo LEGO. Tổng quan + c
 ## Trạng thái
 - 2026-12-09: **hub v0.1 – gate PASS** (`design/hub-v0.1.png`). Ruột không vừa dáng C 12×8 → Tuan chọn **giữ linh kiện, hub to**: chồng 2 tầng như bộ não cấp 1,
   **14×10 núm = 111,8 × 79,8 × 60,8 mm**. Khay: 2×18650 + BMS (nửa trước), mạch sạc USB-C (giữa vách sau), **2 cổng RJ45 hông**, khoang loa (góc trước phải, 6 lỗ thoát âm đáy) + gyro (góc trước trái).
-  Tầng mạch: **2 cổng RJ45 vách sau**, DevKit ESP32-S3 nửa trước (micro-USB ra vách trái), 2 L9110S cắm đứng (4 kênh motor), **nút nguồn inox Ø16 tự khóa vách phải**.
+  Tầng mạch: **2 cổng RJ45 vách sau**, DevKit ESP32-S3 nửa trước (micro-USB ra vách trái), 2 L9110S cắm đứng (4 kênh motor), **nút nguồn inox Ø12 tự khóa vách phải** (Tuan 2026-12-09: đồng bộ Ø12, bỏ Ø16).
   Nắp: ma trận 5×5 (ô giữ chỗ) góc trước phải, **nút Chạy (phải) + Chọn (trái) inox Ø12 nhấn nhả LED 3–6 V**. 3 vít nắp từ dưới sàn tầng mạch, 4 vít khay từ đáy.
-  Cắt lớp: khay 89 ph 42,2 g (WARN sàn bắc cầu giữa ống váy z 2,4 – như bộ não cấp 1, **không cần tô support**), tầng mạch 98 ph 57,6 g, nắp 64 ph 26,4 g → **4 giờ 11 ph, 126,2 g**.
+  Cắt lớp: khay 89 ph 42,2 g (WARN sàn bắc cầu giữa ống váy z 2,4 – như bộ não cấp 1, **không cần tô support**), tầng mạch 98 ph 57,8 g, nắp 64 ph 26,4 g → **4 giờ 11 ph, 126,4 g**.
   Bỏ dáng bậc thang (không còn chỗ cho mặt dốc); 4 cổng thành 2 sau + 2 hông (mạch 34×28 không xếp 4 cái 1 hàng).
 - 2026-12-09: **Tuan duyệt bước 0** – hub **C "Bậc thang"**, motor **TT + đĩa encoder** (khối motor có thể lên 4 tầng), app **B "Hub ở giữa"**, kết nối **Wi-Fi**.
 - 2026-12-06: **bước 0 xong – chờ Tuan chọn dáng hub** (A Phiên ngang 12×8 / B Khối vuông 10×10 / **C Bậc thang 12×8 – khuyến nghị**),
