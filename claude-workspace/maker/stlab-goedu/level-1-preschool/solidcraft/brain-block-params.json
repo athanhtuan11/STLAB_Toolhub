@@ -1,5 +1,5 @@
 {
- "_about": "Khoi bo nao v0.2 (nhap 2026-12-06) - Tuan chot: pin NAM TRONG bo nao, chong 2 tang (khay pin duoi + tang mach tren + nap), de 10x10 num. Tang mach giu nguyen v0.1 (ESP32-S3 + 2 RJ45 + L9110S). So rieng; so chung o brick-system.json. Don vi mm. TODO = chua do hang that.",
+ "_about": "Khoi bo nao v0.2 (nhap 2026-12-06, so do hang that 2026-12-12) - Tuan chot: pin NAM TRONG bo nao, chong 2 tang (khay pin duoi + tang mach tren + nap), de 10x10 num. Tang mach giu nguyen v0.1 (ESP32-S3 + 2 RJ45 + L9110S). So rieng; so chung o brick-system.json. Don vi mm. TODO = chua do hang that.",
  "nx": 10,
  "ny": 10,
  "plates": 11,
@@ -15,7 +15,7 @@
   "t": 1.6,
   "hdr_h": 2.5,
   "pin_h": 6.0,
-  "dupont_h": 14.0,
+  "dupont_h": 8.5,
   "wire_bend": 6.0,
   "x_left": -36.4,
   "y_gap_board": 1.6,
@@ -26,7 +26,7 @@
    "h": 7.0,
    "_src": "2 micro-USB tam 6,0 / 19,4 tu canh (components.yaml) - bo lat ngua nen USB o duoi PCB"
   },
-  "_src": "STEP thu vien community/boards-official/models/esp32-s3-devkitc-1 (DXF Espressif v1.1 + S3-WROOM-1 chinh hang), do bang FreeCAD 2026-12-04: PCB 1,6; header duoi 8,5; module cao 3,1 tren PCB (x 43,65-62,74 + anten toi 69,15, y 3,75-21,75); 2 micro-USB cao 2,8, lo mep 1,0. Nam NGUA: PCB ti len vo module, dem in 0,4 duoi module. dupont_h/wire_bend = TODO do",
+  "_src": "STEP thu vien community/boards-official/models/esp32-s3-devkitc-1 (DXF Espressif v1.1 + S3-WROOM-1 chinh hang), do bang FreeCAD 2026-12-04: PCB 1,6; header duoi 8,5; module cao 3,1 tren PCB (x 43,65-62,74 + anten toi 69,15, y 3,75-21,75); 2 micro-USB cao 2,8, lo mep 1,0. Nam NGUA: PCB ti len vo module, dem in 0,4 duoi module. dupont_h/wire_bend = TODO do | 2026-12-12 Tuan HAN DAY vao chan header (khong Dupont): dupont_h = header 2,5 + chan 6,0 = 8,5 (han o dau chan), wire_bend 6 - TODO do",
   "module_h": 3.1,
   "module_x": [
    43.65,
@@ -41,15 +41,15 @@
   "usb_over": 1.0
  },
  "driver": {
-  "l": 31.0,
-  "h": 23.5,
+  "l": 28.0,
+  "h": 22.0,
   "t": 1.6,
-  "comp_t": 10.4,
+  "comp_t": 12.6,
   "slot": 1.8,
   "slot_depth": 1.5,
   "rib": 1.2,
   "back_gap": 1.9,
-  "_src": "L9110S module: cac shop ghi 27x19 -> 31x23,5, cao 2,5-12 (makerlab, elecrow, maplin, cirkit) -> lay bao lon nhat, cam dung vao ranh - TODO do module Tuan co; 2,5-12 V, 800 mA lien tuc/kenh (shop, chua co datasheet goc)"
+  "_src": "Tuan do 2026-12-12: L9110S 28 x 22, day TONG 14,2 (ca bo 1,6) -> linh kien nho truoc bo toi da 12,6; moi han sau bo nam trong back_gap 1,9 (TODO kiem). Cam dung, canh 28 nam ngang. 2,5-12 V, 800 mA/kenh (shop)"
  },
  "color": "brain",
  "cap_screws": [
@@ -86,13 +86,13 @@
  "_src_tray": "khay cao 9 tam: vach toi 25,6 (dinh BMS ~23,3 + 1,5 day), go 1,5 an vao ranh day tang mach",
  "cell": {
   "d": 18.4,
-  "len": 65.2,
+  "len": 65.3,
   "clear_d": 0.4,
   "end_allow": 0.6,
   "bay_clear": 0.6,
   "pad": 0.6,
   "y_front_gap": 0.3,
-  "_src": "Molicel ICR18650H datasheet O18,40 x 65,15/65,2 max; cell Tuan nhan la cell QUAN LAI VO -> TODO do thuoc kep. end_allow = la niken + moi han moi dau (TODO do)"
+  "_src": "o khay giu O18,4 (datasheet Molicel max) de thay duoc cell chuan; Tuan do cell dang co 2026-12-12: O17,3 x 65,3 (nho bat thuong -> kiem 6 buoc) -> cell 17,3 dung xop 4 mm. end_allow = la niken (TODO)"
  },
  "saddle": {
   "t": 3.0,
@@ -110,19 +110,19 @@
  },
  "foam_t": 3.0,
  "charger": {
-  "l": 22.0,
+  "l": 35.6,
   "w": 17.0,
-  "t": 1.6,
-  "parts_h": 4.0,
+  "t": 1.0,
+  "parts_h": 3.1,
   "under": 2.0,
   "clear": 0.2,
   "rim": 1.2,
   "rim_above": 0.6,
-  "usb_overhang": 0.6,
+  "usb_overhang": 1.7,
   "usb_h": 3.2,
   "usb_open_w": 12.5,
   "usb_open_h": 7.0,
-  "_src": "NHAP: mach sac 2S USB-C 2,2 A Tuan dang mua - SO GIU CHO (TODO do hang that). Nam doc Y o nua sau khay, cong USB-C qua vach sau"
+  "_src": "Tuan do 2026-12-12: 35,6 x 17 x 4,1 (day ca linh kien), tinh ca USB-C 37,3 -> USB lo 1,7. Bo dai -> BO VANH TRUOC, goi do cell giua lam chan truoc. t 1,0 + linh kien 3,1 = 4,1 (TODO be day bo rieng)"
  },
  "wire_hole": {
   "d": 6.0,

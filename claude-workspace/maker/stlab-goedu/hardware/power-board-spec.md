@@ -103,3 +103,8 @@ Kiểm khi nhận, **cell nào trượt 1 mục thì loại** (không dùng cho 
 ## Bước tiếp
 1. Khi Tuan mua module (sạc IP2326, BMS 2S, S9V11F5, đế cầu chì, công tắc, giắc XH2.54) → đo kích thước thật → vẽ board mang module (PCB 2 lớp hoặc bo đục lỗ v0) + khối pin in 3D.
 2. Đo dòng motor/servo CyberBrick → chốt cầu chì.
+
+## Soi ảnh 2026-12-12 (Tuan gửi ảnh)
+- BMS JH-886108: 6 × **8205A** (MOSFET kép, mã lô 2530) song song; IC bảo vệ **U1 SOT-23-6** chữ đọc "262C…" – **không chắc, TODO chụp lại**; R4 = 202 (2 kΩ). Lá niken B−, B+, **VC** (điểm giữa 2 cell); ra tải P−/P+. Chỉ 1 IC → **không cân bằng**.
+- Mạch sạc: IC **CN3302**, MOSFET AO4468, diode SS34, cuộn 100, RCS = 2 × R050 song song; vào USB-C (VIN/GND), ra BAT/GND, LED CR/OK, 4 lỗ góc; 35,6 × 17 × 4,1 (USB-C lồi 1,7). **Không cân bằng cell.** Dòng sạc theo RCS – TODO tra datasheet CN3302 (Consonance) rồi tính RCS cho ≤ 1 A.
+- Cell đang có: Ø17,3 × 65,3 (nhỏ hơn 18650 chuẩn) – Tuan tự kiểm từng cell trước khi lắp (2026-12-12).

@@ -89,7 +89,7 @@ cys = [-tiy + CE['y_front_gap'] + cr, -tiy + CE['y_front_gap'] + 3 * cr]      # 
 zc = TFLT + CE['pad'] + cr
 bay = CE['len'] + 2 * CE['end_allow'] + CE['bay_clear']
 xa, xb = -bay / 2, bay / 2
-y_cell_end = cys[1] + cr + 0.4                            # mep sau vung cell (goi/go chan chi toi day)
+y_cell_end = cys[1] + cr                                  # mep sau vung cell = tiep tuyen o cell (goi/go chan chi toi day; goi giua = chan truoc mach sac)
 for x in (xa + SA['inset'], 0.0, xb - SA['inset']):
     m.box(T, "join", (x - SA['t'] / 2, x + SA['t'] / 2), (-tiy - 0.05, y_cell_end), (TFLT - 0.05, zc - SA['top_below_center']))
     for yc in cys:
@@ -103,9 +103,8 @@ bw = CH['w'] / 2 + cl
 bz0 = TFLT + CH['under']; bz1 = bz0 + CH['t']
 for x0, x1 in ((-bw, -bw + 1.5), (bw - 1.5, bw)):
     m.box(T, "join", (x0, x1), (by0, by1 + 0.05), (TFLT - 0.05, bz0))
-for x0, x1 in ((-bw - rim, -bw), (bw, bw + rim)):
-    m.box(T, "join", (x0, x1), (by0 - rim, tiy + 0.05), (TFLT - 0.05, bz1 + CH['rim_above']))
-m.box(T, "join", (-bw - rim, bw + rim), (by0 - rim, by0), (TFLT - 0.05, bz1 + CH['rim_above']))
+for x0, x1 in ((-bw - rim, -bw), (bw, bw + rim)):      # 2 vanh ben; KHONG vanh truoc (bo 35,6 dai) - goi do cell giua chan truoc, vach sau chan sau
+    m.box(T, "join", (x0, x1), (by0, tiy + 0.05), (TFLT - 0.05, bz1 + CH['rim_above']))
 uz = bz1 + CH['usb_h'] / 2
 m.box(T, "cut", (-CH['usb_open_w'] / 2, CH['usb_open_w'] / 2), (tiy - 0.1, g.hy + 0.1), (uz - CH['usb_open_h'] / 2, uz + CH['usb_open_h'] / 2))
 
@@ -179,13 +178,19 @@ k.ge('khay: dinh cell -> san tang mach (cho xop)', TBT - (zc + CE['d'] / 2), P['
 k.le('khay: dinh cell -> san tang mach (xop ep)', TBT - (zc + CE['d'] / 2), P['foam_t'] + 0.5)
 k.ge('khay: BMS -> san tang mach (day + moi han)', TBT - (bms_z0 + BM['t']), 1.5)
 k.le('khay: BMS dai <= khoang cell', BM['l'], bay - 2)
-k.ge('khay: mach sac -> cell (y)', (by0 - rim) - y_cell_end, 0.5)
+k.ge('khay: mach sac -> goi giua/cell (y)', by0 - y_cell_end, 0.3)
+k.le('khay: goi giua chan truoc mach sac (x)', SA['t'] / 2, bw)
+k.ge('khay: goi giua cao toi mep bo sac (z)', zc - SA['top_below_center'] - bz1, 0.5)
 k.ge('khay: mach sac -> tru vit khay (x)', (min(abs(x) for x, _ in TS) - sc['boss_od'] / 2) - (bw + rim), 0.5)
 k.ge('khay: linh kien sac -> san tang mach', TBT - (bz1 + CH['parts_h']), 1.0)
 k.ge('khay: mieng USB tren san', uz - CH['usb_open_h'] / 2 - TFLT, 0.5)
 k.ge('khay: mieng USB duoi go khay', TBT - (uz + CH['usb_open_h'] / 2), 1.0)
 k.ge('khay: lo day tren vung trong (khong tren tru vit/sac)', min(math.hypot(WH['x'] - x, WH['y'] - y) for x, y in TS) - sc['boss_od'] / 2 - WH['d'] / 2, 0.5)
 
+if '--checks-only' in sys.argv:                           # chi kiem so (vai giay, khong SolidCraft) - truoc commit van chay gate day du
+    nf = k.report([])
+    print('BRAIN-BLOCK v0.2 CHECKS-ONLY %s (%d loi) - chua kiem hinh that (closed, va cham)' % ('PASS' if nf == 0 else 'FAIL', nf))
+    sys.exit(1 if nf else 0)
 bodies = m.run(os.path.join(BUILD, 'brain-block.json'), os.path.join(HERE, 'brain-block.sc'), os.path.join(BUILD, 'brain-result.json'))
 for f in os.listdir(TMP):                                 # tang mach + nap len vi tri lap tren khay
     mesh = trimesh.load(os.path.join(TMP, f))
@@ -193,11 +198,33 @@ for f in os.listdir(TMP):                                 # tang mach + nap len 
     mesh.export(os.path.join(ASMD, f))
 tray_m = trimesh.load(os.path.join(ASMD, 'tray.stl'))
 body_m = trimesh.load(os.path.join(ASMD, 'body.stl'))
-for f in ('x-cell-a', 'x-cell-b', 'x-bms', 'x-charger', 'x-usbc'):
-    pts = trimesh.load(os.path.join(ASMD, f + '.stl')).sample(6000)
-    k.le('%s xuyen khay (diem)' % f, int(tray_m.contains(pts).sum()), 0)
-    k.le('%s xuyen tang mach (diem)' % f, int(body_m.contains(pts).sum()), 0)
-k.le('khay xuyen tang mach (diem)', int(body_m.contains(tray_m.sample(20000)).sum()), 0)
+# Va cham nhanh (2026-12-12, thay contains 80k diem ~5 ph): linh kien gia la hop/tru -> kiem giai tich.
+#  (a) diem mat khay nam TRONG hinh linh kien (bat moi cat nhau mot phan);
+#  (b) 300 diem linh kien contains khay (bat linh kien chim han trong vat lieu);
+#  (c) voi tang mach: chi diem co z >= day tang mach moi co the nam trong no -> loc z (chinh xac, khong xap xi).
+EPS = 0.02
+def in_box(p, b):
+    (x0, x1), (y0, y1), (z0, z1) = b
+    return (p[:, 0] > x0 + EPS) & (p[:, 0] < x1 - EPS) & (p[:, 1] > y0 + EPS) & (p[:, 1] < y1 - EPS) & (p[:, 2] > z0 + EPS) & (p[:, 2] < z1 - EPS)
+def in_cylx(p, x0, x1, yc, zc, r):
+    return (p[:, 0] > x0 + EPS) & (p[:, 0] < x1 - EPS) & ((p[:, 1] - yc) ** 2 + (p[:, 2] - zc) ** 2 < (r - EPS) ** 2)
+PRIM = {'x-cell-a': [lambda p: in_cylx(p, -CE['len'] / 2, CE['len'] / 2, cys[0], zc, CE['d'] / 2)],
+        'x-cell-b': [lambda p: in_cylx(p, -CE['len'] / 2, CE['len'] / 2, cys[1], zc, CE['d'] / 2)],
+        'x-bms': [lambda p: in_box(p, ((-BM['l'] / 2, BM['l'] / 2), (ymid - BM['w'] / 2, ymid + BM['w'] / 2), (bms_z0, bms_z0 + BM['t'])))],
+        'x-charger': [lambda p: in_box(p, ((-CH['w'] / 2, CH['w'] / 2), (by0 + cl / 2, by1), (bz0, bz1))),
+                      lambda p: in_box(p, ((-CH['w'] / 2 + 2, CH['w'] / 2 - 2), (by0 + 2, by1 - 6), (bz1 - 0.05, bz1 + CH['parts_h'])))],
+        'x-usbc': [lambda p: in_box(p, ((-4.5, 4.5), (tiy - 7.5 + CH['usb_overhang'], tiy + CH['usb_overhang'] - 0.05), (bz1, bz1 + CH['usb_h'])))]}
+tray_pts = tray_m.sample(200000)
+for f, prims in PRIM.items():
+    hit = sum(int(fn(tray_pts).sum()) for fn in prims)
+    pts = trimesh.load(os.path.join(ASMD, f + '.stl')).sample(300)
+    k.le('%s xuyen khay (diem mat khay trong linh kien + linh kien chim)' % f, hit + int(tray_m.contains(pts).sum()), 0)
+    hi = trimesh.load(os.path.join(ASMD, f + '.stl')).sample(6000)
+    hi = hi[hi[:, 2] >= Z - 0.01]
+    k.le('%s xuyen tang mach (diem)' % f, int(body_m.contains(hi).sum()) if len(hi) else 0, 0)
+tp = tray_m.sample(20000)
+tp = tp[tp[:, 2] >= Z - 0.01]
+k.le('khay xuyen tang mach (diem, %d diem z >= day tang mach)' % len(tp), int(body_m.contains(tp).sum()) if len(tp) else 0, 0)
 json.dump({'brain-tray.stl': S['colors'][P['color']], 'brain-body.stl': S['colors'][P['color']], 'brain-cap.stl': S['colors']['cap']},
           open(os.path.join(STLD, 'colors.json'), 'w'), indent=1)
 nf = k.report(bodies)
