@@ -116,8 +116,13 @@ json.dump({'motor-body.stl': S['colors'][P['color']], 'motor-cap.stl': S['colors
 # va cham linh kien gia voi than / nap (diem mau nam trong)
 body_m, cap_m = trimesh.load(os.path.join(ASMD, 'body.stl')), trimesh.load(os.path.join(ASMD, 'cap.stl'))
 pts = gm.sample(8000)
-c.le('hop so gia xuyen than (diem)', int(body_m.contains(pts).sum()), 0)
-c.le('hop so gia xuyen nap (diem)', int(cap_m.contains(pts).sum()), 0)
+def n_deep(mesh, p, tol=0.02):                                    # bo diem nam DUNG tren mat chung (hop so ti de z 3,4: contains bao lan lon 11-27 diem, sau 0,000)
+    h = p[mesh.contains(p)]
+    return int((mesh.nearest.signed_distance(h) > tol).sum()) if len(h) else 0
+
+
+c.le('hop so gia xuyen than (diem sau > 0,02)', n_deep(body_m, pts), 0)
+c.le('hop so gia xuyen nap (diem sau > 0,02)', n_deep(cap_m, pts), 0)
 c.le('banh: so khoi roi', len(trimesh.load(os.path.join(STLD, 'motor-hub.stl')).split()), 1)
 for zc in [H['grooves'][0] - H['groove_w'] / 2 - 1.0, (H['grooves'][0] + H['grooves'][1]) / 2, WW - 1.0]:   # 3 vanh O44 con du
     sec = trimesh.load(os.path.join(STLD, 'motor-hub.stl')).section([0, 0, 1], [0, 0, zc])

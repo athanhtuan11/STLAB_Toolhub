@@ -2,7 +2,7 @@
  "_about": "Khoi motor v0.1 (nhap, 2026-12-04, phien tu chay) - so RIENG; so chung o brick-system.json. Don vi mm. Motor 030 + hop so 1 truc CyberBrick (co trong bo ZK003: 4 motor + 4 hop so/bo). Hop so dai 78,9 -> khoi 12x7 num x 9 tam (11 num khong du cho dau cam SH sau motor; 8 tam thap hon hop so 22).",
  "nx": 12, "ny": 7, "plates": 9,
  "screws": [[-32, -4], [32, -4]],
- "board_under": 6.2, "_src_board_under": "go ke mach RJ45 nang 3,0 + 3,2 (khoi cao 9 tam) -> khe tren jack 1,2 nhu khoi 8 tam",
+ "board_under": 5.2, "_src_board_under": "go ke mach RJ45 nang 3,0 + 3,2 (khoi cao 9 tam) -> khe tren jack 1,2 nhu khoi 8 tam",
  "gearbox": {
   "stl": "community/cyberbrick-official/models/la024-030-micro-dc-motor-with-sh1-0/030-micro-dc-motor-with-sh1-0-reducer.stl",
   "w": 22.0, "w_rear": 18.0, "z_step": -8.0, "y0": -2.8, "y_face": 15.2, "z0": -32.2, "z1": 22.15, "out_z": 11.15,

@@ -142,18 +142,22 @@ hm.apply_translation([xa, hub_y0, za])
 hm.export(os.path.join(ASMD, 'hub.stl'))
 json.dump({'tt-motor-body.stl': S['colors'][P['color']], 'tt-motor-cap.stl': S['colors']['cap'], 'tt-motor-hub.stl': S['colors']['brain']},
           open(os.path.join(STLD, 'colors.json'), 'w'), indent=1)
+def n_in(mesh, pts, step=500):                                   # chia lo: contains() 12000 diem 1 lan xin 4,9 GB
+    return int(sum(mesh.contains(pts[i:i + step]).sum() for i in range(0, len(pts), step)))
+
+
 body_m, cap_m = trimesh.load(os.path.join(ASMD, 'body.stl')), trimesh.load(os.path.join(ASMD, 'cap.stl'))
 pts = tt.sample(12000)
-c.le('motor TT gia xuyen than (diem)', int(body_m.contains(pts).sum()), 0)
-c.le('motor TT gia xuyen nap (diem)', int(cap_m.contains(pts).sum()), 0)
+c.le('motor TT gia xuyen than (diem)', n_in(body_m, pts), 0)
+c.le('motor TT gia xuyen nap (diem)', n_in(cap_m, pts), 0)
 brd = trimesh.load(os.path.join(ASMD, 'x-board-rj45.stl'))
-c.le('motor TT gia xuyen mach RJ45 (diem)', int(brd.contains(pts).sum()), 0)
+c.le('motor TT gia xuyen mach RJ45 (diem)', n_in(brd, pts), 0)
 hub_s = trimesh.load(os.path.join(STLD, 'tt-motor-hub.stl'))
 c.le('banh: so khoi roi', len(hub_s.split()), 1)
 for zc in [H['grooves'][0] - H['groove_w'] / 2 - 1.0, (H['grooves'][0] + H['grooves'][1]) / 2, WW - 1.0]:
     sec = hub_s.section([0, 0, 1], [0, 0, zc])
     c.ge('banh: vanh O44 tai z %.1f (mm2)' % zc, 0 if sec is None else sec.to_2D()[0].area, 1400.0)
-c.le('may o xuyen than (diem)', int(body_m.contains(hm.sample(4000)).sum()), 0)
+c.le('may o xuyen than (diem)', n_in(body_m, hm.sample(4000)), 0)
 nf = c.report(bodies)
 print('TT-MOTOR-BLOCK %s (%d loi) %dx%d num, cao %.1f, truc ra x %.1f z %.1f, de nang %.2f, banh O%.0f thap hon day khoi %.1f' % (
     'PASS' if nf == 0 else 'FAIL', nf, g.nx, g.ny, ctx['H'], xa, za, z_bot - FLT, WD, WD / 2 - za))

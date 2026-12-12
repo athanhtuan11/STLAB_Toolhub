@@ -1,4 +1,4 @@
-"""Chay lenh trong Windows Job Object gioi han RAM = RAM dang trong luc chay - du phong (GB).
+"""Chay lenh trong Windows Job Object gioi han RAM = RAM dang trong luc chay - du phong (GB, it nhat 10 % tong RAM -> toi da 90 %).
   python memjob.py <reserve_gb> -- <lenh...>
 Vuot gioi han -> tien trinh con bi tu choi cap phat / kill, may khong treo (Tuan 2026-11-14:
 cat lop tung ngon het 32 GB lam dung may). Vd: python memjob.py 3 -- python slice.py print.yaml
@@ -10,7 +10,8 @@ class MS(ctypes.Structure):
         ("tot", "avail", "totPF", "availPF", "totV", "availV", "availExt")]
 ms = MS(); ms.dwLength = ctypes.sizeof(MS); k.GlobalMemoryStatusEx(ctypes.byref(ms))
 reserve = float(sys.argv[1]); cmd = sys.argv[sys.argv.index("--") + 1:]
-limit = max(int(ms.avail - reserve * 2**30), 4 * 2**30)
+reserve = max(reserve * 2**30, 0.10 * ms.tot)          # Tuan 2026-12-12: may chi dung toi da 90 % RAM -> chua it nhat 10 % tong
+limit = max(int(ms.avail - reserve), 4 * 2**30)
 print(f"[memjob] RAM trong {ms.avail/2**30:.1f} GB, gioi han {limit/2**30:.1f} GB", flush=True)
 class BASIC(ctypes.Structure):
     _fields_ = [("a", ctypes.c_longlong), ("b", ctypes.c_longlong), ("LimitFlags", w.DWORD),

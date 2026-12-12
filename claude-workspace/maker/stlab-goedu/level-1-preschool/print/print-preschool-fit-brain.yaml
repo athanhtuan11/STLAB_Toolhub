@@ -1,0 +1,14 @@
+# STLab GoEdu cap 1 - BAN IN THU LAP linh kien bo nao (khung bao lot long thiet bi that, cat bot) - Tuan 2026-12-12
+# Dung: python level-1-preschool/solidcraft/build_fit_test_brain.py  (so lay tu brick-system.json + brain-block-params.json)
+# Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/level-1-preschool/print/print-preschool-fit-brain.yaml
+# Profile in NHANH NHAT (0.28 Extra Draft): kich thuoc XY dung de thu lap; do cao (go ke, khe tren jack) lam tron theo lop 0,28.
+machine: Bambu Lab A1 0.4 nozzle
+filament: Bambu PETG Basic @BBL A1
+stl: ../solidcraft/stl-fit-brain
+plates_dir: plates-preschool-fit-brain
+common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
+plates:
+  p0-fit-brain:
+    process: 0.28mm Extra Draft @BBL A1
+    overrides: {wall_loops: "2", sparse_infill_density: "10%", top_shell_layers: "3", bottom_shell_layers: "3", xy_hole_compensation: "0", xy_contour_compensation: "0"}
+    stl: ["fit-rj45.stl", "fit-charger.stl", "fit-l9110.stl", "fit-devkit.stl", "fit-cells.stl", "fit-tongue-a.stl", "fit-tongue-b.stl"]

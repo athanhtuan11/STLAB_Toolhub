@@ -10,9 +10,11 @@
  "tongue": {"t": 1.0, "h": 1.5, "clear": 0.2, "_src": "skill mechanical-design: go >= 1,0 x 1,5; ranh +0,2 - TODO in thu"},
  "screw": {"len": 6.0, "head_bore": 5.2, "clear_d": 2.9, "tap_d": 2.4, "tap_depth": 2.6, "boss_od": 7.6,
            "_src": "M2.5x6 BHCS (AA050 bo CyberBrick); bac dau 5,2 + xuyen 2,9 (fit-library ddw-kart/m2.5-clearance); tu ren 2,4 PETG (maker/CLAUDE.md, in that). Vit tu DAY qua ong vay o vi tri ong (khong can num khoi duoi)"},
- "rj45_board": {"w": 34.0, "d": 28.0, "t": 1.6, "clear": 0.2, "under": 3.0, "ledge": 1.5, "rim": 1.2, "jack_overhang": 0.0, "jack_x": 0.0,
-                "_src": "robotbit.vn 'Mo-dun chuyen doi cong Ethernet RJ45' ban NGANG (Tuan mua bo tran + tu han jack 90 do): 34 x 28 x 1,6 theo ban DOC - TODO do ban ngang; w = canh mang jack"},
- "jack": {"w": 15.3, "h": 13.4, "d": 17.74, "clear": 0.2, "top_gap_max": 1.5,
-          "_src": "RJ45 8P8C cam ngang khong boc kim: KiCad RJ45_Amphenol_54602-x08 (15,30 x 17,74), cao 13,4 AICO E59QWY119621 - TODO do hang that"},
+ "rj45_board": {"w": 33.0, "d": 27.0, "t": 1.6, "clear": 0.2, "under": 2.5, "ledge": 1.5, "rim": 1.2, "jack_overhang": 0.0, "jack_x": 0.0,
+                "holes": [[-14.0, 6.3], [14.0, 6.3], [-14.0, 16.5], [14.0, 16.5]], "hole_boss": 5.0,
+                "_src_holes": "Tuan 2026-12-12 anh ban in thu: thieu vit giu bo -> 4 lo bo (~O3) uoc theo TI LE anh: [x lech tam canh jack, y tu mat jack]; tru O5 tu ren O2,4 cho M2.5x6 - TODO do lo that (ban in thu fit-rj45 kiem)",
+                "_src": "robotbit.vn 'Mo-dun chuyen doi cong Ethernet RJ45' ban NGANG (Tuan mua bo tran + tu han jack 90 do): 34 x 28 x 1,6 theo ban DOC - TODO do ban ngang; w = canh mang jack. Tuan do ban NGANG 2026-12-12 (+ anh): bo 33 (canh mang jack, jack giua) x 27 (mat jack -> mep sau bo, da gom bo); go ke 3,0 -> 2,5 (= toi thieu khoang han) vi jack cao hon 1,0 -> khe tren jack khoi 8 tam 0,7; khoi cao hon ha go ke rieng 1,0"},
+ "jack": {"w": 15.3, "h": 14.4, "d": 17.74, "clear": 0.2, "top_gap_max": 1.5,
+          "_src": "RJ45 8P8C cam ngang khong boc kim: KiCad RJ45_Amphenol_54602-x08 (15,30 x 17,74), Tuan do 2026-12-12: cao 16 tu day bo (gom bo 1,6) -> than jack 14,4; rong/sau van so KiCad - TODO do"},
  "colors": {"light": "#8E44AD", "motion": "#2E6FD8", "brain": "#F5C400", "event": "#F28C28", "power": "#2E7D32", "cap": "#F2F2F2", "brick": ["#E53935", "#1E88E5", "#43A047", "#FDD835"]}
 }

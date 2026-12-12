@@ -17,6 +17,20 @@ Ham chinh:
 """
 import json, os, subprocess
 
+try:                                    # contains() chia lo 500 diem: luoi nhieu tam giac xin vai GB/lan -> vuot gioi han 90 % RAM (Tuan 2026-12-12)
+    import numpy as _np, trimesh as _tm
+    if not getattr(_tm.Trimesh.contains, '_batched', False):
+        _orig_contains = _tm.Trimesh.contains
+        def _contains(self, points, step=500):
+            pts = _np.asanyarray(points, dtype=float).reshape(-1, 3)
+            if len(pts) <= step:
+                return _orig_contains(self, pts)
+            return _np.concatenate([_orig_contains(self, pts[i:i + step]) for i in range(0, len(pts), step)])
+        _contains._batched = True
+        _tm.Trimesh.contains = _contains
+except ImportError:
+    pass
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLI = os.environ.get('SOLIDCRAFT_CLI', r'C:\Program Files\SolidCraft\solidcraft-cli.exe')
 
@@ -174,10 +188,11 @@ def block_cap(m, name, g, S, ctx, z0, holes=(), stud_skip=None, pockets=()):
         m.box(name, "cut", (x0, x1), (y0, y1), (z0 - 0.1, z0 + T + 0.1))
 
 
-def rj45_pocket(m, B, ctx, S, under=None, x0=0.0):
+def rj45_pocket(m, B, ctx, S, under=None, x0=0.0, holes=None):
     """O dinh vi mach RJ45 (mep truoc sat vach truoc) tren go ke + khe U o mat truoc cho jack. Cap nhat ctx.
     under: cao go ke rieng (khoi cao hon 8 tam -> nang bo de khe tren jack van <= top_gap_max); mac dinh so chung.
-    x0: tam bo theo x (nhieu cong canh nhau o mat truoc, vd bo nao: x0 = -18,6 / +18,6). Moi lan goi them 1 muc vao ctx['boards']."""
+    x0: tam bo theo x (nhieu cong canh nhau o mat truoc, vd bo nao: x0 = -18,6 / +18,6). Moi lan goi them 1 muc vao ctx['boards'].
+    holes: chi so lo bo co tru vit (mac dinh ca 4 trong rj45_board.holes; khoi vuong linh kien duoi bo -> bo bot, toi thieu 2 cheo)."""
     bd, j = S['rj45_board'], S['jack']
     FLT, ix, iy = ctx['FLT'], ctx['ix'], ctx['iy']
     z_b = FLT + (bd['under'] if under is None else under)
@@ -191,6 +206,12 @@ def rj45_pocket(m, B, ctx, S, under=None, x0=0.0):
     m.box(B, "join", (x0 - bx - rim, x0 - bx), (-iy - 0.05, by1 + rim), (FLT - 0.05, top))
     m.box(B, "join", (x0 + bx, x0 + bx + rim), (-iy - 0.05, by1 + rim), (FLT - 0.05, top))
     m.box(B, "join", (x0 - bx - rim, x0 + bx + rim), (by1, by1 + rim), (FLT - 0.05, top))
+    sc = S['screw']                                                                                # tru vit giu bo (Tuan 2026-12-12)
+    hl = bd.get('holes', [])
+    for hx, hy in (hl if holes is None else [hl[i] for i in holes]):
+        m.A("solid.cylinder", diameter=bd['hole_boss'], height=z_b - FLT + 0.05, base=[x0 + hx, -iy + hy, FLT - 0.05], axis="Z", operation="join", targets=[B])
+        dep = sc['len'] - bd['t'] + 0.3
+        m.A("solid.cylinder", diameter=sc['tap_d'], height=dep + 0.1, base=[x0 + hx, -iy + hy, z_b - dep], axis="Z", operation="cut", targets=[B])
     jx, sx = x0 + bd['jack_x'], j['w'] / 2 + j['clear'] / 2
     jz0 = top
     m.box(B, "cut", (jx - sx, jx + sx), (-iy - S['block']['wall'] - 0.1, -iy + 0.1), (jz0 - j['clear'], ctx['BT'] + S['tongue']['h'] + 0.1))

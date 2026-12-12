@@ -25,7 +25,7 @@ Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng
 | Núm gạch STLab | Ø5,10 cao 1,8 | fit-library `stlab/brick-stud` (in thật) |
 | Ống đáy / gân váy | ống Ø6,50 trong 4,8; vách 1,2 + gân 0,7, mặt gân cách tâm núm 2,4; khe 0,1/bên | fit-library `stlab/brick-tube` (in thật) |
 | Thân–nắp khối | gờ 1,0 × 1,5, rãnh +0,2 bề dày và đáy | skill mechanical-design – **TODO in thử** |
-| Mạch RJ45 ra chân (bản ngang) | ô bo 34 × 28 + 0,2/bên, gờ kê 3 (mối hàn dưới bo), vành 1,2; khe jack = thân jack + 0,2 (nháp 15,3 × 13,4) | robotbit.vn (bản dọc 34 × 28) + KiCad 54602 – **TODO đo hàng thật** |
+| Mạch RJ45 ra chân (bản ngang) | ô bo 33 × 27 + 0,2/bên, gờ kê 2,5 (mối hàn dưới bo), vành 1,2; khe jack = thân jack + 0,2 (15,3 × 14,4); **4 trụ Ø5 vít M2.5×6 tự ren Ø2,4** ở lỗ bo (±14,0; 6,3 / 16,5 từ mặt jack) | Tuan đo 2026-12-12 (bo, cao jack) + ảnh (lỗ) – **TODO đo lỗ bo, rộng/sâu jack** |
 | Vít M2.5×6 BHCS | xuyên Ø2,9, bậc đầu Ø5,2; tự ren Ø2,4 sâu 2,6 | fit-library ddw-kart + maker/CLAUDE.md (in thật) |
 | LED KB003 | ô 6 + 0,4 | components.yaml bbox |
 | Servo PG001/PG002 trong khối | tai trên 2 trụ, lỗ mồi Ø1,9 sâu 6; nắp cách tai 0,2; lỗ nắp = thân + 0,2/bên | STL chính hãng + skill mechanical-design – **TODO vít tai** |
@@ -34,7 +34,7 @@ Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng
 | Bánh trên trục TT | lỗ double-D Ø5,63 / vát 3,90 (trục 5,40/3,70 + dư như MEC-1), trục ăn 4,8 + vít M2 qua tâm (lỗ Ø2,2, bậc đầu Ø4,2 sâu 2,0) | suy từ fit-library mec1 – **TODO in thử, dài vít** |
 | Mayơ bánh trên trục hộp số 030 | lỗ double-D ép Ø5,53 / vát 3,80, sâu 6,6 (trục ăn 5,5); cách vách 0,5 | fit-library `mec1/wheel-hub-double-d` (in thật) |
 | Bánh in khối motor (v0.2) | Ø44 × 12, 2 rãnh chun rộng 3,0 sâu 1,5, gờ 2,0; trục cách đáy khối 14,4 → bánh ló dưới đáy 7,6 | Tuan chọn 2026-12-06 – **TODO thử chun thật** (v0.1 lốp LA027 trên thân Ø27,0) |
-| Mạch RJ45 trong khối cao 9 tấm | gờ kê 6,2 (thay 3,0) → khe trên jack 1,2 | `rj45_pocket(under=)` |
+| Mạch RJ45 trong khối cao 9 tấm | gờ kê 5,2 (thay 2,5; jack cao hơn 1,0) | `rj45_pocket(under=)` |
 | Bộ não ESP32-S3 | DevKitC-1 nằm ngửa trên khay: viền 1,2 cao 2 quanh PCB, khe 0,3, tì lên vỏ module + đệm in 0,4; L9110S 28 × 22 cắm rãnh 1,8 sâu 1,5 (dày tổng 14,2 → linh kiện trước bo ≤ 12,6); dây **hàn** vào chân header (chừa 8,5 + uốn 6) | STEP DevKitC-1 chính hãng + Tuan đo L9110S 2026-12-12 |
 | Nút XA008 trong khối chạm | PCB trên 2 trụ Ø6 cao 4,5 (đầu SH dưới PCB 3,1 → khe 1,4), vít M2.5×6 từ trên qua lỗ Ø2,7 vào tự ren Ø2,4; PCB cách vách sau 0,2 | STL chính hãng – **TODO in thử** |
 | Mũ nút khối chạm | thân Ø20 trong lỗ nắp Ø20,4; gờ chặn Ø23 dày 2,9 dưới nắp, khe 0,2 khi nhả; nhô 2,0 trên nắp | skill mechanical-design – **TODO hành trình nút** |
