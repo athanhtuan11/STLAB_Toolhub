@@ -278,9 +278,10 @@ function renderConn() {
   $('conn').className = l.conn;
   $('conn-name').textContent = l.hello && l.hello.name ? l.hello.name : '';
   $('conn-img').src = curModel().img;
-  $('btn-home').hidden = S.screen === 'home';
-  $('btn-clear').hidden = S.screen === 'home' || S.screen === 'cards';
-  $('app').classList.toggle('home', S.screen === 'home');
+  const noWork = S.screen === 'home' || S.screen === 'levels' || S.screen === 'l2';
+  $('btn-home').hidden = noWork;
+  $('btn-clear').hidden = noWork || S.screen === 'cards';
+  $('app').classList.toggle('home', noWork);
   $('app').classList.toggle('cards', S.screen === 'cards');
   document.body.dataset.screen = S.screen;
   $('btn-run').classList.toggle('busy', S.running);
@@ -866,8 +867,9 @@ function showScreen(name) {
   if (S.running) onStop();
   S.screen = name;
   S.sel = null;
-  ['home', 'car', 'model', 'challenge', 'cards'].forEach(n => $('screen-' + n).classList.toggle('on', n === name));
-  if (name === 'cards') renderCards();
+  ['home', 'car', 'model', 'challenge', 'cards', 'levels', 'l2'].forEach(n => $('screen-' + n).classList.toggle('on', n === name));
+  if (name === 'levels' || name === 'l2') { /* ui2.js tự vẽ (openL2) */ }
+  else if (name === 'cards') renderCards();
   else if (name !== 'home') { mount(); renderWork(); }
   else renderHome();
   renderConn();
@@ -938,6 +940,7 @@ function nextChallenge() {
 // ---------- kết nối WebSocket (PROTOCOL mục 4 và 9) ----------
 function linkMsg(msg) {
   S.link = reduce(S.link, msg);
+  l2LinkMsg(msg);
   if (msg.t === 'step') { if (S.realRun) setActive(S.idMap[msg.id]); }
   else if (msg.t === 'event') {
     flashTouch(msg.port);
@@ -1220,6 +1223,9 @@ function applyHash() {
   const parts = location.hash.replace('#', '').split(',').filter(Boolean);
   const head = parts[0] || 'home';
   const demo = parts.indexOf('demo') >= 0;
+  if (!parts.length) { l2StartByLevel(); return; }
+  if (head === 'levels') { showScreen('levels'); return; }
+  if (head.indexOf('l2') === 0) { l2OpenFromHash(head, demo, parts); return; }
   if (head === 'car') {
     if (demo) { demoHello('car'); setLevel(2); S.strips.car = demoStrip('car'); }
     openModel('car');
@@ -1264,6 +1270,7 @@ function init() {
   S.addr = load('addr', '');
   buildGrid();
   bindUI();
+  initL2();
   renderLevels();
   renderHome();
   renderConn();

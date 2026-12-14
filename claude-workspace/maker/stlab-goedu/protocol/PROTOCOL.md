@@ -231,3 +231,11 @@ Quy tắc hợp lệ (thứ tự kiểm như v2/v3: kiểu khối → `op` → `
 - Bung để kiểm (golden + mô phỏng): `expand4(prog)` trả danh sách `[id, op, ms]` theo thứ tự chạy cho chuỗi **không có** `repeat` mãi mãi / `wait_*`
   (có thì trả `null`); `ms` theo cột "Thời gian" (`motor_on` secs 0 → 0). Tổng = `sum(ms)`.
 - Mã lỗi thêm: `too_deep`. Golden-v4: ≥ 40 ca (hợp lệ + từng mã lỗi + bung).
+
+## 15. Chốt thêm v4 (Claude 2026-12-14, sau khi làm app – firmware theo đúng)
+- Thứ tự kiểm đầu tài liệu: `v` (`bad_version`) **trước** `prog` (`bad_json`) – khác v3; golden-v4 là chuẩn.
+- `repeat` body thiếu/rỗng → `empty` (v4 không có `empty_repeat`); `too_deep` kiểm trước `body`. `expand4` chỉ bung `prog`, bỏ qua `on`.
+- `mismatches4(doc, ports)`: khối có `port` cần đúng `dev` (motor_on/off → motor, servo → servo, light → light, wait_touch/when_touch → button);
+  `drive` cần **cả A và B** là motor. Định nghĩa chuẩn trong `make_golden_v4.py`.
+- Pin % từ `batt_mv` (2S): 6 000 mV = 0 %, 8 400 mV = 100 %, tuyến tính, kẹp 0–100 – `TODO` chỉnh theo đường xả cell thật.
+- `repeat` mãi mãi: mỗi vòng tối thiểu 10 ms (chống treo khi body toàn khối 0 ms).

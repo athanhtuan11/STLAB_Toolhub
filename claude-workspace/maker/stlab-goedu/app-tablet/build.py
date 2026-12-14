@@ -4,7 +4,7 @@
 Dùng:  python build.py [--out dist]
 - Bỏ import/export của các module, giữ thứ tự phụ thuộc. sim.js / program.js (app v0.1, đã kiểm) được bọc trong hàm
   riêng để tên nội bộ (OPS, ...) không đụng tên trong proto2.js.
-- Nhúng CSS + JS + 4 ảnh model-*.jpg (data:image/jpeg;base64). Mọi file đọc/ghi UTF-8.
+- Nhúng lessons.json (cấp 2) như hằng LESSONS_JSON; CSS (style.css + style2.css) + JS + 4 ảnh model-*.jpg (data:image/jpeg;base64). Mọi file đọc/ghi UTF-8.
 """
 import argparse
 import base64
@@ -15,6 +15,7 @@ import re
 import shutil
 
 ROOT = pathlib.Path(__file__).resolve().parent
+LESSONS_JSON = ROOT.parent / 'level-2-essential' / 'lessons' / 'lessons.json'
 APP_V1 = ROOT.parent.parent / 'block-coding-car' / 'app' / 'src'   # xe luoi v1 dung chung voi block-coding-car
 
 
@@ -34,10 +35,13 @@ def wrap(src, names):
 
 
 def bundle():
-    parts = [strip_module(read(ROOT / 'src' / n)) for n in ('proto2.js', 'proto3.js', 'models.js', 'link.js', 'cards.js')]
+    parts = [strip_module(read(ROOT / 'src' / n)) for n in ('proto2.js', 'proto3.js', 'proto4.js', 'models.js', 'link.js', 'cards.js')]
     parts.append(wrap(read(APP_V1 / 'sim.js'), ['expand', 'simulate']))
     parts.append(wrap(read(APP_V1 / 'program.js'), ['buildDoc']))
-    parts.append(strip_module(read(ROOT / 'src' / 'ui.js')))
+    # bai hoc cap 2: nhung nguyen lessons.json (nguon duy nhat) thanh 1 dong JS, lessons.js doc LESSONS_JSON
+    lessons = json.loads(read(LESSONS_JSON))
+    parts.append('const LESSONS_JSON = %s;' % json.dumps(lessons, ensure_ascii=False, separators=(',', ':')))
+    parts += [strip_module(read(ROOT / 'src' / n)) for n in ('lessons.js', 'sim4.js', 'edit4.js', 'ui2.js', 'ui.js')]
     return '\n'.join(parts)
 
 
@@ -48,7 +52,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     html = read(ROOT / 'src' / 'index.html')
-    html = html.replace('/*CSS*/', read(ROOT / 'src' / 'style.css'))
+    html = html.replace('/*CSS*/', read(ROOT / 'src' / 'style.css') + '\n' + read(ROOT / 'src' / 'style2.css'))
     html = html.replace('<!-- INLINE-SCRIPT -->', '<script>\n' + bundle() + '\n</script>')
     for name in ('car', 'car2', 'dog', 'fan'):
         data = base64.b64encode((ROOT / 'assets' / ('model-%s.jpg' % name)).read_bytes()).decode('ascii')

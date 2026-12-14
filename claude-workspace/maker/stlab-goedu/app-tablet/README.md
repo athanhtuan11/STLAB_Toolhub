@@ -1,4 +1,4 @@
-# app-tablet – STLab Robot v0.3 (máy tính bảng, bản mẫu giáo)
+# app-tablet – STLab Robot v0.4 (máy tính bảng, cấp 1 mẫu giáo + cấp 2 hub v4)
 
 Web app kéo thả cho bé 5–6 tuổi, khổ ngang, **cài như app** trên iPad (Safari) và Android (Chrome). Một app chung cho:
 - **Xe lập trình** (giao thức v1, có lưới 6 × 6 + xe ảo),
@@ -27,6 +27,24 @@ Khối đèn/mắt: chạm để chọn màu. Cấp 3: nhấn giữ khối có c
 **Menu giáo viên (≡): nhấn giữ 1 giây** – chọn cấp 1/2/3, ô địa chỉ + Nối, Thử thách, trạng thái kết nối.
 Mở thẳng một màn (xem thử/chụp ảnh): thêm hash vào URL – `#home`, `#car`, `#model-dog`, `#model-dog2`, `#model-car2`, `#model-fan`,
 `#challenge`, `#challenge-fan`, `#cards-dog2`, `#teacher`; thêm `,demo` để có sẵn khối + thiết bị giả (vd `#model-dog2,demo`).
+
+## Cấp 2 – hub chung, giao thức v4 (v0.4, 2026-12-14)
+Một bản build, mở app ra là màn **Chọn cấp**: Cấp 1 Mẫu giáo (→ màn nhà cũ, y nguyên) · Cấp 2 (→ màn Soạn) · Cấp 3 (thẻ xám "sắp có").
+Lựa chọn lưu `localStorage` (`stlab.cap`); giáo viên đổi cấp bằng **Đổi cấp học** trong menu khóa (nhấn giữ nút khóa 1 giây).
+Bố cục B "Hub ở giữa" theo `../level-2-essential/design/app-design-spec.md` (ảnh mockup `app-B-*.png`).
+- **Soạn (Hình / Chữ)**: dải hub (ma trận 5×5 sống + 4 cổng ▲★●■) · nền chương trình (chuỗi chính + tối đa 3 chuỗi sự kiện, Lặp lồng 2 mức) ·
+  kho khối 4 nhóm màu ở đáy · Chạy xanh / Dừng đỏ bên phải. Chạm kho = thêm (đang chọn Lặp / Khi… thì thêm vào trong); chạm khối = ô chỉnh
+  (−/+ theo miền giao thức, cổng, chiều, màu, nốt); kéo đổi chỗ; kéo ra ngoài khung = xóa. Chế độ Chữ = cùng chương trình viết thành câu tiếng Việt.
+- **Ma trận**: lưới 5×5 + 6 hình có sẵn + 5 màu → **Xong** ghi vào khối ma trận. **Thiết bị**: 4 thẻ cổng (chọn loại khối khi mô phỏng, nút thử motor/servo/đèn/chạm) + thẻ hub (pin, thử ma trận/loa).
+- **Bài học**: 9 bài từ `../level-2-essential/lessons/lessons.json` (nhúng lúc build), sao = `lessonDone` (đủ `required_ops`; chỉ báo xong, **không điểm, không lưu, không so sánh**;
+  chương trình từng bài chỉ giữ trong phiên). Mở 1 bài: mục tiêu, cần lấy, Lắp → Cắm cổng → Lập trình → Kiểm tra → Thử thách, an toàn;
+  **Tôi đã cắm xong** so cổng với `lesson.ports` (báo cổng sai bằng chữ + màu). **Mở chương trình mẫu** chỉ khi mở khóa giáo viên. Ảnh lắp: ô giữ chỗ "Ảnh lắp – TODO".
+- **Chưa nối hub** = mô phỏng `sim4` (hub vẽ sáng, icon cổng động, WebAudio phát nốt, chạm icon khối chạm / nút Chọn = sự kiện). **Đã nối hub** (`hello.kind=="hub"` và `proto` có 4) = gửi `run` v4 qua WebSocket, tô khối theo `step`.
+  Khớp cổng sai → khối đỏ, không gửi.
+- Hash mở thẳng: `#levels` `#l2` `#l2-text` `#l2-device` `#l2-lessons` `#l2-lesson-<id>` (vd `#l2-lesson-l2-04-railway-gate`) `#l2-matrix`; thêm `,demo` (chương trình bài 4 + cổng giả), `,run` (tự chạy mô phỏng).
+- Mã: `src/proto4.js` (validate4/expand4/defaults4/mismatches4, khớp `../protocol/golden-v4.json`), `src/sim4.js` (mô phỏng thuần, `tick(ms)`), `src/lessons.js`, `src/edit4.js`
+  (thêm/xóa/đổi chỗ/sửa luôn kiểm lại bằng validate4), `src/ui2.js` + `src/style2.css`. Ảnh duyệt: `review/l2-*.png` (1180 × 820; `l2-2…-1366.png` ở 1366 × 1024).
+- TODO: ảnh lắp từng bài; pin % theo `batt_mv` là công thức đề xuất 6,0–8,4 V (2S) chờ số thật; sim: vòng lặp mãi mãi tối thiểu 10 ms/vòng, armed 5 phút; chưa thử cảm ứng kéo thả trên iPad/Android thật.
 
 ## Chạy thử
 ```

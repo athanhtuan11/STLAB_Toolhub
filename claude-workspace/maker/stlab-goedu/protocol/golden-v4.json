@@ -1,0 +1,3893 @@
+{
+ "_note": "Sinh tu make_golden_v4.py theo PROTOCOL.md muc 12-14 - KHONG sua tay.",
+ "limits": {
+  "max_body": 10,
+  "max_events": 3,
+  "max_blocks": 40,
+  "max_depth": 2
+ },
+ "cases": [
+  {
+   "name": "motor-on-day-du",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "A",
+      "dir": -1,
+      "speed": 100,
+      "secs": 2.5
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "A",
+      "dir": -1,
+      "speed": 100,
+      "secs": 2.5
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "motor_on",
+     2500
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "motor-on-mac-dinh",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "B"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "B",
+      "dir": 1,
+      "speed": 50,
+      "secs": 1
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "motor_on",
+     1000
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "motor-on-secs-0-quay-mai",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "A",
+      "secs": 0
+     },
+     {
+      "id": 1,
+      "op": "wait",
+      "secs": 1
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "A",
+      "dir": 1,
+      "speed": 50,
+      "secs": 0
+     },
+     {
+      "id": 1,
+      "op": "wait",
+      "secs": 1
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "motor_on",
+     0
+    ],
+    [
+     1,
+     "wait",
+     1000
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "motor-on-sai-cong",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "D"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "D",
+      "dir": 1,
+      "speed": 50,
+      "secs": 1
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "motor_on",
+     1000
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": [
+    0
+   ]
+  },
+  {
+   "name": "motor-off",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_off",
+      "port": "A"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_off",
+      "port": "A"
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "motor_off",
+     0
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "drive-mac-dinh",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "drive"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "drive",
+      "dir": "fwd",
+      "secs": 1,
+      "speed": 50
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "drive",
+     1000
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "drive-quay-trai",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "drive",
+      "dir": "left",
+      "secs": 0.5,
+      "speed": 30
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "drive",
+      "dir": "left",
+      "secs": 0.5,
+      "speed": 30
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "drive",
+     500
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "drive-thieu-motor",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "drive",
+      "dir": "back",
+      "secs": 10,
+      "speed": 10
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "drive",
+      "dir": "back",
+      "secs": 10,
+      "speed": 10
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "drive",
+     10000
+    ]
+   ],
+   "ports": {
+    "A": "light",
+    "B": "servo",
+    "C": "motor",
+    "D": "none"
+   },
+   "mismatch": [
+    0
+   ]
+  },
+  {
+   "name": "servo-mac-dinh",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "servo",
+      "port": "D"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "servo",
+      "port": "D",
+      "angle": 90
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "servo",
+     500
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "servo-0-va-180",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "servo",
+      "port": "D",
+      "angle": 0
+     },
+     {
+      "id": 1,
+      "op": "servo",
+      "port": "D",
+      "angle": 180
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "servo",
+      "port": "D",
+      "angle": 0
+     },
+     {
+      "id": 1,
+      "op": "servo",
+      "port": "D",
+      "angle": 180
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "servo",
+     500
+    ],
+    [
+     1,
+     "servo",
+     500
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "light-mac-dinh",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "light",
+      "port": "A"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "light",
+      "port": "A",
+      "color": 0
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "light",
+     300
+    ]
+   ],
+   "ports": {
+    "A": "light",
+    "B": "servo",
+    "C": "motor",
+    "D": "none"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "light-tat",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "light",
+      "port": "A",
+      "color": 5
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "light",
+      "port": "A",
+      "color": 5
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "light",
+     300
+    ]
+   ],
+   "ports": {
+    "A": "light",
+    "B": "servo",
+    "C": "motor",
+    "D": "none"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "matrix-day-du",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "matrix",
+      "img": "0101000000100011000101110",
+      "color": 3
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "matrix",
+      "img": "0101000000100011000101110",
+      "color": 3
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "matrix",
+     200
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "matrix-mac-dinh",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "matrix"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "matrix",
+      "img": "0000000000000000000000000",
+      "color": 3
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "matrix",
+     200
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "matrix-off",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "matrix_off"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "matrix_off"
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "matrix_off",
+     0
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "sound-mac-dinh",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "sound"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "sound",
+      "note": 0,
+      "secs": 0.5
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "sound",
+     500
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "sound-14-secs-2",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "sound",
+      "note": 14,
+      "secs": 2
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "sound",
+      "note": 14,
+      "secs": 2
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "sound",
+     2000
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "sound-secs-0.25",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "sound",
+      "note": 7,
+      "secs": 0.25
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "sound",
+      "note": 7,
+      "secs": 0.25
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "sound",
+     250
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "wait-mac-dinh",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait",
+      "secs": 1
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "wait",
+     1000
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "wait-10",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait",
+      "secs": 10
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait",
+      "secs": 10
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "wait",
+     10000
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "repeat-mac-dinh",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "body": [
+       {
+        "id": 1,
+        "op": "sound"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "n": 2,
+      "body": [
+       {
+        "id": 1,
+        "op": "sound",
+        "note": 0,
+        "secs": 0.5
+       }
+      ]
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     1,
+     "sound",
+     500
+    ],
+    [
+     1,
+     "sound",
+     500
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "repeat-10-lan",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "n": 10,
+      "body": [
+       {
+        "id": 1,
+        "op": "servo",
+        "port": "D",
+        "angle": 0
+       },
+       {
+        "id": 2,
+        "op": "servo",
+        "port": "D",
+        "angle": 180
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "n": 10,
+      "body": [
+       {
+        "id": 1,
+        "op": "servo",
+        "port": "D",
+        "angle": 0
+       },
+       {
+        "id": 2,
+        "op": "servo",
+        "port": "D",
+        "angle": 180
+       }
+      ]
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     1,
+     "servo",
+     500
+    ],
+    [
+     2,
+     "servo",
+     500
+    ],
+    [
+     1,
+     "servo",
+     500
+    ],
+    [
+     2,
+     "servo",
+     500
+    ],
+    [
+     1,
+     "servo",
+     500
+    ],
+    [
+     2,
+     "servo",
+     500
+    ],
+    [
+     1,
+     "servo",
+     500
+    ],
+    [
+     2,
+     "servo",
+     500
+    ],
+    [
+     1,
+     "servo",
+     500
+    ],
+    [
+     2,
+     "servo",
+     500
+    ],
+    [
+     1,
+     "servo",
+     500
+    ],
+    [
+     2,
+     "servo",
+     500
+    ],
+    [
+     1,
+     "servo",
+     500
+    ],
+    [
+     2,
+     "servo",
+     500
+    ],
+    [
+     1,
+     "servo",
+     500
+    ],
+    [
+     2,
+     "servo",
+     500
+    ],
+    [
+     1,
+     "servo",
+     500
+    ],
+    [
+     2,
+     "servo",
+     500
+    ],
+    [
+     1,
+     "servo",
+     500
+    ],
+    [
+     2,
+     "servo",
+     500
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "repeat-long-2-muc",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "n": 2,
+      "body": [
+       {
+        "id": 1,
+        "op": "repeat",
+        "n": 3,
+        "body": [
+         {
+          "id": 2,
+          "op": "sound",
+          "secs": 0.25
+         }
+        ]
+       },
+       {
+        "id": 3,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "n": 2,
+      "body": [
+       {
+        "id": 1,
+        "op": "repeat",
+        "n": 3,
+        "body": [
+         {
+          "id": 2,
+          "op": "sound",
+          "note": 0,
+          "secs": 0.25
+         }
+        ]
+       },
+       {
+        "id": 3,
+        "op": "wait",
+        "secs": 1
+       }
+      ]
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     2,
+     "sound",
+     250
+    ],
+    [
+     2,
+     "sound",
+     250
+    ],
+    [
+     2,
+     "sound",
+     250
+    ],
+    [
+     3,
+     "wait",
+     1000
+    ],
+    [
+     2,
+     "sound",
+     250
+    ],
+    [
+     2,
+     "sound",
+     250
+    ],
+    [
+     2,
+     "sound",
+     250
+    ],
+    [
+     3,
+     "wait",
+     1000
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "repeat-mai-mai",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "n": 0,
+      "body": [
+       {
+        "id": 1,
+        "op": "light",
+        "port": "A",
+        "color": 0
+       },
+       {
+        "id": 2,
+        "op": "wait",
+        "secs": 0.5
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "n": 0,
+      "body": [
+       {
+        "id": 1,
+        "op": "light",
+        "port": "A",
+        "color": 0
+       },
+       {
+        "id": 2,
+        "op": "wait",
+        "secs": 0.5
+       }
+      ]
+     }
+    ],
+    "on": []
+   },
+   "expand": null,
+   "ports": {
+    "A": "light",
+    "B": "servo",
+    "C": "motor",
+    "D": "none"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "wait-touch",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait_touch",
+      "port": "C"
+     },
+     {
+      "id": 1,
+      "op": "sound"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait_touch",
+      "port": "C"
+     },
+     {
+      "id": 1,
+      "op": "sound",
+      "note": 0,
+      "secs": 0.5
+     }
+    ],
+    "on": []
+   },
+   "expand": null,
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "wait-btn-mac-dinh",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait_btn"
+     },
+     {
+      "id": 1,
+      "op": "sound"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait_btn",
+      "btn": "sel"
+     },
+     {
+      "id": 1,
+      "op": "sound",
+      "note": 0,
+      "secs": 0.5
+     }
+    ],
+    "on": []
+   },
+   "expand": null,
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "wait-touch-sai-cong",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait_touch",
+      "port": "A"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait_touch",
+      "port": "A"
+     }
+    ],
+    "on": []
+   },
+   "expand": null,
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": [
+    0
+   ]
+  },
+  {
+   "name": "when-btn",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "btn": "sel",
+      "body": [
+       {
+        "id": 1,
+        "op": "matrix",
+        "img": "0101000000100011000101110"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "btn": "sel",
+      "body": [
+       {
+        "id": 1,
+        "op": "matrix",
+        "img": "0101000000100011000101110",
+        "color": 3
+       }
+      ]
+     }
+    ]
+   },
+   "expand": [],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "when-btn-mac-dinh",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "body": [
+       {
+        "id": 1,
+        "op": "sound"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "btn": "sel",
+      "body": [
+       {
+        "id": 1,
+        "op": "sound",
+        "note": 0,
+        "secs": 0.5
+       }
+      ]
+     }
+    ]
+   },
+   "expand": [],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "when-touch",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 1,
+        "op": "servo",
+        "port": "D",
+        "angle": 150
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 1,
+        "op": "servo",
+        "port": "D",
+        "angle": 150
+       }
+      ]
+     }
+    ]
+   },
+   "expand": [],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "when-touch-sai-cong",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "A",
+      "body": [
+       {
+        "id": 1,
+        "op": "sound"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "A",
+      "body": [
+       {
+        "id": 1,
+        "op": "sound",
+        "note": 0,
+        "secs": 0.5
+       }
+      ]
+     }
+    ]
+   },
+   "expand": [],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": [
+    0
+   ]
+  },
+  {
+   "name": "vi-du-muc-13",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "matrix",
+      "img": "0101000000100011000101110",
+      "color": 3
+     },
+     {
+      "id": 1,
+      "op": "repeat",
+      "n": 3,
+      "body": [
+       {
+        "id": 2,
+        "op": "motor_on",
+        "port": "A",
+        "dir": 1,
+        "speed": 50,
+        "secs": 1
+       },
+       {
+        "id": 3,
+        "op": "sound",
+        "note": 4,
+        "secs": 0.5
+       }
+      ]
+     }
+    ],
+    "on": [
+     {
+      "id": 10,
+      "op": "when_btn",
+      "btn": "sel",
+      "body": [
+       {
+        "id": 11,
+        "op": "light",
+        "port": "B",
+        "color": 1
+       }
+      ]
+     },
+     {
+      "id": 12,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 13,
+        "op": "servo",
+        "port": "D",
+        "angle": 150
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "matrix",
+      "img": "0101000000100011000101110",
+      "color": 3
+     },
+     {
+      "id": 1,
+      "op": "repeat",
+      "n": 3,
+      "body": [
+       {
+        "id": 2,
+        "op": "motor_on",
+        "port": "A",
+        "dir": 1,
+        "speed": 50,
+        "secs": 1
+       },
+       {
+        "id": 3,
+        "op": "sound",
+        "note": 4,
+        "secs": 0.5
+       }
+      ]
+     }
+    ],
+    "on": [
+     {
+      "id": 10,
+      "op": "when_btn",
+      "btn": "sel",
+      "body": [
+       {
+        "id": 11,
+        "op": "light",
+        "port": "B",
+        "color": 1
+       }
+      ]
+     },
+     {
+      "id": 12,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 13,
+        "op": "servo",
+        "port": "D",
+        "angle": 150
+       }
+      ]
+     }
+    ]
+   },
+   "expand": [
+    [
+     0,
+     "matrix",
+     200
+    ],
+    [
+     2,
+     "motor_on",
+     1000
+    ],
+    [
+     3,
+     "sound",
+     500
+    ],
+    [
+     2,
+     "motor_on",
+     1000
+    ],
+    [
+     3,
+     "sound",
+     500
+    ],
+    [
+     2,
+     "motor_on",
+     1000
+    ],
+    [
+     3,
+     "sound",
+     500
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "light",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "3-chuoi-su-kien",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "body": [
+       {
+        "id": 1,
+        "op": "sound"
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 3,
+        "op": "sound"
+       }
+      ]
+     },
+     {
+      "id": 4,
+      "op": "when_touch",
+      "port": "D",
+      "body": [
+       {
+        "id": 5,
+        "op": "sound"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "btn": "sel",
+      "body": [
+       {
+        "id": 1,
+        "op": "sound",
+        "note": 0,
+        "secs": 0.5
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 3,
+        "op": "sound",
+        "note": 0,
+        "secs": 0.5
+       }
+      ]
+     },
+     {
+      "id": 4,
+      "op": "when_touch",
+      "port": "D",
+      "body": [
+       {
+        "id": 5,
+        "op": "sound",
+        "note": 0,
+        "secs": 0.5
+       }
+      ]
+     }
+    ]
+   },
+   "expand": [],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": [
+    4
+   ]
+  },
+  {
+   "name": "su-kien-co-repeat",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "body": [
+       {
+        "id": 1,
+        "op": "repeat",
+        "n": 2,
+        "body": [
+         {
+          "id": 2,
+          "op": "repeat",
+          "n": 2,
+          "body": [
+           {
+            "id": 3,
+            "op": "wait"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "btn": "sel",
+      "body": [
+       {
+        "id": 1,
+        "op": "repeat",
+        "n": 2,
+        "body": [
+         {
+          "id": 2,
+          "op": "repeat",
+          "n": 2,
+          "body": [
+           {
+            "id": 3,
+            "op": "wait",
+            "secs": 1
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "expand": [],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "khong-co-on",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait",
+      "secs": 0.5
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait",
+      "secs": 0.5
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "wait",
+     500
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "id-lon",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 1000,
+      "op": "wait"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 1000,
+      "op": "wait",
+      "secs": 1
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     1000,
+     "wait",
+     1000
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "40-khoi",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait"
+     },
+     {
+      "id": 1,
+      "op": "wait"
+     },
+     {
+      "id": 2,
+      "op": "wait"
+     },
+     {
+      "id": 3,
+      "op": "wait"
+     },
+     {
+      "id": 4,
+      "op": "wait"
+     },
+     {
+      "id": 5,
+      "op": "wait"
+     },
+     {
+      "id": 6,
+      "op": "wait"
+     },
+     {
+      "id": 7,
+      "op": "wait"
+     },
+     {
+      "id": 8,
+      "op": "wait"
+     },
+     {
+      "id": 9,
+      "op": "wait"
+     },
+     {
+      "id": 10,
+      "op": "wait"
+     },
+     {
+      "id": 11,
+      "op": "wait"
+     },
+     {
+      "id": 12,
+      "op": "wait"
+     },
+     {
+      "id": 13,
+      "op": "wait"
+     },
+     {
+      "id": 14,
+      "op": "wait"
+     },
+     {
+      "id": 15,
+      "op": "wait"
+     },
+     {
+      "id": 16,
+      "op": "wait"
+     },
+     {
+      "id": 17,
+      "op": "wait"
+     },
+     {
+      "id": 18,
+      "op": "wait"
+     },
+     {
+      "id": 19,
+      "op": "wait"
+     },
+     {
+      "id": 20,
+      "op": "wait"
+     },
+     {
+      "id": 21,
+      "op": "wait"
+     },
+     {
+      "id": 22,
+      "op": "wait"
+     },
+     {
+      "id": 23,
+      "op": "wait"
+     },
+     {
+      "id": 24,
+      "op": "wait"
+     },
+     {
+      "id": 25,
+      "op": "wait"
+     },
+     {
+      "id": 26,
+      "op": "wait"
+     },
+     {
+      "id": 27,
+      "op": "wait"
+     },
+     {
+      "id": 28,
+      "op": "wait"
+     },
+     {
+      "id": 29,
+      "op": "wait"
+     }
+    ],
+    "on": [
+     {
+      "id": 30,
+      "op": "when_btn",
+      "body": [
+       {
+        "id": 31,
+        "op": "wait"
+       },
+       {
+        "id": 32,
+        "op": "wait"
+       },
+       {
+        "id": 33,
+        "op": "wait"
+       },
+       {
+        "id": 34,
+        "op": "wait"
+       },
+       {
+        "id": 35,
+        "op": "wait"
+       },
+       {
+        "id": 36,
+        "op": "wait"
+       },
+       {
+        "id": 37,
+        "op": "wait"
+       },
+       {
+        "id": 38,
+        "op": "wait"
+       },
+       {
+        "id": 39,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 1,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 2,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 3,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 4,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 5,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 6,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 7,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 8,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 9,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 10,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 11,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 12,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 13,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 14,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 15,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 16,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 17,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 18,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 19,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 20,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 21,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 22,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 23,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 24,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 25,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 26,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 27,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 28,
+      "op": "wait",
+      "secs": 1
+     },
+     {
+      "id": 29,
+      "op": "wait",
+      "secs": 1
+     }
+    ],
+    "on": [
+     {
+      "id": 30,
+      "op": "when_btn",
+      "btn": "sel",
+      "body": [
+       {
+        "id": 31,
+        "op": "wait",
+        "secs": 1
+       },
+       {
+        "id": 32,
+        "op": "wait",
+        "secs": 1
+       },
+       {
+        "id": 33,
+        "op": "wait",
+        "secs": 1
+       },
+       {
+        "id": 34,
+        "op": "wait",
+        "secs": 1
+       },
+       {
+        "id": 35,
+        "op": "wait",
+        "secs": 1
+       },
+       {
+        "id": 36,
+        "op": "wait",
+        "secs": 1
+       },
+       {
+        "id": 37,
+        "op": "wait",
+        "secs": 1
+       },
+       {
+        "id": 38,
+        "op": "wait",
+        "secs": 1
+       },
+       {
+        "id": 39,
+        "op": "wait",
+        "secs": 1
+       }
+      ]
+     }
+    ]
+   },
+   "expand": [
+    [
+     0,
+     "wait",
+     1000
+    ],
+    [
+     1,
+     "wait",
+     1000
+    ],
+    [
+     2,
+     "wait",
+     1000
+    ],
+    [
+     3,
+     "wait",
+     1000
+    ],
+    [
+     4,
+     "wait",
+     1000
+    ],
+    [
+     5,
+     "wait",
+     1000
+    ],
+    [
+     6,
+     "wait",
+     1000
+    ],
+    [
+     7,
+     "wait",
+     1000
+    ],
+    [
+     8,
+     "wait",
+     1000
+    ],
+    [
+     9,
+     "wait",
+     1000
+    ],
+    [
+     10,
+     "wait",
+     1000
+    ],
+    [
+     11,
+     "wait",
+     1000
+    ],
+    [
+     12,
+     "wait",
+     1000
+    ],
+    [
+     13,
+     "wait",
+     1000
+    ],
+    [
+     14,
+     "wait",
+     1000
+    ],
+    [
+     15,
+     "wait",
+     1000
+    ],
+    [
+     16,
+     "wait",
+     1000
+    ],
+    [
+     17,
+     "wait",
+     1000
+    ],
+    [
+     18,
+     "wait",
+     1000
+    ],
+    [
+     19,
+     "wait",
+     1000
+    ],
+    [
+     20,
+     "wait",
+     1000
+    ],
+    [
+     21,
+     "wait",
+     1000
+    ],
+    [
+     22,
+     "wait",
+     1000
+    ],
+    [
+     23,
+     "wait",
+     1000
+    ],
+    [
+     24,
+     "wait",
+     1000
+    ],
+    [
+     25,
+     "wait",
+     1000
+    ],
+    [
+     26,
+     "wait",
+     1000
+    ],
+    [
+     27,
+     "wait",
+     1000
+    ],
+    [
+     28,
+     "wait",
+     1000
+    ],
+    [
+     29,
+     "wait",
+     1000
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "matrix-off-bung-0ms",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "matrix_off"
+     },
+     {
+      "id": 1,
+      "op": "motor_off",
+      "port": "A"
+     }
+    ]
+   },
+   "ok": true,
+   "norm": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "matrix_off"
+     },
+     {
+      "id": 1,
+      "op": "motor_off",
+      "port": "A"
+     }
+    ],
+    "on": []
+   },
+   "expand": [
+    [
+     0,
+     "matrix_off",
+     0
+    ],
+    [
+     1,
+     "motor_off",
+     0
+    ]
+   ],
+   "ports": {
+    "A": "motor",
+    "B": "motor",
+    "C": "button",
+    "D": "servo"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "v3-gui-v4",
+   "doc": {
+    "v": 3,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_version"
+  },
+  {
+   "name": "thieu-v",
+   "doc": {
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_version"
+  },
+  {
+   "name": "prog-khong-mang",
+   "doc": {
+    "v": 4,
+    "prog": {}
+   },
+   "ok": false,
+   "err": "bad_json"
+  },
+  {
+   "name": "khong-phai-object",
+   "doc": [],
+   "ok": false,
+   "err": "bad_json"
+  },
+  {
+   "name": "on-khong-mang",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait"
+     }
+    ],
+    "on": {}
+   },
+   "ok": false,
+   "err": "bad_json"
+  },
+  {
+   "name": "khoi-khong-phai-object",
+   "doc": {
+    "v": 4,
+    "prog": [
+     5
+    ]
+   },
+   "ok": false,
+   "err": "bad_json"
+  },
+  {
+   "name": "op-la",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "fly"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_op"
+  },
+  {
+   "name": "op-cu-v2",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wave",
+      "port": "A"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_op"
+  },
+  {
+   "name": "when-trong-prog",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "btn": "sel",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_op"
+  },
+  {
+   "name": "when-trong-body",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "body": [
+       {
+        "id": 1,
+        "op": "when_btn",
+        "body": [
+         {
+          "id": 2,
+          "op": "wait"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_op"
+  },
+  {
+   "name": "on-khong-phai-when",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "wait"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_event"
+  },
+  {
+   "name": "on-op-la",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "fly",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_op"
+  },
+  {
+   "name": "id-am",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": -1,
+      "op": "wait"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "id-chuoi",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": "a",
+      "op": "wait"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "id-thieu",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "op": "wait"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "id-trung",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait"
+     },
+     {
+      "id": 0,
+      "op": "wait"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "dup_id"
+  },
+  {
+   "name": "id-trung-giua-chuoi",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait"
+     }
+    ],
+    "on": [
+     {
+      "id": 1,
+      "op": "when_btn",
+      "body": [
+       {
+        "id": 0,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "dup_id"
+  },
+  {
+   "name": "port-thieu",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "servo"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_port"
+  },
+  {
+   "name": "port-E",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "E"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_port"
+  },
+  {
+   "name": "port-thuong",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "light",
+      "port": "a"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_port"
+  },
+  {
+   "name": "wait-touch-thieu-cong",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait_touch"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_port"
+  },
+  {
+   "name": "when-touch-thieu-cong",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_port"
+  },
+  {
+   "name": "speed-5",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "A",
+      "speed": 5
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "speed-105",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "A",
+      "speed": 105
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "speed-55",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "A",
+      "speed": 55
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "dir-0",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "A",
+      "dir": 0
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "secs-0.25-motor",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "A",
+      "secs": 0.25
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "secs-10.5",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "motor_on",
+      "port": "A",
+      "secs": 10.5
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "secs-chuoi",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait",
+      "secs": "1"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "wait-secs-0",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait",
+      "secs": 0
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "drive-secs-0",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "drive",
+      "secs": 0
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "drive-dir-la",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "drive",
+      "dir": "up"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "servo-185",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "servo",
+      "port": "D",
+      "angle": 185
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "servo-95",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "servo",
+      "port": "D",
+      "angle": 95
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "servo-am",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "servo",
+      "port": "D",
+      "angle": -10
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "light-6",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "light",
+      "port": "A",
+      "color": 6
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "matrix-color-5",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "matrix",
+      "color": 5
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "matrix-24-ky-tu",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "matrix",
+      "img": "000000000000000000000000"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "matrix-26-ky-tu",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "matrix",
+      "img": "00000000000000000000000000"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "matrix-ky-tu-la",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "matrix",
+      "img": "2000000000000000000000000"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "sound-note-15",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "sound",
+      "note": 15
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "sound-note-am",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "sound",
+      "note": -1
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "sound-secs-3",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "sound",
+      "secs": 3
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "repeat-1",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "n": 1,
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "repeat-11",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "n": 11,
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "wait-btn-sai",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait_btn",
+      "btn": "run"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "when-btn-sai",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "btn": "run",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "bad_arg"
+  },
+  {
+   "name": "prog-va-on-rong",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": []
+   },
+   "ok": false,
+   "err": "empty"
+  },
+  {
+   "name": "prog-rong-khong-on",
+   "doc": {
+    "v": 4,
+    "prog": []
+   },
+   "ok": false,
+   "err": "empty"
+  },
+  {
+   "name": "repeat-rong",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "body": []
+     }
+    ]
+   },
+   "ok": false,
+   "err": "empty"
+  },
+  {
+   "name": "repeat-thieu-body",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "empty"
+  },
+  {
+   "name": "on-rong-body",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "body": []
+     }
+    ]
+   },
+   "ok": false,
+   "err": "empty_event"
+  },
+  {
+   "name": "on-thieu-body",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "C"
+     }
+    ]
+   },
+   "ok": false,
+   "err": "empty_event"
+  },
+  {
+   "name": "repeat-11-khoi",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       },
+       {
+        "id": 2,
+        "op": "wait"
+       },
+       {
+        "id": 3,
+        "op": "wait"
+       },
+       {
+        "id": 4,
+        "op": "wait"
+       },
+       {
+        "id": 5,
+        "op": "wait"
+       },
+       {
+        "id": 6,
+        "op": "wait"
+       },
+       {
+        "id": 7,
+        "op": "wait"
+       },
+       {
+        "id": 8,
+        "op": "wait"
+       },
+       {
+        "id": 9,
+        "op": "wait"
+       },
+       {
+        "id": 10,
+        "op": "wait"
+       },
+       {
+        "id": 11,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "too_many_blocks"
+  },
+  {
+   "name": "on-11-khoi",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       },
+       {
+        "id": 2,
+        "op": "wait"
+       },
+       {
+        "id": 3,
+        "op": "wait"
+       },
+       {
+        "id": 4,
+        "op": "wait"
+       },
+       {
+        "id": 5,
+        "op": "wait"
+       },
+       {
+        "id": 6,
+        "op": "wait"
+       },
+       {
+        "id": 7,
+        "op": "wait"
+       },
+       {
+        "id": 8,
+        "op": "wait"
+       },
+       {
+        "id": 9,
+        "op": "wait"
+       },
+       {
+        "id": 10,
+        "op": "wait"
+       },
+       {
+        "id": 11,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "too_many_blocks"
+  },
+  {
+   "name": "41-khoi",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "wait"
+     },
+     {
+      "id": 1,
+      "op": "wait"
+     },
+     {
+      "id": 2,
+      "op": "wait"
+     },
+     {
+      "id": 3,
+      "op": "wait"
+     },
+     {
+      "id": 4,
+      "op": "wait"
+     },
+     {
+      "id": 5,
+      "op": "wait"
+     },
+     {
+      "id": 6,
+      "op": "wait"
+     },
+     {
+      "id": 7,
+      "op": "wait"
+     },
+     {
+      "id": 8,
+      "op": "wait"
+     },
+     {
+      "id": 9,
+      "op": "wait"
+     },
+     {
+      "id": 10,
+      "op": "wait"
+     },
+     {
+      "id": 11,
+      "op": "wait"
+     },
+     {
+      "id": 12,
+      "op": "wait"
+     },
+     {
+      "id": 13,
+      "op": "wait"
+     },
+     {
+      "id": 14,
+      "op": "wait"
+     },
+     {
+      "id": 15,
+      "op": "wait"
+     },
+     {
+      "id": 16,
+      "op": "wait"
+     },
+     {
+      "id": 17,
+      "op": "wait"
+     },
+     {
+      "id": 18,
+      "op": "wait"
+     },
+     {
+      "id": 19,
+      "op": "wait"
+     },
+     {
+      "id": 20,
+      "op": "wait"
+     },
+     {
+      "id": 21,
+      "op": "wait"
+     },
+     {
+      "id": 22,
+      "op": "wait"
+     },
+     {
+      "id": 23,
+      "op": "wait"
+     },
+     {
+      "id": 24,
+      "op": "wait"
+     },
+     {
+      "id": 25,
+      "op": "wait"
+     },
+     {
+      "id": 26,
+      "op": "wait"
+     },
+     {
+      "id": 27,
+      "op": "wait"
+     },
+     {
+      "id": 28,
+      "op": "wait"
+     },
+     {
+      "id": 29,
+      "op": "wait"
+     }
+    ],
+    "on": [
+     {
+      "id": 30,
+      "op": "when_btn",
+      "body": [
+       {
+        "id": 31,
+        "op": "wait"
+       },
+       {
+        "id": 32,
+        "op": "wait"
+       },
+       {
+        "id": 33,
+        "op": "wait"
+       },
+       {
+        "id": 34,
+        "op": "wait"
+       },
+       {
+        "id": 35,
+        "op": "wait"
+       },
+       {
+        "id": 36,
+        "op": "wait"
+       },
+       {
+        "id": 37,
+        "op": "wait"
+       },
+       {
+        "id": 38,
+        "op": "wait"
+       },
+       {
+        "id": 39,
+        "op": "wait"
+       },
+       {
+        "id": 40,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "too_many_blocks"
+  },
+  {
+   "name": "lap-long-3-muc",
+   "doc": {
+    "v": 4,
+    "prog": [
+     {
+      "id": 0,
+      "op": "repeat",
+      "body": [
+       {
+        "id": 1,
+        "op": "repeat",
+        "body": [
+         {
+          "id": 2,
+          "op": "repeat",
+          "body": [
+           {
+            "id": 3,
+            "op": "wait"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "too_deep"
+  },
+  {
+   "name": "lap-long-3-muc-trong-on",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "body": [
+       {
+        "id": 1,
+        "op": "repeat",
+        "body": [
+         {
+          "id": 2,
+          "op": "repeat",
+          "body": [
+           {
+            "id": 3,
+            "op": "repeat",
+            "body": [
+             {
+              "id": 4,
+              "op": "wait"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "too_deep"
+  },
+  {
+   "name": "4-su-kien",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "op": "when_touch",
+      "port": "A",
+      "body": [
+       {
+        "id": 3,
+        "op": "wait"
+       }
+      ]
+     },
+     {
+      "id": 4,
+      "op": "when_touch",
+      "port": "B",
+      "body": [
+       {
+        "id": 5,
+        "op": "wait"
+       }
+      ]
+     },
+     {
+      "id": 6,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 7,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "too_many_events"
+  },
+  {
+   "name": "when-btn-trung",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_btn",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "op": "when_btn",
+      "btn": "sel",
+      "body": [
+       {
+        "id": 3,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "dup_event"
+  },
+  {
+   "name": "when-touch-trung",
+   "doc": {
+    "v": 4,
+    "prog": [],
+    "on": [
+     {
+      "id": 0,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 1,
+        "op": "wait"
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "op": "when_touch",
+      "port": "C",
+      "body": [
+       {
+        "id": 3,
+        "op": "wait"
+       }
+      ]
+     }
+    ]
+   },
+   "ok": false,
+   "err": "dup_event"
+  }
+ ]
+}

@@ -11,6 +11,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1E5A45">
 <title>STLab – Lập trình robot</title>
+<script>
+window.__errs = [];
+window.addEventListener('error', function (e) { window.__errs.push(String(e.message || 'error')); });
+window.addEventListener('unhandledrejection', function (e) { window.__errs.push('promise: ' + String(e.reason)); });
+(function () { var ce = console.error; console.error = function () { window.__errs.push('console.error: ' + Array.prototype.join.call(arguments, ' ')); ce.apply(console, arguments); }; })();
+setTimeout(function () { document.documentElement.setAttribute('data-errs', window.__errs.join(' | ')); document.documentElement.setAttribute('data-ready', '1'); }, 1500);
+</script>
 <style>/*CSS*/</style>
 </head>
 <body>
@@ -40,6 +47,13 @@
 <symbol id="i-x" viewBox="0 0 64 64"><path d="M14 14l36 36M50 14 14 50" stroke="#fff" stroke-width="10" stroke-linecap="round"/></symbol>
 <symbol id="i-plus" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="#B9C6C0" stroke-width="5"/><path d="M32 20v24M20 32h24" stroke="#B9C6C0" stroke-width="5" stroke-linecap="round"/></symbol>
 <symbol id="i-wifi" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M6 24a37 37 0 0 1 52 0"/><path d="M15 34a24 24 0 0 1 34 0"/><path d="M24 44a11 11 0 0 1 16 0"/></g><circle cx="32" cy="54" r="4.5" fill="currentColor"/></symbol>
+<symbol id="i-matrix" viewBox="0 0 64 64"><g fill="#fff"><circle cx="12" cy="12" r="5"/><circle cx="25" cy="12" r="5"/><circle cx="38" cy="12" r="5"/><circle cx="51" cy="12" r="5"/><circle cx="12" cy="25" r="5"/><circle cx="25" cy="25" r="5"/><circle cx="38" cy="25" r="5"/><circle cx="51" cy="25" r="5"/><circle cx="12" cy="38" r="5"/><circle cx="25" cy="38" r="5"/><circle cx="38" cy="38" r="5"/><circle cx="51" cy="38" r="5"/><circle cx="25" cy="51" r="5"/><circle cx="38" cy="51" r="5"/></g></symbol>
+<symbol id="i-button" viewBox="0 0 64 64"><circle cx="32" cy="36" r="20" fill="none" stroke="#fff" stroke-width="6"/><circle cx="32" cy="36" r="9" fill="#fff"/><path d="M32 4v8M10 12l5 5M54 12l-5 5" stroke="#fff" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="i-drive" viewBox="0 0 64 64"><rect x="6" y="14" width="14" height="36" rx="5" fill="#fff"/><rect x="44" y="14" width="14" height="36" rx="5" fill="#fff"/><rect x="20" y="28" width="24" height="8" fill="#fff"/><path d="M32 6l8 9H24z" fill="#fff"/></symbol>
+<symbol id="i-lock" viewBox="0 0 64 64"><rect x="12" y="28" width="40" height="30" rx="6" fill="currentColor"/><path d="M20 28v-8a12 12 0 0 1 24 0v8" fill="none" stroke="currentColor" stroke-width="7"/></symbol>
+<symbol id="i-unlock" viewBox="0 0 64 64"><rect x="12" y="28" width="40" height="30" rx="6" fill="currentColor"/><path d="M20 28v-8a12 12 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="7"/></symbol>
+<symbol id="i-ccw" viewBox="0 0 64 64"><path d="M20 16a22 22 0 1 1-8 22" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M6 8l18 4-8 14z" fill="currentColor"/></symbol>
+<symbol id="i-cw" viewBox="0 0 64 64"><path d="M44 16a22 22 0 1 0 8 22" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M58 8l-18 4 8 14z" fill="currentColor"/></symbol>
 <symbol id="p-tri" viewBox="0 0 64 64"><path d="M32 10 56 54H8z" fill="#fff"/></symbol>
 <symbol id="p-star" viewBox="0 0 64 64"><path d="M32 5l8 18 20 2-15 13 5 20-18-10-18 10 5-20L4 25l20-2z" fill="#fff"/></symbol>
 <symbol id="p-circle" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#fff"/></symbol>
@@ -56,6 +70,49 @@
 
 <div id="app" class="home">
   <div id="screens">
+    <section id="screen-levels" class="screen">
+      <h1>Chọn cấp học</h1>
+      <div id="level-cards">
+        <button id="level-pick-1" class="lcard"><b>Cấp 1</b><span class="lc-name">Mẫu giáo</span><span class="lc-age">5 tuổi · khối chạm, thẻ lệnh</span></button>
+        <button id="level-pick-2" class="lcard"><b>Cấp 2</b><span class="lc-name">Essential</span><span class="lc-age">6–10 tuổi · hub, motor, servo, ma trận</span></button>
+        <button id="level-pick-3" class="lcard soon" aria-disabled="true"><b>Cấp 3</b><span class="lc-name">Prime</span><span class="lc-age">10–14 tuổi</span><em>sắp có</em></button>
+      </div>
+      <p class="hint">Giáo viên đổi cấp trong menu khóa (nhấn giữ 1 giây)</p>
+    </section>
+
+    <section id="screen-l2" class="screen">
+      <div id="l2-top">
+        <button id="l2-home" class="l2tb" aria-label="Nhà"><svg><use href="#i-home"/></svg></button>
+        <b class="l2logo">STLab</b>
+        <div id="l2-tabs">
+          <button data-view="edit" class="on">Soạn</button><button data-view="device">Thiết bị</button><button data-view="lessons">Bài học</button>
+        </div>
+        <span class="sp"></span>
+        <div id="l2-mode"><button data-mode="shape" class="on">Hình</button><button data-mode="text">Chữ</button></div>
+        <div id="l2-status"><i id="l2-dot"></i><b id="l2-hubname">Hub mô phỏng</b><svg><use href="#i-wifi"/></svg><span id="l2-batt"></span></div>
+        <button id="l2-lock" class="l2tb" aria-label="Khóa giáo viên (nhấn giữ 1 giây)"><svg><use href="#i-lock"/></svg></button>
+      </div>
+      <div id="l2-view-edit" class="l2v">
+        <div id="l2-hub"></div>
+        <div id="l2-mainrow">
+          <div id="l2-workwrap">
+            <div id="l2-slot" hidden></div>
+            <div id="l2-work"></div>
+            <div id="l2-editor" hidden></div>
+          </div>
+          <div id="l2-runbar">
+            <button id="l2-run" class="round" aria-label="Chạy"><svg><use href="#i-play"/></svg><span>Chạy</span></button>
+            <button id="l2-stop" class="round" aria-label="Dừng"><svg><use href="#i-stop"/></svg><span>Dừng</span></button>
+          </div>
+        </div>
+        <div id="l2-kit"></div>
+      </div>
+      <div id="l2-view-device" class="l2v" hidden></div>
+      <div id="l2-view-lessons" class="l2v" hidden></div>
+      <div id="l2-view-lesson" class="l2v" hidden></div>
+      <div id="l2-view-matrix" class="l2v" hidden></div>
+    </section>
+
     <section id="screen-home" class="screen on">
       <h1>Chọn bạn robot</h1>
       <div id="model-cards"></div>
@@ -119,13 +176,17 @@
       <input id="addr" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="nao-xanh.local hoặc 192.168.4.1">
       <button id="btn-connect" class="tmb">Nối</button>
     </div>
+    <div class="tm-row">
+      <button id="btn-switch-level" class="tmb wide">Đổi cấp học</button>
+      <button id="btn-tm-lock" class="tmb wide">Khóa lại</button>
+    </div>
     <p id="tm-status" class="tm-note"></p>
     <div class="tm-row">
       <button id="btn-challenge" class="tmb wide">Thử thách</button>
       <button id="btn-cards" class="tmb wide">In thẻ giấy</button>
       <button id="btn-tm-close" class="tmb">Đóng</button>
     </div>
-    <p class="tm-note">STLab Robot v0.3.0 · giao thức xe v1 / bộ não v2+v3</p>
+    <p class="tm-note">STLab Robot v0.3.0 · giao thức xe v1 / bộ não v2+v3 / hub v4</p>
   </div>
 </aside>
 

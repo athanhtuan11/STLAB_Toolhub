@@ -13,4 +13,4 @@ export function reduce(state,msg){switch(msg.t){
  default:return state;}}
 export function msgHello(){return JSON.stringify({t:'hello'});}
 export function msgStop(){return JSON.stringify({t:'stop'});}
-export function msgRun(doc){const m={t:'run',v:doc.v,prog:doc.prog};if(doc.v===3)m.on=doc.on||[];return JSON.stringify(m);}
+export function msgRun(doc){const m={t:'run',v:doc.v,prog:doc.prog};if(doc.v===3||doc.v===4)m.on=doc.on||[];return JSON.stringify(m);}

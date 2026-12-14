@@ -10,6 +10,7 @@ Thiết kế STLab riêng – không chép dáng/tên/logo LEGO. Tổng quan + c
 - `solidcraft/` – bộ Technic: `build_technic.py` + `technic-params.json`. `print/print-essential-technic*.yaml`. Chưa có `lessons/`. Hệ gạch dùng chung: `../level-1-preschool/solidcraft/brick_lib.py` + `brick-system.json`.
 
 ## Trạng thái
+- 2026-12-14: **9 bài học** `lessons/lessons.json` (giáo án in: `python lessons/make_lessons_md.py` → `lessons/LESSONS.md`; app Cấp 2 → Bài học đọc cùng file). Ảnh lắp: TODO khi có mô hình in thật.
 - 2026-12-14: **bộ Technic in 3D v0.1** (làm trong lúc chờ linh kiện – không cần điện tử): `solidcraft/build_technic.py` + `technic-params.json`, gate 20/20 PASS (~15 s).
   Thanh lỗ 1×3/5/7/9 (dày 7,8, lỗ Ø4,92 + bậc Ø6,1 sâu 0,9 hai mặt), thanh 3 đầu chữ thập, **chốt bấm** 2 đầu in nằm (Ø4,6 vát 2 mặt 3,8, gờ giữa Ø5,6, ngạnh Ø5,84 + khe xẻ 2,6 – số DDWMAKER),
   **trục chữ thập** 3/5/7 (Ø4,6, cạnh 1,8, in nằm), bạc chặn Ø7,4 × 3,8, **bánh răng module 1** 12/20/36 răng (12+20 = 2 lỗ, 12+36 = 3 lỗ; bánh 36 có 4 lỗ chốt cách tâm 8 làm tay quay), gạch 1×4 / 1×6 lỗ hông (lỗ giọt nước, in đứng).
