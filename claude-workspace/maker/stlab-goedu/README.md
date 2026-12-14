@@ -80,7 +80,16 @@ Nguyên tắc: cùng 1 giao thức cổng RJ45 (form-spec mục 3.0) và cùng s
   (1) chốt cỡ mấy (1–3 chấm) bấm vào lỗ cỡ mấy (1–4 rãnh) **chặt vừa, rút ra được**, 2 thanh nối bằng chốt có lắc không; (2) trục cỡ mấy (khía) quay trơn trong lỗ tròn nào, cắm chặt vừa lỗ chữ thập nào;
   (3) bánh 12 + 20 trên 2 trục cách 2 lỗ có ăn khớp trơn không; (4) gạch 1×4 cắm núm có vừa, lỗ hông có tròn không. Chi tiết nhỏ đã bật brim.
 
+- (2026-12-14) **Khối motor cấp 2 v0.1** (`level-2-essential/solidcraft/build_motor2_block.py`, gate PASS): Claude tự chọn để xe bài 7 chạy được –
+  1. Khối **7×14 núm** (lớn hơn concept 8×4 ở bước 0): motor TT 70 mm + mạch RJ45 + 2 đầu ra chữ thập không lọt khối nhỏ hơn. Giữ hay thu nhỏ (bỏ 1 đầu ra → 6×14)?
+  2. **Đĩa encoder chưa có chỗ** (cả 2 đầu trục dùng làm đầu ra). Cần encoder thì v0.2: đĩa trên đầu trục ngắn + cảm biến khe – Tuan chọn module quang trước.
+  3. Mọi khối motor phải đấu dây giống nhau để lệnh "tiến" = 2 bánh cùng lăn về phía jack (TODO thử xe thật).
+
 ## Lịch sử sửa
+- 2026-12-14 (tối): **firmware hub v0.4** (commit 8dc394a: 4 cổng, giao thức v4, ma trận, loa, nút – pytest 216/216 + build PASS, chưa nạp mạch) +
+  **khối motor cấp 2 v0.1** (motor TT, trục 2 đầu → 2 đầu nối chữ thập lõm ở 2 hông; 2 khối giống hệt đặt cạnh nhau + hub úp ngang = xe 2 bánh thẳng hàng; bánh Technic Ø50) –
+  gate 0 lỗi (va chạm motor/đầu nối/bánh bằng điểm mẫu), `level-2-essential/print/print-essential-motor2.yaml` (4 bàn 3 giờ 21 ph 87,6 g; thân WARN sàn bắc cầu z 2,4 như mọi khối – không cần tô support). Bài 5–8 sửa theo khối mới (quạt = trục 3 + bánh răng 36 + thanh 1×7;
+  xe = 2 khối + hub + 4 tấm 2×4 chân trượt), bỏ "tấm đế 6×6 / chân gạch 2×4" sai chiều cao.
 - 2026-12-14 (chiều): **app cấp 2 v0.1 + 9 bài học + đi dây** (Tuan: "làm app và bài học", "hướng dẫn đi dây từng bộ phận", phần mềm song song phần cứng):
   giao thức **v4 hub chung** (`protocol/PROTOCOL.md` mục 12–15, `make_golden_v4.py` 99 ca); app: màn chọn cấp (cấp 1 giữ nguyên) + cấp 2 bố cục B (soạn Hình/Chữ, Thiết bị, Bài học, Ma trận, mô phỏng hub) – gate 247/247, gz 97 KB;
   bài học `level-2-essential/lessons/lessons.json` (1 nguồn cho app + `LESSONS.md` in cho cô); sơ đồ dây hub 4 cổng + 4 khối `hardware/hub-wiring.yaml` + `hardware/WIRING.md` (Toolhub → Hướng dẫn).

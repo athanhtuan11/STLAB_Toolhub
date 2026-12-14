@@ -1,0 +1,26 @@
+# STLab GoEdu cap 2 - KHOI MOTOR cap 2 v0.1 (motor vang TT, dau ra chu thap 2 mat hong) - 1 khoi + 2 dau noi + 2 banh O50.
+# Dung: python level-2-essential/solidcraft/build_motor2_block.py
+# Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/level-2-essential/print/print-essential-motor2.yaml
+# Moi ban 1 mau (han che AMS): than xanh, nap trang, dau noi vang (dac 100 %), banh xam. Xe bai 7 can 2 bo (in 2 lan).
+machine: Bambu Lab A1 0.4 nozzle
+filament: Bambu PETG Basic @BBL A1
+stl: ../solidcraft/stl-motor2
+plates_dir: plates-essential-motor2
+common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
+plates:
+  p1-motor2-body:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
+    stl: ["motor2-body.stl"]
+  p2-motor2-cap:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "3", sparse_infill_density: "20%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
+    stl: ["motor2-cap.stl"]
+  p3-motor2-adapters:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "3", sparse_infill_density: "100%", sparse_infill_pattern: zig-zag, infill_combination: "0", xy_hole_compensation: "0", xy_contour_compensation: "0", brim_type: outer_only, brim_width: "3"}
+    stl: ["motor2-adapter.stl", "motor2-adapter-02.stl"]
+  p4-motor2-wheels:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "3", sparse_infill_density: "25%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
+    stl: ["motor2-wheel.stl", "motor2-wheel-02.stl"]

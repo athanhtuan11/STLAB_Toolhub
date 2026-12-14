@@ -50,4 +50,6 @@ Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng
 | Chốt bấm Technic | in nằm Ø4,6 vát 2 mặt 3,8, gờ giữa Ø5,6 × 1,5, ngạnh Ø5,84 ở 7,02–7,15 + côn dẫn, khe xẻ 2,6 từ 1,6, dài 15,7 | như trên; vị trí ngạnh STLab tự đặt – **TODO bàn thử** |
 | Trục chữ thập / lỗ chữ thập | trục Ø4,6 cạnh 1,8 (in nằm); lỗ 4,8 × 2,0 (+0,2) | STLab đặt (chưa có mẫu cộng đồng) – **TODO bàn thử 4 cỡ** |
 | Bánh răng | module 1, góc áp 20°, khe răng 0,2 tổng, dày 3,8; 12/20/36 răng | STLab đặt – **TODO bàn thử 12 + 20** |
+| Khối motor cấp 2 (TT, `level-2-essential/solidcraft/build_motor2_block.py`) | 7×14 núm × 10 tấm; hộp số lệch x −0,3 → 2 đầu trục ±18,3; **đầu nối** Ø11 dài 17,6: double-D 5,63/3,90 sâu 8,6 (trục ăn 8,3) + sàn 0,4 + chữ thập 4,8×2,0 sâu 8,6; cổ Ø8 qua khe vách Ø8,4 mở lên, vai tựa mặt trong vách khe 0,2, mặt ngoài lõm 0,3 | như khối TT cấp 1 – **TODO in thử ép double-D** |
+| Bánh xe Technic Ø50 | lỗ chữ thập xuyên, dày 12, 2 rãnh chun; trục 3 (ăn 8,6 trong đầu nối) + bạc; ló dưới đáy khối 7,6 → chân trượt 2 tấm (6,4) | STLab đặt – **TODO thử chun** |
 Không cần tương thích LEGO (Tuan 2026-12-04). Jack RJ45 8P8C cắm ngang không biến áp, **trên mạch ra chân bán sẵn bản ngang** (Tuan 2026-12-04, bỏ hàn chân jack trần); đổi chân cắm → sửa form-spec mục 3.0.

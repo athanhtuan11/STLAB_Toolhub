@@ -178,17 +178,20 @@ _Sinh tự động từ `lessons.json` bằng `make_lessons_md.py` – không s�
 **Học được:** tốc độ motor (%); chương trình chạy theo thứ tự; an toàn với vật quay
 
 **Cần lấy:**
-- Khối motor vàng TT × 1 (bộ khối)
-- Đầu nối trục motor → chữ thập × 1 (bàn Technic (TODO))
+- Khối motor cấp 2 (lỗ chữ thập 2 bên hông) × 1 (bộ khối)
+- Trục chữ thập 3 × 1 (bàn Technic)
+- Bánh răng 36 (làm mayơ) × 1 (bàn Technic)
 - Thanh lỗ 1×7 × 1 (bàn Technic)
+- Chốt bấm × 2 (bàn Technic)
 - Cáp RJ45 STLab × 1 (bộ cáp)
 
 **Cắm cổng:** ▲ A ← khối motor
 
 **Lắp:**
-1. Lắp đầu nối chữ thập vào trục motor.
-2. Cắm thanh 1×7 qua lỗ giữa vào đầu nối: đó là cánh quạt.
-3. Đặt quạt chắc trên bàn, cánh không chạm gì.
+1. Cắm trục 3 vào lỗ chữ thập ở hông khối motor (ấn tới khi chạm đáy).
+2. Bánh răng 36 vào trục: đó là mayơ quạt.
+3. Đặt thanh 1×7 lên mặt bánh: lỗ giữa thanh trùng trục, 2 lỗ cạnh lỗ giữa trùng 2 lỗ trên bánh → cắm 2 chốt: đó là cánh quạt.
+4. Đặt khối motor trên bàn (cánh hướng ra ngoài mép bàn hoặc kê khối lên 2 gạch 2×4) cho cánh không chạm gì.
 
 **Cắm cáp và nối app:**
 1. Khối motor → cổng ▲ (A).
@@ -214,7 +217,7 @@ _Sinh tự động từ `lessons.json` bằng `make_lessons_md.py` – không s�
 
 **Thử thách:** Làm quạt bấm nút Chọn mới đổi số (dùng khối Khi nhấn Chọn). Đổi chiều quay ở số 3 – gió thổi về đâu?
 
-> Ghi chú cho cô: Cánh quạt là thanh nhựa: đeo kính hoặc đứng cách 30 cm khi chạy số 3. Đầu nối TT → chữ thập: TODO in (chưa có trong bộ Technic v0.1).
+> Ghi chú cho cô: Cánh quạt là thanh nhựa: đeo kính hoặc đứng cách 30 cm khi chạy số 3. Khối motor cấp 2 có đầu nối chữ thập lắp sẵn ở 2 đầu trục (cô lắp khi ráp khối) – học sinh chỉ cắm trục. Thanh 1×7 dài 56 mm quay ở đường kính 56 → kê khối cao ≥ 30 mm.
 
 ## Bài 6. Bánh răng: nhanh hay khỏe? (50 phút)
 
@@ -229,7 +232,7 @@ _Sinh tự động từ `lessons.json` bằng `make_lessons_md.py` – không s�
 - Bánh răng 36 × 1 (bàn Technic)
 - Bạc chặn × 4 (bàn Technic)
 - Chốt bấm × 2 (bàn Technic)
-- Khối motor vàng TT + đầu nối chữ thập × 1 (bộ khối (phần 2))
+- Khối motor cấp 2 × 1 (bộ khối (phần 2))
 
 **Cắm cổng:** ▲ A ← khối motor
 
@@ -259,31 +262,34 @@ _Sinh tự động từ `lessons.json` bằng `make_lessons_md.py` – không s�
 
 **Thử thách:** Thêm bánh 20 răng ở giữa (cách 2 lỗ với bánh 12) – chiều quay của bánh cuối đổi thế nào?
 
-> Ghi chú cho cô: Bánh răng module 1: 12 + 36 cách 3 lỗ (24 mm), 12 + 20 cách 2 lỗ (16 mm). Không để ngón tay vào chỗ 2 bánh ăn khớp khi motor chạy.
+> Ghi chú cho cô: Bánh răng module 1: 12 + 36 cách 3 lỗ (24 mm), 12 + 20 cách 2 lỗ (16 mm). Không để ngón tay vào chỗ 2 bánh ăn khớp khi motor chạy. Phần 2: TODO mô hình gá khung bánh răng lên khối motor (khối chưa có lỗ Technic ở hông) – tạm thời cô giữ khung bằng tay/kê gạch.
 
 ## Bài 7. Xe hai bánh vẽ hình vuông (50 phút)
 
-**Mục tiêu:** Lắp xe 2 motor rồi lập trình xe đi 1 hình vuông.
+**Mục tiêu:** Ghép 2 khối motor + hub thành xe 2 bánh rồi lập trình xe đi 1 hình vuông.
 
 **Học được:** xe vi sai: 2 bánh quay khác chiều thì xe quay; lặp 4 lần; ước lượng thời gian rẽ
 
 **Cần lấy:**
-- Khối motor (có bánh) × 2 (bộ khối)
-- Tấm đế 6×6 × 1 (bàn gạch)
-- Gạch 2×4 × 2 (bàn gạch)
+- Khối motor cấp 2 × 2 (bộ khối)
+- Bánh xe Ø50 lỗ chữ thập × 2 (bàn khối motor)
+- Trục chữ thập 3 × 2 (bàn Technic)
+- Bạc chặn × 2 (bàn Technic)
+- Tấm 2×4 × 4 (bàn gạch)
+- Hub STLab × 1 (bộ hub)
 - Cáp RJ45 STLab × 2 (bộ cáp)
 
 **Cắm cổng:** ▲ A ← khối motor · ★ B ← khối motor
 
 **Lắp:**
-1. Ấn hub lên tấm đế.
-2. Gắn khối motor bên TRÁI hub (bánh ra ngoài), khối motor bên PHẢI.
-3. 2 gạch 2×4 làm chân trượt phía sau cho xe cân.
+1. Đặt 2 khối motor cạnh nhau, CÙNG CHIỀU (2 jack cùng quay về phía trước), áp sát hông vào nhau.
+2. Úp hub nằm ngang lên trên 2 khối: hub dài 14 núm vừa đúng bề ngang 2 khối – ấn cho núm ăn chặt, hub giữ 2 khối thành 1 xe.
+3. Mỗi bên ngoài: cắm trục 3 vào lỗ chữ thập ở hông khối, lắp bánh vào trục, bạc chặn ở ngoài cùng cho bánh khỏi tuột.
+4. Chân trượt: chồng 2 tấm 2×4 dưới đầu trước của MỖI khối motor (phía jack, xa bánh) – xe đứng trên 2 bánh + 2 chân trượt.
 
 **Cắm cáp và nối app:**
-1. Motor trái → cổng ▲ (A).
-2. Motor phải → cổng ★ (B).
-3. Cắm ngược trái/phải thì xe rẽ sai – đổi cáp là xong.
+1. Nhìn từ sau xe tới trước: khối bên TRÁI → cổng ▲ (A), khối bên PHẢI → cổng ★ (B).
+2. Cắm ngược trái/phải thì xe rẽ sai – đổi 2 cáp là xong.
 
 **Lập trình:**
 1. Lặp 4 lần: Xe đi thẳng 2 giây, Xe rẽ phải 0,5 giây.
@@ -301,7 +307,7 @@ _Sinh tự động từ `lessons.json` bằng `make_lessons_md.py` – không s�
 
 **Thử thách:** Vẽ hình tam giác (rẽ 3 lần) – cần rẽ lâu hơn hay ngắn hơn?
 
-> Ghi chú cho cô: Chạy trên sàn, không chạy trên bàn cao (rơi). Thời gian rẽ phụ thuộc pin và mặt sàn – đây là bài ước lượng, không có đáp số duy nhất.
+> Ghi chú cho cô: Chạy trên sàn, không chạy trên bàn cao (rơi). Thời gian rẽ phụ thuộc pin và mặt sàn – đây là bài ước lượng, không có đáp số duy nhất. 2 khối motor giống hệt, đặt cùng chiều nên cùng lệnh là cùng chiều lăn; mọi khối motor phải đấu dây motor giống nhau (TODO thử xe thật: lệnh 'tiến' xe chạy về phía jack – sai thì đảo 2 dây motor trong khối, làm 1 lần khi ráp). Bánh Ø50 ló dưới đáy khối 7,6 mm, 2 tấm = 6,4 mm → xe hơi chúc đầu, bình thường.
 
 ## Bài 8. Xe biết dừng khi đụng (50 phút)
 
@@ -317,7 +323,7 @@ _Sinh tự động từ `lessons.json` bằng `make_lessons_md.py` – không s�
 **Cắm cổng:** ▲ A ← khối motor · ★ B ← khối motor · ● C ← khối chạm
 
 **Lắp:**
-1. Gắn khối chạm ở mũi xe, nút hướng ra trước (cản trước).
+1. Gắn khối chạm lên đầu trước xe (trên núm phía trước hub hoặc trên đầu trước khối motor), nút hướng ra trước làm cản.
 
 **Cắm cáp và nối app:**
 1. Khối chạm → cổng ● (C); 2 motor giữ như bài 7.

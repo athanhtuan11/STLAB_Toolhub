@@ -1,0 +1,21 @@
+{
+ "_about": "Khoi motor cap 2 v0.1 (2026-12-14) - motor vang TT nam doc Y, truc 2 dau ngang X ra 2 mat hong qua dau noi chu thap (lo chu thap lom 0,3 trong mat khoi). 2 khoi giong het dat canh nhau cung chieu = xe 2 banh thang hang, cung chieu quay. So TT: level-1-preschool/solidcraft/tt-motor-block-params.json (datasheet LC Dynamics MJ-22ZC - CHUA co hang). Don vi mm.",
+ "nx": 7, "ny": 14, "plates": 10,
+ "_src_size": "7 num: truc 2 dau dai 36,6 -> moi ben con 8 mm sau dau truc cho lo chu thap (6 num chi 4,6 -> truc lung lay). 14 num: mach RJ45 truoc (28,4) + cho han day sau motor >= 10 + motor 70 + 0,5. 2 khoi canh nhau = 112 = hub 14 num xoay ngang.",
+ "screws": [[-20, -16], [20, 48]],
+ "board_under": 8.4,
+ "x_center": -0.3, "_src_x_center": "lech hop so -0,3 de 2 dau truc (9,3 / 8,7) doi xung +-18,3 -> 1 loai dau noi cho 2 ben",
+ "clear": 0.2, "seat_gap_top": 0.2, "end_gap": 0.5,
+ "rail": {"t": 1.2, "top_gap": 0.3},
+ "adapter": {
+  "d": 11.0, "neck_d": 8.0, "recess": 0.3, "face_gap": 0.4, "wall_gap": 0.2,
+  "dd_d": 5.63, "dd_flat": 3.90, "tip_gap": 0.3, "web": 0.4,
+  "_src": "lo double-D giong banh khoi TT cap 1 (truc 5,40/3,70 + du nhu fit-library mec1) - TODO in thu. Than O11 nam trong khoi (vai tua mat trong vach, khong rut ra duoc), co O8 qua khe vach O8,4 mo len (tha motor + 2 dau noi tu tren xuong, nap che khe). Lo chu thap tu mat ngoai toi dau truc + 0,3 + san 0,4."
+ },
+ "slot_clear": 0.4,
+ "wheel": {
+  "d": 50.0, "w": 12.0, "grooves": [3.5, 8.5], "groove_w": 3.0, "groove_d": 1.5, "holes_r": 16.0, "holes_n": 6,
+  "_src": "banh Technic: lo chu thap xuyen, O50 -> ló duoi day khoi 25 - z truc; chan truot = 2 tam (6,4) duoi dau truoc khoi. 2 ranh chun nhu banh cap 1 (TODO thu chun). 6 lo Technic O4,92 o r 16 (cam chot trang tri / tay quay)."
+ },
+ "color": "motion"
+}

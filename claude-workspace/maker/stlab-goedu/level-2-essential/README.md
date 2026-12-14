@@ -7,7 +7,8 @@ Thiết kế STLab riêng – không chép dáng/tên/logo LEGO. Tổng quan + c
 ## Thư mục
 - `design/` – bước 0: `brief.md`, `concepts/`, `contact-sheet.png`, `design-spec.md`, script `make_levela.py` (Blender) + `compose.py`.
 - **Hub dùng chung mọi cấp → `../hub/`** (Tuan 2026-12-14; lịch sử hub v0.1 bên dưới giữ để tra).
-- `solidcraft/` – bộ Technic: `build_technic.py` + `technic-params.json`. `print/print-essential-technic*.yaml`. Chưa có `lessons/`. Hệ gạch dùng chung: `../level-1-preschool/solidcraft/brick_lib.py` + `brick-system.json`.
+- `solidcraft/` – khối motor cấp 2 (motor TT, 2 đầu ra chữ thập + bánh Ø50): `build_motor2_block.py` + `motor2-block-params.json` (~20 ph, gate va chạm bằng điểm mẫu), `print/print-essential-motor2.yaml`.
+  Bộ Technic: `build_technic.py` + `technic-params.json`. `print/print-essential-technic*.yaml`. Chưa có `lessons/`. Hệ gạch dùng chung: `../level-1-preschool/solidcraft/brick_lib.py` + `brick-system.json`.
 
 ## Trạng thái
 - 2026-12-14: **9 bài học** `lessons/lessons.json` (giáo án in: `python lessons/make_lessons_md.py` → `lessons/LESSONS.md`; app Cấp 2 → Bài học đọc cùng file). Ảnh lắp: TODO khi có mô hình in thật.
