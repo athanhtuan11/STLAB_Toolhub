@@ -5,12 +5,14 @@ Học theo **cách dạy** của LEGO Education SPIKE (Essential → Prime, bả
 không cần tương thích LEGO (Tuan 2026-12-04).
 
 ## Lộ trình – 3 cấp, mỗi cấp 1 thư mục (Tuan chốt 2026-12-06)
-| Cấp | Thư mục | Tuổi | Tham khảo | Bộ não | Khối | Lập trình |
+| Cấp | Thư mục | Tuổi | Tham khảo | Hub | Khối | Lập trình |
 |---|---|---|---|---|---|---|
-| **1 – Mẫu giáo** (đã làm) | `level-1-preschool/` | 5–6 | WeDo 2.0 | ESP32-S3 2 cổng, **pin trong** (bộ não v0.2 chồng 2 tầng) | đèn, servo, motor 030, motor vàng TT, nút chạm, gạch núm Ø5,10 | khối hình, cô hướng dẫn |
-| **2 – STLab SPIKE Essential** (hub v0.1 2026-12-09, 2 tầng 14×10, gate PASS) | `level-2-essential/` | 6–10 | SPIKE Essential | **hub pin trong**, 4 cổng RJ45, ma trận đèn 5×5, loa, gyro | **motor có encoder**, cảm biến màu / khoảng cách / chạm; **Technic in 3D** (thanh, chốt, trục) | khối hình + khối chữ |
-| **3 – STLab SPIKE Prime** (sau cấp 2) | `level-3-prime/` | 10–14 | SPIKE Prime / Mindstorms | hub 6 cổng | motor góc lớn/vừa, cảm biến lực… | khối chữ + Python |
+| **1 – Mẫu giáo** (đã làm) | `level-1-preschool/` | 5–6 | WeDo 2.0 | **hub chung** `hub/` | đèn, servo, motor 030, motor vàng TT, nút chạm, gạch núm Ø5,10 | khối hình, cô hướng dẫn |
+| **2 – STLab SPIKE Essential** (Technic v0.1 2026-12-14) | `level-2-essential/` | 6–10 | SPIKE Essential | **hub chung** `hub/` | **motor có encoder**, cảm biến màu / khoảng cách / chạm; **Technic in 3D** (thanh, chốt, trục) | khối hình + khối chữ |
+| **3 – STLab SPIKE Prime** (sau cấp 2) | `level-3-prime/` | 10–14 | SPIKE Prime / Mindstorms | **hub chung** `hub/` (thiếu cổng → khối chia cổng / 2 hub, TODO) | motor góc lớn/vừa, cảm biến lực… | khối chữ + Python |
 
+**1 hub chung cho cả 3 cấp** (Tuan 2026-12-14): `hub/` – ESP32-S3, pin 2S trong, 4 cổng RJ45, ma trận đèn 5×5, 2 nút, loa, gyro; 111,8 × 79,8 × 60,8. Cấp chỉ khác khối ngoại vi, bài học và chế độ app (cấp 1 ẩn bớt nút/ma trận).
+Bộ não riêng cấp 1 (2 cổng, v0.1/v0.2) đã chuyển vào `claude-workspace/backup/20261214-dong-bo-1-hub/` – không dùng nữa; "bộ não" trong tài liệu cũ = hub.
 Tên cũ trong lịch sử/memory: cấp 0 = cấp 1 mẫu giáo, cấp A = cấp 2, cấp B = cấp 3.
 Nguyên tắc: cùng 1 giao thức cổng RJ45 (form-spec mục 3.0) và cùng số gạch (`level-1-preschool/solidcraft/brick-system.json`) cho mọi cấp → khối cấp thấp cắm được vào hub cấp cao.
 "SPIKE" là nhãn hiệu LEGO – chỉ dùng làm tên nội bộ; khi đăng/bán ra ngoài cần tên khác (TODO Tuan chọn).
@@ -23,8 +25,8 @@ Nguyên tắc: cùng 1 giao thức cổng RJ45 (form-spec mục 3.0) và cùng s
 
 ## Cấu trúc
 - `level-1-preschool/` · `level-2-essential/` · `level-3-prime/` – mỗi cấp: `design/` (bước 0), `solidcraft/`, `print/`, `lessons/`, `README.md`.
-- Dùng chung mọi cấp (thư mục gốc): `app-tablet/` (web app cài như app) · `protocol/` (v1 xe lưới – dùng chung với `../block-coding-car` – + v2/v3 bộ não) ·
-  `firmware/brain/` (ESP-IDF) · `hardware/` (sơ đồ dây, pin) · `docs/` (nghiên cứu LEGO Education).
+- Dùng chung mọi cấp (thư mục gốc): **`hub/`** (design, solidcraft, print) · `app-tablet/` (web app cài như app) · `protocol/` (v1 xe lưới – dùng chung với `../block-coding-car` – + v2/v3 bộ não) ·
+  `firmware/brain/` (ESP-IDF – firmware của hub, tên thư mục cũ) · `hardware/` (sơ đồ dây, pin) · `docs/` (nghiên cứu LEGO Education).
 - Hệ gạch (`brick_lib.py` + `brick-system.json`) đang ở `level-1-preschool/solidcraft/`; cấp 2 dùng lại từ đó (khi cấp 2 dựng CAD thì cân nhắc dời ra `common/`).
 - Xe lớp 1 (`../block-coding-car`) là dự án anh em: app máy tính bảng dùng lại mô phỏng xe lưới `block-coding-car/app/src/sim.js`.
 
@@ -68,19 +70,18 @@ Nguyên tắc: cùng 1 giao thức cổng RJ45 (form-spec mục 3.0) và cùng s
   nút Ø12 (ảnh shop đủ số – thân 19,5, ren 11,8): chỉ còn **ốc** (bề rộng giác, dày); module L9110: **bề dày cả linh kiện + header ở cạnh nào**. Ảnh v0.1: **Tuan duyệt 2026-12-09**.
   Chưa chọn: module ma trận 5×5 (đang ô vuông 3,0 bước 4,4), loa, gyro (khoang 17,8 × 27). Khối motor TT + encoder: dùng **đĩa encoder 1 kênh quang** (1 tín hiệu → chân SIG_A 6, không đổi giao thức) – Tuan có loại nào?
 
-- (2026-12-12) **Bộ não cấp 1 – số hàng thật đã vào CAD** (gate PASS). Còn chờ Tuan:
-  0. **Bàn in thử lắp bộ não** `level-1-preschool/print/plates-preschool-fit-brain/print-preschool-fit-brain.3mf` (1 bàn, 43 ph, 17,8 g, 0.28 Extra Draft): in xong thử 7 chỗ – ô RJ45 **có 4 trụ vít M2.5×6 giữ bo** (vị trí lỗ ước từ ảnh, `TODO` đo: lỗ cách mép bên 2,5, cách mặt jack 6,3 / 16,5 – lệch thì báo số đo), ô mạch sạc, rãnh L9110S, viền DevKit, gối 2 cell, gờ–rãnh khay/tầng mạch. Chi tiết nhỏ (sườn L9110S) nên bật brim.
+- (2026-12-12, cập nhật 2026-12-14) **Số linh kiện thật (đo cho bộ não cũ) → đưa vào hub v0.2.** Bàn in thử lắp bộ não đã chuyển vào backup (không in); bàn thử lắp cho hub làm lại khi hub v0.2 có số thật. Còn chờ Tuan:
   1. ~~Mạch RJ45 ra chân bản ngang: đo bo 33 × 27~~ → Tuan đo 2026-12-12: thân jack 14,4 (cao 16 tính cả bo 1,6), đã vào `brick-system.json`. Còn lại (giữ để tra): đo bo 33 × 27 – **"cao 27" là đo gì?** (thân jack chuẩn ~13–16; nếu 27 tính cả chân header dưới bo thì đo riêng thân jack từ mặt bo lên + jack ló khỏi mép bo). Chưa đổi số chung `brick-system.json` (ô 34 × 28 vẫn chứa bo 33 × 27) – đổi 1 lần khi có số jack.
   2. **Chữ IC bảo vệ U1** trên BMS (6 chân, cạnh R4): ảnh đọc được "262C…" không chắc → chụp lại thẳng, không lóa. 8205A × 6 là MOSFET, 2530 là mã lô.
   3. Mạch sạc CN3302: dòng sạc đặt bằng RCS (2 × R050) – Claude tra datasheet CN3302 để tính điện trở cho ≤ 1 A (TODO); mạch **không cân bằng cell**.
-  4. Mạch 5 V cho DevKit là loại nào (sơ đồ đang ghi Pololu S9V11F5)? Nút nguồn Ø12 tự khóa cho bộ não cấp 1? (chưa về)
+  4. Mạch 5 V cho DevKit là loại nào (sơ đồ đang ghi Pololu S9V11F5)? (nút nguồn Ø12 tự khóa đã có trong hub)
 
 - (2026-12-14) **Bàn in thử khe Technic cấp 2** `level-2-essential/print/plates-essential-technic-fit/print-essential-technic-fit.3mf` (47 ph, 9,7 g): in xong báo
   (1) chốt cỡ mấy (1–3 chấm) bấm vào lỗ cỡ mấy (1–4 rãnh) **chặt vừa, rút ra được**, 2 thanh nối bằng chốt có lắc không; (2) trục cỡ mấy (khía) quay trơn trong lỗ tròn nào, cắm chặt vừa lỗ chữ thập nào;
   (3) bánh 12 + 20 trên 2 trục cách 2 lỗ có ăn khớp trơn không; (4) gạch 1×4 cắm núm có vừa, lỗ hông có tròn không. Chi tiết nhỏ đã bật brim.
-- (2026-12-14) **ECU chung mọi cấp?** – Tuan hỏi; Claude đề xuất trong phiên (xem trả lời 2026-12-14), chờ Tuan chốt.
 
 ## Lịch sử sửa
+- 2026-12-14: **đồng bộ 1 hub cho cả 3 cấp** (Tuan): hub dời từ `level-2-essential/` ra `hub/` (`build_hub.py`, `hub-params.json`, `render_hub.py`, `print/print-hub.yaml` – cắt lớp lại 4 giờ 7 ph 124,7 g, khay WARN sàn bắc cầu như cũ); bộ não cấp 1 v0.1/v0.2 + bàn thử lắp bộ não + yaml bàn thử núm cũ + `.sc.bak` + concept hub A/B/C + `app-tablet/.delegate-tmp` → `backup/20261214-dong-bo-1-hub/` (264 file); `run_all.py` bỏ bộ não.
 - 2026-12-14: **bộ Technic in 3D cấp 2 v0.1** (thanh, chốt bấm, trục chữ thập, bạc, bánh răng 12/20/36, gạch lỗ hông) – gate PASS; bàn thử khe 47 ph 9,7 g, bộ kit 2 bàn 3 giờ 52 ph 49,5 g (chờ bàn thử).
 - 2026-12-12 (chiều): **số jack RJ45 thật** (thân 14,4, bo 33 × 27, gờ kê 3,0 → 2,5; khối cao hạ gờ kê riêng 1,0) + **trụ vít M2.5 giữ bo RJ45** trong `rj45_pocket` (Tuan: bản in thử board RJ45 đẹp nhưng thiếu ốc) → mọi khối + hub cấp 2; bàn in thử lắp bộ não `build_fit_test_brain.py` (7 mẫu, PASS 43 ph 17,8 g); `brick_lib` tự chia lô `trimesh.contains` 500 điểm (hết RAM ở motor/chạm/hub); gate khối motor 030 bỏ điểm nằm đúng mặt tì đáy hộp số (sâu 0,000, trước báo lẫn 11–27); `memjob.py` chừa ≥ 10 % RAM (Tuan: chỉ chạy 90 % RAM). Gate: 7 khối cấp 1 + hub cấp 2 PASS, cắt lớp không FAIL (WARN sàn bắc cầu z 2,4 như cũ).
 - 2026-12-12: **bộ não cấp 1 v0.2 – số hàng thật** (Tuan đo): mạch sạc CN3302 35,6 × 17 × 4,1 (bỏ vành trước, gối cell giữa chặn), L9110S 28 × 22 × 14,2, cell Ø17,3 × 65,3 (ô giữ Ø18,4 + xốp 4 mm), dây hàn thay Dupont. Gate PASS 86 s (thêm `--checks-only`, kiểm va chạm giải tích thay `contains` ~5 ph); cắt lớp 3 bàn 3 giờ 10 ph 98,1 g (khay WARN sàn bắc cầu z 2,4 như cũ, không tô support).

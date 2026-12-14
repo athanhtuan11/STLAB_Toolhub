@@ -6,6 +6,7 @@ Tổng quan 3 cấp, an toàn, câu hỏi chờ Tuan: `../README.md`. Quy ước
 ## Thư mục
 - `design/` – bước 0 (form-spec, mockup, ảnh duyệt khối) · `solidcraft/` – hệ gạch + mọi khối (skill `stlab-brick-block`, **1 lệnh** `python solidcraft/run_all.py`)
 - `print/` – yaml + bàn in .3mf · `lessons/` – 13 giáo án
+- **Hub (bộ não) dùng chung mọi cấp: `../hub/`** (Tuan 2026-12-14). Các mục "Khối bộ não v0.1/v0.2" dưới đây là lịch sử – file đã chuyển vào `claude-workspace/backup/20261214-dong-bo-1-hub/`.
 - Dùng chung với cấp 2–3 (ở thư mục gốc): `../app-tablet/`, `../protocol/`, `../firmware/brain/`, `../hardware/`, `../docs/`
 
 ## Khối đã có (NHÁP, chờ in)

@@ -8,9 +8,9 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 WS = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
 PY = sys.executable
-BUILDS = ['build_bricks.py', 'build_light_block.py', 'build_servo_block.py', 'build_motor_block.py', 'build_brain_block.py', 'build_touch_block.py', 'build_tt_motor_block.py']   # them khoi moi vao day
-YAMLS = ['print-preschool-bricks.yaml', 'print-preschool-light.yaml', 'print-preschool-servo.yaml', 'print-preschool-motor.yaml', 'print-preschool-brain.yaml', 'print-preschool-touch.yaml', 'print-preschool-tt-motor.yaml']
-ASMS = [('asm-light', 'light-block'), ('asm-servo', 'servo-block'), ('asm-motor', 'motor-block'), ('asm-brain', 'brain-block'), ('asm-touch', 'touch-block'), ('asm-tt-motor', 'tt-motor-block')]
+BUILDS = ['build_bricks.py', 'build_light_block.py', 'build_servo_block.py', 'build_motor_block.py', 'build_touch_block.py', 'build_tt_motor_block.py']   # them khoi moi vao day
+YAMLS = ['print-preschool-bricks.yaml', 'print-preschool-light.yaml', 'print-preschool-servo.yaml', 'print-preschool-motor.yaml', 'print-preschool-touch.yaml', 'print-preschool-tt-motor.yaml']
+ASMS = [('asm-light', 'light-block'), ('asm-servo', 'servo-block'), ('asm-motor', 'motor-block'), ('asm-touch', 'touch-block'), ('asm-tt-motor', 'tt-motor-block')]
 
 
 def run(cmd, cwd):

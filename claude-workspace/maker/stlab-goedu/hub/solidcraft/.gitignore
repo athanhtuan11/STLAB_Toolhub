@@ -1,0 +1,6 @@
+build/
+__pycache__/
+stl-hub/
+asm-hub/
+*.sc.bak
+hub.sc

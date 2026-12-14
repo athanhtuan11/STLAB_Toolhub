@@ -6,8 +6,8 @@ Thiết kế STLab riêng – không chép dáng/tên/logo LEGO. Tổng quan + c
 
 ## Thư mục
 - `design/` – bước 0: `brief.md`, `concepts/`, `contact-sheet.png`, `design-spec.md`, script `make_levela.py` (Blender) + `compose.py`.
-- `solidcraft/` – **hub v0.1**: `build_hub.py` + `hub-params.json` (số riêng), `render_hub.py` (ảnh). Lệnh: `python solidcraft/build_hub.py` (~15 ph, SolidCraft) → PASS/FAIL.
-- `print/print-essential-hub.yaml` – 3 bàn in. Chưa có `lessons/`. Hệ gạch dùng chung: `../level-1-preschool/solidcraft/brick_lib.py` + `brick-system.json`.
+- **Hub dùng chung mọi cấp → `../hub/`** (Tuan 2026-12-14; lịch sử hub v0.1 bên dưới giữ để tra).
+- `solidcraft/` – bộ Technic: `build_technic.py` + `technic-params.json`. `print/print-essential-technic*.yaml`. Chưa có `lessons/`. Hệ gạch dùng chung: `../level-1-preschool/solidcraft/brick_lib.py` + `brick-system.json`.
 
 ## Trạng thái
 - 2026-12-14: **bộ Technic in 3D v0.1** (làm trong lúc chờ linh kiện – không cần điện tử): `solidcraft/build_technic.py` + `technic-params.json`, gate 20/20 PASS (~15 s).
