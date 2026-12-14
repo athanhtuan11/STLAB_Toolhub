@@ -1,6 +1,6 @@
-// block-coding-brain v0.1.0: bo nao ban mau giao (ESP32-S3-DevKitC-1 N16R8). Web app tu flash + WebSocket /ws + thong dich v2/v3
-// + cong A-D (doc ID, nguon 5 V cong) + servo / motor L9110S / den / nut cam bien cham.
-// Giao thuc: maker/stlab-goedu/protocol/PROTOCOL.md (muc 4, 6-11). Chan: pins.h. Chua thu tren mach that.
+// HUB chung STLab GoEdu v0.4 (ESP32-S3-DevKitC-1 N16R8; thu muc van ten brain/). Web app tu flash + WebSocket /ws + thong dich v2/v3/v4
+// + 4 cong A-D (doc ID) + servo / motor L9110S / den / nut cam bien cham + ma tran 5x5, loa, nut Chay / Chon.
+// Giao thuc: maker/stlab-goedu/protocol/PROTOCOL.md (muc 4, 6-15). Chan: pins.h. Chua thu tren mach that.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,17 +30,23 @@
 #include "netcfg.h"
 #include "pins.h"
 #include "ports.h"
+#include "matrix.h"
 #include "prog.h"
+#include "prog4.h"
+#include "run4.h"
+#include "sound.h"
 
-static const char *TAG = "brain";
+static const char *TAG = "hub";
 
 // ---- Hang so (PROTOCOL + spec-fw-brain-v01.md) ----
 #define BATT_RUN_REFUSE_MV   6600   // pin 2S: < 6600 mV tu choi run (batt_low) – TODO chinh khi do pin that
 #define BATT_RUN_STOP_MV     6400   // dang chay < 6400 mV lien tuc 2 s -> dung – TODO
 #define BATT_STOP_HOLD_MS    2000
 #define BATT_REPORT_MS       5000
-#define IDLE_ARMED_MS        (5 * 60 * 1000)   // PROTOCOL muc 11: 5 phut khong cham -> stopped idle – TODO chinh
-#define BTN_DEBOUNCE_MS      30
+#define IDLE_ARMED_MS        (5 * 60 * 1000)   // PROTOCOL muc 11/14: 5 phut khong su kien -> stopped idle – TODO chinh (= P4_IDLE_ARMED_MS)
+_Static_assert(IDLE_ARMED_MS == P4_IDLE_ARMED_MS, "het han armed phai khop run4.h");
+#define BTN_DEBOUNCE_MS      30   // TODO theo nut that
+#define BTN_POLL_MS          10
 #define WS_MAX_LEN           2048
 #define OTA_MAX_BYTES        0x400000   // slot OTA 4 MB
 
@@ -58,13 +64,15 @@ static httpd_handle_t s_server = NULL;
 static SemaphoreHandle_t s_send_lock = NULL;
 static SemaphoreHandle_t s_state_lock = NULL;   // bao ve s_busy / s_armed / s_prog
 static QueueHandle_t s_run_q = NULL;
-static TaskHandle_t s_btn_task = NULL;
-static volatile bool s_busy = false;            // dang chay 1 chuoi (chinh hoac su kien)
-static volatile bool s_armed = false;           // chuoi chinh xong, cho cham
+static p4_sess_t s_sess;                        // trang thai phien (busy / armed / waiting...), doi trong s_state_lock
+#define s_busy  (*(volatile bool *)&s_sess.busy)    // dang chay 1 chuoi (chinh hoac su kien)
+#define s_armed (*(volatile bool *)&s_sess.armed)   // chuoi chinh xong, cho su kien
+#define s_armed_deadline_ms (s_sess.deadline_ms)
 static volatile bool s_ota_busy = false;
 static const char *volatile s_stop_why = NULL;
-static int64_t s_armed_deadline_ms = 0;
-static prog_run_t s_prog;                       // chuong trinh dang nap (chi doi khi !s_busy, trong s_state_lock)
+static prog_run_t s_prog;                       // chuong trinh v2/v3 dang nap (chi doi khi !s_busy, trong s_state_lock)
+static prog4_t s_prog4;                         // chuong trinh v4 dang nap (nhu tren)
+static int s_ver = 0;                           // 2 / 3 / 4: phien ban chuong trinh dang nap (0 = chua co)
 
 static const char SHAPES[4][7] = {"tri", "star", "circle", "square"};
 
@@ -122,12 +130,12 @@ static const char *err_msg(const char *code)
         const char *code;
         const char *msg;
     } MSGS[] = {
-        {"busy", "Bộ não đang chạy chương trình khác."},
+        {"busy", "Hub đang chạy chương trình khác."},
         {"batt_low", "Pin yếu, hãy thay pin mới."},
         {"bad_msg", "Thông điệp không hợp lệ."},
         {"bad_json", "Chương trình bị hỏng."},
         {"bad_version", "Phiên bản chương trình không đúng."},
-        {"empty", "Chương trình đang trống."},
+        {"empty", "Chương trình hoặc khối lặp đang trống."},
         {"bad_op", "Có khối lệnh lạ."},
         {"bad_arg", "Có khối lệnh sai số hoặc thiếu số."},
         {"dup_id", "Có hai khối trùng số hiệu."},
@@ -136,9 +144,10 @@ static const char *err_msg(const char *code)
         {"too_many_blocks", "Quá nhiều khối lệnh."},
         {"bad_port", "Khối thiếu cổng hoặc cổng sai."},
         {"bad_event", "Khối sự kiện không hợp lệ."},
-        {"dup_event", "Hai khối Khi chạm dùng cùng một cổng."},
+        {"dup_event", "Hai khối sự kiện giống nhau (cùng cổng hoặc cùng nút)."},
         {"empty_event", "Khối Khi chạm đang trống."},
-        {"too_many_events", "Chỉ được tối đa 2 khối Khi chạm."},
+        {"too_many_events", "Quá nhiều khối sự kiện (Khi chạm / Khi nhấn)."},
+        {"too_deep", "Chỉ được đặt khối lặp trong khối lặp tối đa 2 lớp."},
         {"port_mismatch", "Khối cắm ở cổng không đúng loại."},
     };
     for (size_t i = 0; i < sizeof(MSGS) / sizeof(MSGS[0]); i++) {
@@ -167,10 +176,10 @@ static const char *fw_version(void)
     return esp_app_get_description()->version;
 }
 
-// ghi `"proto":[2,3],"ports":[{"p":"A","shape":"tri","dev":"servo"},...]` (khong co dau { })
+// ghi `"proto":[2,3,4],"ports":[{"p":"A","shape":"tri","dev":"servo"},...]` (khong co dau { })
 static int ports_json(char *b, size_t n)
 {
-    int o = snprintf(b, n, "\"proto\":[2,3],\"ports\":[");
+    int o = snprintf(b, n, "\"proto\":[2,3,4],\"ports\":[");
     for (int i = 0; i < PORT_COUNT && o < (int)n; i++) {
         o += snprintf(b + o, n - (size_t)o, "%s{\"p\":\"%c\",\"shape\":\"%s\",\"dev\":\"%s\"}", i > 0 ? "," : "", 'A' + i,
                       SHAPES[i], prog_dev_name(ports_dev(i)));
@@ -185,8 +194,9 @@ static void build_hello(char *b, size_t n)
 {
     int o = jt(b, n, "hello");
     o += snprintf(b + o, n - (size_t)o,
-                  ",\"kind\":\"brain\",\"name\":\"%s\",\"color\":\"%s\",\"fw\":\"%s\",\"batt_mv\":%d,\"busy\":%s,", netcfg_name(),
-                  netcfg_color(), fw_version(), batt_mv(), s_busy ? "true" : "false");
+                  ",\"kind\":\"hub\",\"name\":\"%s\",\"color\":\"%s\",\"fw\":\"%s\",\"batt_mv\":%d,\"busy\":%s,"
+                  "\"hub\":{\"matrix\":true,\"sound\":true,\"buttons\":[\"run\",\"sel\"],\"imu\":false},",
+                  netcfg_name(), netcfg_color(), fw_version(), batt_mv(), s_busy ? "true" : "false");
     o += ports_json(b + o, n - (size_t)o);
     snprintf(b + o, n - (size_t)o, "}");
 }
@@ -240,52 +250,6 @@ static void request_stop(const char *why)
 }
 
 // ---------------------------------------------------------------------------
-// Nut Dung: ngat GPIO + chong doi 30 ms
-// ---------------------------------------------------------------------------
-static void IRAM_ATTR btn_isr(void *arg)
-{
-    (void)arg;
-    BaseType_t woken = pdFALSE;
-    vTaskNotifyGiveFromISR(s_btn_task, &woken);
-    if (woken == pdTRUE) {
-        portYIELD_FROM_ISR();
-    }
-}
-
-static void btn_task(void *arg)
-{
-    (void)arg;
-    while (true) {
-        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
-        vTaskDelay(pdMS_TO_TICKS(BTN_DEBOUNCE_MS));
-        if (gpio_get_level(PIN_BTN_STOP) == 0) {
-            request_stop("button");
-            while (gpio_get_level(PIN_BTN_STOP) == 0) {
-                vTaskDelay(pdMS_TO_TICKS(20));
-            }
-            vTaskDelay(pdMS_TO_TICKS(BTN_DEBOUNCE_MS));
-        }
-        ulTaskNotifyTake(pdTRUE, 0);
-    }
-}
-
-static void btn_init(void)
-{
-    gpio_config_t io;
-    memset(&io, 0, sizeof(io));
-    io.pin_bit_mask = 1ULL << PIN_BTN_STOP;
-    io.mode = GPIO_MODE_INPUT;
-    io.pull_up_en = GPIO_PULLUP_ENABLE;
-    io.intr_type = GPIO_INTR_NEGEDGE;
-    ESP_ERROR_CHECK(gpio_config(&io));
-    xTaskCreate(btn_task, "btn", 3072, NULL, 10, &s_btn_task);
-    ESP_ERROR_CHECK(gpio_install_isr_service(0));
-    ESP_ERROR_CHECK(gpio_isr_handler_add(PIN_BTN_STOP, btn_isr, NULL));
-}
-
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
 // Chay chuong trinh
 // ---------------------------------------------------------------------------
 // Tra 0 neu xong buoc, -1 neu bi huy / khoi khong con dung cong
@@ -334,6 +298,110 @@ static int run_chain(const prog_step_t *steps, int n)
     return 0;
 }
 
+// ---- Phan cung cho thong dich v4 (run4.c): moi ham doi sang ma P4_* ----
+static int p4_rc(int rc)
+{
+    return rc == 0 ? P4_OK : (rc == -1 ? P4_ABORT : P4_DEVICE);
+}
+
+static void hal_step(void *ud, int id)
+{
+    (void)ud;
+    char b[48];
+    int o = jt(b, sizeof(b), "step");
+    snprintf(b + o, sizeof(b) - (size_t)o, ",\"id\":%d}", id);
+    ws_send(-1, b);
+}
+
+static int hal_sleep(void *ud, int ms)
+{
+    (void)ud;
+    return act_wait_ms(ms) == 0 ? P4_OK : P4_ABORT;
+}
+
+static int64_t hal_now(void *ud)
+{
+    (void)ud;
+    return now_ms();
+}
+
+// Chan toi khi on_event giai phong (s_sess.wake) hoac bi huy
+static int hal_wait_event(void *ud, int kind, char port)
+{
+    (void)ud;
+    xSemaphoreTake(s_state_lock, portMAX_DELAY);
+    s_sess.waiting = true;
+    s_sess.wait_kind = kind;
+    s_sess.wait_port = port;
+    s_sess.wake = false;
+    xSemaphoreGive(s_state_lock);
+    while (true) {
+        xSemaphoreTake(s_state_lock, portMAX_DELAY);
+        bool aborted = act_aborted();
+        bool woke = s_sess.wake;
+        if (aborted || woke) {
+            s_sess.waiting = false;
+            s_sess.wake = false;
+        }
+        xSemaphoreGive(s_state_lock);
+        if (aborted) {
+            return P4_ABORT;
+        }
+        if (woke) {
+            return P4_OK;
+        }
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+}
+
+static int hal_motor(void *ud, int port_idx, int dir, int speed)
+{
+    (void)ud;
+    return p4_rc(act_motor(port_idx, dir, speed));
+}
+
+static int hal_servo(void *ud, int port_idx, int angle)
+{
+    (void)ud;
+    return p4_rc(act_servo(port_idx, angle));
+}
+
+static int hal_light(void *ud, int port_idx, int color)
+{
+    (void)ud;
+    return p4_rc(act_light_idx(port_idx, color));
+}
+
+static int hal_matrix(void *ud, const char *img, int color)
+{
+    (void)ud;
+    if (act_aborted()) {
+        return P4_ABORT;
+    }
+    if (img == NULL) {
+        matrix_off();
+    } else {
+        matrix_show(img, color);
+    }
+    return P4_OK;
+}
+
+static int hal_sound(void *ud, int note)
+{
+    (void)ud;
+    if (act_aborted()) {
+        return P4_ABORT;
+    }
+    if (note < 0) {
+        sound_off();
+    } else {
+        sound_play(note);
+    }
+    return P4_OK;
+}
+
+static const p4_hal_t P4_HAL = {NULL, hal_step, hal_sleep, hal_wait_event, hal_now, hal_motor, hal_servo, hal_light, hal_matrix, hal_sound};
+
 static void runner_task(void *arg)
 {
     (void)arg;
@@ -344,54 +412,106 @@ static void runner_task(void *arg)
         }
         char chain = 0;
         int rc;
-        if (job.kind == JOB_MAIN) {
-            rc = run_chain(s_prog.main, s_prog.n_main);
+        int n_ev;
+        const int ver = s_ver;
+        if (ver == 4) {
+            n_ev = s_prog4.n_ev;
+            if (job.kind == JOB_MAIN) {
+                rc = p4_run_main(&s_prog4, &P4_HAL);
+            } else {
+                const p4_node_t *e = &s_prog4.nodes[s_prog4.ev[job.ev]];
+                chain = e->op == P4_WHEN_BTN ? 's' : e->port;   // 's' = nut Chon (gui "chain":"sel")
+                rc = p4_run_event(&s_prog4, job.ev, &P4_HAL);
+            }
+            rc = rc == P4_OK ? 0 : -1;
         } else {
-            chain = s_prog.ev[job.ev].port;
-            rc = run_chain(s_prog.ev[job.ev].steps, s_prog.ev[job.ev].n);
+            n_ev = s_prog.n_events;
+            if (job.kind == JOB_MAIN) {
+                rc = run_chain(s_prog.main, s_prog.n_main);
+            } else {
+                chain = s_prog.ev[job.ev].port;
+                rc = run_chain(s_prog.ev[job.ev].steps, s_prog.ev[job.ev].n);
+            }
         }
-        act_motors_stop();   // luon nha motor khi xong / dung / loi; servo giu goc
         const char *why = s_stop_why;
         xSemaphoreTake(s_state_lock, portMAX_DELAY);
-        bool armed = (why == NULL && rc == 0) && s_prog.n_events > 0;
+        bool armed = (why == NULL && rc == 0) && n_ev > 0;
         s_armed = armed;
         if (armed) {
             s_armed_deadline_ms = now_ms() + IDLE_ARMED_MS;
         }
+        s_sess.waiting = false;
         s_busy = false;
         xSemaphoreGive(s_state_lock);
+        if (!armed) {
+            act_motors_stop();   // xong / dung / loi: nha motor (con chuoi su kien thi motor dang quay van quay – muc 14); servo giu goc
+            sound_off();
+        }
         if (why != NULL) {
             act_lights_off();
+            matrix_off();
             send_stopped(why);
         } else if (rc != 0) {
             // khoi bi rut/doi cong khi dang chay (khong ai bam Dung)
             act_lights_off();
+            matrix_off();
             send_err_msg(-1, "port_mismatch", "Khối bị rút ra khi đang chạy.");
         } else {
-            if (!armed) {
-                act_lights_off();
+            if (!armed && ver != 4) {
+                act_lights_off();   // v4: hinh tren ma tran + den khoi giu nguyen toi khi chay lai (sim4 resetOutputs(false))
             }
             char b[96];
             int o = jt(b, sizeof(b), "done");
-            if (chain != 0) {
+            if (chain == 's') {
+                o += snprintf(b + o, sizeof(b) - (size_t)o, ",\"chain\":\"sel\"");
+            } else if (chain != 0) {
                 o += snprintf(b + o, sizeof(b) - (size_t)o, ",\"chain\":\"%c\"", chain);
             }
-            snprintf(b + o, sizeof(b) - (size_t)o, "%s}", armed ? ",\"armed\":true" : "");
+            snprintf(b + o, sizeof(b) - (size_t)o, "%s}", armed ? ",\"armed\":true" : (ver == 4 && chain == 0 ? ",\"armed\":false" : ""));
             ws_send(-1, b);
         }
     }
 }
 
+// Day 1 chuoi su kien (da dat s_busy) vao hang doi runner; day khong duoc -> tra lai trang thai ranh
+static void queue_chain(int evi)
+{
+    job_t job = {.kind = JOB_CHAIN, .ev = evi};
+    if (xQueueSend(s_run_q, &job, 0) != pdTRUE) {
+        xSemaphoreTake(s_state_lock, portMAX_DELAY);
+        s_busy = false;
+        xSemaphoreGive(s_state_lock);
+    }
+}
+
+static bool can_start_chain(void)
+{
+    return !s_ota_busy && batt_mv() >= BATT_RUN_REFUSE_MV;
+}
+
 // Suon nhan nut cam bien cham o cong idx (goi tu task ports): gui `event`, chay chuoi cua cong do neu ranh
+// (v4: chuoi dang cho wait_touch cung duoc giai phong – run:false)
 static void on_touch(int idx)
 {
     char port = (char)('A' + idx);
     bool run = false;
     int evi = -1;
     xSemaphoreTake(s_state_lock, portMAX_DELAY);
-    if (s_armed) {
+    if (s_ver == 4) {
+        p4_evres_t r = p4_sess_event(&s_sess, &s_prog4, P4_EV_TOUCH, port, now_ms());
+        if (r.run) {
+            if (can_start_chain()) {
+                run = true;
+                evi = r.chain;
+                s_stop_why = NULL;
+                act_clear_abort();
+            } else {
+                s_busy = false;   // pin yeu / dang OTA: khong chay, van con armed
+            }
+        }
+    } else if (s_armed) {
         s_armed_deadline_ms = now_ms() + IDLE_ARMED_MS;   // cham la con "song"
-        if (!s_busy && !s_ota_busy && batt_mv() >= BATT_RUN_REFUSE_MV) {
+        if (!s_busy && can_start_chain()) {
             for (int e = 0; e < s_prog.n_events; e++) {
                 if (s_prog.ev[e].port == port) {
                     evi = e;
@@ -412,13 +532,123 @@ static void on_touch(int idx)
     snprintf(b + o, sizeof(b) - (size_t)o, ",\"ev\":\"touch\",\"port\":\"%c\",\"run\":%s}", port, run ? "true" : "false");
     ws_send(-1, b);
     if (run) {
-        job_t job = {.kind = JOB_CHAIN, .ev = evi};
-        if (xQueueSend(s_run_q, &job, 0) != pdTRUE) {
-            xSemaphoreTake(s_state_lock, portMAX_DELAY);
-            s_busy = false;
-            xSemaphoreGive(s_state_lock);
+        queue_chain(evi);
+    }
+}
+
+// Nut Chon (v4): gui `event btn sel`; giai phong wait_btn hoac chay chuoi when_btn neu ranh
+static void on_btn_sel(void)
+{
+    bool run = false;
+    int evi = -1;
+    xSemaphoreTake(s_state_lock, portMAX_DELAY);
+    if (s_ver == 4) {
+        p4_evres_t r = p4_sess_event(&s_sess, &s_prog4, P4_EV_BTN, 0, now_ms());
+        if (r.run) {
+            if (can_start_chain()) {
+                run = true;
+                evi = r.chain;
+                s_stop_why = NULL;
+                act_clear_abort();
+            } else {
+                s_busy = false;
+            }
         }
     }
+    xSemaphoreGive(s_state_lock);
+    char b[96];
+    int o = jt(b, sizeof(b), "event");
+    snprintf(b + o, sizeof(b) - (size_t)o, ",\"ev\":\"btn\",\"btn\":\"sel\",\"run\":%s}", run ? "true" : "false");
+    ws_send(-1, b);
+    if (run) {
+        queue_chain(evi);
+    }
+}
+
+// Gui `started` roi day chuoi chinh vao hang doi (s_busy da dat). fd < 0: gui moi client.
+static void queue_main(int fd, int n_steps)
+{
+    char b[64];
+    int o = jt(b, sizeof(b), "started");
+    snprintf(b + o, sizeof(b) - (size_t)o, ",\"n\":%d}", n_steps);
+    ws_send(-1, b);
+    job_t job = {.kind = JOB_MAIN, .ev = 0};
+    if (xQueueSend(s_run_q, &job, 0) != pdTRUE) {
+        xSemaphoreTake(s_state_lock, portMAX_DELAY);
+        s_busy = false;
+        xSemaphoreGive(s_state_lock);
+        act_motors_stop();
+        send_err(fd, "busy");
+    }
+}
+
+// Nut Chay: dang chay = Dung; ranh = chay lai chuong trinh nap gan nhat (RAM)
+static void on_run_button(void)
+{
+    xSemaphoreTake(s_state_lock, portMAX_DELAY);
+    p4_btn_action_t act = p4_sess_run_button(&s_sess);
+    int n_steps = 0;
+    bool start = false;
+    if (act == P4_BTN_RERUN && !s_ota_busy && batt_mv() >= BATT_RUN_REFUSE_MV && s_ver != 0) {
+        n_steps = s_ver == 4 ? s_prog4.n_main : s_prog.n_main;
+        s_armed = false;
+        s_stop_why = NULL;
+        act_clear_abort();
+        s_busy = true;
+        s_sess.waiting = false;
+        s_sess.wake = false;
+        start = true;
+    }
+    xSemaphoreGive(s_state_lock);
+    if (act == P4_BTN_STOP) {
+        request_stop("button");
+    } else if (start) {
+        queue_main(-1, n_steps);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Nut Chay (GPIO14) + nut Chon (GPIO12): quet 10 ms, chong doi 30 ms (TODO theo nut that), bat suon nhan
+// ---------------------------------------------------------------------------
+static void btn_task(void *arg)
+{
+    (void)arg;
+    const int pins[2] = {PIN_BTN_RUN, PIN_BTN_SEL};
+    int held[2] = {0, 0};
+    bool pressed[2] = {false, false};
+    while (true) {
+        vTaskDelay(pdMS_TO_TICKS(BTN_POLL_MS));
+        for (int i = 0; i < 2; i++) {
+            if (gpio_get_level(pins[i]) == 0) {
+                if (held[i] < BTN_DEBOUNCE_MS / BTN_POLL_MS) {
+                    held[i]++;
+                }
+                if (held[i] >= BTN_DEBOUNCE_MS / BTN_POLL_MS && !pressed[i]) {
+                    pressed[i] = true;   // suon nhan da on dinh
+                    if (i == 0) {
+                        on_run_button();
+                    } else {
+                        on_btn_sel();
+                    }
+                }
+            } else {
+                held[i] = 0;
+                pressed[i] = false;
+            }
+        }
+    }
+}
+
+static void btn_init(void)
+{
+    gpio_config_t io;
+    memset(&io, 0, sizeof(io));
+    io.pin_bit_mask = (1ULL << PIN_BTN_RUN) | (1ULL << PIN_BTN_SEL);
+    io.mode = GPIO_MODE_INPUT;
+    io.pull_up_en = GPIO_PULLUP_ENABLE;
+    io.intr_type = GPIO_INTR_DISABLE;
+    ESP_ERROR_CHECK(gpio_config(&io));
+    xTaskCreate(btn_task, "btn", 3072, NULL, 10, NULL);
 }
 
 // ---------------------------------------------------------------------------
@@ -488,7 +718,7 @@ static bool report_mismatch(int fd, const prog_run_t *r)
     return true;
 }
 
-static void on_run(int fd, const cJSON *root)
+static void on_run23(int fd, const cJSON *root)
 {
     static prog_run_t tmp;   // chi task httpd goi ham nay (1 task) nen dung chung duoc
     const char *err = NULL;
@@ -514,23 +744,138 @@ static void on_run(int fd, const cJSON *root)
         return;
     }
     memcpy(&s_prog, &tmp, sizeof(s_prog));
+    const cJSON *jv = cJSON_GetObjectItemCaseSensitive(root, "v");
+    s_ver = (cJSON_IsNumber(jv) && jv->valuedouble == 3.0) ? 3 : 2;
+    s_sess.have_prog = true;
     s_armed = false;   // `run` moi thay chuong trinh cu
     s_stop_why = NULL;
     act_clear_abort();
     s_busy = true;
     xSemaphoreGive(s_state_lock);
-    char b[64];
-    int o = jt(b, sizeof(b), "started");
-    snprintf(b + o, sizeof(b) - (size_t)o, ",\"n\":%d}", tmp.n_main);
-    ws_send(-1, b);
-    job_t job = {.kind = JOB_MAIN, .ev = 0};
-    if (xQueueSend(s_run_q, &job, 0) != pdTRUE) {
-        xSemaphoreTake(s_state_lock, portMAX_DELAY);
-        s_busy = false;
-        xSemaphoreGive(s_state_lock);
-        act_motors_stop();
-        send_err(fd, "busy");
+    queue_main(fd, tmp.n_main);
+}
+
+// Khop cong - loai khoi v4 (muc 15, prog4_mismatch) – bao `port_mismatch` kem cong cua khoi sai dau tien. Tra true neu sai.
+static bool report_mismatch4(int fd, const prog4_t *p)
+{
+    prog_dev_t devs[PROG_PORT_COUNT];
+    for (int i = 0; i < PROG_PORT_COUNT; i++) {
+        devs[i] = ports_dev(i);
     }
+    int ids[16];
+    int n = prog4_mismatch(p, devs, ids, (int)(sizeof(ids) / sizeof(ids[0])));
+    if (n == 0) {
+        return false;
+    }
+    char port = prog4_port_of_id(p, ids[0]);
+    if (port >= 'A' && port <= 'D') {
+        char msg[128];
+        snprintf(msg, sizeof(msg), "Khối cắm ở cổng %c không đúng loại.", port);
+        send_err_msg(fd, "port_mismatch", msg);
+    } else {
+        send_err_msg(fd, "port_mismatch", "Khối Lái xe cần động cơ ở cả cổng A và B.");
+    }
+    return true;
+}
+
+static void on_run4(int fd, const cJSON *root)
+{
+    static prog4_t tmp4;   // chi task httpd goi ham nay
+    const char *err = NULL;
+    if (prog4_parse(root, &tmp4, &err) < 0) {
+        send_err(fd, err != NULL ? err : "bad_json");
+        return;
+    }
+    if (report_mismatch4(fd, &tmp4)) {
+        return;
+    }
+    if (s_busy || s_ota_busy) {
+        send_err(fd, "busy");
+        return;
+    }
+    if (batt_mv() < BATT_RUN_REFUSE_MV) {
+        send_err(fd, "batt_low");
+        return;
+    }
+    xSemaphoreTake(s_state_lock, portMAX_DELAY);
+    if (s_busy) {
+        xSemaphoreGive(s_state_lock);
+        send_err(fd, "busy");
+        return;
+    }
+    memcpy(&s_prog4, &tmp4, sizeof(s_prog4));
+    s_ver = 4;
+    s_sess.have_prog = true;
+    s_armed = false;
+    s_stop_why = NULL;
+    act_clear_abort();
+    s_busy = true;
+    s_sess.waiting = false;
+    s_sess.wake = false;
+    xSemaphoreGive(s_state_lock);
+    queue_main(fd, tmp4.n_main);
+}
+
+// Phien ban tai lieu trong `run`/`dry`: so nguyen `v`, khong co/sai -> 0
+static int doc_ver(const cJSON *root)
+{
+    const cJSON *jv = cJSON_GetObjectItemCaseSensitive(root, "v");
+    return cJSON_IsNumber(jv) ? (int)jv->valuedouble : 0;
+}
+
+static void on_run(int fd, const cJSON *root)
+{
+    if (doc_ver(root) == 4) {
+        on_run4(fd, root);
+    } else {
+        on_run23(fd, root);
+    }
+}
+
+// `dry` v4: kiem + bung, khong chay -> {"t":"dry","expand":[[id,"op",ms],...]|null,"mismatch":[ids]}
+// (expand = null neu co repeat mai mai / wait_touch / wait_btn; mismatch theo cong dang cam). TODO PROTOCOL chua chot dang dry v4.
+static void on_dry4(int fd, const cJSON *root)
+{
+    static prog4_t tmp4;
+    const char *err = NULL;
+    if (prog4_parse(root, &tmp4, &err) < 0) {
+        send_err(fd, err != NULL ? err : "bad_json");
+        return;
+    }
+    char *b = (char *)malloc(8192);
+    if (b == NULL) {
+        send_err(fd, "busy");
+        return;
+    }
+    const size_t n = 8192;
+    int ids[P4_MAX_NODES * 4];
+    p4_op_t ops[P4_MAX_NODES * 4];
+    int ms[P4_MAX_NODES * 4];
+    int cnt = prog4_expand(&tmp4, ids, ops, ms, P4_MAX_NODES * 4);
+    int o = jt(b, n, "dry");
+    o += snprintf(b + o, n - (size_t)o, ",\"expand\":");
+    if (cnt < 0) {
+        o += snprintf(b + o, n - (size_t)o, "null");
+    } else {
+        o += snprintf(b + o, n - (size_t)o, "[");
+        for (int i = 0; i < cnt && o < (int)n - 64; i++) {
+            o += snprintf(b + o, n - (size_t)o, "%s[%d,\"%s\",%d]", i > 0 ? "," : "", ids[i], prog4_op_name(ops[i]), ms[i]);
+        }
+        o += snprintf(b + o, n - (size_t)o, "]");
+    }
+    prog_dev_t devs[PROG_PORT_COUNT];
+    for (int i = 0; i < PROG_PORT_COUNT; i++) {
+        devs[i] = ports_dev(i);
+    }
+    int mm[16];
+    int k = prog4_mismatch(&tmp4, devs, mm, 16);
+    o += snprintf(b + o, n - (size_t)o, ",\"mismatch\":[");
+    for (int i = 0; i < k; i++) {
+        o += snprintf(b + o, n - (size_t)o, "%s%d", i > 0 ? "," : "", mm[i]);
+    }
+    snprintf(b + o, n - (size_t)o, "]}");
+    ws_send(fd, b);
+    free(b);
 }
 
 static int steps_json(char *b, size_t n, const prog_step_t *st, int cnt)
@@ -548,6 +893,10 @@ static int steps_json(char *b, size_t n, const prog_step_t *st, int cnt)
 
 static void on_dry(int fd, const cJSON *root)
 {
+    if (doc_ver(root) == 4) {
+        on_dry4(fd, root);
+        return;
+    }
     static prog_run_t tmp;
     const char *err = NULL;
     if (prog_parse_run(root, &tmp, &err) < 0) {
@@ -595,7 +944,7 @@ static void handle_msg(int fd, const char *text)
     }
     const char *t = jt_->valuestring;
     if (strcmp(t, "hello") == 0) {
-        char b[512];
+        char b[640];
         build_hello(b, sizeof(b));
         ws_send(fd, b);
     } else if (strcmp(t, "run") == 0) {
@@ -605,7 +954,7 @@ static void handle_msg(int fd, const char *text)
     } else if (strcmp(t, "dry") == 0) {
         on_dry(fd, root);
     } else {
-        send_err(fd, "bad_msg");   // bo nao khong co `cal`
+        send_err(fd, "bad_msg");   // hub khong co `cal`
     }
     cJSON_Delete(root);
 }
@@ -660,7 +1009,7 @@ static esp_err_t root_get(httpd_req_t *req)
 
 static esp_err_t info_get(httpd_req_t *req)
 {
-    char b[512];
+    char b[640];
     build_hello(b, sizeof(b));
     httpd_resp_set_type(req, "application/json");
     httpd_resp_set_hdr(req, "Cache-Control", "no-store");
@@ -815,6 +1164,7 @@ static void housekeeping_task(void *arg)
     int low_ms = 0;
     int report_ms = 0;
     bool marked = false;
+    bool batt_shown = false;
     led_status_t last = (led_status_t)-1;
     while (true) {
         vTaskDelay(pdMS_TO_TICKS(500));
@@ -824,6 +1174,16 @@ static void housekeeping_task(void *arg)
         if (st != last) {
             last = st;
             led_set_status(st);
+        }
+
+        // Pin yeu (< nguong tu choi run): ma tran bao dau cham than khi ranh; het yeu -> tat
+        bool low = mv > 0 && mv < BATT_RUN_REFUSE_MV;
+        if (low && !s_busy && !batt_shown) {
+            matrix_show_batt_low();
+            batt_shown = true;
+        } else if (!low && batt_shown) {
+            matrix_off();
+            batt_shown = false;
         }
 
         if (s_busy && mv > 0 && mv < BATT_RUN_STOP_MV) {
@@ -871,8 +1231,10 @@ void app_main(void)
     s_state_lock = xSemaphoreCreateMutex();
     s_run_q = xQueueCreate(1, sizeof(job_t));
 
-    act_init();       // motor IA = IB = 0 ngay khi len dien
+    act_init();       // 8 chan IN L9110S = LOW ngay khi len dien
     led_init();
+    matrix_init();    // 25 LED 5x5 (hong -> van chay, chi mat hien thi)
+    sound_init();
     ESP_ERROR_CHECK(adc_hub_init() ? ESP_OK : ESP_FAIL);
     batt_init();
     btn_init();
@@ -882,5 +1244,5 @@ void app_main(void)
     netcfg_start();
     http_start();
     xTaskCreate(housekeeping_task, "house", 4096, NULL, 3, NULL);
-    ESP_LOGI(TAG, "block-coding-brain %s san sang (%d cong)", fw_version(), PORT_COUNT);
+    ESP_LOGI(TAG, "hub %s san sang (%d cong)", fw_version(), PORT_COUNT);
 }

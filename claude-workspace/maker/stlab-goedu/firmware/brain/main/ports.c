@@ -1,5 +1,6 @@
-// Cong A-D: task rieng. Moi 10 ms quet nut cam bien cham (chong doi 30 ms); moi 200 ms doc ID (TB 8 mau, ADC hieu chinh).
-// Doi loai on dinh 2 lan doc lien tiep moi cong nhan. Nguon 5 V cong (EN) chi bat khi dev != none.
+// Cong A-D cua HUB: task rieng. Moi 10 ms quet nut cam bien cham (chong doi 30 ms); moi 200 ms doc ID (TB 8 mau, ADC hieu chinh).
+// Doi loai on dinh 2 lan doc lien tiep moi cong nhan. Nguon 5 V cong qua PTC tren mach (khong con chan EN).
+// Pull-up 10 kΩ len 3,3 V trong hub; nguong ID o portid.h (muc mV DE XUAT, TODO do tren mach that).
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -11,6 +12,7 @@
 #include "act.h"
 #include "adc.h"
 #include "pins.h"
+#include "portid.h"
 #include "ports.h"
 
 #define POLL_MS         10
@@ -18,31 +20,11 @@
 #define ID_SAMPLES      8
 #define TOUCH_DEBOUNCE  3          // 3 x 10 ms = 30 ms (TODO theo nut that)
 
-// Muc mV chuan tung loai (DE XUAT, TODO do tren mach that): servo 1 kΩ ~ 300 · button 2,2 kΩ ~ 595 · light 4,7 kΩ ~ 1055
-// · motor 10 kΩ ~ 1650 · ho ~ 3300. Nguong = trung diem 2 muc ke nhau.
-#define MV_SERVO        300
-#define MV_BUTTON       595
-#define MV_LIGHT        1055
-#define MV_MOTOR        1650
-#define MV_NONE         3300
-#define TH_SERVO_BUTTON ((MV_SERVO + MV_BUTTON) / 2)
-#define TH_BUTTON_LIGHT ((MV_BUTTON + MV_LIGHT) / 2)
-#define TH_LIGHT_MOTOR  ((MV_LIGHT + MV_MOTOR) / 2)
-#define TH_MOTOR_NONE   ((MV_MOTOR + MV_NONE) / 2)
+// Nguong ID nam trong portid.h (thuan C, host test co ban) – TH_SERVO_BUTTON / TH_BUTTON_LIGHT / TH_LIGHT_MOTOR / TH_MOTOR_NONE.
 
 static const char *TAG = "ports";
 
-typedef struct {
-    int id_pin;
-    int en_pin;
-} port_pins_t;
-
-static const port_pins_t PORTS[4] = {
-    {PIN_PORT_A_ID, PIN_PORT_A_EN},
-    {PIN_PORT_B_ID, PIN_PORT_B_EN},
-    {PIN_PORT_C_ID, PIN_PORT_C_EN},
-    {PIN_PORT_D_ID, PIN_PORT_D_EN},
-};
+static const int ID_PIN[4] = {PIN_PORT_A_ID, PIN_PORT_B_ID, PIN_PORT_C_ID, PIN_PORT_D_ID};
 
 static volatile prog_dev_t s_dev[4];
 static prog_dev_t s_cand[4];
@@ -52,22 +34,7 @@ static void (*s_on_touch)(int) = NULL;
 
 prog_dev_t ports_classify_mv(int mv)
 {
-    if (mv < 0) {
-        return PROG_DEV_NONE;
-    }
-    if (mv < TH_SERVO_BUTTON) {
-        return PROG_DEV_SERVO;
-    }
-    if (mv < TH_BUTTON_LIGHT) {
-        return PROG_DEV_BUTTON;
-    }
-    if (mv < TH_LIGHT_MOTOR) {
-        return PROG_DEV_LIGHT;
-    }
-    if (mv < TH_MOTOR_NONE) {
-        return PROG_DEV_MOTOR;
-    }
-    return PROG_DEV_NONE;
+    return portid_classify_mv(mv);
 }
 
 prog_dev_t ports_dev(int idx)
@@ -83,7 +50,7 @@ static bool scan_ids(void)
 {
     bool changed = false;
     for (int i = 0; i < PORT_COUNT; i++) {
-        int mv = adc_hub_read_mv(PORTS[i].id_pin - 1, ID_SAMPLES);   // GPIO n = ADC1_CH(n-1)
+        int mv = adc_hub_read_mv(ID_PIN[i] - 1, ID_SAMPLES);   // GPIO n = ADC1_CH(n-1)
         if (mv < 0) {
             continue;
         }
@@ -100,15 +67,9 @@ static bool scan_ids(void)
         }
         if (s_cand_n[i] >= 2) {
             s_cand_n[i] = 0;
-            // Rut khoi: tat co cau cu truoc, doi loai: cau hinh chan SIG, roi moi bat nguon 5 V neu co khoi
-            if (d == PROG_DEV_NONE) {
-                gpio_set_level(PORTS[i].en_pin, 0);
-            }
+            // Rut khoi / doi loai: cau hinh lai chan SIG va chan motor cua cong (motor chi co PWM khi ID = motor)
             s_dev[i] = d;
             act_port_configure(i, d);
-            if (d != PROG_DEV_NONE) {
-                gpio_set_level(PORTS[i].en_pin, 1);
-            }
             ESP_LOGI(TAG, "cong %c: %s (%d mV)", 'A' + i, prog_dev_name(d), mv);
             changed = true;
         }
@@ -160,18 +121,11 @@ void ports_init(void (*on_change)(void), void (*on_touch)(int idx))
     s_on_change = on_change;
     s_on_touch = on_touch;
     for (int i = 0; i < PORT_COUNT; i++) {
-        // Nguon 5 V cong tat cho toi khi doc duoc khoi
-        gpio_config_t io = {
-            .pin_bit_mask = 1ULL << PORTS[i].en_pin,
-            .mode = GPIO_MODE_OUTPUT,
-        };
-        ESP_ERROR_CHECK(gpio_config(&io));
-        gpio_set_level(PORTS[i].en_pin, 0);
         s_dev[i] = PROG_DEV_NONE;
         s_cand[i] = PROG_DEV_NONE;
         s_cand_n[i] = 0;
         // Chan ID la ngo vao ADC (khong keo noi: pull-up 10 kΩ ngoai bo nao)
-        adc_hub_read_mv(PORTS[i].id_pin - 1, 1);
+        adc_hub_read_mv(ID_PIN[i] - 1, 1);
     }
     xTaskCreate(ports_task, "ports", 4096, NULL, 6, NULL);
 }

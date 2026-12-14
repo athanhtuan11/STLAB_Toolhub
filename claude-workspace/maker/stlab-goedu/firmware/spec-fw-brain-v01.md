@@ -48,3 +48,15 @@ Thư mục: `firmware/brain/` (dự án ESP-IDF riêng, tên `block_coding_brain
 - `powershell -File firmware/brain/build.ps1` build THẬT ra `build/block_coding_brain.bin` mới (xóa .bin/.elf cũ trước), in kích thước.
 - Gate xe cũ vẫn PASS: `cd firmware/car; ..\.venv-host\Scripts\python.exe -m pytest -q tests`.
 - `.gitignore` cho `build/`, `.host-build/`, `managed_components/`, `sdkconfig.old`, log.
+
+---
+
+# Mục v0.4 – đây là firmware của HUB chung (Claude 2026-12-14, spec: `spec-fw-hub-v04.md`)
+Firmware này (thư mục `brain/`) **không còn là bộ não 2 cổng cấp 1** mà là firmware HUB chung 4 cổng; phần trên là lịch sử v0.1. Khác biệt:
+- Chân theo `hardware/hub-wiring.yaml` (bảng ở `brain/README.md`): 4 cổng, 4 kênh motor (2 × L9110S), ma trận 13, nút Chạy 14 / Chọn 12, loa 11, I2C 8/9, đo pin 10.
+  Bỏ chân EN cổng và nút Dừng riêng. Mỗi cổng dùng đúng 1 kênh LEDC (servo hoặc motor), loa 1 kênh (≤ 8 kênh).
+- Thông dịch **v4** (PROTOCOL mục 12–15): `main/prog4.c` (kiểm + chuẩn hóa + bung + mismatches4, golden-v4 99 ca) + `main/run4.c` (cây, `repeat` mãi ≥ 10 ms/vòng,
+  `wait_touch`/`wait_btn`, sự kiện `when_btn`/`when_touch`, bận thì bỏ qua + `event run:false`, armed 5 phút → `stopped idle`). Vẫn nhận v2, v3.
+- `hello`: `kind:"hub"`, `proto:[2,3,4]`, `hub:{matrix,sound,buttons:["run","sel"],imu:false}`. Nút Chạy: rảnh = chạy lại chương trình gần nhất, đang chạy = Dừng.
+  Nút Chọn → `event btn sel`. Pin yếu → dừng + ma trận hiện dấu chấm than.
+- Gate: `pytest -q tests` (golden v2 + v3 + v4, mô phỏng thời gian chạy bằng đồng hồ ảo, nhận dạng ID 4 cổng, static) + `build.ps1`. KHÔNG nạp mạch.

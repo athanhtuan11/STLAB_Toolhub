@@ -34,7 +34,7 @@ static const char *TAG = "netcfg";
 
 static char s_ssid[SSID_MAX + 1];
 static char s_pw[PW_MAX + 1];
-static char s_name[NAME_MAX_LEN + 1] = "bo-nao-xanh";
+static char s_name[NAME_MAX_LEN + 1] = "hub-xanh";
 static char s_color[8] = "#2A7DE1";
 static volatile bool s_enabled = false;     // co cau hinh STA
 static volatile bool s_connected = false;
@@ -193,10 +193,10 @@ static void start_ap(void)
     }
     wifi_config_t wc;
     memset(&wc, 0, sizeof(wc));
-    // AP "brain-<mau>": lay phan sau dau '-' cuoi cua ten (bo-nao-xanh -> brain-xanh)
+    // AP "hub-<mau>": lay phan sau dau '-' cuoi cua ten (hub-xanh -> hub-xanh; bo-nao-xanh cu -> hub-xanh)
     const char *suf = strrchr(s_name, '-');
     char ap_ssid[33];
-    snprintf(ap_ssid, sizeof(ap_ssid), "brain-%s", suf != NULL ? suf + 1 : s_name);
+    snprintf(ap_ssid, sizeof(ap_ssid), "hub-%s", suf != NULL ? suf + 1 : s_name);
     size_t nl = strlen(ap_ssid);
     memcpy(wc.ap.ssid, ap_ssid, nl);
     wc.ap.ssid_len = (uint8_t)nl;
@@ -553,6 +553,6 @@ void netcfg_start(void)
 
     ESP_ERROR_CHECK(mdns_init());
     ESP_ERROR_CHECK(mdns_hostname_set(s_name));
-    ESP_ERROR_CHECK(mdns_instance_name_set("STLab block-coding-brain"));
+    ESP_ERROR_CHECK(mdns_instance_name_set("STLab GoEdu hub"));
     ESP_ERROR_CHECK(mdns_service_add(NULL, "_http", "_tcp", 80, NULL, 0));
 }

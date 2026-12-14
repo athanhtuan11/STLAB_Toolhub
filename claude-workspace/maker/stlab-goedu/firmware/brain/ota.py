@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phat hanh firmware bo nao qua Wi-Fi: python ota.py [--host bo-nao-xanh.local] [--bin build/block_coding_brain.bin]
+"""Phat hanh firmware bo nao qua Wi-Fi: python ota.py [--host hub-xanh.local] [--bin build/block_coding_brain.bin]
 
 Khoa lay tu bien moi truong STLAB_BRAIN_OTA_KEY (cung khoa da nap vao xe bang lenh UART OTAKEY). Khong in khoa.
 Exit 0 neu xe len lai voi version + phan vung OTA moi, 1 neu loi.
@@ -40,7 +40,7 @@ def info(host):
 def main():
     here = Path(__file__).resolve().parent
     ap = argparse.ArgumentParser()
-    ap.add_argument("--host", default="bo-nao-xanh.local")
+    ap.add_argument("--host", default="hub-xanh.local")
     ap.add_argument("--bin", default=str(here / "build" / "block_coding_brain.bin"))
     a = ap.parse_args()
 

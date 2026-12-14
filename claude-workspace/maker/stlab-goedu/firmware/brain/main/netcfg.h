@@ -11,7 +11,7 @@
 // Goi sau nvs_flash_init(). Khoi dong Wi-Fi (khong chan), mDNS, task lenh UART; 20 s chua noi duoc -> bat AP.
 void netcfg_start(void);
 
-const char *netcfg_name(void);    // vd "robot-do"
+const char *netcfg_name(void);    // vd "hub-xanh"
 const char *netcfg_color(void);   // vd "#E0453A"
 bool netcfg_sta_connected(void);
 bool netcfg_ap_on(void);

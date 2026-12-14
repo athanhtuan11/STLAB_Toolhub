@@ -1,4 +1,5 @@
-// Co cau bo nao. Moi lan ghi LEDC/RMT nam trong khoa s_lock (rat ngan, khong delay trong khoa) de act_abort cat motor <= 50 ms.
+// Co cau HUB (4 cong). Moi cong dung DUNG 1 kenh LEDC: servo tren SIG_A hoac motor tren IA/IB (L9110S; chi 1 chan co PWM, chan kia LOW)
+// -> 4 kenh + 1 kenh loa (sound.c) <= 8 kenh LEDC cua ESP32-S3. Moi lan ghi LEDC/RMT nam trong khoa s_lock (rat ngan, khong delay trong khoa) de act_abort cat motor <= 50 ms.
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
@@ -13,7 +14,9 @@
 
 #include "act.h"
 #include "pins.h"
+#include "matrix.h"
 #include "ports.h"
+#include "sound.h"
 
 // ---- Servo: LEDC timer 0, 50 Hz, 14 bit; xung 500-2500 us <-> 0-180 do ----
 #define SERVO_FREQ_HZ     50
@@ -37,12 +40,12 @@
 
 static const char *TAG = "act";
 
-// Kenh LEDC: servo 0..3 (cong A..D), motor 4..7 (M1_IA, M1_IB, M2_IA, M2_IB)
+// Kenh LEDC: cong i (0..3 = A..D) dung kenh i, hoac cho servo (timer 0, chan SIG) hoac cho motor (timer 1, chan IA hay IB tuy chieu).
 #define CH_SERVO(i)       ((ledc_channel_t)(i))
-#define CH_MOTOR(m, side) ((ledc_channel_t)(4 + (m) * 2 + (side)))
+#define CH_MOTOR(m)       ((ledc_channel_t)(m))
 
 static const int SIG_PIN[4] = {PIN_PORT_A_SIG, PIN_PORT_B_SIG, PIN_PORT_C_SIG, PIN_PORT_D_SIG};
-static const int MOTOR_PIN[2][2] = {{PIN_M1_IA, PIN_M1_IB}, {PIN_M2_IA, PIN_M2_IB}};
+static const int MOTOR_PIN[4][2] = {{PIN_M1_IA, PIN_M1_IB}, {PIN_M2_IA, PIN_M2_IB}, {PIN_M3_IA, PIN_M3_IB}, {PIN_M4_IA, PIN_M4_IB}};
 
 typedef struct {
     uint8_t r, g, b;
@@ -56,6 +59,8 @@ static const rgb_t PALETTE[6] = {
 static SemaphoreHandle_t s_lock = NULL;
 static volatile bool s_abort = false;
 static bool s_servo_on[4];
+static int s_mdir[4];                   // chieu dang noi PWM cua motor m: +1 = IA, -1 = IB, 0 = chua noi (ca 2 chan LOW)
+static int s_mcur[4];                   // chieu dang quay (de biet co can doc tang toc)
 static led_strip_handle_t s_strip[4];   // den: RMT, tao khi cam khoi den (TODO: ESP32-S3 chi co 4 kenh RMT TX, 1 dung cho den tren bo)
 
 // ---------------------------------------------------------------------------
@@ -78,17 +83,51 @@ static void ledc_write(ledc_channel_t ch, uint32_t duty)
     ledc_update_duty(LEDC_LOW_SPEED_MODE, ch);
 }
 
-// Ghi 1 motor (khoa dang giu). dir: +1 / -1 / 0. pct da gioi han boi clamp_duty.
+// Noi PWM cua motor m sang chan IA (dir > 0) hoac IB (dir < 0); chan con lai ve GPIO LOW (khoa dang giu).
+static void motor_route_locked(int m, int dir)
+{
+    int on = dir > 0 ? 0 : 1;
+    int off = 1 - on;
+    if (s_mdir[m] != 0) {
+        ledc_write(CH_MOTOR(m), 0);   // doi chieu: ve 0 truoc khi chuyen chan
+    }
+    gpio_reset_pin(MOTOR_PIN[m][off]);
+    gpio_set_direction(MOTOR_PIN[m][off], GPIO_MODE_OUTPUT);
+    gpio_set_level(MOTOR_PIN[m][off], 0);
+    ledc_channel_config_t cc = {
+        .gpio_num = MOTOR_PIN[m][on],
+        .speed_mode = LEDC_LOW_SPEED_MODE,
+        .channel = CH_MOTOR(m),
+        .intr_type = LEDC_INTR_DISABLE,
+        .timer_sel = LEDC_TIMER_1,
+        .duty = 0,
+        .hpoint = 0,
+    };
+    ledc_channel_config(&cc);
+    s_mdir[m] = dir;
+}
+
+// Ghi 1 motor (khoa dang giu). dir: +1 / -1 / 0. pct da gioi han boi clamp_duty. Chan khong co PWM luon LOW.
 static void motor_write_locked(int m, int dir, int pct)
 {
     uint32_t duty = (uint32_t)clamp_duty(pct) * ((1u << MOTOR_RES_BITS) - 1u) / 100u;
-    ledc_write(CH_MOTOR(m, 0), dir > 0 ? duty : 0);
-    ledc_write(CH_MOTOR(m, 1), dir < 0 ? duty : 0);
+    if (dir == 0 || duty == 0) {
+        if (s_mdir[m] != 0) {
+            ledc_write(CH_MOTOR(m), 0);   // IA = IB = 0
+        }
+        s_mcur[m] = 0;
+        return;
+    }
+    if (dir != s_mdir[m]) {
+        motor_route_locked(m, dir);
+    }
+    ledc_write(CH_MOTOR(m), duty);
+    s_mcur[m] = dir;
 }
 
 static void motors_zero_locked(void)
 {
-    for (int m = 0; m < 2; m++) {
+    for (int m = 0; m < 4; m++) {
         motor_write_locked(m, 0, 0);
     }
 }
@@ -115,15 +154,20 @@ static bool motor_set(int m, int dir, int pct)
     return ok;
 }
 
+static int motor_polarity(int m)
+{
+    return m == 0 ? MOTOR1_POLARITY : (m == 1 ? MOTOR2_POLARITY : +1);
+}
+
 static bool motor_ready(int m)
 {
     return !s_abort && ports_dev(m) == PROG_DEV_MOTOR;
 }
 
-// Chay 1-2 motor cung chieu/chieu rieng trong `ms` ms: doc tang MOTOR_RAMP_MS, giu, roi dung. mask bit m = dung motor m.
-static int motors_run(unsigned mask, int dir0, int dir1, int ms)
+// Chay cac motor trong mask (bit m = motor cong m) voi chieu dirs[m] trong `ms` ms: doc tang MOTOR_RAMP_MS, giu, roi dung.
+static int motors_run(unsigned mask, const int dirs[4], int ms)
 {
-    for (int m = 0; m < 2; m++) {
+    for (int m = 0; m < 4; m++) {
         if ((mask & (1u << m)) && !motor_ready(m)) {
             act_motors_stop();
             return -1;
@@ -135,11 +179,10 @@ static int motors_run(unsigned mask, int dir0, int dir1, int ms)
     int rc = 0;
     for (int k = 1; k <= MOTOR_RAMP_STEPS && rc == 0; k++) {
         int pct = MOTOR_DUTY_MAX * k / MOTOR_RAMP_STEPS;
-        if ((mask & 1u) && !motor_set(0, dir0 * MOTOR1_POLARITY, pct)) {
-            rc = -1;
-        }
-        if ((mask & 2u) && !motor_set(1, dir1 * MOTOR2_POLARITY, pct)) {
-            rc = -1;
+        for (int m = 0; m < 4; m++) {
+            if ((mask & (1u << m)) && !motor_set(m, dirs[m] * motor_polarity(m), pct)) {
+                rc = -1;
+            }
         }
         if (rc == 0 && slice > 0) {
             vTaskDelay(pdMS_TO_TICKS(slice));
@@ -147,7 +190,11 @@ static int motors_run(unsigned mask, int dir0, int dir1, int ms)
         }
     }
     while (rc == 0 && elapsed < ms) {
-        if (s_abort || ((mask & 1u) && !motor_ready(0)) || ((mask & 2u) && !motor_ready(1))) {
+        bool ready = !s_abort;
+        for (int m = 0; m < 4; m++) {
+            ready = ready && (!(mask & (1u << m)) || motor_ready(m));
+        }
+        if (!ready) {
             rc = -1;
             break;
         }
@@ -162,15 +209,46 @@ static int motors_run(unsigned mask, int dir0, int dir1, int ms)
 int act_spin(char port, int seconds)
 {
     int m = port - 'A';
-    if (m < 0 || m > 1) {
-        return -1;   // chi cong A, B co kenh L9110S
+    if (m < 0 || m >= PORT_COUNT) {
+        return -1;
     }
-    return motors_run(1u << m, +1, +1, seconds * 1000);
+    int dirs[4] = {0, 0, 0, 0};
+    dirs[m] = +1;
+    return motors_run(1u << m, dirs, seconds * 1000);
 }
 
 int act_drive(int dir_a, int dir_b, int ms)
 {
-    return motors_run(3u, dir_a, dir_b, ms);
+    int dirs[4] = {dir_a, dir_b, 0, 0};
+    return motors_run(3u, dirs, ms);
+}
+
+// v4: motor_on / motor_off / drive. dir 0 = dung. speed 10..100 % -> duty = speed x MOTOR_DUTY_MAX / 100. Khong cho het thoi gian
+// (cau lenh sleep o nguoi goi). Bat dau tu dung -> tang toc 4 buoc x 25 ms. Tra 0 / -1 (huy) / -2 (cong khong con motor).
+int act_motor(int port_idx, int dir, int speed_pct)
+{
+    if (port_idx < 0 || port_idx >= PORT_COUNT) {
+        return -2;
+    }
+    if (dir == 0) {
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        motor_write_locked(port_idx, 0, 0);
+        xSemaphoreGive(s_lock);
+        return s_abort ? -1 : 0;
+    }
+    int target = speed_pct * MOTOR_DUTY_MAX / 100;
+    int pol = motor_polarity(port_idx);
+    bool ramp = s_mcur[port_idx] == 0;
+    int steps = ramp ? 4 : 1;
+    for (int k = 1; k <= steps; k++) {
+        if (!motor_set(port_idx, dir * pol, target * k / steps)) {
+            return s_abort ? -1 : -2;
+        }
+        if (k < steps) {
+            vTaskDelay(pdMS_TO_TICKS(25));
+        }
+    }
+    return 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -252,6 +330,19 @@ int act_light(char port, int color)
     return rc;
 }
 
+int act_light_idx(int idx, int color)
+{
+    return act_light((char)('A' + idx), color);
+}
+
+int act_servo(int idx, int deg)
+{
+    if (idx < 0 || idx >= PORT_COUNT) {
+        return -2;
+    }
+    return servo_set(idx, deg) ? 0 : (s_abort ? -1 : -2);
+}
+
 void act_lights_off(void)
 {
     xSemaphoreTake(s_lock, portMAX_DELAY);
@@ -294,8 +385,16 @@ void act_port_configure(int idx, prog_dev_t dev)
     }
     strip_delete_locked(idx);
     gpio_reset_pin(SIG_PIN[idx]);
-    if (dev != PROG_DEV_MOTOR) {
-        motor_write_locked(idx < 2 ? idx : 0, 0, 0);   // khoi motor vua rut/doi: cat dien cho chac
+    // Khoi motor vua rut/doi: cat dien cho chac (IA = IB = LOW). Khong phai motor -> kenh LEDC cua cong khong gan chan IA/IB
+    motor_write_locked(idx, 0, 0);
+    if (dev != PROG_DEV_MOTOR && s_mdir[idx] != 0) {
+        ledc_stop(LEDC_LOW_SPEED_MODE, CH_MOTOR(idx), 0);
+        for (int side = 0; side < 2; side++) {
+            gpio_reset_pin(MOTOR_PIN[idx][side]);
+            gpio_set_direction(MOTOR_PIN[idx][side], GPIO_MODE_OUTPUT);
+            gpio_set_level(MOTOR_PIN[idx][side], 0);
+        }
+        s_mdir[idx] = 0;
     }
     if (dev == PROG_DEV_SERVO) {
         ledc_channel_config_t cc = {
@@ -354,6 +453,8 @@ void act_abort(void)
         strip_color_locked(i, 5);   // den tat; servo giu goc
     }
     xSemaphoreGive(s_lock);
+    matrix_off();   // ma tran + loa tat (khoa rieng, ngan)
+    sound_off();
 }
 
 void act_clear_abort(void)
@@ -399,18 +500,12 @@ void act_init(void)
         .clk_cfg = LEDC_AUTO_CLK,
     };
     ESP_ERROR_CHECK(ledc_timer_config(&mt));
-    for (int m = 0; m < 2; m++) {
+    // 8 chan IN cua L9110S: GPIO output LOW tu luc len dien (khong PWM cho toi khi ID cong = motor)
+    for (int m = 0; m < 4; m++) {
         for (int side = 0; side < 2; side++) {
-            ledc_channel_config_t cc = {
-                .gpio_num = MOTOR_PIN[m][side],
-                .speed_mode = LEDC_LOW_SPEED_MODE,
-                .channel = CH_MOTOR(m, side),
-                .intr_type = LEDC_INTR_DISABLE,
-                .timer_sel = LEDC_TIMER_1,
-                .duty = 0,
-                .hpoint = 0,
-            };
-            ESP_ERROR_CHECK(ledc_channel_config(&cc));
+            gpio_reset_pin(MOTOR_PIN[m][side]);
+            gpio_set_direction(MOTOR_PIN[m][side], GPIO_MODE_OUTPUT);
+            gpio_set_level(MOTOR_PIN[m][side], 0);
         }
     }
     ESP_LOGI(TAG, "co cau san sang (motor duty <= %d %%, den <= %d %%)", MOTOR_DUTY_MAX, LED_MAX_PCT);

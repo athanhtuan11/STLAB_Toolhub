@@ -26,5 +26,10 @@ int act_drive(int dir_a, int dir_b, int ms);   // 2 motor cung luc (A trai, B ph
 int act_light(char port, int color);     // 0 do 1 xanh la 2 xanh duong 3 vang 4 tim 5 tat (dat ngay, khong cho)
 int act_wait_ms(int ms);                 // doi co the huy
 
+// ---- v4 (hub): cong theo chi so 0..3 = A..D. Tra 0 / -1 (bi huy) / -2 (cong khong con dung loai khoi)
+int act_motor(int port_idx, int dir, int speed_pct);   // dir 0 = dung; speed 10..100 %; khong cho het thoi gian
+int act_servo(int port_idx, int deg);
+int act_light_idx(int port_idx, int color);                 // doi co the huy
+
 void act_lights_off(void);
 void act_motors_stop(void);
