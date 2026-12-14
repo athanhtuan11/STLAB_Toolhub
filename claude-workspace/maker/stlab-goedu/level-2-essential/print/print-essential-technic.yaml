@@ -1,0 +1,17 @@
+# STLab GoEdu cap 2 - BO TECHNIC v0.1 (so mac dinh - in SAU khi ban thu dat; doi so trong technic-params.json roi dung lai)
+# Dung: python level-2-essential/solidcraft/build_technic.py --kit
+# Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/level-2-essential/print/print-essential-technic.yaml
+machine: Bambu Lab A1 0.4 nozzle
+filament: Bambu PETG Basic @BBL A1
+stl: ../solidcraft/stl-technic
+plates_dir: plates-essential-technic
+common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
+plates:
+  p0-technic-beams:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "3", sparse_infill_density: "25%", xy_hole_compensation: "0", xy_contour_compensation: "0", brim_type: auto_brim}
+    stl: ["beam-3-02.stl", "beam-3-03.stl", "beam-3-04.stl", "beam-3-cross-02.stl", "beam-3-cross.stl", "beam-3.stl", "beam-5-02.stl", "beam-5-03.stl", "beam-5-04.stl", "beam-5.stl", "beam-7-02.stl", "beam-7.stl", "beam-9-02.stl", "beam-9.stl", "gear-12-02.stl", "gear-12.stl", "gear-20-02.stl", "gear-20.stl", "gear-36.stl", "tbrick-1x4-02.stl", "tbrick-1x4.stl", "tbrick-1x6-02.stl", "tbrick-1x6.stl"]
+  p1-technic-pins:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "3", sparse_infill_density: "100%", sparse_infill_pattern: zig-zag, infill_combination: "0", xy_hole_compensation: "0", xy_contour_compensation: "0", brim_type: outer_only, brim_width: "3"}
+    stl: ["axle-3-02.stl", "axle-3-03.stl", "axle-3-04.stl", "axle-3.stl", "axle-5-02.stl", "axle-5.stl", "axle-7-02.stl", "axle-7.stl", "bush-02.stl", "bush-03.stl", "bush-04.stl", "bush-05.stl", "bush-06.stl", "bush-07.stl", "bush-08.stl", "bush.stl", "pin-2-02.stl", "pin-2-03.stl", "pin-2-04.stl", "pin-2-05.stl", "pin-2-06.stl", "pin-2-07.stl", "pin-2-08.stl", "pin-2-09.stl", "pin-2-10.stl", "pin-2-11.stl", "pin-2-12.stl", "pin-2-13.stl", "pin-2-14.stl", "pin-2-15.stl", "pin-2-16.stl", "pin-2-17.stl", "pin-2-18.stl", "pin-2-19.stl", "pin-2-20.stl", "pin-2-21.stl", "pin-2-22.stl", "pin-2-23.stl", "pin-2-24.stl", "pin-2.stl"]

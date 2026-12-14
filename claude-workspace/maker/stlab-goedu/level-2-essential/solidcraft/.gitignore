@@ -4,3 +4,7 @@ stl-hub/
 asm-hub/
 *.sc.bak
 hub.sc
+stl-technic/
+stl-technic-fit/
+technic.sc
+technic-fit.sc

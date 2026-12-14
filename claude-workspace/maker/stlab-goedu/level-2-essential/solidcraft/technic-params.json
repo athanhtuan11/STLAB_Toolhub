@@ -1,0 +1,33 @@
+{
+ "_about": "Bo chi tiet Technic in 3D cap 2 (STLab GoEdu). So chung luoi/num/ong: level-1-preschool/solidcraft/brick-system.json. Lenh: python build_technic.py [--fit|--kit]",
+ "pitch": 8.0,
+ "beam": {"w": 7.8, "t": 7.8, "hole": 4.92, "cb_d": 6.1, "cb_depth": 0.9,
+          "_src": "fit-library ddw-kart/technic-pin-printed (khung DDWMAKER: pitch 8, day 8, lo 4,92 + bac 6,1 sau 0,9 hai mat; tac gia in PLA, khong bu lo) - TODO in thu PETG (ban fit)"},
+ "pin": {"d": 4.6, "flat_t": 3.8, "len": 15.7, "collar_d": 5.6, "collar_len": 1.5,
+         "barb_d": 5.84, "barb_x0": 7.02, "barb_x1": 7.15, "slot_w": 2.6, "slot_x0": 1.6,
+         "_src": "fit-library ddw-kart/technic-pin-printed: chot in NAM, O4,6 vat 2 mat con 3,8, go giua O5,6 dai 1,5, nganh O5,84 + khe xe 2,4-3,0, dai 15,7. Vi tri nganh + doc dan vao: STLab tu dat (nganh nam trong bac mat xa 7,0-7,9) - TODO in thu"},
+ "axle": {"d": 4.6, "arm": 1.8,
+          "_src": "STLab dat: truc chu thap quay trong lo tron 4,92 -> O4,6 nhu chot (khe 0,32 da chay). Canh 1,8. Chua co mau cong dong -> TODO in thu (ban fit 3 co)"},
+ "cross_hole": {"d": 4.8, "arm": 2.0,
+                "_src": "lo chu thap = truc + 0,2 (maker/CLAUDE.md: khe lap = that + 0,2) - TODO in thu (ban fit 4 co)"},
+ "bush": {"d": 7.4, "t": 3.8},
+ "gear": {"module": 1.0, "pa_deg": 20, "t": 3.8, "backlash": 0.2, "teeth": [12, 20, 36],
+          "_src": "module 1 -> tam truc 12+20 = 16 (2 lo), 12+36 = 24 (3 lo): an khop dung luoi 8. Khe rang 0,2 tong (in 3D) - TODO in thu cap 12/20"},
+ "tbrick": {"hole_z": 5.8, "plates": 3, "_src": "lo hong giua 2 num, tam lo z 5,8 (day lo 3,3 > vay 2,4; bac 6,1 khong cham noc). Lo ngang = giot nuoc cat dinh (in dung, num len)"},
+ "kit": {
+   "beams": [3, 5, 7, 9],
+   "beam_count": {"3": 4, "5": 4, "7": 2, "9": 2},
+   "beam_cross_end": [3],
+   "axles": {"3": 4, "5": 2, "7": 2},
+   "pins": 24, "bushes": 8,
+   "gears": {"12": 2, "20": 2, "36": 1},
+   "tbricks": {"4": 2, "6": 2}
+ },
+ "fit": {
+   "holes": [4.82, 4.92, 5.02, 5.12],
+   "cross_holes": [[4.7, 1.9], [4.8, 2.0], [4.9, 2.1], [5.0, 2.2]],
+   "pins": [4.5, 4.6, 4.7],
+   "axles": [4.5, 4.6, 4.7]
+ },
+ "colors": {"beam": "#F2F2F2", "pin": "#2E6FD8", "gear": "#F2F2F2", "fit": "#E53935"}
+}

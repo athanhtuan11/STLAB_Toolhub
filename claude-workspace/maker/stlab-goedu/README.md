@@ -75,7 +75,13 @@ Nguyên tắc: cùng 1 giao thức cổng RJ45 (form-spec mục 3.0) và cùng s
   3. Mạch sạc CN3302: dòng sạc đặt bằng RCS (2 × R050) – Claude tra datasheet CN3302 để tính điện trở cho ≤ 1 A (TODO); mạch **không cân bằng cell**.
   4. Mạch 5 V cho DevKit là loại nào (sơ đồ đang ghi Pololu S9V11F5)? Nút nguồn Ø12 tự khóa cho bộ não cấp 1? (chưa về)
 
+- (2026-12-14) **Bàn in thử khe Technic cấp 2** `level-2-essential/print/plates-essential-technic-fit/print-essential-technic-fit.3mf` (47 ph, 9,7 g): in xong báo
+  (1) chốt cỡ mấy (1–3 chấm) bấm vào lỗ cỡ mấy (1–4 rãnh) **chặt vừa, rút ra được**, 2 thanh nối bằng chốt có lắc không; (2) trục cỡ mấy (khía) quay trơn trong lỗ tròn nào, cắm chặt vừa lỗ chữ thập nào;
+  (3) bánh 12 + 20 trên 2 trục cách 2 lỗ có ăn khớp trơn không; (4) gạch 1×4 cắm núm có vừa, lỗ hông có tròn không. Chi tiết nhỏ đã bật brim.
+- (2026-12-14) **ECU chung mọi cấp?** – Tuan hỏi; Claude đề xuất trong phiên (xem trả lời 2026-12-14), chờ Tuan chốt.
+
 ## Lịch sử sửa
+- 2026-12-14: **bộ Technic in 3D cấp 2 v0.1** (thanh, chốt bấm, trục chữ thập, bạc, bánh răng 12/20/36, gạch lỗ hông) – gate PASS; bàn thử khe 47 ph 9,7 g, bộ kit 2 bàn 3 giờ 52 ph 49,5 g (chờ bàn thử).
 - 2026-12-12 (chiều): **số jack RJ45 thật** (thân 14,4, bo 33 × 27, gờ kê 3,0 → 2,5; khối cao hạ gờ kê riêng 1,0) + **trụ vít M2.5 giữ bo RJ45** trong `rj45_pocket` (Tuan: bản in thử board RJ45 đẹp nhưng thiếu ốc) → mọi khối + hub cấp 2; bàn in thử lắp bộ não `build_fit_test_brain.py` (7 mẫu, PASS 43 ph 17,8 g); `brick_lib` tự chia lô `trimesh.contains` 500 điểm (hết RAM ở motor/chạm/hub); gate khối motor 030 bỏ điểm nằm đúng mặt tì đáy hộp số (sâu 0,000, trước báo lẫn 11–27); `memjob.py` chừa ≥ 10 % RAM (Tuan: chỉ chạy 90 % RAM). Gate: 7 khối cấp 1 + hub cấp 2 PASS, cắt lớp không FAIL (WARN sàn bắc cầu z 2,4 như cũ).
 - 2026-12-12: **bộ não cấp 1 v0.2 – số hàng thật** (Tuan đo): mạch sạc CN3302 35,6 × 17 × 4,1 (bỏ vành trước, gối cell giữa chặn), L9110S 28 × 22 × 14,2, cell Ø17,3 × 65,3 (ô giữ Ø18,4 + xốp 4 mm), dây hàn thay Dupont. Gate PASS 86 s (thêm `--checks-only`, kiểm va chạm giải tích thay `contains` ~5 ph); cắt lớp 3 bàn 3 giờ 10 ph 98,1 g (khay WARN sàn bắc cầu z 2,4 như cũ, không tô support).
 - 2026-12-09: **hub cấp 2 v0.1** (gate PASS, 3 bàn 4 giờ 10 ph 126,3 g): ruột không vừa dáng C 12×8 → Tuan chọn giữ linh kiện, hub 2 tầng 111,8 × 79,8 × 60,8; 4 cổng = 2 sau + 2 hông; nút inox đồng bộ Ø12 – nguồn tự khóa (vách phải), Chạy/Chọn nhấn nhả, LED 3–6 V nối 5 V.

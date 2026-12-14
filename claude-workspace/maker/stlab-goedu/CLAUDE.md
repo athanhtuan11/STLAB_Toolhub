@@ -46,4 +46,8 @@ Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng
 | Nút kim loại Ø12 nhấn tạm (Chạy/Chọn) | lỗ nắp Ø12,0 (ren 11,8 + 0,2); chừa thân 15 × 15 × 22 dưới nắp (19,5 + uốn dây) | ảnh shop: ren Ø11,8 dài 11,5, mặt Ø14, thân 19,5 – **TODO đo ốc** |
 | Nút kim loại Ø12 tự khóa (nguồn hub cấp 2) | lỗ vách phải Ø12,0; chừa thân Ø15 × 23 từ mặt trong vách, ốc Ø16 giữ chỗ | ảnh shop (cùng họ) – **TODO đo ốc** |
 | Module L9110 trong hub cấp 2 | PCB 30 × 20 cắm đứng trong rãnh 1,8 sâu 1,5, khe 0,2/bên; linh kiện 10,4 giữ chỗ | shop (30 × 20) – **TODO đo bề dày linh kiện, cạnh header** |
+| Technic in 3D cấp 2 – lỗ tròn | Ø4,92 xuyên + bậc Ø6,1 sâu 0,9 hai mặt; thanh dày/rộng 7,8, bước 8 | fit-library `ddw-kart/technic-pin-printed` (PLA) – **TODO bàn thử PETG** |
+| Chốt bấm Technic | in nằm Ø4,6 vát 2 mặt 3,8, gờ giữa Ø5,6 × 1,5, ngạnh Ø5,84 ở 7,02–7,15 + côn dẫn, khe xẻ 2,6 từ 1,6, dài 15,7 | như trên; vị trí ngạnh STLab tự đặt – **TODO bàn thử** |
+| Trục chữ thập / lỗ chữ thập | trục Ø4,6 cạnh 1,8 (in nằm); lỗ 4,8 × 2,0 (+0,2) | STLab đặt (chưa có mẫu cộng đồng) – **TODO bàn thử 4 cỡ** |
+| Bánh răng | module 1, góc áp 20°, khe răng 0,2 tổng, dày 3,8; 12/20/36 răng | STLab đặt – **TODO bàn thử 12 + 20** |
 Không cần tương thích LEGO (Tuan 2026-12-04). Jack RJ45 8P8C cắm ngang không biến áp, **trên mạch ra chân bán sẵn bản ngang** (Tuan 2026-12-04, bỏ hàn chân jack trần); đổi chân cắm → sửa form-spec mục 3.0.
