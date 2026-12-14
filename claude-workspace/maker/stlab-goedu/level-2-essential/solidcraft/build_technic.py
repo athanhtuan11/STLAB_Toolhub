@@ -144,6 +144,17 @@ def gear(m, B, z, x0=0.0, y0=0.0):
     return g
 
 
+def tt_adapter(m, B, x0=0.0, y0=0.0):
+    """Dau noi truc motor vang TT (double-D, ep) -> lo chu thap. In dung: mieng double-D o day (z 0), lo chu thap o tren."""
+    A = P['tt_adapter']; r = A['dd_d'] / 2; f = A['dd_flat'] / 2
+    m.cyl(B, "new", A['d'], 0, A['h'], x0, y0)
+    a0 = math.asin(f / r)                                  # cung tron giua 2 mat phang x = +-f
+    pts = [(x0 + r * math.sin(a), y0 + r * math.cos(a)) for a in [-a0 + 2 * a0 * i / 8 for i in range(9)]]
+    pts += [(x0 - r * math.sin(a), y0 - r * math.cos(a)) for a in [-a0 + 2 * a0 * i / 8 for i in range(9)]]
+    poly_extrude(m, B, "cut", pts, (0, 0, -0.1), (1, 0, 0), (0, 1, 0), A['dd_depth'] + 0.1)
+    cross_cut_z(m, B, x0, y0, A['h'] - A['cross_depth'], A['h'] + 0.1, CH['d'], CH['arm'])
+
+
 def tbrick(m, B, n, x0=0.0, y0=0.0):
     """Gach 1 x n num (doc Y), cao 3 tam, n-1 lo hong xuyen X giua 2 num. Than dac tren vay; lo giot nuoc cat dinh (in dung)."""
     from brick_lib import add_skirt, add_studs
@@ -186,6 +197,10 @@ def checks_common(k):
     k.ge('thanh: vach giua 2 bac', PI - BM['cb_d'], 1.6)
     k.ge('thanh: vanh quanh lo chu thap', BM['w'] - CH['d'], 2.0)
     k.ge('bac: vanh quanh lo chu thap', (BU['d'] - CH['d']) / 2, 1.2)
+    A = P['tt_adapter']
+    k.ge('dau noi TT: vach quanh double-D', (A['d'] - A['dd_d']) / 2, 2.0)
+    k.ge('dau noi TT: vach quanh chu thap', (A['d'] - CH['d']) / 2, 2.0)
+    k.ge('dau noi TT: san giua 2 lo', A['h'] - A['cross_depth'] - A['dd_depth'], 0.8)
     k.ge('gach lo: day lo tren vay', TB['hole_z'] - hole / 2 - S['skirt']['block_h'], 0.5)
     k.le('gach lo: bac khong cham noc', TB['hole_z'] + BM['cb_d'] / 2, TB['plates'] * S['grid']['plate_h'] - 0.6)
     for za, zb in ((12, 20), (12, 36), (20, 36)):
@@ -248,6 +263,8 @@ def build_fit():
     bodies += ['fit_gear_12', 'fit_gear_20']
     tbrick(m, 'fit_tbrick_4', 4, 45, y)
     bodies.append('fit_tbrick_4')
+    tt_adapter(m, 'fit_tt_adapter', 60, y)
+    bodies.append('fit_tt_adapter')
     checks_common(k)
     res = run(m, 'technic-fit', bodies, os.path.join(HERE, 'stl-technic-fit'), {b: C for b in bodies})
     nf = k.report(res)
@@ -269,7 +286,8 @@ def build_kit():
         B = 'axle_%s' % n
         axle(m, B, int(n), 0, y); bodies.append(B); col[B] = C['pin']; copies[B] = c; y += 8
     B = 'pin_2'; pin(m, B, 0, y); bodies.append(B); col[B] = C['pin']; copies[B] = K['pins']; y += 8
-    B = 'bush'; bush(m, B, 0, y); bodies.append(B); col[B] = C['pin']; copies[B] = K['bushes']; y += 12
+    B = 'bush'; bush(m, B, 0, y); bodies.append(B); col[B] = C['pin']; copies[B] = K['bushes']
+    B = 'tt_adapter'; tt_adapter(m, B, 14, y); bodies.append(B); col[B] = C['pin']; copies[B] = K['tt_adapters']; y += 12
     x = 0.0
     for z, c in K['gears'].items():
         B = 'gear_%s' % z

@@ -1,0 +1,179 @@
+# So do dau day HUB CHUNG STLab GoEdu (4 cong RJ45) + tung KHOI ngoai vi – Claude 2026-12-14 (Tuan: 1 hub cho ca 3 cap).
+# Thay hardware/brain-wiring.yaml (bo nao 2 cong, giu lai vi gate firmware cu con doc). Nguon chan cho firmware hub (pins.h) – doi chan -> sua ca 2.
+# Chan ESP32-S3-DevKitC-1 N16R8 TRANH: 0/3/45/46 (strapping), 19/20 (USB), 26-37 (flash + PSRAM octal), 43/44 (UART log), 38/48 (LED RGB tren bo).
+# Cong A/B giu dung chan bo nao cu (ID 1/2, SIG 4/5, motor 39-42) -> firmware sua it. Bo cong tac nguon tung cong (EN) – thieu chan; thay bang PTC
+# tung cong; chan motor chi co dien khi firmware doc ID = motor (L9110 IN de LOW) -> giu y form-spec 3.3.
+# ID (form-spec 3.0, chot 2026-12-06): keo len 10 kOhm -> 3V3 trong hub; trong khoi: servo 1 k, nut 2,2 k, den 4,7 k, motor 10 k (xuong GND).
+# Chan RJ45 (T568B thang): 1-2 5V, 3 ID, 4-5 GND, 6 SIG_A, 7 MOT_A, 8 MOT_B. Khoi khong phai motor de 7/8 ho; khoi motor de 6 ho.
+# TODO chon: module ma tran 5x5 WS2812, loa + mach khuech dai, gyro I2C, mach 5 V, PTC, cau chi, dong dinh muc nut nguon O12.
+title: "Hub STLab GoEdu (4 cổng) + các khối – sơ đồ đấu dây"
+groups:
+  nguon: "1. Nguồn – pin, BMS, sạc, công tắc, 5 V"
+  cong-a: "2. Cổng A ▲"
+  cong-b: "3. Cổng B ★"
+  cong-c: "4. Cổng C ●"
+  cong-d: "5. Cổng D ■"
+  motor: "6. 2 module L9110S (4 kênh motor)"
+  mat-nut: "7. Ma trận 5×5, nút Chạy/Chọn, loa, gyro, đo pin"
+  khoi-den: "8. Khối đèn (KB003)"
+  khoi-servo: "9. Khối servo (PG001/PG002)"
+  khoi-motor: "10. Khối motor (030 / motor vàng TT)"
+  khoi-cham: "11. Khối chạm (XA008)"
+parts:
+  cell1: {label: "Cell 18650 #1 (dưới)", pins: ["+", "−"]}
+  cell2: {label: "Cell 18650 #2 (trên)", pins: ["+", "−"]}
+  bms: {label: "BMS 2S JH-886108 (10 × 45)", pins: ["B−", "BM", "B+", "P−", "P+"]}
+  chg: {label: "Mạch sạc 2S CN3302 USB-C (35,6 × 17) – KHÔNG cân bằng cell", pins: ["BAT+", "BAT−"]}
+  fuse: {label: "Cầu chì sau P+ (TODO dòng)", pins: ["1", "2"]}
+  pwr: {label: "Nút nguồn inox Ø12 tự khóa (vách phải) – TODO dòng định mức", pins: ["C", "NO", "LED+", "LED−"]}
+  bb: {label: "Mạch hạ áp 5 V (TODO chọn, sơ đồ cũ: Pololu S9V11F5)", pins: ["VIN", "GND", "VOUT"]}
+  esp: {label: "ESP32-S3-DevKitC-1 N16R8", pins: ["5V", "3V3", "GND", "GPIO1", "GPIO2", "GPIO4", "GPIO5", "GPIO6", "GPIO7", "GPIO8", "GPIO9", "GPIO10", "GPIO11", "GPIO12", "GPIO13", "GPIO14", "GPIO15", "GPIO16", "GPIO17", "GPIO18", "GPIO21", "GPIO39", "GPIO40", "GPIO41", "GPIO42", "GPIO47"]}
+  drv1: {label: "L9110S #1 (28 × 22) – kênh A → cổng A, kênh B → cổng B", pins: ["VCC", "GND", "A-IA", "A-IB", "B-IA", "B-IB", "OA1", "OB1", "OA2", "OB2"]}
+  drv2: {label: "L9110S #2 – kênh A → cổng C, kênh B → cổng D", pins: ["VCC", "GND", "A-IA", "A-IB", "B-IA", "B-IB", "OA1", "OB1", "OA2", "OB2"]}
+  ja: {label: "Mạch RJ45 cổng A ▲ (hông trái)", pins: ["5V", "ID", "GND", "SIG_A", "MOT_A", "MOT_B"]}
+  jb: {label: "Mạch RJ45 cổng B ★ (hông phải)", pins: ["5V", "ID", "GND", "SIG_A", "MOT_A", "MOT_B"]}
+  jc: {label: "Mạch RJ45 cổng C ● (sau trái)", pins: ["5V", "ID", "GND", "SIG_A", "MOT_A", "MOT_B"]}
+  jd: {label: "Mạch RJ45 cổng D ■ (sau phải)", pins: ["5V", "ID", "GND", "SIG_A", "MOT_A", "MOT_B"]}
+  pa: {label: "PTC 5 V cổng A (TODO dòng giữ)", pins: ["1", "2"]}
+  pb: {label: "PTC 5 V cổng B", pins: ["1", "2"]}
+  pc: {label: "PTC 5 V cổng C", pins: ["1", "2"]}
+  pd: {label: "PTC 5 V cổng D", pins: ["1", "2"]}
+  ra: {label: "Kéo lên ID A 10 kΩ → 3V3", pins: ["1", "2"]}
+  rb: {label: "Kéo lên ID B 10 kΩ → 3V3", pins: ["1", "2"]}
+  rc: {label: "Kéo lên ID C 10 kΩ → 3V3", pins: ["1", "2"]}
+  rd: {label: "Kéo lên ID D 10 kΩ → 3V3", pins: ["1", "2"]}
+  mat: {label: "Ma trận 25 LED WS2812 5×5 (TODO chọn module)", pins: ["5V", "GND", "DIN"]}
+  lvl: {label: "74AHCT125 nâng mức 3,3 → 5 V (1 cổng cho ma trận)", pins: ["VCC", "GND", "1A", "1Y", "1OE"]}
+  brun: {label: "Nút Chạy inox Ø12 nhấn nhả (nắp phải)", pins: ["C", "NO", "LED+", "LED−"]}
+  bsel: {label: "Nút Chọn inox Ø12 nhấn nhả (nắp trái)", pins: ["C", "NO", "LED+", "LED−"]}
+  spk: {label: "Loa + mạch khuếch đại nhỏ (TODO chọn)", pins: ["VCC", "GND", "IN"]}
+  imu: {label: "Gyro I2C 3,3 V (TODO chọn, khoang 17,8 × 27)", pins: ["VCC", "GND", "SDA", "SCL"]}
+  div: {label: "Chia áp pin 1/3 (TODO điện trở, ≤ 2,8 V ở 8,4 V)", pins: ["Vào", "Giữa", "GND"]}
+  # ---- trong khối (mỗi khối có 1 mạch RJ45 ra chân, bản ngang, cùng chân như cổng hub)
+  kd_j: {label: "Mạch RJ45 trong khối đèn", pins: ["5V", "ID", "GND", "SIG_A"]}
+  kd_led: {label: "LED WS2812 KB003 (dây IDC 0,8)", pins: ["5V", "GND", "DIN"]}
+  kd_r: {label: "R ID khối đèn 4,7 kΩ", pins: ["1", "2"]}
+  ks_j: {label: "Mạch RJ45 trong khối servo", pins: ["5V", "ID", "GND", "SIG_A"]}
+  ks_sv: {label: "Servo PG001/PG002 (4,8–6 V, kẹt ≤ 650 mA)", pins: ["V+", "GND", "SIG"]}
+  ks_r: {label: "R ID khối servo 1 kΩ", pins: ["1", "2"]}
+  km_j: {label: "Mạch RJ45 trong khối motor", pins: ["ID", "GND", "MOT_A", "MOT_B"]}
+  km_m: {label: "Motor 030 (LA024, 5–9 V) hoặc motor vàng TT", pins: ["+", "−"]}
+  km_r: {label: "R ID khối motor 10 kΩ", pins: ["1", "2"]}
+  kc_j: {label: "Mạch RJ45 trong khối chạm", pins: ["5V", "ID", "GND", "SIG_A"]}
+  kc_b: {label: "Nút XA008 (cáp SH1.0 – TODO thứ tự chân)", pins: ["VCC", "GND", "SIG"]}
+  kc_r: {label: "R ID khối chạm 2,2 kΩ", pins: ["1", "2"]}
+wires:
+  # ---------------- 1. nguồn
+  - {from: cell1.+, to: cell2.−, level: 5v, color: RD, group: nguon, note: "nối tiếp bằng lá niken (hàn điểm/hàn nhanh), KHÔNG hàn lâu vào thân cell"}
+  - {from: cell1.−, to: bms.B−, level: gnd, color: BK, group: nguon}
+  - {from: cell1.+, to: bms.BM, level: 5v, color: YE, group: nguon, note: "điểm giữa 3,7 V"}
+  - {from: cell2.+, to: bms.B+, level: 5v, color: RD, group: nguon, note: "7,4 V (8,4 V khi đầy)"}
+  - {from: chg.BAT+, to: bms.P+, level: 5v, color: RD, group: nguon, note: "sạc qua cổng P của BMS (BMS vẫn chặn quá áp/ngắn mạch)"}
+  - {from: chg.BAT−, to: bms.P−, level: gnd, color: BK, group: nguon}
+  - {from: bms.P+, to: fuse.1, level: 5v, color: RD, group: nguon, note: "cầu chì sát P+ (README An toàn)"}
+  - {from: fuse.2, to: pwr.C, level: 5v, color: RD, group: nguon, note: "nút tự khóa cắt cả hub – TODO dòng định mức ≥ tổng dòng motor; nếu nhỏ hơn: nút điều khiển MOSFET"}
+  - {from: pwr.NO, to: bb.VIN, level: 5v, color: RD, group: nguon, note: "7,4 V sau công tắc – KHÔNG nối thẳng chân 5V DevKit"}
+  - {from: pwr.NO, to: pwr.LED+, level: 5v, color: RD, group: nguon, note: "LED nút 3–6 V: TODO điện trở nếu cấp 7,4 V; hoặc lấy từ 5 V như nút Chạy/Chọn"}
+  - {from: pwr.LED−, to: bms.P−, level: gnd, color: BK, group: nguon}
+  - {from: bms.P−, to: bb.GND, level: gnd, color: BK, group: nguon}
+  - {from: bb.VOUT, to: esp.5V, level: 5v, color: RD, group: nguon, note: "5,0 V – nguồn chung cho ESP32, 4 cổng, ma trận"}
+  - {from: bb.GND, to: esp.GND, level: gnd, color: BK, group: nguon}
+  # ---------------- 6. L9110S
+  - {from: pwr.NO, to: drv1.VCC, level: 5v, color: RD, group: motor, note: "7,4–8,4 V; motor 5–6 V (TT) → firmware giới hạn PWM (TODO % theo motor)"}
+  - {from: bms.P−, to: drv1.GND, level: gnd, color: BK, group: motor}
+  - {from: pwr.NO, to: drv2.VCC, level: 5v, color: RD, group: motor}
+  - {from: bms.P−, to: drv2.GND, level: gnd, color: BK, group: motor}
+  - {from: drv1.A-IA, to: esp.GPIO39, level: tin-hieu, color: BU, group: motor}
+  - {from: drv1.A-IB, to: esp.GPIO40, level: tin-hieu, color: PK, group: motor}
+  - {from: drv1.B-IA, to: esp.GPIO41, level: tin-hieu, color: BU, group: motor}
+  - {from: drv1.B-IB, to: esp.GPIO42, level: tin-hieu, color: PK, group: motor}
+  - {from: drv2.A-IA, to: esp.GPIO17, level: tin-hieu, color: BU, group: motor}
+  - {from: drv2.A-IB, to: esp.GPIO18, level: tin-hieu, color: PK, group: motor}
+  - {from: drv2.B-IA, to: esp.GPIO21, level: tin-hieu, color: BU, group: motor}
+  - {from: drv2.B-IB, to: esp.GPIO47, level: tin-hieu, color: PK, group: motor}
+  # ---------------- 2-5. cổng (mỗi cổng: 5 V qua PTC, ID, SIG_A, GND, 2 dây motor)
+  - {from: bb.VOUT, to: pa.1, level: 5v, color: RD, group: cong-a}
+  - {from: pa.2, to: ja.5V, level: 5v, color: RD, group: cong-a, note: "chân 1 + 2"}
+  - {from: ja.GND, to: esp.GND, level: gnd, color: BK, group: cong-a, note: "chân 4 + 5"}
+  - {from: ja.ID, to: esp.GPIO1, level: tin-hieu, color: GN, group: cong-a, note: "chân 3, ADC1"}
+  - {from: ra.1, to: esp.GPIO1, level: 3v3, color: GN, group: cong-a}
+  - {from: ra.2, to: esp.3V3, level: 3v3, color: RD, group: cong-a}
+  - {from: ja.SIG_A, to: esp.GPIO4, level: tin-hieu, color: WH, group: cong-a, note: "chân 6, nối tiếp 330 Ω (TODO)"}
+  - {from: drv1.OA1, to: ja.MOT_A, level: 5v, color: OG, group: cong-a, note: "chân 7"}
+  - {from: drv1.OB1, to: ja.MOT_B, level: 5v, color: BN, group: cong-a, note: "chân 8"}
+  - {from: bb.VOUT, to: pb.1, level: 5v, color: RD, group: cong-b}
+  - {from: pb.2, to: jb.5V, level: 5v, color: RD, group: cong-b}
+  - {from: jb.GND, to: esp.GND, level: gnd, color: BK, group: cong-b}
+  - {from: jb.ID, to: esp.GPIO2, level: tin-hieu, color: GN, group: cong-b, note: "ADC1"}
+  - {from: rb.1, to: esp.GPIO2, level: 3v3, color: GN, group: cong-b}
+  - {from: rb.2, to: esp.3V3, level: 3v3, color: RD, group: cong-b}
+  - {from: jb.SIG_A, to: esp.GPIO5, level: tin-hieu, color: WH, group: cong-b}
+  - {from: drv1.OA2, to: jb.MOT_A, level: 5v, color: OG, group: cong-b}
+  - {from: drv1.OB2, to: jb.MOT_B, level: 5v, color: BN, group: cong-b}
+  - {from: bb.VOUT, to: pc.1, level: 5v, color: RD, group: cong-c}
+  - {from: pc.2, to: jc.5V, level: 5v, color: RD, group: cong-c}
+  - {from: jc.GND, to: esp.GND, level: gnd, color: BK, group: cong-c}
+  - {from: jc.ID, to: esp.GPIO6, level: tin-hieu, color: GN, group: cong-c, note: "ADC1"}
+  - {from: rc.1, to: esp.GPIO6, level: 3v3, color: GN, group: cong-c}
+  - {from: rc.2, to: esp.3V3, level: 3v3, color: RD, group: cong-c}
+  - {from: jc.SIG_A, to: esp.GPIO15, level: tin-hieu, color: WH, group: cong-c}
+  - {from: drv2.OA1, to: jc.MOT_A, level: 5v, color: OG, group: cong-c}
+  - {from: drv2.OB1, to: jc.MOT_B, level: 5v, color: BN, group: cong-c}
+  - {from: bb.VOUT, to: pd.1, level: 5v, color: RD, group: cong-d}
+  - {from: pd.2, to: jd.5V, level: 5v, color: RD, group: cong-d}
+  - {from: jd.GND, to: esp.GND, level: gnd, color: BK, group: cong-d}
+  - {from: jd.ID, to: esp.GPIO7, level: tin-hieu, color: GN, group: cong-d, note: "ADC1"}
+  - {from: rd.1, to: esp.GPIO7, level: 3v3, color: GN, group: cong-d}
+  - {from: rd.2, to: esp.3V3, level: 3v3, color: RD, group: cong-d}
+  - {from: jd.SIG_A, to: esp.GPIO16, level: tin-hieu, color: WH, group: cong-d}
+  - {from: drv2.OA2, to: jd.MOT_A, level: 5v, color: OG, group: cong-d}
+  - {from: drv2.OB2, to: jd.MOT_B, level: 5v, color: BN, group: cong-d}
+  # ---------------- 7. ma trận, nút, loa, gyro, đo pin
+  - {from: bb.VOUT, to: mat.5V, level: 5v, color: RD, group: mat-nut, note: "25 LED trắng tối đa ~1,5 A → firmware giới hạn độ sáng ≤ 20 % (TODO đo)"}
+  - {from: mat.GND, to: esp.GND, level: gnd, color: BK, group: mat-nut}
+  - {from: esp.GPIO13, to: lvl.1A, level: tin-hieu, color: WH, group: mat-nut}
+  - {from: lvl.1Y, to: mat.DIN, level: 5v, color: WH, group: mat-nut, note: "nối tiếp 330 Ω"}
+  - {from: lvl.VCC, to: bb.VOUT, level: 5v, color: RD, group: mat-nut}
+  - {from: lvl.GND, to: esp.GND, level: gnd, color: BK, group: mat-nut}
+  - {from: lvl.1OE, to: esp.GND, level: gnd, color: BK, group: mat-nut, note: "OE thấp = luôn bật"}
+  - {from: brun.NO, to: esp.GPIO14, level: tin-hieu, color: GN, group: mat-nut, note: "kéo lên nội; nhấn = LOW. Đang chạy mà nhấn = Dừng"}
+  - {from: brun.C, to: esp.GND, level: gnd, color: BK, group: mat-nut}
+  - {from: bsel.NO, to: esp.GPIO12, level: tin-hieu, color: GN, group: mat-nut, note: "kéo lên nội; nhấn = LOW"}
+  - {from: bsel.C, to: esp.GND, level: gnd, color: BK, group: mat-nut}
+  - {from: brun.LED+, to: bb.VOUT, level: 5v, color: RD, group: mat-nut, note: "LED 3–6 V nối 5 V sau công tắc (Tuan 2026-12-09)"}
+  - {from: brun.LED−, to: esp.GND, level: gnd, color: BK, group: mat-nut}
+  - {from: bsel.LED+, to: bb.VOUT, level: 5v, color: RD, group: mat-nut}
+  - {from: bsel.LED−, to: esp.GND, level: gnd, color: BK, group: mat-nut}
+  - {from: esp.GPIO11, to: spk.IN, level: tin-hieu, color: YE, group: mat-nut, note: "PWM (LEDC) – bíp/nốt nhạc"}
+  - {from: spk.VCC, to: bb.VOUT, level: 5v, color: RD, group: mat-nut}
+  - {from: spk.GND, to: esp.GND, level: gnd, color: BK, group: mat-nut}
+  - {from: imu.VCC, to: esp.3V3, level: 3v3, color: RD, group: mat-nut}
+  - {from: imu.GND, to: esp.GND, level: gnd, color: BK, group: mat-nut}
+  - {from: imu.SDA, to: esp.GPIO8, level: 3v3, color: BU, group: mat-nut}
+  - {from: imu.SCL, to: esp.GPIO9, level: 3v3, color: YE, group: mat-nut}
+  - {from: div.Vào, to: pwr.NO, level: 5v, color: RD, group: mat-nut, note: "đo sau công tắc → tắt máy không hao pin"}
+  - {from: div.Giữa, to: esp.GPIO10, level: tin-hieu, color: YE, group: mat-nut, note: "ADC1"}
+  - {from: div.GND, to: esp.GND, level: gnd, color: BK, group: mat-nut}
+  # ---------------- 8. khối đèn
+  - {from: kd_j.5V, to: kd_led.5V, level: 5v, color: RD, group: khoi-den}
+  - {from: kd_j.GND, to: kd_led.GND, level: gnd, color: BK, group: khoi-den}
+  - {from: kd_j.SIG_A, to: kd_led.DIN, level: tin-hieu, color: WH, group: khoi-den, note: "tín hiệu 3,3 V từ hub vào LED 5 V – thường chạy; đèn nháy sai → báo Claude (TODO thử)"}
+  - {from: kd_j.ID, to: kd_r.1, level: tin-hieu, color: GN, group: khoi-den}
+  - {from: kd_r.2, to: kd_j.GND, level: gnd, color: BK, group: khoi-den, note: "4,7 kΩ"}
+  # ---------------- 9. khối servo
+  - {from: ks_j.5V, to: ks_sv.V+, level: 5v, color: RD, group: khoi-servo}
+  - {from: ks_j.GND, to: ks_sv.GND, level: gnd, color: BK, group: khoi-servo}
+  - {from: ks_j.SIG_A, to: ks_sv.SIG, level: tin-hieu, color: WH, group: khoi-servo, note: "PWM 50 Hz, 500–2500 µs"}
+  - {from: ks_j.ID, to: ks_r.1, level: tin-hieu, color: GN, group: khoi-servo}
+  - {from: ks_r.2, to: ks_j.GND, level: gnd, color: BK, group: khoi-servo, note: "1 kΩ"}
+  # ---------------- 10. khối motor (030 hoặc TT) – chân 1-2 (5 V) và 6 để hở
+  - {from: km_j.MOT_A, to: km_m.+, level: 5v, color: OG, group: khoi-motor, note: "chân 7; motor quay ngược thì đảo 2 dây"}
+  - {from: km_j.MOT_B, to: km_m.−, level: 5v, color: BN, group: khoi-motor, note: "chân 8"}
+  - {from: km_j.ID, to: km_r.1, level: tin-hieu, color: GN, group: khoi-motor}
+  - {from: km_r.2, to: km_j.GND, level: gnd, color: BK, group: khoi-motor, note: "10 kΩ"}
+  # ---------------- 11. khối chạm
+  - {from: kc_j.5V, to: kc_b.VCC, level: 5v, color: RD, group: khoi-cham, note: "TODO kiểm XA008 chạy 5 V hay 3,3 V; nếu 3,3 V thì để hở VCC (nút thường chỉ cần SIG + GND)"}
+  - {from: kc_j.GND, to: kc_b.GND, level: gnd, color: BK, group: khoi-cham}
+  - {from: kc_j.SIG_A, to: kc_b.SIG, level: tin-hieu, color: WH, group: khoi-cham, note: "hub kéo lên nội; nhấn = LOW (TODO kiểm mức XA008)"}
+  - {from: kc_j.ID, to: kc_r.1, level: tin-hieu, color: GN, group: khoi-cham}
+  - {from: kc_r.2, to: kc_j.GND, level: gnd, color: BK, group: khoi-cham, note: "2,2 kΩ"}

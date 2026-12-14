@@ -62,12 +62,13 @@
     {
       "rel": "maker/stlab-goedu",
       "title": "STLab GoEdu – hệ gạch robot kiểu SPIKE",
-      "summary": "Hệ gạch in 3D + bộ não ESP32-S3 + khối motor/servo/đèn/cảm biến cắm RJ45, lập trình kéo thả trên máy tính bảng. Cấp 0 mẫu giáo → cấp A 6–10 tuổi → cấp B 10–14 tuổi.",
+      "summary": "Hệ gạch in 3D + 1 hub ESP32-S3 chung + khối motor/servo/đèn/cảm biến cắm RJ45, lập trình kéo thả trên máy tính bảng. Cấp 1 mẫu giáo → cấp 2 6–10 tuổi → cấp 3 10–14 tuổi.",
       "audience": "5–14 tuổi",
       "status": "dang-lam",
-      "next": "Cấp 0: các khối chờ in thử. Cấp A: bước 0 – dáng hub có pin trong + motor có encoder.",
+      "next": "1 hub chung mọi cấp (hub/); Technic cấp 2 chờ in bàn thử; app cấp 2 + 9 bài học; chờ linh kiện để thử mạch hub.",
       "group": "robotics",
-      "wiring": "hardware/brain-wiring.yaml"
+      "guide": "hardware/WIRING.md",
+      "wiring": "hardware/hub-wiring.yaml"
     },
     {
       "rel": "maker/sesame-quadruped",

@@ -12,4 +12,4 @@ plates:
   p0-technic-fit:
     process: 0.20mm Standard @BBL A1
     overrides: {wall_loops: "3", sparse_infill_density: "100%", sparse_infill_pattern: zig-zag, infill_combination: "0", xy_hole_compensation: "0", xy_contour_compensation: "0", brim_type: outer_only, brim_width: "3"}
-    stl: ["fit-axle-1.stl", "fit-axle-2.stl", "fit-axle-3.stl", "fit-cross.stl", "fit-gear-12.stl", "fit-gear-20.stl", "fit-holes-1.stl", "fit-holes-2.stl", "fit-pin-1.stl", "fit-pin-2.stl", "fit-pin-3.stl", "fit-tbrick-4.stl"]
+    stl: ["fit-axle-1.stl", "fit-axle-2.stl", "fit-axle-3.stl", "fit-cross.stl", "fit-gear-12.stl", "fit-gear-20.stl", "fit-holes-1.stl", "fit-holes-2.stl", "fit-pin-1.stl", "fit-pin-2.stl", "fit-pin-3.stl", "fit-tbrick-4.stl", "fit-tt-adapter.stl"]

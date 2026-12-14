@@ -170,3 +170,64 @@ Quy tắc hợp lệ = v2 (mục 7) với các thay đổi:
 - Nút ở cổng không có chuỗi `when_touch`: vẫn gửi `event` (`run:false`) để app nháy cổng.
 - Chuỗi chính dùng thời gian mục 8; app mô phỏng chạm bằng cách chạm vào khối "Khi chạm" hoặc hình cổng trên mô hình.
 - Mã lỗi thêm: `bad_event`, `dup_event`, `empty_event`, `too_many_events`. `hello`/`ports` thêm `"proto":[2,3]` (thiếu → app coi bộ não chỉ nói v2, ẩn khối Khi chạm).
+
+---
+
+# v4 – HUB CHUNG (4 cổng, ma trận 5×5, 2 nút, loa) – cấp 2 trở lên (Claude chốt 2026-12-14, Tuan: 1 hub cho mọi cấp)
+Thiết bị `kind:"hub"` nói **v2, v3, v4** (chương trình cấp 1 chạy y nguyên trên hub). App cấp 2 gửi v4. Bản tham chiếu: `make_golden_v4.py` → `golden-v4.json`
+(app `app-tablet/src/proto4.js` và firmware phải cho **cùng kết quả** từng ca). Sơ đồ dây: `hardware/hub-wiring.yaml`. Số thời gian = mặc định, `TODO` chỉnh khi có hub thật.
+
+## 12. Hub, cổng, khối
+- Cổng `"A"`–`"D"` như mục 6 (▲ ★ ● ■). `dev`: `servo` · `light` · `motor` · `button` · `none` (sau: `motor_enc`, `color`, `distance` – chưa có, `TODO`).
+- Trên hub: **ma trận 5×5** (LED màu, 1 màu cho cả hình), **nút Chạy** (bắt đầu/dừng chương trình đang nạp), **nút Chọn** (lập trình được), **loa** (nốt nhạc).
+- `hello` (hub → app) như mục 9 + `kind:"hub"`, `proto:[2,3,4]`, `hub:{"matrix":true,"sound":true,"buttons":["run","sel"],"imu":false}`.
+
+## 13. Chương trình v4
+```json
+{"v": 4,
+ "prog": [ {"id": 0, "op": "matrix", "img": "0101000000100011000101110", "color": 3},
+           {"id": 1, "op": "repeat", "n": 3, "body": [
+              {"id": 2, "op": "motor_on", "port": "A", "dir": 1, "speed": 50, "secs": 1},
+              {"id": 3, "op": "sound", "note": 4, "secs": 0.5} ]} ],
+ "on":   [ {"id": 10, "op": "when_btn", "btn": "sel", "body": [ {"id": 11, "op": "light", "port": "B", "color": 1} ]},
+           {"id": 12, "op": "when_touch", "port": "C", "body": [ {"id": 13, "op": "servo", "port": "D", "angle": 150} ]} ]}
+```
+| op | Nhóm (màu) | Tham số (mặc định) – miền | Ý nghĩa | Thời gian (ms) |
+|---|---|---|---|---|
+| `motor_on` | chuyển động (xanh dương) | `port` motor; `dir` 1 \| -1 (1); `speed` 10–100 bước 10 (50); `secs` 0 \| 0,5–10 bước 0,5 (1) | motor quay `dir` với `speed` % trong `secs` giây rồi dừng; `secs` 0 = quay mãi (không chờ) | secs × 1000 |
+| `motor_off` | chuyển động | `port` motor | dừng motor | 0 |
+| `drive` | chuyển động | `dir` `"fwd"`\|`"back"`\|`"left"`\|`"right"` (`"fwd"`); `secs` 0,5–10 (1); `speed` 10–100 (50) | xe 2 motor: **A = bánh trái, B = bánh phải** (cả 2 phải là motor); trái = A lùi B tiến | secs × 1000 |
+| `servo` | chuyển động | `port` servo; `angle` 0–180 bước 10 (90) | quay servo tới góc | 500 |
+| `light` | đèn & âm (tím) | `port` light; `color` 0–5 (0) | màu đèn khối (bảng mục 7: 5 = tắt) | 300 |
+| `matrix` | đèn & âm | `img` chuỗi 25 ký tự `0`/`1` (hàng trên trước, trái → phải); `color` 0–4 (3) | hiện hình trên ma trận | 200 |
+| `matrix_off` | đèn & âm | – | tắt ma trận | 0 |
+| `sound` | đèn & âm | `note` 0–14 (0 = Đô C4 … 7 = Đô C5 … 14 = Đô C6, gam Đô trưởng); `secs` 0,25 \| 0,5 \| 1 \| 2 (0,5) | phát nốt | secs × 1000 |
+| `wait` | điều khiển (vàng) | `secs` 0,5–10 bước 0,5 (1) | chờ | secs × 1000 |
+| `repeat` | điều khiển | `n` 2–10 hoặc 0 = **mãi mãi** (2); `body` 1–10 khối | lặp | – |
+| `wait_touch` | điều khiển | `port` button | chờ tới khi chạm khối chạm | tới khi có sự kiện |
+| `wait_btn` | điều khiển | `btn` `"sel"` | chờ tới khi nhấn nút Chọn | tới khi có sự kiện |
+| `when_btn` | sự kiện (cam) | `btn` `"sel"`; `body` | khi nhấn nút Chọn – **chỉ trong `on`** | – |
+| `when_touch` | sự kiện | `port` button; `body` | khi chạm khối chạm (như v3) – **chỉ trong `on`** | – |
+
+Quy tắc hợp lệ (thứ tự kiểm như v2/v3: kiểu khối → `op` → `id` → tham số theo thứ tự cột "Tham số" → `body`):
+- `v` = 4 (`bad_version`); `prog` phải là mảng (`bad_json`); `on` thiếu = `[]`, không phải mảng → `bad_json`.
+- `op` ngoài bảng → `bad_op`; `when_*` trong `prog`/`body` → `bad_op`; op khác `when_*` trong `on` → `bad_event`.
+- `id` số nguyên ≥ 0, không trùng trên mọi chuỗi (`bad_arg` / `dup_id`). Tham số thiếu → lấy mặc định; sai kiểu/ngoài miền/sai bước → `bad_arg`
+  (số so sánh với sai số 1e-9). `port` không phải `"A"`–`"D"` → `bad_port`. `drive` không có `port`.
+- `repeat`: `body` thiếu/rỗng → `empty`; > 10 khối → `too_many_blocks`; lồng **tối đa 2 mức** (`repeat` trong `repeat`), mức 3 → `too_deep`.
+  `body` của `when_*`: như `repeat` (thiếu/rỗng → `empty_event`), được chứa `repeat` (2 mức tính từ đó).
+- `on` ≤ **3** chuỗi (`too_many_events`); trùng (`when_btn` cùng `btn`, `when_touch` cùng `port`) → `dup_event`.
+- Tổng số khối mọi chuỗi (kể cả `repeat`, `when_*`) ≤ **40** (`too_many_blocks`). `prog` rỗng chỉ hợp lệ khi `on` không rỗng; cả hai rỗng → `empty`.
+- Khớp cổng – loại khối (vd `servo` ở cổng đang cắm đèn, `drive` khi A/B không phải motor) chỉ kiểm khi chạy: hub trả `err port_mismatch`,
+  app kiểm trước bằng `ports` và tô đỏ khối.
+
+## 14. Chạy v4
+- Hub/app **thông dịch cây** (không bung trước vì có `repeat` mãi mãi và `wait_*`). Mỗi khối bắt đầu → hub gửi `{"t":"step","id":<id>}`.
+- `motor_on` `secs` 0: motor chạy tiếp, chương trình đi tiếp ngay. Hết `prog` → `{"t":"done","armed":<bool>}`; motor đang quay vẫn quay nếu có chuỗi sự kiện (armed), không thì dừng hết.
+- Sự kiện: như mục 11 – chạm/nhấn khi đang chạy chuỗi khác → `run:false`, bỏ qua. `{"t":"event","ev":"btn","btn":"sel","run":<bool>}`.
+  Armed tối đa 5 phút không có sự kiện (`TODO`) → `stopped why:"idle"`.
+- Dừng (app `stop`, **nút Chạy khi đang chạy**, pin yếu): mọi motor dừng, servo giữ, đèn khối + ma trận tắt → `stopped`.
+- **Nút Chạy khi đang rảnh**: chạy lại chương trình nạp gần nhất (lưu RAM) → bé chạy được không cần máy tính bảng.
+- Bung để kiểm (golden + mô phỏng): `expand4(prog)` trả danh sách `[id, op, ms]` theo thứ tự chạy cho chuỗi **không có** `repeat` mãi mãi / `wait_*`
+  (có thì trả `null`); `ms` theo cột "Thời gian" (`motor_on` secs 0 → 0). Tổng = `sum(ms)`.
+- Mã lỗi thêm: `too_deep`. Golden-v4: ≥ 40 ca (hợp lệ + từng mã lỗi + bung).
