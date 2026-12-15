@@ -178,3 +178,32 @@ wires:
   - {from: kc_j.SIG_A, to: kc_b.SIG, level: tin-hieu, color: WH, group: khoi-cham, note: "hub kéo lên nội; nhấn = LOW (TODO kiểm mức XA008)"}
   - {from: kc_j.ID, to: kc_r.1, level: tin-hieu, color: GN, group: khoi-cham}
   - {from: kc_r.2, to: kc_j.GND, level: gnd, color: BK, group: khoi-cham, note: "2,2 kΩ"}
+
+# ---- THU TU LAP (Tuan 2026-12-15: bang day = thu tu di day + dua linh kien vao hub). make_wiring_pdf.py tu xep MOI DAY vao buoc
+# ma ca 2 dau da co mat (buoc dua linh kien vao muon nhat); trong 1 buoc: day cham cell han SAU CUNG. Moi part phai co trong dung 1 buoc.
+# Vi tri chinh xac (tru vit LM2596S...) theo hub v0.2 – dang dung.
+assembly:
+  - {id: K1, title: "Khối đèn", where: "trong khối đèn (làm riêng, trước hub)", parts: [kd_j, kd_led, kd_r],
+     how: "Hàn R ID và dây vào mạch RJ45 trước, đặt mạch vào khối, bắt 4 vít M2.5×6; LED KB003 vào ô; đo chân 3–4 jack ≈ 4,7 kΩ."}
+  - {id: K2, title: "Khối servo", where: "trong khối servo", parts: [ks_j, ks_sv, ks_r],
+     how: "Hàn R ID + 3 dây servo vào mạch RJ45, đặt mạch, bắt vít; servo lên 2 trụ; đo chân 3–4 ≈ 1 kΩ."}
+  - {id: K3, title: "Khối motor", where: "trong khối motor", parts: [km_j, km_m, km_r],
+     how: "Hàn R ID + 2 dây motor (để hở chân 1-2 và 6), thả motor vào ray; đo chân 3–4 ≈ 10 kΩ. Quay ngược thì đảo 2 dây motor."}
+  - {id: K4, title: "Khối chạm", where: "trong khối chạm", parts: [kc_j, kc_b, kc_r],
+     how: "Hàn R ID + dây nút XA008, PCB lên 2 trụ, bắt vít; đo chân 3–4 ≈ 2,2 kΩ."}
+  - {id: H1, title: "Mạch 5 V LM2596S", where: "tầng mạch – chỗ LM2596S (hub v0.2)", parts: [bb],
+     how: "Chỉ lắp mạch ĐÃ THỬ ra 4,9–5,1 V (mục 2), 4 dây IN+/IN−/OUT+/OUT− đã hàn sẵn. Bắt 2 vít M2.5×6 qua 2 lỗ Ø3 chéo góc."}
+  - {id: H2, title: "ESP32-S3 DevKitC-1", where: "tầng mạch – khay DevKit, nằm ngửa, micro-USB ra cửa sổ vách trái", parts: [esp],
+     how: "Đặt DevKit vào viền (đệm 0,4). Dây GPIO hàn dần ở các bước sau – mỗi bảng ghi đúng chân; dây hàn, không Dupont, chừa 8,5 mm + uốn 6 mm. Chân khó với khi đã đặt: nhấc DevKit ra hàn rồi đặt lại."}
+  - {id: H3, title: "2 module L9110S", where: "tầng mạch – 2 rãnh đứng giữa", parts: [drv1, drv2],
+     how: "Hàn 4 dây IN mỗi module tới DevKit, cắm module vào rãnh (linh kiện quay về phía DevKit). VCC/GND hàn ở bước nút nguồn và bước pin."}
+  - {id: H4, title: "Cổng C ● và D ■ (vách sau)", where: "tầng mạch – 2 ô cổng vách sau", parts: [jc, jd, pc, pd, rc, rd],
+     how: "Hàn PTC nối tiếp dây 5 V và R kéo lên 10 kΩ (bọc co nhiệt) trên dây; đặt mạch RJ45 vào ô, jack ló ra vách, bắt 4 vít M2.5×6 mỗi mạch."}
+  - {id: H5, title: "Nút nguồn, cầu chì, chia áp đo pin", where: "tầng mạch – vách phải (nút Ø12 tự khóa)", parts: [pwr, fuse, div],
+     how: "Hàn dây vào nút TRƯỚC, luồn nút từ ngoài vào, siết ốc 14 × 2,3 từ trong (vừa tay). Cầu chì bọc co nhiệt, để phía pin. Chia áp lấy sau nút (tắt máy không hao pin)."}
+  - {id: H6, title: "Nắp – ma trận 5×5, 74AHCT125, nút Chạy/Chọn", where: "mặt dưới nắp", parts: [mat, lvl, brun, bsel],
+     how: "Ma trận áp vào ô dưới lưới lỗ; 74AHCT125 bọc co nhiệt trên dây DIN. Nút Ø12: hàn dây trước, luồn từ trên, siết ốc 14 × 2,3 từ dưới. Dây nắp đủ dài để mở nắp."}
+  - {id: H7, title: "Cổng A ▲ và B ★ (hông) + loa + gyro", where: "khay – 2 ô cổng hông, khoang loa (trước phải), khoang gyro (trước trái)", parts: [ja, jb, pa, pb, ra, rb, spk, imu],
+     how: "Như bước cổng C/D. Loa + gyro: TODO chưa chọn linh kiện – để chờ dây. Dây từ khay lên tầng mạch đi qua 2 khe dây (hông trước)."}
+  - {id: H8, title: "Pin 2S, BMS, mạch sạc – BƯỚC CUỐI", where: "khay – 2 cell trên gối, BMS rãnh giữa, mạch sạc giữa vách sau", parts: [cell1, cell2, bms, chg],
+     how: "Kiểm cell 6 bước (power-board-spec.md). Hàn mọi dây P+/P−/sạc trước; đo P+ ↔ P− không ≈ 0 Ω; nút nguồn TẮT; rồi mới hàn/nối lá niken cell (dây chạm cell ở cuối bảng). Xốp 4 mm trên cell, úp tầng mạch, 4 vít M2.5×6 từ đáy khay; đậy nắp, 3 vít."}

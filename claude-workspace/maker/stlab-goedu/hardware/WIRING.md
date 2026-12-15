@@ -48,15 +48,9 @@ Pad hàn dây ở 4 góc: **IN+ / IN−** một đầu bo, **OUT+ / OUT−** đ�
 6. Pin 2S xuống thấp (~6,4 V) thì 5 V có thể tụt: LM2596 cần vào cao hơn ra (`TODO` sụt áp theo datasheet). Firmware báo pin yếu ở 6600 mV.
 
 ## 3. Hub (thứ tự lắp)
-1. **Tầng mạch – ESP32-S3 DevKitC-1**: hàn dây vào chân header theo bảng GPIO dưới (dây hàn, không Dupont; chừa 8,5 mm + uốn 6 mm).
-2. **2 module L9110S**: IN theo bảng; VCC/GND module lấy từ **sau nút nguồn** (7,4 V); OA/OB ra chân 7/8 của 4 mạch cổng.
-3. **4 mạch RJ45 cổng**: 5 V qua **PTC riêng từng cổng**, GND, ID (+ điện trở kéo lên 10 kΩ lên 3V3), SIG_A (nối tiếp 330 Ω – `TODO`).
-4. **Nắp**: ma trận 5×5 (DIN qua 74AHCT125 + 330 Ω), nút Chạy/Chọn (1 chân về GPIO, 1 chân về GND; LED nút 3–6 V về 5 V = OUT+ LM2596S).
-   Nút Ø12: hàn dây **trước** khi luồn qua lỗ, rồi siết ốc lục giác 14 × 2,3 từ mặt trong (cờ lê 14 hoặc kìm, siết vừa tay – nhựa PETG nứt nếu siết quá).
-5. **Khay**: 2 cell nối tiếp bằng lá niken → BMS (B−, BM, B+) → P+ qua cầu chì → nút nguồn (C → NO) → **IN+ LM2596S** + VCC 2 L9110S; mạch sạc CN3302 vào P+/P−.
-   LED nút nguồn lấy từ **OUT+ LM2596S** (5 V), không lấy 7,4 V. Dây pin/motor (P+, NO, VCC L9110S) dùng 22 AWG.
-   Chia áp đo pin lấy **sau nút nguồn** (tắt máy không hao pin).
-6. Đo theo mục An toàn, rồi mới nối pin, rồi mới cắm DevKit.
+Thứ tự chi tiết từng bước + bảng dây có ô ☐ đánh dấu: **mục 5 của bản PDF** (`make_wiring_pdf.py`, sinh từ mục `assembly` trong `hub-wiring.yaml`).
+Tóm tắt: **H1** LM2596S (đã thử) → **H2** DevKit → **H3** 2 L9110S → **H4** cổng C/D vách sau → **H5** nút nguồn + cầu chì + chia áp →
+**H6** nắp (ma trận, nút Chạy/Chọn) → **H7** cổng A/B hông + loa + gyro (khay) → **H8 pin + BMS + sạc – LUÔN CUỐI** → đo theo mục An toàn → cắm DevKit.
 
 | Chức năng | GPIO | | Chức năng | GPIO |
 |---|---|---|---|---|
