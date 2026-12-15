@@ -4,3 +4,5 @@ stl-hub/
 asm-hub/
 *.sc.bak
 hub.sc
+stl-fit-hub/
+fit-test-hub.sc
