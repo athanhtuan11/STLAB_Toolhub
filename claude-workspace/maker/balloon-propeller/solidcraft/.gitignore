@@ -1,0 +1,7 @@
+build/
+stl/
+asm/
+*.3mf
+*.cadhash
+balloon-propeller.sc
+balloon-propeller.blend
