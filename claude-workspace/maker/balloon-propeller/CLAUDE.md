@@ -1,0 +1,26 @@
+# balloon-propeller – cánh quạt bóng bay in liền (Tuan 2026-12-15)
+
+Dựng lại theo 3 ảnh Cults3D "Balloon propeller – print in place" (không có file gốc: Cults3D chặn tải tự động). Hình học tự thiết kế,
+không chép file. Đồ chơi STEAM cho trẻ (phản lực, định luật 3 Newton).
+
+## Đã chốt (v0.1)
+- 2 thân in liền 1 lần, **úp ngược** (mặt trên khi dùng nằm trên bàn), không support: `stem` (nắp côn 45° + ống cổ + 2 gờ giữ cổ bóng) và `rotor` (moay-ơ + 3 cánh).
+- Đường khí: lỗ ống cổ Ø5 → 3 lỗ ngang Ø2,5 → buồng khí trong moay-ơ → ống hộp sau mỗi cánh (trong 4,8 × 2,4) → miệng phun gần đầu cánh, hướng **ra sau + xuống** khi dùng.
+- Cánh phẳng (không xoắn): lực nâng chỉ đến từ thành phần phun xuống – **TODO thử bay**.
+
+## Lệnh
+- Dựng + gate: `tools/model-study/.venv/Scripts/python.exe maker/balloon-propeller/solidcraft/build_propeller.py` (~1 s)
+- Ảnh: `blender -b --python solidcraft/render_propeller.py -- solidcraft/asm design/render`; mặt cắt: `python solidcraft/section_propeller.py solidcraft/stl/propeller.stl design/section.png`
+- Cắt lớp: `"C:/Program Files/FreeCAD 1.1/bin/python.exe" tools/print/scripts/slice.py maker/balloon-propeller/print/print-propeller.yaml`
+- CAD: `python tools/cad-export/export_cad.py maker/balloon-propeller/solidcraft/asm balloon-propeller`
+
+## Bảng khe
+| Mối ghép | Số | Nguồn |
+|---|---|---|
+| Nắp côn stem ↔ lỗ côn rotor (chịu lực nâng) | côn 45°, khe pháp tuyến 0,5 (ngang 0,71 tại bàn in) | tự đặt, lớn hơn ngàm xoay PETG 0,40–0,45 đã in – **TODO in thử** |
+| Ống cổ Ø8 ↔ lỗ moay-ơ | khe bán kính 0,5 | như trên |
+| Cổ chặn dưới ↔ đáy moay-ơ | côn 45°, khe đứng 1,0 | như trên |
+| Cổ bóng bay | lõi Ø10, 2 gờ Ø12 | **TODO thử bóng thật** (cổ bóng 10–12" chưa đo) |
+
+## Lưu ý in
+- printability báo "CẦN SUPPORT" 2 vùng z 3,2 rộng ~40: đó là trần ống khí 2 cánh xiên (công cụ đo theo hộp bao X/Y). Bề rộng thật 4,8 = cầu kín → **KHÔNG tô support** (support trong ống kín không gỡ được, tắc khí). Giữ trống: ống khí, buồng khí, khe quanh trục.

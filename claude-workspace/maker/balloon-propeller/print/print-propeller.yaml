@@ -1,0 +1,12 @@
+# Canh quat bong bay in lien v0.1 (solidcraft/build_propeller.py). 1 file STL = rotor + stem in lien, up nguoc (mat tren khi dung nam ban).
+# Cat lop: "C:/Program Files/FreeCAD 1.1/bin/python.exe" tools/print/scripts/slice.py maker/balloon-propeller/print/print-propeller.yaml
+machine: Bambu Lab A1 0.4 nozzle
+filament: Bambu PETG Basic @BBL A1
+stl: ../solidcraft/stl
+plates_dir: plates
+common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
+plates:
+  p1-propeller:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "2", sparse_infill_density: "15%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
+    stl: ["propeller.stl"]
