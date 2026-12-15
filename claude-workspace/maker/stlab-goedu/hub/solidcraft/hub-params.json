@@ -223,5 +223,23 @@
   "nut_d": 16.0,
   "face_d": 14.0,
   "_src": "Tuan 2026-12-09: dong bo O12 - nut nguon = kim loai O12 TU KHOA LED 5V tren VACH PHAI tang mach. Anh shop (cung ho): ren O11,8 dai 11,5, mat O14, than sau mat 19,5 -> body_len 23 tinh tu mat trong vach (19,5 - vach 2 + uon day). Lo 12,0. Oc 16 = SO GIU CHO (TODO). COM-NO dong cat P+ pin 2S (3 A, sau cau chi); LED noi 5 V SAU cong tac, KHONG noi pin"
+ },
+ "buck": {
+  "l": 42.0,
+  "w": 20.0,
+  "t": 1.6,
+  "h_total": 14.0,
+  "hole_d": 3.0,
+  "holes": [
+   [
+    -7.6,
+    -14.6
+   ],
+   [
+    7.6,
+    14.6
+   ]
+  ],
+  "_src": "Tuan do 2026-12-15: bo LM2596S 20 x 42 (anh: chip JM68RP LM2596S-ADJ, 2 tu 100 uF 35 V, cuon 47 uH, CHO BIEN TRO DE TRONG). Lo + vi tri lo (2 goc cheo, ~2,4 tu mep dai, ~6,4 tu mep ngan) va h_total 14 la UOC TU ANH / so cu - TODO do thuoc. Chua dung trong build (hub v0.1 khong con cho) -> hub v0.2. Pad han day 4 goc: OUT+/OUT- 1 dau, IN+/IN- dau kia."
  }
 }
