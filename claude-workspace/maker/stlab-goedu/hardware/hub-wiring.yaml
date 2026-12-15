@@ -1,6 +1,7 @@
 # So do dau day HUB CHUNG STLab GoEdu (4 cong RJ45) + tung KHOI ngoai vi – Claude 2026-12-14 (Tuan: 1 hub cho ca 3 cap).
 # Thay hardware/brain-wiring.yaml (bo nao 2 cong, giu lai vi gate firmware cu con doc). Nguon chan cho firmware hub (pins.h) – doi chan -> sua ca 2.
-# Chan ESP32-S3-DevKitC-1 N16R8 TRANH: 0/3/45/46 (strapping), 19/20 (USB), 26-37 (flash + PSRAM octal), 43/44 (UART log), 38/48 (LED RGB tren bo).
+# Chan ESP32-S3-DevKitC-1 N16R8 TRANH: 0/3/45/46 (strapping), 19/20 (USB), 26-37 (flash + PSRAM octal), 43/44 (UART log), 48 (LED RGB tren bo v1.0).
+# GPIO38 (LED RGB tren bo v1.1) DUNG cho den nut Chay/Chon qua NPN (Tuan 2026-12-15: dung den tren nut, khong can den rieng) - bo v1.1 thi LED RGB tren bo nhay theo, nam trong hub nen khong sao.
 # Cong A/B giu dung chan bo nao cu (ID 1/2, SIG 4/5, motor 39-42) -> firmware sua it. Bo cong tac nguon tung cong (EN) – thieu chan; thay bang PTC
 # tung cong; chan motor chi co dien khi firmware doc ID = motor (L9110 IN de LOW) -> giu y form-spec 3.3.
 # ID (form-spec 3.0, chot 2026-12-06): keo len 10 kOhm -> 3V3 trong hub; trong khoi: servo 1 k, nut 2,2 k, den 4,7 k, motor 10 k (xuong GND).
@@ -28,7 +29,7 @@ parts:
   fuse: {label: "Cầu chì sau P+ (TODO dòng)", pins: ["1", "2"]}
   pwr: {label: "Nút nguồn inox Ø12 tự khóa (vách phải) – TODO dòng định mức", pins: ["C", "NO", "LED+", "LED−"]}
   bb: {label: "Mạch hạ áp LM2596S (20 × 42) – chỗ biến trở để trống: ĐO áp ra trước", pins: ["IN+", "IN−", "OUT+", "OUT−"]}
-  esp: {label: "ESP32-S3-DevKitC-1 N16R8", pins: ["5V", "3V3", "GND", "GPIO1", "GPIO2", "GPIO4", "GPIO5", "GPIO6", "GPIO7", "GPIO8", "GPIO9", "GPIO10", "GPIO11", "GPIO12", "GPIO13", "GPIO14", "GPIO15", "GPIO16", "GPIO17", "GPIO18", "GPIO21", "GPIO39", "GPIO40", "GPIO41", "GPIO42", "GPIO47"]}
+  esp: {label: "ESP32-S3-DevKitC-1 N16R8", pins: ["5V", "3V3", "GND", "GPIO1", "GPIO2", "GPIO4", "GPIO5", "GPIO6", "GPIO7", "GPIO8", "GPIO9", "GPIO10", "GPIO11", "GPIO12", "GPIO13", "GPIO14", "GPIO15", "GPIO16", "GPIO17", "GPIO18", "GPIO21", "GPIO39", "GPIO40", "GPIO41", "GPIO42", "GPIO47", "GPIO38"]}
   drv1: {label: "L9110S #1 (28 × 22) – kênh A → cổng A, kênh B → cổng B", pins: ["VCC", "GND", "A-IA", "A-IB", "B-IA", "B-IB", "OA1", "OB1", "OA2", "OB2"]}
   drv2: {label: "L9110S #2 – kênh A → cổng C, kênh B → cổng D", pins: ["VCC", "GND", "A-IA", "A-IB", "B-IA", "B-IB", "OA1", "OB1", "OA2", "OB2"]}
   ja: {label: "Mạch RJ45 cổng A ▲ (hông trái)", pins: ["5V", "ID", "GND", "SIG_A", "MOT_A", "MOT_B"]}
@@ -45,6 +46,7 @@ parts:
   rd: {label: "Kéo lên ID D 10 kΩ → 3V3", pins: ["1", "2"]}
   mat: {label: "Ma trận 25 LED WS2812 5×5 (TODO chọn module)", pins: ["5V", "GND", "DIN"]}
   lvl: {label: "74AHCT125 nâng mức 3,3 → 5 V (1 cổng cho ma trận)", pins: ["VCC", "GND", "1A", "1Y", "1OE"]}
+  qled: {label: "NPN S8050 bật đèn nút Chạy + Chọn (R 1 kΩ nối tiếp chân B)", pins: ["B", "C", "E"]}
   brun: {label: "Nút Chạy inox Ø12 nhấn nhả (nắp phải)", pins: ["C", "NO", "LED+", "LED−"]}
   bsel: {label: "Nút Chọn inox Ø12 nhấn nhả (nắp trái)", pins: ["C", "NO", "LED+", "LED−"]}
   spk: {label: "Loa + mạch khuếch đại nhỏ (TODO chọn)", pins: ["VCC", "GND", "IN"]}
@@ -142,9 +144,11 @@ wires:
   - {from: bsel.NO, to: esp.GPIO12, level: tin-hieu, color: GN, group: mat-nut, note: "kéo lên nội; nhấn = LOW"}
   - {from: bsel.C, to: esp.GND, level: gnd, color: BK, group: mat-nut}
   - {from: brun.LED+, to: bb.OUT+, level: 5v, color: RD, group: mat-nut, note: "LED 3–6 V nối 5 V sau công tắc (Tuan 2026-12-09)"}
-  - {from: brun.LED−, to: esp.GND, level: gnd, color: BK, group: mat-nut}
+  - {from: brun.LED−, to: qled.C, level: gnd, color: BK, group: mat-nut, note: "đèn nút = đèn trạng thái (Tuan 2026-12-15, bỏ RGB trên bo)"}
   - {from: bsel.LED+, to: bb.OUT+, level: 5v, color: RD, group: mat-nut}
-  - {from: bsel.LED−, to: esp.GND, level: gnd, color: BK, group: mat-nut}
+  - {from: bsel.LED−, to: qled.C, level: gnd, color: BK, group: mat-nut}
+  - {from: esp.GPIO38, to: qled.B, level: tin-hieu, color: VT, group: mat-nut, note: "qua R 1 kΩ; mức cao = đèn sáng. Sáng liền: sẵn sàng · nháy chậm: nối Wi-Fi · nháy đôi: điểm phát · nháy nhanh: pin yếu"}
+  - {from: qled.E, to: esp.GND, level: gnd, color: BK, group: mat-nut}
   - {from: esp.GPIO11, to: spk.IN, level: tin-hieu, color: YE, group: mat-nut, note: "PWM (LEDC) – bíp/nốt nhạc"}
   - {from: spk.VCC, to: bb.OUT+, level: 5v, color: RD, group: mat-nut}
   - {from: spk.GND, to: esp.GND, level: gnd, color: BK, group: mat-nut}
@@ -201,8 +205,8 @@ assembly:
      how: "Hàn PTC nối tiếp dây 5 V và R kéo lên 10 kΩ (bọc co nhiệt) trên dây; đặt mạch RJ45 vào ô, jack ló ra vách, bắt 4 vít M2.5×6 mỗi mạch."}
   - {id: H5, title: "Nút nguồn, cầu chì, chia áp đo pin", where: "tầng mạch – vách phải (nút Ø12 tự khóa)", parts: [pwr, fuse, div],
      how: "Hàn dây vào nút TRƯỚC, luồn nút từ ngoài vào, siết ốc 14 × 2,3 từ trong (vừa tay). Cầu chì bọc co nhiệt, để phía pin. Chia áp lấy sau nút (tắt máy không hao pin)."}
-  - {id: H6, title: "Nắp – ma trận 5×5, 74AHCT125, nút Chạy/Chọn", where: "mặt dưới nắp", parts: [mat, lvl, brun, bsel],
-     how: "Ma trận áp vào ô dưới lưới lỗ; 74AHCT125 bọc co nhiệt trên dây DIN. Nút Ø12: hàn dây trước, luồn từ trên, siết ốc 14 × 2,3 từ dưới. Dây nắp đủ dài để mở nắp."}
+  - {id: H6, title: "Nắp – ma trận 5×5, 74AHCT125, nút Chạy/Chọn", where: "mặt dưới nắp", parts: [mat, lvl, brun, bsel, qled],
+     how: "Ma trận áp vào ô dưới lưới lỗ; 74AHCT125 và NPN S8050 (+ R 1 kΩ) bọc co nhiệt trên dây. Nút Ø12: hàn dây trước, luồn từ trên, siết ốc 14 × 2,3 từ dưới. Dây nắp đủ dài để mở nắp."}
   - {id: H7, title: "Cổng A ▲ và B ★ (hông) + loa + gyro", where: "khay – 2 ô cổng hông, khoang loa (trước phải), khoang gyro (trước trái)", parts: [ja, jb, pa, pb, ra, rb, spk, imu],
      how: "Như bước cổng C/D. Loa + gyro: TODO chưa chọn linh kiện – để chờ dây. Dây từ khay lên tầng mạch đi qua 2 khe dây (hông trước)."}
   - {id: H8, title: "Pin 2S, BMS, mạch sạc – BƯỚC CUỐI", where: "khay – 2 cell trên gối, BMS rãnh giữa, mạch sạc giữa vách sau", parts: [cell1, cell2, bms, chg],

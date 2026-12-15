@@ -58,12 +58,14 @@ Tóm tắt: **H1** LM2596S (đã thử) → **H2** DevKit → **H3** 2 L9110S �
 | Cổng B ★ – ID / SIG_A / motor IA, IB | 2 / 5 / 41, 42 | | Nút Chạy / nút Chọn | 14 / 12 |
 | Cổng C ● – ID / SIG_A / motor IA, IB | 6 / 15 / 17, 18 | | Loa (PWM) | 11 |
 | Cổng D ■ – ID / SIG_A / motor IA, IB | 7 / 16 / 21, 47 | | Gyro SDA / SCL | 8 / 9 |
-| Đo pin (chia áp) | 10 | | **Không dùng** | 0, 3, 19, 20, 26–38, 43–46, 48 |
+| Đo pin (chia áp) | 10 | | Đèn nút Chạy + Chọn (qua NPN) | 38 |
+| **Không dùng** | 0, 3, 19, 20, 26–37, 43–46, 48 | | | |
 
 Linh kiện chưa chọn (`TODO`, chỉ chừa chân): module ma trận 5×5, loa + mạch khuếch đại, gyro, PTC, cầu chì. Mạch 5 V đã chốt: LM2596S (Tuan 2026-12-15).
 
 ## 4. Thử sau khi lắp
-1. Bật nút nguồn: LED nút sáng, ma trận chưa sáng (chưa có firmware) là bình thường.
+1. Bật nút nguồn: đèn nút nguồn sáng; đèn nút Chạy/Chọn tắt, ma trận chưa sáng (chưa có firmware) là bình thường.
+   Có firmware: **đèn nút Chạy + Chọn = đèn trạng thái** (không còn đèn riêng) – sáng liền: sẵn sàng · nháy chậm: đang nối Wi-Fi · nháy đôi: chế độ điểm phát · nháy nhanh: pin yếu, sạc ngay.
 2. Nạp firmware hub (Claude chuẩn bị) → app Cấp 2 → màn **Thiết bị**: cắm lần lượt từng khối, cổng phải hiện đúng loại khối.
 3. Thử từng khối bằng nút thử trên màn Thiết bị trước khi cho học sinh dùng.
 

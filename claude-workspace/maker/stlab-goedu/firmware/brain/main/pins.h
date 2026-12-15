@@ -32,7 +32,7 @@
 #define PIN_I2C_SDA     8    // gyro I2C: chi khai bao, chua co driver (TODO chon cam bien)
 #define PIN_I2C_SCL     9
 #define PIN_BATT_ADC    10   // ADC1_CH9, chia ap 1/3 (TODO dien tro)
-#define PIN_LED_RGB     38   // WS2812 tren bo (khong thuoc hub-wiring.yaml). TODO: DevKitC-1 v1.0 la GPIO48
+#define PIN_LED_BTN     38   // den nut Chay + Chon qua NPN S8050 (tro 1k), muc cao = sang - TODO dong den nut that
 
 // Gioi han an toan (PROTOCOL muc 7 + spec)
 #define MOTOR_DUTY_MAX     60   // TODO theo dien ap dinh muc motor vang/030 (pin 7,4 V): toc do 100 % = duty nay

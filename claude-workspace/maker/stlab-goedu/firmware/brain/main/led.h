@@ -1,14 +1,14 @@
-// Den RGB WS2812 tren bo (GPIO38, TODO v1.0 la GPIO48): mau trang thai Wi-Fi/pin. Do sang <= LED_MAX_PCT %.
+// Den nut Chay + Chon (LED 5 V trong nut kim loai, bat chung qua NPN, GPIO38 muc cao = sang): trang thai bang kieu nhap nhay.
 #pragma once
 
 typedef enum {
-    LED_ST_CONNECTING = 0,   // xanh duong nhap nhay – dang noi Wi-Fi
-    LED_ST_WIFI_OK,          // xanh la – cho lenh
-    LED_ST_AP,               // vang – che do diem phat
-    LED_ST_BATT_LOW,         // do nhap nhay – pin yeu
+    LED_ST_CONNECTING = 0,   // nhap cham 1 Hz – dang noi Wi-Fi
+    LED_ST_WIFI_OK,          // sang lien tuc – cho lenh
+    LED_ST_AP,               // nhap doi (150/150/150/550 ms) – che do diem phat
+    LED_ST_BATT_LOW,         // nhap nhanh 4 Hz – pin yeu
 } led_status_t;
 
 void led_init(void);
 
-// Mau trang thai (nhap nhay do task rieng)
+// Kieu nhap nhay do task rieng
 void led_set_status(led_status_t st);

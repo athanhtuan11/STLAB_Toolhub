@@ -16,7 +16,7 @@ PINS = {
     "PIN_M3_IA": 17, "PIN_M3_IB": 18, "PIN_M4_IA": 21, "PIN_M4_IB": 47,
     "PIN_MATRIX_DIN": 13, "PIN_BTN_RUN": 14, "PIN_BTN_SEL": 12, "PIN_SPEAKER": 11,
     "PIN_I2C_SDA": 8, "PIN_I2C_SCL": 9, "PIN_BATT_ADC": 10,
-    "PIN_LED_RGB": 38,   # LED tren bo DevKitC-1: khong thuoc hub-wiring.yaml
+    "PIN_LED_BTN": 38,   # den nut Chay + Chon qua NPN (Tuan 2026-12-15: bo LED RGB tren bo)
 }
 # Chan cam: strapping 0/3/45/46, USB 19/20, flash 26-32, PSRAM octal 33-37, UART0 43/44
 FORBIDDEN = {0, 3, 45, 46, 19, 20, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 43, 44}
@@ -75,14 +75,14 @@ def test_pins_match_wiring_yaml():
         "drv1.A-IA": "PIN_M1_IA", "drv1.A-IB": "PIN_M1_IB", "drv1.B-IA": "PIN_M2_IA", "drv1.B-IB": "PIN_M2_IB",
         "drv2.A-IA": "PIN_M3_IA", "drv2.A-IB": "PIN_M3_IB", "drv2.B-IA": "PIN_M4_IA", "drv2.B-IB": "PIN_M4_IB",
         "lvl.1A": "PIN_MATRIX_DIN", "brun.NO": "PIN_BTN_RUN", "bsel.NO": "PIN_BTN_SEL", "spk.IN": "PIN_SPEAKER",
-        "imu.SDA": "PIN_I2C_SDA", "imu.SCL": "PIN_I2C_SCL", "div.Giữa": "PIN_BATT_ADC",
+        "imu.SDA": "PIN_I2C_SDA", "imu.SCL": "PIN_I2C_SCL", "div.Giữa": "PIN_BATT_ADC", "qled.B": "PIN_LED_BTN",
     }
     for pin, name in want.items():
         assert g.get(pin) == PINS[name], f"hub-wiring.yaml {pin} = {g.get(pin)} nhung {name} = {PINS[name]}"
-    # 2 chieu: moi GPIO trong yaml co trong pins.h va nguoc lai (tru LED tren bo)
+    # 2 chieu: moi GPIO trong yaml co trong pins.h va nguoc lai
     yaml_gpio = set(g.values())
     pins = strip_comments(read("main/pins.h"))
-    h_gpio = {int(n) for n in re.findall(r"#define\s+PIN_\w+\s+(?:GPIO_NUM_)?(\d+)\b", pins)} - {PINS["PIN_LED_RGB"]}
+    h_gpio = {int(n) for n in re.findall(r"#define\s+PIN_\w+\s+(?:GPIO_NUM_)?(\d+)\b", pins)}
     assert yaml_gpio == h_gpio, f"yaml-pins.h lech: chi yaml {sorted(yaml_gpio - h_gpio)}, chi pins.h {sorted(h_gpio - yaml_gpio)}"
     assert not (yaml_gpio & FORBIDDEN), f"yaml dung chan cam {sorted(yaml_gpio & FORBIDDEN)}"
     assert 48 not in yaml_gpio and 48 not in h_gpio
@@ -184,7 +184,9 @@ def test_todo_markers_kept():
     assert re.search(r"BATT_RUN_REFUSE_MV[^\n]*TODO", read("main/main.c")), "TODO nguong pin"
     assert re.search(r"BATT_RUN_STOP_MV[^\n]*TODO", read("main/main.c"))
     assert re.search(r"DIVIDER[^\n]*TODO", read("main/batt.c")), "TODO dien tro chia ap"
-    assert re.search(r"PIN_LED_RGB[^\n]*TODO", read("main/pins.h")), "TODO LED GPIO48"
+    assert re.search(r"PIN_LED_BTN[^\n]*TODO", read("main/pins.h")), "TODO dong den nut"
+    assert "led_strip" not in strip_comments(read("main/led.c")), "den nut la GPIO bat/tat, khong con WS2812 tren bo"
+    assert "PIN_LED_RGB" not in strip_comments(all_c()), "con dung LED RGB tren bo"
     assert raw.count("TODO") >= 8
 
 

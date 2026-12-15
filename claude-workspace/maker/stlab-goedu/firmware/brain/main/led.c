@@ -1,65 +1,83 @@
-// Den WS2812 tren bo qua led_strip (RMT). Moi mau nhan he so LED_MAX_PCT/100.
+// Den nut Chay + Chon: GPIO38 -> 1k -> NPN, muc cao = sang. Don sac, trang thai = kieu nhap nhay.
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "driver/gpio.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "esp_log.h"
-#include "led_strip.h"
 
 #include "pins.h"
 #include "led.h"
 
 static const char *TAG = "led";
 
+#define TICK_MS 25
+
 typedef struct {
-    uint8_t r, g, b;
-} rgb_t;
+    uint16_t ms;
+    bool on;
+} step_t;
 
-static const rgb_t C_RED = {255, 0, 0};
-static const rgb_t C_GREEN = {0, 255, 0};
-static const rgb_t C_BLUE = {0, 0, 255};
-static const rgb_t C_YELLOW = {255, 190, 0};
-static const rgb_t C_OFF = {0, 0, 0};
+static const step_t P_CONNECTING[] = {{500, true}, {500, false}};
+static const step_t P_AP[] = {{150, true}, {150, false}, {150, true}, {550, false}};
+static const step_t P_BATT[] = {{125, true}, {125, false}};
 
-static led_strip_handle_t s_strip = NULL;
 static SemaphoreHandle_t s_lock = NULL;
 static led_status_t s_status = LED_ST_CONNECTING;
-static bool s_blink_on = true;
+static const step_t *s_pat = P_CONNECTING;
+static int s_pat_len = 2;
+static int s_idx = 0;
+static uint32_t s_left_ms = 0;
+static bool s_ready = false;
 
-static void apply_locked(void)
+static void select_pattern_locked(void)
 {
-    rgb_t c = C_OFF;
     switch (s_status) {
     case LED_ST_CONNECTING:
-        c = s_blink_on ? C_BLUE : C_OFF;
-        break;
-    case LED_ST_WIFI_OK:
-        c = C_GREEN;
+        s_pat = P_CONNECTING;
+        s_pat_len = (int)(sizeof(P_CONNECTING) / sizeof(P_CONNECTING[0]));
         break;
     case LED_ST_AP:
-        c = C_YELLOW;
+        s_pat = P_AP;
+        s_pat_len = (int)(sizeof(P_AP) / sizeof(P_AP[0]));
         break;
     case LED_ST_BATT_LOW:
-        c = s_blink_on ? C_RED : C_OFF;
+        s_pat = P_BATT;
+        s_pat_len = (int)(sizeof(P_BATT) / sizeof(P_BATT[0]));
+        break;
+    case LED_ST_WIFI_OK:
+    default:
+        s_pat = NULL;   // sang lien tuc
+        s_pat_len = 0;
         break;
     }
-    uint32_t r = (uint32_t)c.r * LED_MAX_PCT / 100;
-    uint32_t g = (uint32_t)c.g * LED_MAX_PCT / 100;
-    uint32_t b = (uint32_t)c.b * LED_MAX_PCT / 100;
-    led_strip_set_pixel(s_strip, 0, r, g, b);
-    led_strip_refresh(s_strip);
+    s_idx = 0;
+    if (s_pat != NULL) {
+        s_left_ms = s_pat[0].ms;
+        gpio_set_level(PIN_LED_BTN, s_pat[0].on ? 1 : 0);
+    } else {
+        s_left_ms = 0;
+        gpio_set_level(PIN_LED_BTN, 1);
+    }
 }
 
 static void blink_task(void *arg)
 {
     (void)arg;
     while (true) {
-        vTaskDelay(pdMS_TO_TICKS(400));
+        vTaskDelay(pdMS_TO_TICKS(TICK_MS));
         xSemaphoreTake(s_lock, portMAX_DELAY);
-        s_blink_on = !s_blink_on;
-        apply_locked();
+        if (s_pat != NULL) {
+            if (s_left_ms > TICK_MS) {
+                s_left_ms -= TICK_MS;
+            } else {
+                s_idx = (s_idx + 1) % s_pat_len;
+                s_left_ms = s_pat[s_idx].ms;
+                gpio_set_level(PIN_LED_BTN, s_pat[s_idx].on ? 1 : 0);
+            }
+        }
         xSemaphoreGive(s_lock);
     }
 }
@@ -67,34 +85,32 @@ static void blink_task(void *arg)
 void led_init(void)
 {
     s_lock = xSemaphoreCreateMutex();
-    led_strip_config_t sc = {
-        .strip_gpio_num = PIN_LED_RGB,
-        .max_leds = 1,
-        .led_model = LED_MODEL_WS2812,
-        .color_component_format = LED_STRIP_COLOR_COMPONENT_FMT_GRB,
+    gpio_config_t cfg = {
+        .pin_bit_mask = 1ULL << PIN_LED_BTN,
+        .mode = GPIO_MODE_OUTPUT,
+        .pull_up_en = GPIO_PULLUP_DISABLE,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .intr_type = GPIO_INTR_DISABLE,
     };
-    led_strip_rmt_config_t rc = {
-        .clk_src = RMT_CLK_SRC_DEFAULT,
-        .resolution_hz = 10 * 1000 * 1000,
-        .flags.with_dma = false,
-    };
-    if (led_strip_new_rmt_device(&sc, &rc, &s_strip) != ESP_OK) {
-        ESP_LOGE(TAG, "khong tao duoc led_strip tren GPIO%d", PIN_LED_RGB);
-        s_strip = NULL;
+    if (s_lock == NULL || gpio_config(&cfg) != ESP_OK) {
+        ESP_LOGE(TAG, "khong khoi tao duoc den nut tren GPIO%d", PIN_LED_BTN);
         return;
     }
-    led_strip_clear(s_strip);
+    gpio_set_level(PIN_LED_BTN, 0);
+    s_ready = true;
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    select_pattern_locked();
+    xSemaphoreGive(s_lock);
     xTaskCreate(blink_task, "led", 3072, NULL, 2, NULL);
 }
 
 void led_set_status(led_status_t st)
 {
-    if (s_strip == NULL) {
+    if (!s_ready) {
         return;
     }
     xSemaphoreTake(s_lock, portMAX_DELAY);
     s_status = st;
-    s_blink_on = true;
-    apply_locked();
+    select_pattern_locked();
     xSemaphoreGive(s_lock);
 }
