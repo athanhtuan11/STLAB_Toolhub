@@ -40,6 +40,7 @@ không để memory và file này nói khác. Chi tiết từng dự án vẫn �
   Ưu tiên sửa model để khỏi cần support.
 - Giao file in = **1 file `.3mf` nhiều plate** cho mỗi bộ in, cắt lớp PASS (`tools/print/scripts/slice.py`), kèm giờ + gam.
   Mẫu thử chỉ in đúng chỗ lắp, gộp 1 bàn, cái đã đạt không in lại.
+  Bàn in thử đặt tên có **testing**: `print/print-testing-<ten>.yaml` → `plates-testing-<ten>/print-testing-<ten>.3mf` (skill `mechanical-design`).
 - Kiểm 2 tầng: test nhanh của dự án → `printability.py` → `slice.py`. Việc nặng bọc `tools/print/scripts/memjob.py`.
 - Hướng dẫn lắp luôn kèm `ASSEMBLY.pdf`, có lưu ý an toàn cho học sinh.
 

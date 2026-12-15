@@ -168,6 +168,10 @@ P8 đặc 100 %, bộ chốt thử `print/print-pin-gauge.yaml`, test `T7Pins`.
    Lỗ in nhỏ hơn bản vẽ (nophead polyholes); lỗ NGANG (trục song song bàn) còn bị dẹt đỉnh → dùng lỗ giọt nước / vát đỉnh.
    Số cuối cùng chốt bằng **mẫu thử** trên máy thật: chốt → bộ chốt thử (`make_pin_gauge.py` của pushrod-arm làm mẫu);
    lỗ/hốc khác → coupon 0,1–0,4 mm (`TODO` chưa có coupon chuẩn STLab).
+   **Đặt tên bàn in thử (Tuan 2026-12-15: "để dễ phân biệt")** – mọi bàn chỉ để thử khe/lắp, không phải chi tiết thành phẩm:
+   yaml `print/print-testing-<ten>.yaml`, `plates_dir: plates-testing-<ten>` → file in `plates-testing-<ten>/print-testing-<ten>.3mf`.
+   Giữ tiền tố `plates-` vì Toolhub (`studio/toolhub/prints.py`) chỉ nhận thư mục `plates/` hoặc `plates-*`. Script dựng mẫu thử:
+   `build_fit_test_<ten>.py`, STL ở `stl-fit-<ten>/`. Mẫu cũ (`plates-*-fit`, `plates-*-test`) đổi tên khi đụng tới, thư mục cũ → backup.
 4. **Kiểm bằng hình học, đưa vào test:** với mỗi chốt, đo đường kính thân + mọi lỗ đồng trục trên chi tiết lắp → khe ≥ ngưỡng
    theo kiểu lắp; báo chốt in đứng / chốt < 5 mm / thân bị khoét dọc (`WARN`).
 

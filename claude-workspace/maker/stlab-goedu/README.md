@@ -79,12 +79,12 @@ Nguyên tắc: cùng 1 giao thức cổng RJ45 (form-spec mục 3.0) và cùng s
      Lỗ tròn: tâm cách mép dài 2, mép ngắn ~7 Ø3,0 (Tuan đo lại 2026-12-15). Ảnh: **chỗ biến trở để trống** → có thể áp ra cố định, phải đo. Đo xong → bàn in thử nhỏ (lỗ nút + ốc + khay LM2596S) trước, đạt rồi mới in cả hub (~4 giờ, ~125 g).
      An toàn: chỉnh biến trở LM2596S ra **5,0 V đo bằng đồng hồ TRƯỚC khi nối DevKit** (hàng mới thường để áp khác); LM2596 cần vào cao hơn ra ~1,5–2 V (TODO datasheet) → pin 2S xuống 6,4 V vẫn còn sát mức.
 
-- (2026-12-15) **Bàn in thử lắp linh kiện hub** `hub/print/plates-hub-fit/print-hub-fit.3mf` (53 ph, 22,7 g, 0,28 Extra Draft, 9 mẫu; dựng `hub/solidcraft/build_fit_test_hub.py`).
+- (2026-12-15) **Bàn in thử lắp linh kiện hub** `hub/print/plates-testing-hub-fit/print-testing-hub-fit.3mf` (53 ph, 22,7 g, 0,28 Extra Draft, 9 mẫu; dựng `hub/solidcraft/build_fit_test_hub.py`).
   In xong đặt linh kiện thật vào, báo **lọt / chặt / lỏng** từng mẫu: (1) `fit-rj45` mạch RJ45 lọt ô, jack lọt khe, 4 vít M2.5×6 giữ bo; (2) `fit-charger` CN3302 lọt, USB-C trùng miệng;
   (3) `fit-l9110` L9110S cắm 2 rãnh (28,4); (4) `fit-devkit` DevKit nằm ngửa trong viền; (5) `fit-cells` 2 cell trên gối (cell Ø17,3 lỏng là đúng – sẽ chèn xốp), BMS vào rãnh;
   (6) `fit-tongue-a/b` gờ vào rãnh; (7) `fit-buck` LM2596S trên 2 trụ, 2 vít M2.5×6 ăn chắc, không chạm đáy; (8) `fit-button` ren nút Ø12 lọt lỗ **1 khía (Ø12,0)** hay **2 khía (Ø12,2)**, ốc 14 xoay hết vòng không chạm gân.
   Kết quả → số chốt cho hub v0.2.
-- (2026-12-14) **Bàn in thử khe Technic cấp 2** `level-2-essential/print/plates-essential-technic-fit/print-essential-technic-fit.3mf` (47 ph, 9,7 g): in xong báo
+- (2026-12-14) **Bàn in thử khe Technic cấp 2** `level-2-essential/print/plates-testing-technic-fit/print-testing-technic-fit.3mf` (53 ph, 10,9 g): in xong báo
   (1) chốt cỡ mấy (1–3 chấm) bấm vào lỗ cỡ mấy (1–4 rãnh) **chặt vừa, rút ra được**, 2 thanh nối bằng chốt có lắc không; (2) trục cỡ mấy (khía) quay trơn trong lỗ tròn nào, cắm chặt vừa lỗ chữ thập nào;
   (3) bánh 12 + 20 trên 2 trục cách 2 lỗ có ăn khớp trơn không; (4) gạch 1×4 cắm núm có vừa, lỗ hông có tròn không. Chi tiết nhỏ đã bật brim.
 

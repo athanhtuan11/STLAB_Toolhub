@@ -1,12 +1,12 @@
 # STLab GoEdu cap 2 - BAN IN THU khe Technic (in TRUOC bo kit) - level-2-essential/solidcraft/build_technic.py --fit
-# Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/level-2-essential/print/print-essential-technic-fit.yaml
+# Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/level-2-essential/print/print-testing-technic-fit.yaml
 # Mau: 2 thanh do lo tron (ranh duoi lo: 1=4,82 2=4,92 3=5,02 4=5,12), thanh lo chu thap (1=4,7 2=4,8 3=4,9 4=5,0),
 # chot (cham tren than: 1=O4,5 2=O4,6 3=O4,7), truc 3 (khia: 1=O4,5 2=O4,6 3=O4,7), banh 12 + 20, gach 1x4 lo hong.
 # Chot/truc chiu luc -> 100 % infill. Truc cham ban rong 1,8 -> brim.
 machine: Bambu Lab A1 0.4 nozzle
 filament: Bambu PETG Basic @BBL A1
 stl: ../solidcraft/stl-technic-fit
-plates_dir: plates-essential-technic-fit
+plates_dir: plates-testing-technic-fit
 common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
 plates:
   p0-technic-fit:

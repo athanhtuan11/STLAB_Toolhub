@@ -11,7 +11,7 @@ Mau thu (moi cai 1 than rieng, 1 ban, profile 0.28mm Extra Draft):
   fit-buck     MOI: LM2596S 20 x 42 tren 2 tru O6 cao 4 (lo tu ren O2,4 sau 4,6 o +-8, +-14, vit M2.5x6 qua lo bo O3), vanh 2 canh dai, 2 dau ho cho day
   fit-button   MOI: tam day = vach khoi, 2 lo O12,0 (1 khia) / O12,2 (2 khia) cho nut kim loai ren O11,8 + gan mat trong cach tam 8,3
                (chua oc luc giac 14 x 2,3, goc 16,17 -> O16,6): thu ren lot lo nao, oc xoay het vong khong cham gan.
-Ra: stl-fit-hub/*.stl. Lenh: python hub/solidcraft/build_fit_test_hub.py  roi slice.py hub/print/print-hub-fit.yaml"""
+Ra: stl-fit-hub/*.stl. Lenh: python hub/solidcraft/build_fit_test_hub.py  roi slice.py hub/print/print-testing-hub-fit.yaml"""
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'level-1-preschool', 'solidcraft'))
