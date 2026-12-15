@@ -240,7 +240,7 @@
     14.0
    ]
   ],
-  "_src": "Tuan do 2026-12-15: bo LM2596S 20 x 42 (x = rong 20, y = dai 42, tam bo), cao ca tu 9; 2 lo tron cheo goc (gan IN+ va gan OUT-) tam cach mep dai 2, cach mep ngan ~7. O lo TODO (anh uoc 3 -> vit M2.5 qua duoc). Cho bien tro de trong -> do ap ra truoc khi noi DevKit. Chua dung trong build (hub v0.1 khong con cho) -> hub v0.2."
+  "_src": "Tuan do 2026-12-15: bo LM2596S 20 x 42 (x = rong 20, y = dai 42, tam bo), cao ca tu 9; 2 lo tron cheo goc (gan IN+ va gan OUT-) tam cach mep dai 2, cach mep ngan ~7. O lo 3,0 (Tuan xac nhan 2026-12-15) -> vit M2.5x6 qua lo, tu ren O2,4 vao tru. Cho bien tro de trong -> do ap ra truoc khi noi DevKit. Chua dung trong build (hub v0.1 khong con cho) -> hub v0.2."
  },
  "button_nut": {
   "af": 14.0,
