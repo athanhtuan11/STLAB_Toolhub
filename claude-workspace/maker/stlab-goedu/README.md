@@ -74,7 +74,10 @@ Nguyên tắc: cùng 1 giao thức cổng RJ45 (form-spec mục 3.0) và cùng s
   1. ~~Mạch RJ45 ra chân bản ngang: đo bo 33 × 27~~ → Tuan đo 2026-12-12: thân jack 14,4 (cao 16 tính cả bo 1,6), đã vào `brick-system.json`. Còn lại (giữ để tra): đo bo 33 × 27 – **"cao 27" là đo gì?** (thân jack chuẩn ~13–16; nếu 27 tính cả chân header dưới bo thì đo riêng thân jack từ mặt bo lên + jack ló khỏi mép bo). Chưa đổi số chung `brick-system.json` (ô 34 × 28 vẫn chứa bo 33 × 27) – đổi 1 lần khi có số jack.
   2. **Chữ IC bảo vệ U1** trên BMS (6 chân, cạnh R4): ảnh đọc được "262C…" không chắc → chụp lại thẳng, không lóa. 8205A × 6 là MOSFET, 2530 là mã lô.
   3. Mạch sạc CN3302: dòng sạc đặt bằng RCS (2 × R050) – Claude tra datasheet CN3302 để tính điện trở cho ≤ 1 A (TODO); mạch **không cân bằng cell**.
-  4. Mạch 5 V cho DevKit là loại nào (sơ đồ đang ghi Pololu S9V11F5)? (nút nguồn Ø12 tự khóa đã có trong hub)
+  4. ~~Mạch 5 V cho DevKit là loại nào~~ → **Tuan 2026-12-15: LM2596S (hàng đã về) + nút nhấn Ø12 đã về.** Hub v0.1 CHƯA có chỗ mạch 5 V →
+     hub v0.2 thêm khay LM2596S. Cần đo (mm): bo LM2596S dài × rộng, cao tính cả biến trở/tụ/cuộn cảm, 2 lỗ bắt (Ø + tâm cách mép), cọc VIN/VOUT ở cạnh nào;
+     ốc nút Ø12 (giác rộng × dày). Đo xong → bàn in thử nhỏ (lỗ nút + ốc + khay LM2596S) trước, đạt rồi mới in cả hub (~4 giờ, ~125 g).
+     An toàn: chỉnh biến trở LM2596S ra **5,0 V đo bằng đồng hồ TRƯỚC khi nối DevKit** (hàng mới thường để áp khác); LM2596 cần vào cao hơn ra ~1,5–2 V (TODO datasheet) → pin 2S xuống 6,4 V vẫn còn sát mức.
 
 - (2026-12-14) **Bàn in thử khe Technic cấp 2** `level-2-essential/print/plates-essential-technic-fit/print-essential-technic-fit.3mf` (47 ph, 9,7 g): in xong báo
   (1) chốt cỡ mấy (1–3 chấm) bấm vào lỗ cỡ mấy (1–4 rãnh) **chặt vừa, rút ra được**, 2 thanh nối bằng chốt có lắc không; (2) trục cỡ mấy (khía) quay trơn trong lỗ tròn nào, cắm chặt vừa lỗ chữ thập nào;
