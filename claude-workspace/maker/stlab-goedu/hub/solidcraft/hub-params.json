@@ -228,18 +228,24 @@
   "l": 42.0,
   "w": 20.0,
   "t": 1.6,
-  "h_total": 14.0,
+  "h_total": 9.0,
   "hole_d": 3.0,
   "holes": [
    [
-    -7.6,
-    -14.6
+    -8.0,
+    -19.0
    ],
    [
-    7.6,
-    14.6
+    8.0,
+    19.0
    ]
   ],
-  "_src": "Tuan do 2026-12-15: bo LM2596S 20 x 42 (anh: chip JM68RP LM2596S-ADJ, 2 tu 100 uF 35 V, cuon 47 uH, CHO BIEN TRO DE TRONG). Lo + vi tri lo (2 goc cheo, ~2,4 tu mep dai, ~6,4 tu mep ngan) va h_total 14 la UOC TU ANH / so cu - TODO do thuoc. Chua dung trong build (hub v0.1 khong con cho) -> hub v0.2. Pad han day 4 goc: OUT+/OUT- 1 dau, IN+/IN- dau kia."
+  "_src": "Tuan do 2026-12-15: bo LM2596S 20 x 42, cao ca tu 9; lo tam cach 2 mep 2 mm (goc cheo). LUU Y: anh thay lo tron cach mep ngan ~6 mm, goc 2 mm la pad han vuong -> TODO Tuan xac nhan lo nao; O lo TODO (uoc 3). Cho bien tro de trong -> do ap ra truoc khi noi DevKit. Chua dung trong build (hub v0.1 khong con cho) -> hub v0.2."
+ },
+ "button_nut": {
+  "af": 14.0,
+  "t": 2.3,
+  "ac": 16.17,
+  "_src": "Tuan do 2026-12-15: oc nut kim loai O12 luc giac rong giac 14, day 2,3 (ca nut Chay/Chon + nut nguon cung ho). Chua dung trong build v0.1 (power.nut_d 16 giu cho < goc 16,17) -> hub v0.2 chua cho O16,6 (goc + 0,4)."
  }
 }

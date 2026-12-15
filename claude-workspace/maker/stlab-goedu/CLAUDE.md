@@ -42,9 +42,10 @@ Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng
 | Khay ↔ tầng mạch | gờ khay 1,0 × 1,5 vào rãnh đáy tầng mạch +0,2 (như nắp); 4 vít M2.5×6 từ đáy khay vào sàn tầng mạch tự ren Ø2,4 | như thân–nắp – **TODO in thử** |
 | Mạch sạc trong khay (CN3302) | bo 35,6 × 17 × 4,1 (USB-C lồi 1,7) nằm dọc Y trên gờ kê 2,0, 2 vành bên; **không vành trước** – gối đỡ cell giữa chặn trước (khe 0,4), vách sau chặn sau; miệng USB-C 12,5 × 7 | Tuan đo 2026-12-12 |
 | Đĩa xoay servo | lỗ côn miệng Ø5,00 sâu 0,49 → Ø4,64 ở sâu 2,70; vít Ø2,7 + bậc Ø5,0 | printables/servo-horn-sg90 (in thật) |
+| Mạch 5 V LM2596S (chưa có chỗ trong v0.1) | bo 20 × 42 × cao 9 (cả tụ), 2 lỗ chéo góc – **TODO xác nhận vị trí lỗ (Tuan: 2 mm từ 2 mép; ảnh: ~6 từ đầu bo) + Ø lỗ** | Tuan đo 2026-12-15, `hub-params.json` `buck` |
 | Hub chung v0.1 (2 tầng 14×10, `hub/`) | khay 9 tấm + tầng mạch 11 tấm (sàn đặc 3,2, rãnh ăn gờ khay); cổng hông trong khay gờ kê 6,6, cổng sau tầng mạch gờ kê 13 → khe trên jack 0,8 | `hub/solidcraft/hub-params.json` – gate `build_hub.py` |
-| Nút kim loại Ø12 nhấn tạm (Chạy/Chọn) | lỗ nắp Ø12,0 (ren 11,8 + 0,2); chừa thân 15 × 15 × 22 dưới nắp (19,5 + uốn dây) | ảnh shop: ren Ø11,8 dài 11,5, mặt Ø14, thân 19,5 – **TODO đo ốc** |
-| Nút kim loại Ø12 tự khóa (nguồn hub) | lỗ vách phải Ø12,0; chừa thân Ø15 × 23 từ mặt trong vách, ốc Ø16 giữ chỗ | ảnh shop (cùng họ) – **TODO đo ốc** |
+| Nút kim loại Ø12 nhấn tạm (Chạy/Chọn) | lỗ nắp Ø12,0 (ren 11,8 + 0,2); chừa thân 15 × 15 × 22 dưới nắp (19,5 + uốn dây) | ảnh shop: ren Ø11,8 dài 11,5, mặt Ø14, thân 19,5; **ốc lục giác 14 (góc 16,17) × 2,3 – Tuan đo 2026-12-15** → hub v0.2 |
+| Nút kim loại Ø12 tự khóa (nguồn hub) | lỗ vách phải Ø12,0; chừa thân Ø15 × 23 từ mặt trong vách, ốc Ø16 giữ chỗ | ảnh shop (cùng họ); ốc 14 × 2,3 (Tuan đo 2026-12-15) – **v0.1 giữ chỗ Ø16 < góc ốc 16,17 → v0.2 chừa Ø16,6** |
 | Module L9110 trong hub v0.1 | PCB 30 × 20 cắm đứng trong rãnh 1,8 sâu 1,5, khe 0,2/bên; linh kiện 10,4 giữ chỗ | shop (30 × 20) – **Tuan đã đo L9110S 28 × 22 × 14,2 (2026-12-12) → hub v0.2 dùng số đo** |
 | Technic in 3D cấp 2 – lỗ tròn | Ø4,92 xuyên + bậc Ø6,1 sâu 0,9 hai mặt; thanh dày/rộng 7,8, bước 8 | fit-library `ddw-kart/technic-pin-printed` (PLA) – **TODO bàn thử PETG** |
 | Chốt bấm Technic | in nằm Ø4,6 vát 2 mặt 3,8, gờ giữa Ø5,6 × 1,5, ngạnh Ø5,84 ở 7,02–7,15 + côn dẫn, khe xẻ 2,6 từ 1,6, dài 15,7 | như trên; vị trí ngạnh STLab tự đặt – **TODO bàn thử** |

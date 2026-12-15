@@ -75,8 +75,8 @@ Nguyên tắc: cùng 1 giao thức cổng RJ45 (form-spec mục 3.0) và cùng s
   2. **Chữ IC bảo vệ U1** trên BMS (6 chân, cạnh R4): ảnh đọc được "262C…" không chắc → chụp lại thẳng, không lóa. 8205A × 6 là MOSFET, 2530 là mã lô.
   3. Mạch sạc CN3302: dòng sạc đặt bằng RCS (2 × R050) – Claude tra datasheet CN3302 để tính điện trở cho ≤ 1 A (TODO); mạch **không cân bằng cell**.
   4. ~~Mạch 5 V cho DevKit là loại nào~~ → **Tuan 2026-12-15: LM2596S (hàng đã về) + nút nhấn Ø12 đã về.** Hub v0.1 CHƯA có chỗ mạch 5 V →
-     hub v0.2 thêm khay LM2596S. **Tuan đo 2026-12-15: bo 20 × 42** (→ `hub-params.json` mục `buck`). Còn đo: cao cả tụ/cuộn cảm (đang giữ chỗ 14),
-     2 lỗ chéo góc Ø? + tâm cách mép (ảnh ước Ø3, ~2,4 / ~6,4); ốc nút Ø12 (giác rộng × dày). Ảnh: **chỗ biến trở để trống** → có thể áp ra cố định, phải đo. Đo xong → bàn in thử nhỏ (lỗ nút + ốc + khay LM2596S) trước, đạt rồi mới in cả hub (~4 giờ, ~125 g).
+     hub v0.2 thêm khay LM2596S. **Tuan đo 2026-12-15: bo 20 × 42** (→ `hub-params.json` mục `buck`). Tuan đo tiếp: cao cả tụ **9**, lỗ cách 2 mép **2**, ốc nút **14 × 2,3**.
+     Còn hỏi: lỗ 2 mm là lỗ tròn bắt vít hay pad hàn vuông ở góc (ảnh thấy lỗ tròn cách đầu bo ~6)? Ø lỗ? Ảnh: **chỗ biến trở để trống** → có thể áp ra cố định, phải đo. Đo xong → bàn in thử nhỏ (lỗ nút + ốc + khay LM2596S) trước, đạt rồi mới in cả hub (~4 giờ, ~125 g).
      An toàn: chỉnh biến trở LM2596S ra **5,0 V đo bằng đồng hồ TRƯỚC khi nối DevKit** (hàng mới thường để áp khác); LM2596 cần vào cao hơn ra ~1,5–2 V (TODO datasheet) → pin 2S xuống 6,4 V vẫn còn sát mức.
 
 - (2026-12-14) **Bàn in thử khe Technic cấp 2** `level-2-essential/print/plates-essential-technic-fit/print-essential-technic-fit.3mf` (47 ph, 9,7 g): in xong báo
