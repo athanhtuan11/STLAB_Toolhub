@@ -1,7 +1,37 @@
-{"title": "Mạch sạc CN3302 2S – trụ vít đang vẽ trong hub",
- "w": 17.0, "l": 35.6,
- "edges": {"top": "USB-C (sát vách sau hub)", "bottom": "đệm BAT+ / GND (hàn dây pin) – phía cell"},
- "holes": [{"x": 2.2, "y": 2.2, "d": 3.0}, {"x": 14.8, "y": 2.2, "d": 3.0}],
- "parts": [{"name": "USB-C lồi 1,7", "x": 4.25, "y": 35.6, "w": 8.5, "h": 7.0, "over": 1.7}],
- "notes": ["Bo 17 × 35,6 (Tuan đo 2026-12-12), ô in 18", "2 lỗ ốc ở 2 góc đầu BAT: cách cạnh BAT 2,2 và cách 2 cạnh dài 2,2 (Tuan 2026-12-16)",
-           "Trụ Ø5, lỗ Ø1,5 vít nhọn, đỉnh trụ = mặt gờ kê 3,0", "TODO đo Ø lỗ ốc"]}
+{
+ "title": "Mạch sạc CN3302 2S – trụ vít hub (sau in thử vòng 4)",
+ "w": 17.0,
+ "l": 35.6,
+ "edges": {
+  "top": "USB-C (sát vách sau hub)",
+  "bottom": "đệm BAT+ / GND (hàn dây pin) – phía cell"
+ },
+ "holes": [
+  {
+   "x": 2.7,
+   "y": 2.2,
+   "d": 3.0
+  },
+  {
+   "x": 14.3,
+   "y": 2.2,
+   "d": 3.0
+  }
+ ],
+ "parts": [
+  {
+   "name": "USB-C lồi 1,7",
+   "x": 4.25,
+   "y": 35.6,
+   "w": 8.5,
+   "h": 7.0,
+   "over": 1.7
+  }
+ ],
+ "notes": [
+  "Bo 17 × 35,6 (Tuan đo 2026-12-12), ô in 18",
+  "2 lỗ ốc ở 2 góc đầu BAT: cách cạnh BAT 2,2; cách cạnh dài 2,2 → 2,7 (Tuan 2026-12-16 sau in thử: dịch vào trong 0,5)",
+  "Trụ Ø5, lỗ Ø1,5 vít nhọn, đỉnh trụ = mặt gờ kê 3,0",
+  "TODO đo Ø lỗ ốc"
+ ]
+}

@@ -10,7 +10,7 @@ Cổng RJ45 chỉ cắm khối STLab, không cắm ổ mạng/PoE.
 ## Thư mục
 - `solidcraft/build_hub.py` + `hub-params.json` (số riêng; số gạch chung ở `../level-1-preschool/solidcraft/brick-system.json`), `render_hub.py` (ảnh Blender).
   Lệnh: `python hub/solidcraft/build_hub.py` (~3 ph, 2026-12-16: va chạm bằng giao khối `collide.py`, trước ~15 ph + hết RAM) → PASS/FAIL; `--checks-only [-v]` vài giây.
-- `print/print-hub.yaml` → `print/plates-hub/` (v0.2, 2026-12-16 – 3 bàn 4 giờ 36 ph 140,4 g: khay 102 ph 47,2 g · tầng mạch 102 ph 62,9 g · nắp 72 ph 30,3 g; **CŨ (trước vòng 4) – dựng + cắt lớp lại khi bàn thử vòng 4 đạt**; khay WARN sàn bắc cầu z 2,4 – không cần tô support).
+- `print/print-hub.yaml` → `print/plates-hub/` (v0.2, 2026-12-16 – 3 bàn **4 giờ 36 ph, 140,6 g**: khay 102 ph 47,4 g · tầng mạch 102 ph 62,9 g · nắp 72 ph 30,3 g; **dựng lại sau vòng 4 ĐẠT – SẴN SÀNG IN**; khay WARN sàn bắc cầu z 2,4 – không cần tô support).
 - `design/hub-v0.1.png` – ảnh Tuan duyệt 2026-12-09.
 
 ## Trạng thái
@@ -22,6 +22,7 @@ Cổng RJ45 chỉ cắm khối STLab, không cắm ổ mạng/PoE.
   nắp: ma trận 5×5 + nút Chạy/Chọn dời ra (±53,5; 2,5). Bỏ khoang gyro (ESP32-D hết chân I2C).
   Vòng 3: khay L9110S rộng 24 → tâm (±48,1; −22,9) → (±48,6; −15,4) (chừa dây trước hàng chân) (giữ khe 0,5 tới cell, vành ngoài nhập vách). Vít khay trước dời (±48; −32) → (±24; 8) vì góc trước là L9110S → **mặt trước khay chỉ giữ bằng gờ–rãnh** (TODO in thử, hở thì thêm lẫy).
 - Firmware: `../firmware/brain/` (tên cũ) đang là bản 2 cổng → mở rộng 4 cổng + ma trận + nút cùng giao thức hub mới. Sơ đồ dây `../hardware/brain-wiring.yaml` – TODO bản 4 cổng.
+- **VÒNG 4 ĐẠT** (Tuan 2026-12-16): sạc OK (dịch tâm lỗ vít vào trong 0,5 → cách cạnh dài 2,7, không in lại), LM2596S OK, L9110S OK → **hết bàn thử hub**; dựng đủ + cắt lớp hub.
 - **Bàn in thử lắp – vòng 4** (2026-12-16, Tuan báo vòng 3: **ESP32-D ĐẠT**; L9110S lỏng → khay ngoài 26,8 → 25,3 (ô 22,5); sạc khay tốt, thêm 2 trụ vít
   2 lỗ ốc đầu BAT (cách cạnh BAT + cạnh dài 2,2); LM2596S 2 trụ vào giữa 1 mm → x ±7,5): `print/plates-testing-hub-fit/print-testing-hub-fit.3mf` –
   1 bàn **p0-hub-fit-v4** **21 ph, 6,7 g**, 3 mẫu (fit-charger, fit-buck, fit-l9110). Hình duyệt kích thước: `tools/parts-library/images/{cn3302-2s-usbc,lm2596s-buck,l9110s-2ch}/20261216-dim.png`.

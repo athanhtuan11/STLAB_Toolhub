@@ -851,7 +851,7 @@ components:
       bo_mm: "35,6 × 17 × 4,1 (USB-C lồi khỏi mép 1,7) – Tuan đo 2026-12-12"
       o_lap_hub_mm: "ô 18 (in thử vòng 2: +1), gờ kê 3,0 – Tuan 2026-12-16"
       bo_tri: "cạnh ngắn trên: USB-C giữa, 2 lỗ đệm hàn GND (trái) / VIN (phải) ở 2 góc; cạnh ngắn dưới: 2 đệm BAT+/GND (hàn dây pin) giữa + 2 lỗ ốc ở 2 góc; 2 LED OK / CR"
-      lo_bat: "2 lỗ ốc ở 2 góc đầu BAT: tâm cách cạnh ngắn (BAT) 2,2 và cách 2 cạnh dài 2,2 (Tuan đo 2026-12-16) → tâm–tâm ngang ~12,6 với bo 17 (Tuan xác nhận vị trí qua hình 2026-12-16) – TODO đo Ø lỗ"
+      lo_bat: "2 lỗ ốc ở 2 góc đầu BAT: tâm cách cạnh ngắn (BAT) 2,2 và cách 2 cạnh dài 2,7 (Tuan 2026-12-16, sau in thử) → tâm–tâm ngang ~11,6 với bo 17 (Tuan xác nhận vị trí qua hình 2026-12-16) – TODO đo Ø lỗ"
       ic: "CN3302 (sạc boost 2S) + MOSFET 4468, cuộn 10 µH, diode SS34, RCS R050 × 2"
     nguon:
       - "Tuan đo hàng thật 2026-12-12 / 2026-12-16 + ảnh"
@@ -863,6 +863,7 @@ components:
     lich_su:
       - "2026-12-12: Tuan đo 35,6 × 17 × 4,1"
       - "2026-12-16: ô 17 → 18, gờ kê 3,0; in thử vòng 3 khay tốt, thêm 2 trụ vít ở 2 lỗ ốc"
+      - "2026-12-16: in thử vòng 4 OK; lỗ ốc cách cạnh dài 2,2 → 2,7 (Tuan: dịch vào trong 0,5)"
   - id: lm2596s-buck
     ten: Module hạ áp LM2596S-ADJ (mạch xanh dương, biến trở chỉnh áp ra)
     loai: nguon-ha-ap
