@@ -18,9 +18,12 @@ Dựng lại theo ảnh mẫu Cults3D (tự thiết kế hình học). Quy ướ
 3. Giữ ống cổ hướng xuống, thả tay.
 
 ## Câu hỏi chờ Tuan
+- **2026-12-16 (in thử báo KHÔNG QUAY)** – nghiên cứu `docs/research-dong-luc-hoc-va-khop-bong.md`: khí rò qua khe ổ in liền (~39 mm²) + miệng phun hướng xuống nhiều hơn ra sau. Chọn hướng v0.2: **A** bỏ khớp quay, bóng quay cùng rotor (như đồ thương mại, khuyến nghị) hay **B** giữ trục cố định + làm kín khe? Thử nhanh trước: băng keo/mỡ bịt 2 khe ổ + bịt lỗ mặt dưới miệng phun.
+- Khớp bóng to gấp 2 (lõi Ø20): đổi 2 gờ → 1 gờ ngạnh + rãnh dây thun; cổ bóng 9–12" chưa đo → in thử 3 cỡ Ø14/Ø17/Ø20 trước được không?
 - In thử báo: (1) cánh có tách khỏi ống cổ và quay trơn không (khe 0,5); (2) cổ bóng có giữ chặt trên gờ Ø12 không; (3) có bay lên không hay chỉ quay.
   Không bay → v0.2: cánh nghiêng góc (cần in thêm cánh rời) hoặc cánh ngắn/nhẹ hơn.
 - Muốn thêm răng trang trí dọc mép cánh như ảnh mẫu không (thêm ~1 g)?
 
 ## Lịch sử sửa
+- 2026-12-16: nghiên cứu vì sao không quay + khớp gắn bóng (chưa sửa model, chờ Tuan chọn hướng).
 - 2026-12-15 v0.1: dựng mới; ống khí trong cánh thu 6,2 → 4,8 cho cầu được (bản đầu slicer đòi support trong ống).
