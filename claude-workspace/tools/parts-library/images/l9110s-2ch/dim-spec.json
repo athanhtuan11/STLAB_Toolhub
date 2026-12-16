@@ -1,0 +1,10 @@
+{
+  "title": "L9110S 2 kênh – số đang dùng trong hub CAD",
+  "w": 24.0, "l": 29.0,
+  "edges": {"top": "2 cục vít MOTOR B | MOTOR A", "bottom": "hàng chân B-1A B-1B GND VCC A-1A A-1B"},
+  "holes": [{"x": 2.6, "y": 6.0, "d": 3.0}, {"x": 21.4, "y": 6.0, "d": 3.0}, {"x": 2.6, "y": 19.5, "d": 3.0}, {"x": 21.4, "y": 19.5, "d": 3.0}],
+  "parts": [{"name": "cục vít (lòi ~1 – TODO đo)", "x": 1.0, "y": 29.0, "w": 22.0, "h": 8.0, "over": 1.0}],
+  "notes": ["Rộng 24 = ô in thử vòng 2 (Tuan đo bo 22, shop 23,5) – TODO đo rộng bo thật",
+            "Lỗ: 6 từ cạnh hàng chân, 9,5 từ cạnh cục vít, 2,6 từ 2 cạnh dài (Tuan 2026-12-16)",
+            "TODO đo bằng thước kẹp: tâm–tâm ngang (đang 18,8) và dọc (đang 13,5)"]
+}

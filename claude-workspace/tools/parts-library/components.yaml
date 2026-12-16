@@ -11,7 +11,7 @@
 #     (dung_tu_ban_ve: true, library/boards_param.py): mat bang dung ban ve, chieu cao linh kien la UOC -> do hang that.
 #   - thu_vien: espressif -> STEP module ESP32 chinh hang (espressif/kicad-libraries 3.2.1, CC-BY-SA-4.0).
 version: 1
-cap_nhat: 2026-10-29
+cap_nhat: 2026-12-16
 library_root: community/freecad-library
 library_roots:
   cyberbrick: community/cyberbrick-official/models
@@ -816,3 +816,25 @@ components:
       - http://www.lcdwiki.com/3.2inch_SPI_Module_ILI9341_SKU:MSP3218
       - "Ảnh mặt sau Tuan chụp 2026-11-26 (silk V1.0, 89.3X55X1.6mm)"
     todo: ["xác nhận driver + IC cảm ứng trên hàng thật", "lỗ bắt: tọa độ + Ø (mm) – đo hàng thật", "chiều dày tổng", "chưa có model STEP"]
+
+  - id: l9110s-2ch
+    ten: Module L9110S 2 kênh (2 motor DC, mạch xanh dương, silk V1192)
+    loai: driver-motor
+    thong_so:
+      bo_mm: "29 (dọc, cạnh có cục vít ↔ cạnh hàng chân) × 22 (Tuan đo); cao 12 không tính chân hàn; shop 29 × 23,5 × 12 / 28 × 21"
+      o_lap_hub_mm: "29 × 24 + 0,2/bên – in thử hub vòng 2 ô 23 vẫn chật (Tuan 2026-12-16); ảnh: cục vít MOTOR A lòi khỏi mép bo ~1 (ước từ ảnh – TODO đo)"
+      bo_tri: "cạnh ngắn trên: 2 cục vít xanh MOTOR B | MOTOR A (bước 5,0 – TODO đo); cạnh ngắn dưới: 6 chân B-1A B-1B GND VCC A-1A A-1B; 2 chip L9110S 2 bên"
+      lo_bat: "4 lỗ Ø3 – cặp A (đầu hàng chân): cách cạnh hàng chân 6; cặp B (đầu cục vít): cách cạnh cục vít 9,5; CẢ 4 lỗ cách cạnh dài 2,6 – thẳng hàng dọc (Tuan đo 2026-12-16)"
+      chan_han: "lồi dưới bo – gờ kê 2,7 (Tuan 2026-12-16)"
+    nguon:
+      - "Tuan đo hàng thật 2026-12-12 / 2026-12-16"
+      - https://makerlab-electronics.com/products/l9110s-dual-channel-h-bridge-motor-driver-module
+    todo: ["bước + cao cục vít", "cục vít lòi khỏi mép bo bao nhiêu", "dòng/áp: TODO datasheet L9110S"]
+    anh:
+      - {file: images/l9110s-2ch/20261216-top.jpg, goc: top, ngay: 2026-12-16, ghi_chu: "cục vít cạnh ngắn trên, hàng chân cạnh ngắn dưới; cặp lỗ B cách cạnh cục vít 9,5"}
+    dung_trong: ["maker/stlab-goedu/hub (hub-params.json driver.tray) – 2 module trong khay hub"]
+    lich_su:
+      - "2026-12-12: Tuan đo 28 × 22 × 14,2 (cắm đứng trong rãnh, bộ não cấp 1)"
+      - "2026-12-16: đổi sang khay phẳng; ô rộng 22 → 23 → 24 (in thử hub vòng 1–2 chật)"
+      - "2026-12-16: sửa vị trí lỗ – trước hiểu nhầm 2 cặp dọc 2 cạnh dài; đúng là 2 cặp ngang ở 2 đầu (ảnh)"
+      - "2026-12-16: cách cạnh dài 2,5 / 3,5 → cả 4 lỗ 2,6 (Tuan sửa, lỗ thẳng hàng dọc)"

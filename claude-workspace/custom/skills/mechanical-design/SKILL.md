@@ -55,6 +55,16 @@ Chỉ có STL hướng in / 3mf là **thiếu** – Tuan cần mở ra đo để
 4. Các file này không commit (gitignore) nhưng **phải có trên máy**; trước khi báo xong kiểm file tồn tại và đưa đường dẫn
    `.sc` trước, `.step`/`.blend` sau, rồi mới tới bàn in `.3mf`.
 
+## Tiết kiệm thời gian vòng sửa (Tuan duyệt 2026-12-16)
+- **Số lắp ghép từ Tuan → hình duyệt kích thước trước** (`tools/parts-library/dim_sketch.py`, skill `parts-library` bước 6), CAD sau.
+- **Đang sửa theo bàn thử → chỉ chạy kiểm nhanh (`--checks-only`, vài giây) + dựng/cắt lớp BÀN THỬ.** Dựng đủ + cắt lớp bộ in chính
+  MỘT lần khi bàn thử đạt (bộ chính chưa in thì cắt lớp mỗi vòng là phí ~20 ph).
+- **Va chạm lắp ráp = giao khối**: `tools/model-study/.venv/Scripts/python.exe tools/print/scripts/collide.py <asm> --solids a,b --pairs a:b`
+  (manifold3d, vài giây, ít RAM). KHÔNG dùng `trimesh.contains` trên lưới lớn (hub GoEdu: ~10 ph, 8 GB, hết RAM 2 lần).
+  Ngưỡng ≤ 0,01 mm³; đã thử bắt va chạm thật (dịch 1,5 mm → 60 mm³).
+- Script dựng tự chuyển STL cũ không còn trong bản dựng ra `backup/<ngày>-...-stale-asm/` trước khi kiểm (file cũ từng làm FAIL giả).
+- Việc độc lập (bàn thử + bộ chính, nhiều dự án) chạy song song nền, mỗi việc bọc `memjob.py 10`.
+
 ## Đo lường mỗi lần chạy + sau mỗi lần in (Tuan duyệt 2026-11-27)
 - Lệnh 1-lệnh của dự án (`run_*.py`) ghi `cad/metrics/runs.jsonl` qua `tools/metrics/runlog.py` (thời gian, RAM đỉnh tiến trình con,
   cache hit/miss/partial, số tam giác, commit, mode) và tự in `CHAM DI:` khi 2 lần liên tiếp vượt trung vị + MAD. Xem: `python tools/metrics/runlog.py <metrics>`.

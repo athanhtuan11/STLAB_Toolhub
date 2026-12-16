@@ -6,6 +6,7 @@ Mau thu (moi cai 1 than rieng, 1 ban, profile 0.28mm Extra Draft):
   fit-charger  o mach sac CN3302 35,6x17 (so do): go ke 3,0 (Tuan 2026-12-16 +1) + vanh ben + vach sau mieng USB-C + coc chan truoc khe 0,4
   fit-l9110    KHAY PHANG L9110S 29 x 22 (+0,2/ben), 4 go ke goc 2,7 cho chan han + 4 tru O5 lo O1,5 theo lo bo that (2,5 x 6 / 3,5 x 9,5), rong 23, vanh 2 canh dai, 2 dau ho (Tuan 2026-12-16)
   fit-devkit   ESP32-DevKitC V4 (ESP32-D) 29 x 55: dem module 1,0 + vien 1,2 cao 2, bo up chan huong len
+               + VONG 3 (Tuan 2026-12-16): mo chan dau anten + 2 lay bam dau USB (hub_parts.devkit_hold)
   fit-cells    2 goi + 2 go chan dau cho 2 cell (O18,4 + 0,4 thiet ke; cell dang co O17,3 -> xop), BMS ranh giua
   fit-tongue-a / fit-tongue-b  go 1,0 x 1,5 + ranh +0,2 (khay <-> tang mach, than <-> nap)
   fit-buck     MOI: LM2596S 20 x 42 tren 2 tru O6 cao 4 (lo O1,5 sau 4,6 o +-8, +-14 - Tuan 2026-12-16: vit tu tao ren; mep tru giu), vanh 2 canh dai, 2 dau ho cho day
@@ -16,6 +17,7 @@ import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'level-1-preschool', 'solidcraft'))
 from brick_lib import load_system, Model, rj45_pocket, Checks
+from hub_parts import devkit_hold
 
 def l9110_holes(LT):
     """Lo L9110S trong toa do tam bo: (a doc canh 29, b doc canh w) tu holes_edge [a_tu_canh_ngan, cach_canh_dai, ben]."""
@@ -25,7 +27,7 @@ def l9110_holes(LT):
 S = load_system()
 P = json.load(open(os.path.join(HERE, 'hub-params.json'), encoding='utf-8'))
 # so do that (Tuan 2026-12-12, ban bo nao cu) - hub v0.1 con so giu cho; hub v0.2 se dua vao hub-params
-P['charger'] = dict(P['charger'], l=35.6, w=17.0, t=1.0, parts_h=3.1, usb_overhang=1.7)
+P['charger'] = dict(P['charger'], usb_overhang=1.7)          # w/l/t/parts_h lay tu hub-params (Tuan 2026-12-16 vong 2: rong 18)
 P['driver'] = dict(P['driver'], l=28.0, h=22.0, comp_t=12.6)
 OUT, BUILD = os.path.join(HERE, 'stl-fit-hub'), os.path.join(HERE, 'build')
 for d in (OUT, BUILD):
@@ -95,6 +97,7 @@ m.box(B, "join", (dx0 - c - 1.0, dx1 + c + lt), (dy1 + c, dy1 + c + lt), (FL - 0
 m.box(B, "join", (dx1 + c, dx1 + c + lt), (dy0 - c - lt, dy1 + c + lt), (FL - 0.05, lip_top))
 m.box(B, "cut", (dx0 + 6, dx0 + D['module_x'][0] - 4), (dy0 + 4, dy1 - 4), (-0.1, FL + 0.1))     # khoet san duoi header
 k.ge('devkit: nut EN/BOOT cach san', D['pad'] + D['module_h'] - D['btn_h'], 0.3)
+devkit_hold(m, B, D, dx0, dx0 + D['l'] + D['ant'], dy0, FL, pcb_z0, k, 'devkit')   # Tuan 2026-12-16 vong 2: chua co gi giu bo
 bodies.append(B)
 
 # ---------------------------------------------------------------- 2 cell + BMS
@@ -152,7 +155,7 @@ for x in xs:
 k.ge('nut: gan cach tam > nua goc oc', ribr - NUT['ac'] / 2, 0.2)
 bodies.append(B)
 
-DAT = {'fit_cells', 'fit_tongue_a', 'fit_tongue_b', 'fit_button'}   # Tuan 2026-12-16: da in DAT -> khong xuat lai
+DAT = {'fit_cells', 'fit_tongue_a', 'fit_tongue_b', 'fit_button', 'fit_rj45'}   # Tuan 2026-12-16: da in DAT (RJ45 o vong 2) -> khong xuat lai
 bodies = [b for b in bodies if b not in DAT]
 for b in bodies:
     m.export(b, os.path.join(OUT, b.replace('_', '-') + '.stl'))

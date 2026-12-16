@@ -3,6 +3,10 @@
 Dựng lại theo 3 ảnh Cults3D "Balloon propeller – print in place" (không có file gốc: Cults3D chặn tải tự động). Hình học tự thiết kế,
 không chép file. Đồ chơi STEAM cho trẻ (phản lực, định luật 3 Newton).
 
+## Đang làm (2026-12-16)
+- v0.2 in thử KHÔNG bay (cánh phẳng, không thổi bóng được, nặng 11,8 g). Theo mẫu đã bay **kwalus Thingiverse 152804** (CC BY-NC, `community/thingiverse-kwalus-balloon-helicopter-152804/`):
+  ống thổi riêng trong cổ bóng + moay-ơ ép lên ống + 3 cánh rời nghiêng 13°. Đang in thử nguyên bản (`print/print-testing-kwalus.yaml`); bản STLab chờ kết quả.
+
 ## Đã chốt v0.2 (Tuan 2026-12-16: hướng A)
 - **1 khối liền** (moay-ơ + 3 cánh + ống cổ), bóng quay cùng rotor – không còn khớp quay in liền (v0.1 rò khí, không quay).
 - Cổ bóng: lõi Ø20 luôn (không in thử 3 cỡ), 1 gờ ngạnh Ø24 + rãnh dây thun Ø17; không thêm răng trang trí. Vòi = chỗ hẹp nhất, chếch xuống ~23°.

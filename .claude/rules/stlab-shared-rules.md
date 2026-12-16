@@ -24,6 +24,7 @@ không để memory và file này nói khác. Chi tiết từng dự án vẫn �
 ## Dự án mới
 - Chỉ dự án **cho trẻ** (mầm non → THPT). Không train/fine-tune model; dùng model có sẵn thì được.
 - **Bước 0 "Giao diện"**: dáng sản phẩm + mockup UI, duyệt bằng **ảnh** (contact sheet), rồi mới làm cơ khí/chức năng.
+- Tuan gửi **ảnh / số đo linh kiện** → lưu ngay vào `tools/parts-library/` (ảnh `images/<id>/`, số `components.yaml`, đổi số thì thêm `lich_su`) – skill `parts-library` (2026-12-16).
 - Cần thông số lắp ghép → fit-library → mẫu cộng đồng đã in/chạy thật (chép nguyên cụm, ghi nguồn + commit) →
   datasheet → mới hỏi Tuan đo.
 - "Nghiên cứu xem cần cải thiện gì" = báo cáo tham khảo cộng đồng, **không tự sửa**; Tuan quyết rồi mới làm.
@@ -41,6 +42,8 @@ không để memory và file này nói khác. Chi tiết từng dự án vẫn �
 - Giao file in = **1 file `.3mf` nhiều plate** cho mỗi bộ in, cắt lớp PASS (`tools/print/scripts/slice.py`), kèm giờ + gam.
   Mẫu thử chỉ in đúng chỗ lắp, gộp 1 bàn, cái đã đạt không in lại.
   Bàn in thử đặt tên có **testing**: `print/print-testing-<ten>.yaml` → `plates-testing-<ten>/print-testing-<ten>.3mf` (skill `mechanical-design`).
+- Số lắp ghép Tuan đưa → **hình duyệt kích thước** (`tools/parts-library/dim_sketch.py`) Tuan xác nhận rồi mới CAD. Đang sửa theo bàn thử
+  → chỉ kiểm nhanh + bàn thử; dựng đủ + cắt lớp bộ chính khi bàn thử đạt. Va chạm = `tools/print/scripts/collide.py` (2026-12-16).
 - Kiểm 2 tầng: test nhanh của dự án → `printability.py` → `slice.py`. Việc nặng bọc `tools/print/scripts/memjob.py`.
 - Hướng dẫn lắp luôn kèm `ASSEMBLY.pdf`, có lưu ý an toàn cho học sinh.
 

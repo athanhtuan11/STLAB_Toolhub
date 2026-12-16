@@ -388,6 +388,7 @@ Khi chuyển sang thương mại, rà bảng này trước (và cột License �
 | [Comfy-Org/ComfyUI](https://github.com/Comfy-Org/ComfyUI) | GPL-3.0 | Repo nghiên cứu (chỉ tham khảo) |
 | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | Không có license (mặc định: giữ mọi quyền) | Repo nghiên cứu (chỉ đọc) |
 | [OrcaSlicer/OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer) | AGPL-3.0 (copyleft mạnh, kể cả chạy qua mạng khi đã sửa) | Repo nghiên cứu (chỉ đọc, sparse 2 thư mục) |
+| [kwalus – A Balloon Powered Helicopter (Thingiverse 152804)](https://www.thingiverse.com/thing:152804) | CC BY-NC (phi thương mại, ghi tác giả) | Mẫu model học + in thử nguyên bản – `community/thingiverse-kwalus-balloon-helicopter-152804/` (Tuan tải 2026-12-16), dự án balloon-propeller |
 
 ## Chính sách cập nhật (tóm tắt)
 1. Ghim tag/SHA, không bám `main`. Nâng cấp từng repo một, giữ `prev_sha` để rollback.

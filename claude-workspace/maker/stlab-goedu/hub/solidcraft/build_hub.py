@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'level-1-preschool', 'solidcraft'))
 import trimesh
 from brick_lib import load_system, Grid, Model, block_body, block_cap, Checks
+from hub_parts import devkit_hold
 
 def l9110_holes(LT):
     """Lo L9110S trong toa do tam bo: (a doc canh 29, b doc canh w) tu holes_edge [a_tu_canh_ngan, cach_canh_dai, ben]."""
@@ -20,6 +21,7 @@ def l9110_holes(LT):
 
 S = load_system()
 P = json.load(open(os.path.join(HERE, 'hub-params.json'), encoding='utf-8'))
+WSP = os.path.normpath(os.path.join(HERE, '..', '..', '..', '..'))   # claude-workspace
 STLD, ASMD, BUILD = (os.path.join(HERE, d) for d in ('stl-hub', 'asm-hub', 'build'))
 for d in (STLD, ASMD, BUILD):
     os.makedirs(d, exist_ok=True)
@@ -124,7 +126,12 @@ lip_top = pcb_z0 + D['lip']
 m.box(B, "join", (dx0 - c - lt, dx1 + c + lt), (dy0 - c - lt, dy0 - c), (FLT - 0.05, lip_top))
 m.box(B, "join", (dx0 - c - lt, dx1 + c + lt), (dy1 + c, dy1 + c + lt), (FLT - 0.05, lip_top))
 m.box(B, "join", (dx1 + c, dx1 + c + lt), (dy0 - c - lt, dy1 + c + lt), (FLT - 0.05, lip_top))
-m.box(B, "cut", (-g.hx - 0.1, -ix + 0.1), (dy0 - c, dy1 + c), (FLT, FLT + D['usb_window_h']))
+uz = pcb_z0 - D['usb_h'] / 2                 # tam cong Type-C (bo up -> cong duoi PCB)
+uyc = dy0 + D['w'] / 2
+wz0, wz1 = uz - D['plug_h'] / 2 - D['plug_clear'], uz + D['plug_h'] / 2 + D['plug_clear']
+m.box(B, "cut", (-g.hx - 0.1, dx0 - D['usb_over'] + 0.05), (uyc - D['plug_w'] / 2 - D['plug_clear'], uyc + D['plug_w'] / 2 + D['plug_clear']), (wz0, wz1))
+k.ge('cua so Type-C: vien day vach con lai', wz0, 1.0)
+devkit_hold(m, B, D, dx0, dx1, dy0, FLT, pcb_z0, k, 'ESP32-D', wall_x=-ix)   # Tuan 2026-12-16 vong 2: mo anten + 2 lay USB
 dupont_top = pcb_z0 + D['t'] + D['dupont_h'] + D['wire_bend']
 dev_rect = (dx0 - c - lt, dx1 + c + lt, dy0 - c - lt, dy1 + c + lt)
 k.ge('DevKit vien truoc -> vach truoc', dev_rect[2] - (-iy), 0.0)
@@ -337,9 +344,12 @@ for x, y in TS:
     k.ge('vit khay (%g,%g) -> mach sac' % (x, y), circ_rect_gap(x, y, sc['boss_od'] / 2, ch_rect), 0.5)
 for i, R in enumerate(drv_t_rects):
     k.ge('L9110S %d -> cell (x)' % (i + 1), rgap(R, cell_rect), 0.5)
-    k.ge('L9110S %d trong vach' % (i + 1), min(tix - max(abs(R[0]), abs(R[1])), tiy - max(abs(R[2]), abs(R[3]))), 0.2)
+    k.ge('L9110S %d: o bo trong vach (vanh ngoai nhap vach)' % (i + 1), min(tix - max(abs(R[0] + LT['rim']), abs(R[1] - LT['rim'])), tiy - max(abs(R[2]), abs(R[3]))), 0.2)
     for j, Rp in enumerate(sp_rects):
         k.ge('L9110S %d -> o cong hong %d' % (i + 1, j + 1), rgap(R, Rp), 0.5)
+        Rt = (R[0], R[1], R[2], R[3] + LT.get('term_over', 0.0))          # cuc vit loi khoi mep bo (phia +Y)
+        k.ge('L9110S %d cuc vit (loi) -> o cong hong %d' % (i + 1, j + 1), rgap(Rt, Rp), 0.5)
+    k.ge('L9110S %d: cho day truoc hang chan (-> vach truoc)' % (i + 1), R[2] - (-tiy), LT.get('hdr_wire_gap', 0.0))
     for x, y in TS:
         k.ge('L9110S %d -> vit khay (%g,%g)' % (i + 1, x, y), circ_rect_gap(x, y, sc['boss_od'] / 2, R), 0.5)
     k.ge('L9110S %d -> khoang loa' % (i + 1), rgap(R, (SP['x'][0], SP['x'][1], SP['y'][0], SP['y'][1])), 0.3)
@@ -385,8 +395,9 @@ for nm, bay_ in (('x_speaker', SP),):
 
 if '--checks-only' in sys.argv:              # chi kiem giai tich (vai giay), khong dung SolidCraft
     bad = [s for ok, s in k.items if not ok]
-    for s in bad:
-        print('  FAIL', s)
+    for ok, s in k.items:
+        if not ok or '-v' in sys.argv:
+            print('  %s %s' % ('PASS' if ok else 'FAIL', s))
     print('HUB v0.2 CHECKS-ONLY %s (%d loi / %d muc)' % ('PASS' if not bad else 'FAIL', len(bad), len(k.items)))
     sys.exit(1 if bad else 0)
 STL = {'tray': 'hub-tray', 'body': 'hub-body', 'cap': 'hub-cap'}
@@ -403,6 +414,16 @@ TMP = os.path.join(BUILD, 'hub-asm-tmp')
 os.makedirs(TMP, exist_ok=True)
 for f in os.listdir(TMP):
     os.remove(os.path.join(TMP, f))
+# STL cu khong con trong ban dung (vd. x-gyro-bay) -> chuyen vao backup, khong de gate va cham doc nham (2026-12-16)
+import shutil, datetime
+keep = set(ASM_T.values()) | set(ASM_U.values())
+stale = [f for f in os.listdir(ASMD) if f.endswith('.stl') and f[:-4] not in keep]
+if stale:
+    bdir = os.path.join(WSP, 'backup', datetime.date.today().strftime('%Y%m%d') + '-hub-stale-asm')
+    os.makedirs(bdir, exist_ok=True)
+    for f in stale:
+        shutil.move(os.path.join(ASMD, f), os.path.join(bdir, f))
+    print('  chuyen %d STL cu vao %s: %s' % (len(stale), bdir, ', '.join(stale)))
 for n, f in ASM_T.items():
     m.export(n, os.path.join(ASMD, f + '.stl'))
 for n, f in ASM_U.items():
@@ -421,16 +442,20 @@ for f in os.listdir(TMP):
     mesh = trimesh.load(os.path.join(TMP, f))
     mesh.apply_translation([0, 0, Z])
     mesh.export(os.path.join(ASMD, f))
-tray_m = trimesh.load(os.path.join(ASMD, 'tray.stl'))
-body_m = trimesh.load(os.path.join(ASMD, 'body.stl'))
-cap_m = trimesh.load(os.path.join(ASMD, 'cap.stl'))
-xs = [f[:-4] for f in os.listdir(ASMD) if f.startswith('x-') and f.endswith('.stl')]
-for f in sorted(xs):
-    pts = trimesh.load(os.path.join(ASMD, f + '.stl')).sample(4000)
-    for nm, mm in (('khay', tray_m), ('tang mach', body_m), ('nap', cap_m)):
-        k.le('%s xuyen %s (diem)' % (f, nm), int(mm.contains(pts).sum()), 0)
-k.le('khay xuyen tang mach (diem)', int(body_m.contains(tray_m.sample(10000)).sum()), 0)
-k.le('nap xuyen tang mach (diem)', int(body_m.contains(cap_m.sample(10000)).sum()), 0)
+# Va cham moi cap = the tich GIAO KHOI (tools/print/scripts/collide.py, manifold3d, ~3 s) - 2026-12-16 thay trimesh.contains
+# (~10 ph, dinh RAM 8 GB, 2 lan het RAM). Da kiem: dich L9110S 1,5 -> 60 mm3, devkit -6 z -> 2330 mm3.
+import subprocess
+VPY = os.path.join(WSP, 'tools', 'model-study', '.venv', 'Scripts', 'python.exe')
+CJ = os.path.join(BUILD, 'collide.json')
+subprocess.run([VPY, os.path.join(WSP, 'tools', 'print', 'scripts', 'collide.py'), ASMD, '--solids', 'tray,body,cap',
+                '--pairs', 'tray:body,cap:body', '--json', CJ], check=True, stdout=subprocess.DEVNULL)
+VN = {'tray': 'khay', 'body': 'tang mach', 'cap': 'nap'}
+for key, r in sorted(json.load(open(CJ)).items()):
+    a, b = key.split('|')
+    if 'vol' in r:
+        k.le('%s xuyen %s (mm3 giao)' % (VN.get(a, a), VN[b]), r['vol'], 0.01)
+    else:
+        k.le('%s xuyen %s (diem, luoi khong kin)' % (VN.get(a, a), VN[b]), r['points'], 0)
 col = S['colors']
 json.dump({'hub-tray.stl': col[P['color']], 'hub-body.stl': col[P['color']], 'hub-cap.stl': col['cap']},
           open(os.path.join(STLD, 'colors.json'), 'w'), indent=1)

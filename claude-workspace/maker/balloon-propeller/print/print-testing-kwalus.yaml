@@ -1,0 +1,18 @@
+# In thu NGUYEN BAN cong dong da bay: "A Balloon Powered Helicopter" - kwalus, Thingiverse 152804 (CC BY-NC), 2026-12-16.
+# Cau hinh tac gia bao tot nhat: blade_16 x 3 + rotor_13 + nozzle. Mang canh 0,1 mm -> lop dau 0,1 (tac gia: ban in phai rat phang).
+# Muc dich: kiem bay voi bong + may + PETG cua STLab truoc khi lam ban STLab nhe hon. STL chep tu community/, khong sua.
+machine: Bambu Lab A1 0.4 nozzle
+filament: Bambu PETG Basic @BBL A1
+stl: stl-testing-kwalus
+plates_dir: plates-testing-kwalus
+common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
+plates:
+  # 2 ban (Tuan 2026-12-16: bat support -> Bambu bao "Conflicts of gcode paths" canh <-> ong thoi vi xep sat): tach canh rieng.
+  p1-kwalus-blades:
+    process: 0.20mm Standard @BBL A1
+    overrides: {initial_layer_print_height: "0.1", wall_loops: "2", sparse_infill_density: "15%", brim_type: "no_brim"}
+    stl: ["kwalus-blade-16-*.stl"]
+  p2-kwalus-rotor-nozzle:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "2", sparse_infill_density: "15%"}
+    stl: ["kwalus-rotor-13.stl", "kwalus-nozzle.stl"]

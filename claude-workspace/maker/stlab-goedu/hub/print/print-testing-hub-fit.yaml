@@ -8,7 +8,7 @@ stl: ../solidcraft/stl-fit-hub
 plates_dir: plates-testing-hub-fit
 common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
 plates:
-  p0-hub-fit-v2:   # Tuan 2026-12-16 vong 2: 5 mau (L9110S khay phang, DevKit rong +2, RJ45 ve 34x28/go ke 3,0, sac go ke +1, LM2596S lo tru O1,5)
-    process: 0.28mm Extra Draft @BBL A1
+  p0-hub-fit-v3:   # Tuan 2026-12-16 vong 3: 4 mau (RJ45 DAT o vong 2 -> bo): sac rong 18, L9110S rong 24, LM2596S 21 x 44 tru (+-8,5; +-15), ESP32-D mo anten + 2 lay USB. 0.20 (lay can z chinh xac)
+    process: 0.20mm Standard @BBL A1
     overrides: {wall_loops: "2", sparse_infill_density: "10%", top_shell_layers: "3", bottom_shell_layers: "3", xy_hole_compensation: "0", xy_contour_compensation: "0"}
-    stl: ["fit-rj45.stl", "fit-charger.stl", "fit-buck.stl", "fit-devkit.stl", "fit-l9110.stl"]
+    stl: ["fit-charger.stl", "fit-buck.stl", "fit-devkit.stl", "fit-l9110.stl"]
