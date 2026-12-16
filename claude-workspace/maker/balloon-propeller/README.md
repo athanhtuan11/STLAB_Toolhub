@@ -4,6 +4,11 @@
 Dựng lại theo ảnh mẫu Cults3D (tự thiết kế hình học). Quy ước + bảng khe: `CLAUDE.md`.
 
 ## Trạng thái
+- 2026-12-16 **v0.2 – hướng A (Tuan chọn): 1 khối liền, bóng quay cùng rotor** (bỏ khớp quay in liền → hết rò khí ~39 mm²).
+  Ống cổ **lõi Ø20 + 1 gờ ngạnh Ø24** (dốc đầu vào 18°, mặt trong 45° để in không support) **+ rãnh dây thun Ø17 rộng 3** phía sau gờ; lỗ khí Ø13.
+  Vòi gần đầu cánh = chỗ hẹp nhất: khe thành sau 1,6 × 2,4 (tiếp tuyến) + khe mặt dưới 1,6 × 1,0 → chếch xuống ~23°; tiết diện lỗ cổ 132,7 > 3 ống cánh 34,6 > 3 vòi 16,3 mm².
+  Gate PASS (1 khối, đường khí liền, 3 ống + 3 vòi thông). Cắt lớp **1 bàn 43 ph, 11,8 g**, không support. Ảnh: `design/contact-sheet.png`, `design/section.png`. Bản v0.1 (STL stem, bàn in, ảnh) → `backup/20261216-balloon-v01/`.
+  **CHỜ IN THỬ**: (1) lồng cổ bóng qua gờ Ø24 được không, có rách không; siết dây thun vào rãnh có kín không; (2) thả tay: cánh + bóng có quay không, có bay lên không.
 - 2026-12-15 **v0.1**: gate hình học PASS (2 thân rời, khe in liền ≥ 0,5, đường khí thông cả 3 cánh), Ø cánh 180, cao 30.
   Cắt lớp: **1 bàn, 44 ph, 10,3 g** PETG Basic, không support (WARN của printability là đo sai cánh xiên – xem CLAUDE.md).
   File in: `print/plates/print-propeller.3mf`. CAD: `solidcraft/balloon-propeller.sc` (+ `.step`, `.blend`). Ảnh: `design/contact-sheet.png`, `design/section.png`.
@@ -13,12 +18,13 @@ Dựng lại theo ảnh mẫu Cults3D (tự thiết kế hình học). Quy ướ
 - Cánh quay: mép cánh bo R4, nhưng không thả gần mặt/mắt. Chơi trong phòng rộng.
 
 ## Cách dùng
-1. Gỡ tay xoay cánh vài vòng ngay sau khi in để tách khớp in liền (nếu dính: xoay mạnh dần, không bẻ cánh).
-2. Thổi bóng, bóp chặt cổ, lồng cổ bóng qua 2 gờ ống cổ (lên tới chặn dưới moay-ơ).
-3. Giữ ống cổ hướng xuống, thả tay.
+1. Thổi bóng, bóp chặt cổ, lồng cổ bóng qua gờ ngạnh Ø24 tới rãnh sau gờ (v0.2).
+2. Quấn 2–3 vòng dây thun vào rãnh cho kín.
+3. Giữ cánh nằm ngang, ống cổ hướng xuống, thả tay: cả bóng + cánh quay.
 
 ## Câu hỏi chờ Tuan
-- **2026-12-16 (in thử báo KHÔNG QUAY)** – nghiên cứu `docs/research-dong-luc-hoc-va-khop-bong.md`: khí rò qua khe ổ in liền (~39 mm²) + miệng phun hướng xuống nhiều hơn ra sau. Chọn hướng v0.2: **A** bỏ khớp quay, bóng quay cùng rotor (như đồ thương mại, khuyến nghị) hay **B** giữ trục cố định + làm kín khe? Thử nhanh trước: băng keo/mỡ bịt 2 khe ổ + bịt lỗ mặt dưới miệng phun.
+- **Tuan trả lời 2026-12-16: (1) hướng A – bỏ khớp quay, bóng quay cùng rotor; (2) khớp bóng lõi Ø20 luôn (1 gờ ngạnh + rãnh dây thun); (3) không thêm răng trang trí.** → làm v0.2 (chưa làm).
+- ~~**2026-12-16 (in thử báo KHÔNG QUAY)** – nghiên cứu `docs/research-dong-luc-hoc-va-khop-bong.md`: khí rò qua khe ổ in liền (~39 mm²) + miệng phun hướng xuống nhiều hơn ra sau. Chọn hướng v0.2: **A** bỏ khớp quay, bóng quay cùng rotor (như đồ thương mại, khuyến nghị) hay **B** giữ trục cố định + làm kín khe? Thử nhanh trước: băng keo/mỡ bịt 2 khe ổ + bịt lỗ mặt dưới miệng phun.~~
 - Khớp bóng to gấp 2 (lõi Ø20): đổi 2 gờ → 1 gờ ngạnh + rãnh dây thun; cổ bóng 9–12" chưa đo → in thử 3 cỡ Ø14/Ø17/Ø20 trước được không?
 - In thử báo: (1) cánh có tách khỏi ống cổ và quay trơn không (khe 0,5); (2) cổ bóng có giữ chặt trên gờ Ø12 không; (3) có bay lên không hay chỉ quay.
   Không bay → v0.2: cánh nghiêng góc (cần in thêm cánh rời) hoặc cánh ngắn/nhẹ hơn.

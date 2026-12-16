@@ -3,7 +3,11 @@
 Dựng lại theo 3 ảnh Cults3D "Balloon propeller – print in place" (không có file gốc: Cults3D chặn tải tự động). Hình học tự thiết kế,
 không chép file. Đồ chơi STEAM cho trẻ (phản lực, định luật 3 Newton).
 
-## Đã chốt (v0.1)
+## Đã chốt v0.2 (Tuan 2026-12-16: hướng A)
+- **1 khối liền** (moay-ơ + 3 cánh + ống cổ), bóng quay cùng rotor – không còn khớp quay in liền (v0.1 rò khí, không quay).
+- Cổ bóng: lõi Ø20 luôn (không in thử 3 cỡ), 1 gờ ngạnh Ø24 + rãnh dây thun Ø17; không thêm răng trang trí. Vòi = chỗ hẹp nhất, chếch xuống ~23°.
+
+## Đã chốt v0.1 (cũ – lịch sử)
 - 2 thân in liền 1 lần, **úp ngược** (mặt trên khi dùng nằm trên bàn), không support: `stem` (nắp côn 45° + ống cổ + 2 gờ giữ cổ bóng) và `rotor` (moay-ơ + 3 cánh).
 - Đường khí: lỗ ống cổ Ø5 → 3 lỗ ngang Ø2,5 → buồng khí trong moay-ơ → ống hộp sau mỗi cánh (trong 4,8 × 2,4) → miệng phun gần đầu cánh, hướng **ra sau + xuống** khi dùng.
 - Cánh phẳng (không xoắn): lực nâng chỉ đến từ thành phần phun xuống – **TODO thử bay**.
@@ -17,7 +21,8 @@ không chép file. Đồ chơi STEAM cho trẻ (phản lực, định luật 3 N
 ## Bảng khe
 | Mối ghép | Số | Nguồn |
 |---|---|---|
-| Nắp côn stem ↔ lỗ côn rotor (chịu lực nâng) | côn 45°, khe pháp tuyến 0,5 (ngang 0,71 tại bàn in) | tự đặt, lớn hơn ngàm xoay PETG 0,40–0,45 đã in – **TODO in thử** |
+| (v0.2) Cổ bóng bay | lõi Ø20, gờ ngạnh Ø24 (dốc vào 18°, mặt trong 45°), rãnh dây thun Ø17 × 3; lỗ khí Ø13 | Tuan 2026-12-16 + nghiên cứu – **TODO thử bóng thật** |
+| (v0.1) Nắp côn stem ↔ lỗ côn rotor (chịu lực nâng) | côn 45°, khe pháp tuyến 0,5 (ngang 0,71 tại bàn in) | tự đặt, lớn hơn ngàm xoay PETG 0,40–0,45 đã in – **TODO in thử** |
 | Ống cổ Ø8 ↔ lỗ moay-ơ | khe bán kính 0,5 | như trên |
 | Cổ chặn dưới ↔ đáy moay-ơ | côn 45°, khe đứng 1,0 | như trên |
 | Cổ bóng bay | lõi Ø10, 2 gờ Ø12 | **TODO thử bóng thật** (cổ bóng 10–12" chưa đo) |

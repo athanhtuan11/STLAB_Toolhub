@@ -1,4 +1,4 @@
-# Canh quat bong bay in lien v0.1 (solidcraft/build_propeller.py). 1 file STL = rotor + stem in lien, up nguoc (mat tren khi dung nam ban).
+# Canh quat bong bay v0.2 1 khoi lien (solidcraft/build_propeller.py, Tuan chon huong A 2026-12-16), up nguoc (mat tren khi dung nam ban).
 # Cat lop: "C:/Program Files/FreeCAD 1.1/bin/python.exe" tools/print/scripts/slice.py maker/balloon-propeller/print/print-propeller.yaml
 machine: Bambu Lab A1 0.4 nozzle
 filament: Bambu PETG Basic @BBL A1
