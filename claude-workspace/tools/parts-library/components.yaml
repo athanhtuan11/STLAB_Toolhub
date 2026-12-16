@@ -847,7 +847,7 @@ components:
       bo_mm: "35,6 × 17 × 4,1 (USB-C lồi khỏi mép 1,7) – Tuan đo 2026-12-12"
       o_lap_hub_mm: "ô 18 (in thử vòng 2: +1), gờ kê 3,0 – Tuan 2026-12-16"
       bo_tri: "cạnh ngắn trên: USB-C giữa, 2 lỗ đệm hàn GND (trái) / VIN (phải) ở 2 góc; cạnh ngắn dưới: 2 đệm BAT+/GND (hàn dây pin) giữa + 2 lỗ ốc ở 2 góc; 2 LED OK / CR"
-      lo_bat: "2 lỗ ốc ở 2 góc đầu BAT: tâm cách cạnh ngắn (BAT) 2,2 và cách 2 cạnh dài 2,2 (Tuan đo 2026-12-16) → tâm–tâm ngang ~12,6 với bo 17 – TODO đo Ø lỗ"
+      lo_bat: "2 lỗ ốc ở 2 góc đầu BAT: tâm cách cạnh ngắn (BAT) 2,2 và cách 2 cạnh dài 2,2 (Tuan đo 2026-12-16) → tâm–tâm ngang ~12,6 với bo 17 (Tuan xác nhận vị trí qua hình 2026-12-16) – TODO đo Ø lỗ"
       ic: "CN3302 (sạc boost 2S) + MOSFET 4468, cuộn 10 µH, diode SS34, RCS R050 × 2"
     nguon:
       - "Tuan đo hàng thật 2026-12-12 / 2026-12-16 + ảnh"
@@ -866,11 +866,11 @@ components:
       bo_mm: "20 × 42, cao cả tụ 9 (Tuan đo 2026-12-15)"
       o_lap_hub_mm: "ô 21 × 44 (in thử vòng 2 +1/+2)"
       bo_tri: "cạnh ngắn trên: đệm IN− (trái) / IN+ (phải); cạnh ngắn dưới: OUT− (trái) / OUT+ (phải); biến trở + LED cạnh phải giữa; 2 tụ 100 µF 35 V ở 2 đầu"
-      lo_bat: "2 lỗ ốc tròn Ø3 chéo góc: trên phải (gần IN+) + dưới trái (gần OUT−); ảnh đo ~2,2 từ cạnh dài, ~5,7 từ cạnh ngắn; hub vòng 4 vẽ 2,5 / 6 (Tuan 2026-12-16: trụ vào giữa 1 mm) – TODO Tuan xác nhận trục"
+      lo_bat: "2 lỗ ốc tròn Ø3 chéo góc: trên phải (gần IN+) + dưới trái (gần OUT−); ảnh đo ~2,2 từ cạnh dài, ~5,7 từ cạnh ngắn; hub vòng 4 vẽ 2,5 từ cạnh dài / 6 từ cạnh ngắn (Tuan 2026-12-16: trụ vào giữa 1 mm theo chiều rộng – đã xác nhận)"
       ic: "LM2596S-ADJ, cuộn 47 µH (470), diode SS34"
     nguon:
       - "Tuan đo 2026-12-15 / ảnh 2026-12-16"
-    todo: ["xác nhận chiều dịch 1 mm (rộng hay dài)", "áp ra chỉnh 5 V trước khi nối DevKit – đo bằng đồng hồ"]
+    todo: ["áp ra chỉnh 5 V trước khi nối DevKit – đo bằng đồng hồ"]
     anh:
       - {file: images/lm2596s-buck/20261216-top.jpg, goc: top, ngay: 2026-12-16, ghi_chu: "IN−/IN+ cạnh ngắn trên, OUT−/OUT+ cạnh ngắn dưới; 2 lỗ ốc chéo (trên phải, dưới trái)"}
       - {file: images/lm2596s-buck/20261216-dim.png, goc: dim, ngay: 2026-12-16, ghi_chu: "hình duyệt kích thước trụ vít hub vòng 4"}

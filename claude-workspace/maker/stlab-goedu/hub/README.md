@@ -37,7 +37,7 @@ Cổng RJ45 chỉ cắm khối STLab, không cắm ổ mạng/PoE.
   - Đã ĐẠT vòng 1 (Tuan 2026-12-16): khay 2 cell 18650, nút Ø12, gờ–rãnh A/B → không in lại (STL → backup/20261216-mau-thu-hub-dat).
 
 ## Câu hỏi chờ Tuan
-- **Vòng 4 (2026-12-16) – xác nhận bằng hình duyệt kích thước trước khi in:** (1) LM2596S "vào trung tâm 1 mm" mình hiểu theo **chiều rộng** (x ±8,5 → ±7,5; ảnh đo ~2,2 từ cạnh dài) – đúng chưa, hay chiều dài? (2) sạc: 2 lỗ ốc ở **2 góc đầu BAT** (phía cell, không phải đầu USB-C) – đúng chưa?
+- ~~Vòng 4 xác nhận hình kích thước~~ → Tuan 2026-12-16: (1) LM2596S dời theo **chiều rộng** – đúng; (2) lỗ ốc sạc ở **2 góc đầu BAT** – đúng. **In bàn thử vòng 4.**
 - ~~ESP32-D giữ bo~~ → **vòng 3 ĐẠT** (Tuan 2026-12-16). **ESP32-D cổng Type-C**: cửa sổ vách trái khoét theo đầu cắm dây ~12,4 × 6,5 (cỡ thường gặp). Cần đo: (1) đầu nhựa dây Type-C anh hay dùng rộng × dày bao nhiêu; (2) cổng có nằm giữa cạnh ngắn của bo không; (3) mặt cổng lồi ra khỏi mép PCB bao nhiêu mm.
 - ~~L9110S hàng chân sát vách trước 0,3~~ → Tuan "theo bạn" 2026-12-16: **lùi 2 khay vào 7,5** (tâm y −22,9 → −15,4): trước hàng chân còn 7,8 cho dây, cục vít (lòi ~1, TODO đo) cách ô cổng hông 0,7.
 - ~~Vít LM2596S / trụ RJ45~~ → Tuan 2026-12-16: vít NHỌN tự tạo ren, lỗ trụ Ø1,5 cho cả LM2596S và RJ45.
