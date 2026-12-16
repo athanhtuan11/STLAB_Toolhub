@@ -10,7 +10,7 @@ Cổng RJ45 chỉ cắm khối STLab, không cắm ổ mạng/PoE.
 ## Thư mục
 - `solidcraft/build_hub.py` + `hub-params.json` (số riêng; số gạch chung ở `../level-1-preschool/solidcraft/brick-system.json`), `render_hub.py` (ảnh Blender).
   Lệnh: `python hub/solidcraft/build_hub.py` (~3 ph, 2026-12-16: va chạm bằng giao khối `collide.py`, trước ~15 ph + hết RAM) → PASS/FAIL; `--checks-only [-v]` vài giây.
-- `print/print-hub.yaml` → `print/plates-hub/` (v0.2, 2026-12-16 – 3 bàn 4 giờ 36 ph 140,4 g: khay 102 ph 47,2 g · tầng mạch 102 ph 62,9 g · nắp 72 ph 30,3 g; **chưa in – chờ bàn thử vòng 3 đạt**; khay WARN sàn bắc cầu z 2,4 – không cần tô support).
+- `print/print-hub.yaml` → `print/plates-hub/` (v0.2, 2026-12-16 – 3 bàn 4 giờ 36 ph 140,4 g: khay 102 ph 47,2 g · tầng mạch 102 ph 62,9 g · nắp 72 ph 30,3 g; **CŨ (trước vòng 4) – dựng + cắt lớp lại khi bàn thử vòng 4 đạt**; khay WARN sàn bắc cầu z 2,4 – không cần tô support).
 - `design/hub-v0.1.png` – ảnh Tuan duyệt 2026-12-09.
 
 ## Trạng thái
@@ -22,6 +22,10 @@ Cổng RJ45 chỉ cắm khối STLab, không cắm ổ mạng/PoE.
   nắp: ma trận 5×5 + nút Chạy/Chọn dời ra (±53,5; 2,5). Bỏ khoang gyro (ESP32-D hết chân I2C).
   Vòng 3: khay L9110S rộng 24 → tâm (±48,1; −22,9) → (±48,6; −15,4) (chừa dây trước hàng chân) (giữ khe 0,5 tới cell, vành ngoài nhập vách). Vít khay trước dời (±48; −32) → (±24; 8) vì góc trước là L9110S → **mặt trước khay chỉ giữ bằng gờ–rãnh** (TODO in thử, hở thì thêm lẫy).
 - Firmware: `../firmware/brain/` (tên cũ) đang là bản 2 cổng → mở rộng 4 cổng + ma trận + nút cùng giao thức hub mới. Sơ đồ dây `../hardware/brain-wiring.yaml` – TODO bản 4 cổng.
+- **Bàn in thử lắp – vòng 4** (2026-12-16, Tuan báo vòng 3: **ESP32-D ĐẠT**; L9110S lỏng → khay ngoài 26,8 → 25,3 (ô 22,5); sạc khay tốt, thêm 2 trụ vít
+  2 lỗ ốc đầu BAT (cách cạnh BAT + cạnh dài 2,2); LM2596S 2 trụ vào giữa 1 mm → x ±7,5): `print/plates-testing-hub-fit/print-testing-hub-fit.3mf` –
+  1 bàn **p0-hub-fit-v4** **21 ph, 6,7 g**, 3 mẫu (fit-charger, fit-buck, fit-l9110). Hình duyệt kích thước: `tools/parts-library/images/{cn3302-2s-usbc,lm2596s-buck,l9110s-2ch}/20261216-dim.png`.
+  Bản vòng 3 → `backup/20261216-hub-fit-v3/`. Hub đầy đủ: chỉ kiểm nhanh 165/165 PASS – dựng đủ + cắt lớp lại khi vòng 4 đạt.
 - **Bàn in thử lắp – vòng 3** (2026-12-16, Tuan báo vòng 2): `print/plates-testing-hub-fit/print-testing-hub-fit.3mf` – 1 bàn **p0-hub-fit-v3** (28 ph, 10,4 g, lớp 0,20 vì lẫy cần cao độ chính xác), 4 mẫu:
   sạc CN3302 ô rộng **18** (+1); L9110S ô rộng **24** (+1); **sửa lỗ theo ảnh Tuan** (2 cặp ngang ở 2 đầu: cặp A đầu hàng chân 6, cặp B đầu cục vít 9,5; cả 4 lỗ cách cạnh dài **2,6**, thẳng hàng dọc), hình duyệt kích thước `tools/parts-library/images/l9110s-2ch/20261216-dim.png`; LM2596S **21 × 44** (+1/+2), trụ vít kéo ra (±8,5; ±15);
   **ESP32-D có cơ chế giữ**: mỏ chặn cố định đè lên mép anten 0,9 + 2 lẫy bấm đầu USB (tay 0,8, mỏ 0,9, dốc dẫn 1,4; tránh hàng chân và đầu micro-USB).
@@ -33,9 +37,10 @@ Cổng RJ45 chỉ cắm khối STLab, không cắm ổ mạng/PoE.
   - Đã ĐẠT vòng 1 (Tuan 2026-12-16): khay 2 cell 18650, nút Ø12, gờ–rãnh A/B → không in lại (STL → backup/20261216-mau-thu-hub-dat).
 
 ## Câu hỏi chờ Tuan
-- **ESP32-D cổng Type-C** (Tuan 2026-12-16): cửa sổ vách trái khoét theo đầu cắm dây ~12,4 × 6,5 (cỡ thường gặp). Cần đo: (1) đầu nhựa dây Type-C anh hay dùng rộng × dày bao nhiêu; (2) cổng có nằm giữa cạnh ngắn của bo không; (3) mặt cổng lồi ra khỏi mép PCB bao nhiêu mm.
+- **Vòng 4 (2026-12-16) – xác nhận bằng hình duyệt kích thước trước khi in:** (1) LM2596S "vào trung tâm 1 mm" mình hiểu theo **chiều rộng** (x ±8,5 → ±7,5; ảnh đo ~2,2 từ cạnh dài) – đúng chưa, hay chiều dài? (2) sạc: 2 lỗ ốc ở **2 góc đầu BAT** (phía cell, không phải đầu USB-C) – đúng chưa?
+- ~~ESP32-D giữ bo~~ → **vòng 3 ĐẠT** (Tuan 2026-12-16). **ESP32-D cổng Type-C**: cửa sổ vách trái khoét theo đầu cắm dây ~12,4 × 6,5 (cỡ thường gặp). Cần đo: (1) đầu nhựa dây Type-C anh hay dùng rộng × dày bao nhiêu; (2) cổng có nằm giữa cạnh ngắn của bo không; (3) mặt cổng lồi ra khỏi mép PCB bao nhiêu mm.
 - ~~L9110S hàng chân sát vách trước 0,3~~ → Tuan "theo bạn" 2026-12-16: **lùi 2 khay vào 7,5** (tâm y −22,9 → −15,4): trước hàng chân còn 7,8 cho dây, cục vít (lòi ~1, TODO đo) cách ô cổng hông 0,7.
 - ~~Vít LM2596S / trụ RJ45~~ → Tuan 2026-12-16: vít NHỌN tự tạo ren, lỗ trụ Ø1,5 cho cả LM2596S và RJ45.
-- L9110S: ~~lỗ~~ tâm cách mép 2,5 × 6 (Tuan 2026-12-16; hiểu 2,5 từ cạnh 29, 6 từ cạnh 22 – in thử kiểm). Chân hàn chừa 2,7 (Tuan).
+- ~~L9110S lỗ~~ → 6 từ cạnh hàng chân, 9,5 từ cạnh cục vít, 2,6 từ 2 cạnh dài (Tuan 2026-12-16); ô 22,5 (vòng 3). Chân hàn chừa 2,7 (Tuan).
 - ~~Đổi sang ESP32-D?~~ → **Tuan chốt 2026-12-16: hub dùng ESP32-DevKitC V4 (WROOM-32D)** (có sẵn nhiều). Khay theo bản vẽ Espressif + Tuan đo 29 × 55 × 14; bo úp, chân hướng lên (cắm Dupont / hàn dây / không chân đều được). I2C gyro chưa có chân (hết chân an toàn).
 - ~~Nút EN/BOOT~~ → 3,6 (Tuan 2026-12-16), chừa 4,1. ~~Đầu USB treo~~ → Tuan: cổng hàn sát PCB, không cần cột đỡ.

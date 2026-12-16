@@ -17,7 +17,7 @@ import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'level-1-preschool', 'solidcraft'))
 from brick_lib import load_system, Model, rj45_pocket, Checks
-from hub_parts import devkit_hold
+from hub_parts import devkit_hold, charger_posts
 
 def l9110_holes(LT):
     """Lo L9110S trong toa do tam bo: (a doc canh 29, b doc canh w) tu holes_edge [a_tu_canh_ngan, cach_canh_dai, ben]."""
@@ -64,6 +64,7 @@ for x0, x1 in ((-bw - rim, -bw), (bw, bw + rim)):                               
     m.box(B, "join", (x0, x1), (by0, tiy + 0.05), (FL - 0.05, bz1 + CH['rim_above']))
 m.box(B, "join", (-1.5, 1.5), (by0 - 0.4 - 3.0, by0 - 0.4), (FL - 0.05, bz1 + 3.0))          # coc = goi cell giua (khe 0,4)
 m.box(B, "cut", (-CH['usb_open_w'] / 2, CH['usb_open_w'] / 2), (tiy - 0.1, tiy + W + 0.1), (uz - CH['usb_open_h'] / 2, uz + CH['usb_open_h'] / 2))
+charger_posts(m, B, CH, by0, FL, bz0, k)
 k.ge('sac: mieng USB tren san', uz - CH['usb_open_h'] / 2 - FL, 0.5)
 bodies.append(B)
 
@@ -155,7 +156,7 @@ for x in xs:
 k.ge('nut: gan cach tam > nua goc oc', ribr - NUT['ac'] / 2, 0.2)
 bodies.append(B)
 
-DAT = {'fit_cells', 'fit_tongue_a', 'fit_tongue_b', 'fit_button', 'fit_rj45'}   # Tuan 2026-12-16: da in DAT (RJ45 o vong 2) -> khong xuat lai
+DAT = {'fit_cells', 'fit_tongue_a', 'fit_tongue_b', 'fit_button', 'fit_rj45', 'fit_devkit'}   # Tuan 2026-12-16: da in DAT (RJ45 o vong 2, ESP32-D o vong 3) -> khong xuat lai
 bodies = [b for b in bodies if b not in DAT]
 for b in bodies:
     m.export(b, os.path.join(OUT, b.replace('_', '-') + '.stl'))

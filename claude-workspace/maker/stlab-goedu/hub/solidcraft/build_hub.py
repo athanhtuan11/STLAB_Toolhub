@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'level-1-preschool', 'solidcraft'))
 import trimesh
 from brick_lib import load_system, Grid, Model, block_body, block_cap, Checks
-from hub_parts import devkit_hold
+from hub_parts import devkit_hold, charger_posts
 
 def l9110_holes(LT):
     """Lo L9110S trong toa do tam bo: (a doc canh 29, b doc canh w) tu holes_edge [a_tu_canh_ngan, cach_canh_dai, ben]."""
@@ -284,6 +284,7 @@ if frim:
     m.box(T, "join", (-bw - rim, bw + rim), (by0 - rim, by0), (TFLT - 0.05, bz1 + CH['rim_above']))
 uz = bz1 + CH['usb_h'] / 2
 m.box(T, "cut", (-CH['usb_open_w'] / 2, CH['usb_open_w'] / 2), (tiy - 0.1, g.hy + 0.1), (uz - CH['usb_open_h'] / 2, uz + CH['usb_open_h'] / 2))
+charger_posts(m, T, CH, by0, TFLT, bz0, k)
 ch_rect = (-bw - rim, bw + rim, by0 - frim, tiy)
 
 # 2 L9110S KHAY PHANG o 2 goc truoc khay (v0.2): canh 29 doc Y, 4 go ke goc + 4 tru O5 lo O1,5 vit nhon, vanh 2 canh 29

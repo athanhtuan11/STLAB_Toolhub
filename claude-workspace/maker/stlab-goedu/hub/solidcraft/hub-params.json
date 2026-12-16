@@ -79,7 +79,7 @@
   "rib": 1.2,
   "tray": {
    "l": 29.0,
-   "w": 24.0,
+   "w": 22.5,
    "t": 1.6,
    "h_total": 12.0,
    "under": 2.7,
@@ -90,7 +90,7 @@
    "hole_d": 3.0,
    "post_d": 5.0,
    "post_hole_d": 1.5,
-   "_src": "Tuan 2026-12-16: L9110S nam PHANG trong KHAY (khong cam dung). Tuan do 29 x 22, cao 12 chua tinh chan han; listing shop 29 x 23,5 x 12 / 28 x 21, 4 lo O3 goc (khong co ban ve chinh hang). under 2,7 = cho chan han loi duoi bo (Tuan 2026-12-16). Tuan 2026-12-16: tam 4 lo cach mep 2,5 x 6 -> hieu la 2,5 tu canh DAI (29), 6 tu canh NGAN (22) = (+-8,5; +-8,5); tru O5 lo O1,5 vit nhon tu tao ren",
+   "_src": "Tuan 2026-12-16: L9110S nam PHANG trong KHAY (khong cam dung). Tuan do 29 x 22, cao 12 chua tinh chan han; listing shop 29 x 23,5 x 12 / 28 x 21, 4 lo O3 goc (khong co ban ve chinh hang). under 2,7 = cho chan han loi duoi bo (Tuan 2026-12-16). Tuan 2026-12-16: tam 4 lo cach mep 2,5 x 6 -> hieu la 2,5 tu canh DAI (29), 6 tu canh NGAN (22) = (+-8,5; +-8,5); tru O5 lo O1,5 vit nhon tu tao ren | VONG 3 (Tuan 2026-12-16): khay ngoai 26,8 long -> 25,3 => o w 24 -> 22,5 (khop anh ~22,3); lo cach canh dai 2,6 -> tam (+-8,65), tam-tam ngang 17,3.",
    "centers": [
     [
      -48.6,
@@ -209,7 +209,23 @@
   "usb_open_w": 12.5,
   "usb_open_h": 7.0,
   "_src": "v0.2 so that (Tuan do 2026-12-12): CN3302 35,6 x 17 x 1,0, linh kien 3,1; go ke 3,0 (Tuan 2026-12-16 +1 mm). Mep bo cach mat trong vach sau 1,0 (USB-C loi 1,7 -> thut 0,7 vao lo vach). KHONG vanh truoc: goi cell chan truoc (nhu bo nao cap 1). Tuan 2026-12-16 (in thu vong 2): o chat -> rong 17 -> 18 (+1 mm), go ke + vanh doi theo.",
-  "front_rim": false
+  "front_rim": false,
+  "board_w": 17.0,
+  "holes_edge": [
+   [
+    2.2,
+    2.2,
+    -1
+   ],
+   [
+    2.2,
+    2.2,
+    1
+   ]
+  ],
+  "post_d": 5.0,
+  "post_hole_d": 1.5,
+  "_src_holes": "Tuan 2026-12-16 vong 3 + anh tools/parts-library/images/cn3302-2s-usbc/20261216-top.jpg: khay tot, them 2 tru vit o 2 lo oc goc dau BAT (canh ngan truoc, USB-C o vach sau): tam cach canh BAT 2,2 + cach 2 canh dai 2,2 tinh tren bo that 17 (o 18) -> x +-6,3. holes_edge = [cach canh BAT, cach canh dai, ben]. Tru O5 lo O1,5 vit nhon (nhu L9110S), dinh tru = mat go ke."
  },
  "bays": {
   "speaker": {
@@ -302,15 +318,15 @@
   "post_hole_d": 1.5,
   "holes": [
    [
-    -8.5,
+    -7.5,
     -15.0
    ],
    [
-    8.5,
+    7.5,
     15.0
    ]
   ],
-  "_src": "Tuan do 2026-12-15: bo LM2596S 20 x 42 (x = rong 20, y = dai 42, tam bo), cao ca tu 9; 2 lo tron cheo goc (gan IN+ va gan OUT-) tam cach mep dai 2, cach mep ngan ~7. O lo 3,0 (Tuan xac nhan 2026-12-15) -> vit M2.5x6 qua lo, tu ren O2,4 vao tru. Cho bien tro de trong -> do ap ra truoc khi noi DevKit. Tuan 2026-12-16: lo tru = O1,5 (vit tu tao ren, khong dung tu ren O2,4), mep tru O6 giu nguyen. Chua dung trong build (hub v0.1 khong con cho) -> hub v0.2. Tuan 2026-12-16 (vong 2): o chat -> 20 x 42 -> 21 x 44, keo tru vit theo mep (cach mep dai 2, mep ngan 7): (+-8; +-14) -> (+-8,5; +-15).",
+  "_src": "Tuan do 2026-12-15: bo LM2596S 20 x 42 (x = rong 20, y = dai 42, tam bo), cao ca tu 9; 2 lo tron cheo goc (gan IN+ va gan OUT-) tam cach mep dai 2, cach mep ngan ~7. O lo 3,0 (Tuan xac nhan 2026-12-15) -> vit M2.5x6 qua lo, tu ren O2,4 vao tru. Cho bien tro de trong -> do ap ra truoc khi noi DevKit. Tuan 2026-12-16: lo tru = O1,5 (vit tu tao ren, khong dung tu ren O2,4), mep tru O6 giu nguyen. Chua dung trong build (hub v0.1 khong con cho) -> hub v0.2. Tuan 2026-12-16 (vong 2): o chat -> 20 x 42 -> 21 x 44, keo tru vit theo mep (cach mep dai 2, mep ngan 7): (+-8; +-14) -> (+-8,5; +-15). VONG 3 (Tuan 2026-12-16 + anh tools/parts-library/images/lm2596s-buck/20261216-top.jpg): 2 tru dua vao trung tam 1 mm theo chieu RONG (x +-8,5 -> +-7,5: truoc tinh 'cach mep dai 2' tu o 21 thay vi bo 20; anh do ~2,2 tu mep bo 20 -> x ~7,8); y +-15 giu (anh ~15,3) - TODO Tuan xac nhan truc.",
   "pos": [
    17.5,
    -14.5

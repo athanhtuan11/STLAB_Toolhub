@@ -822,7 +822,7 @@ components:
     loai: driver-motor
     thong_so:
       bo_mm: "29 (dọc, cạnh có cục vít ↔ cạnh hàng chân) × 22 (Tuan đo); cao 12 không tính chân hàn; shop 29 × 23,5 × 12 / 28 × 21"
-      o_lap_hub_mm: "29 × 24 + 0,2/bên – in thử hub vòng 2 ô 23 vẫn chật (Tuan 2026-12-16); ảnh: cục vít MOTOR A lòi khỏi mép bo ~1 (ước từ ảnh – TODO đo)"
+      o_lap_hub_mm: "29 × 22,5 + 0,2/bên (vòng 3: 24 lỏng → 22,5) – in thử hub vòng 2 ô 23 vẫn chật (Tuan 2026-12-16); ảnh: cục vít MOTOR A lòi khỏi mép bo ~1 (ước từ ảnh – TODO đo)"
       bo_tri: "cạnh ngắn trên: 2 cục vít xanh MOTOR B | MOTOR A (bước 5,0 – TODO đo); cạnh ngắn dưới: 6 chân B-1A B-1B GND VCC A-1A A-1B; 2 chip L9110S 2 bên"
       lo_bat: "4 lỗ Ø3 – cặp A (đầu hàng chân): cách cạnh hàng chân 6; cặp B (đầu cục vít): cách cạnh cục vít 9,5; CẢ 4 lỗ cách cạnh dài 2,6 – thẳng hàng dọc (Tuan đo 2026-12-16)"
       chan_han: "lồi dưới bo – gờ kê 2,7 (Tuan 2026-12-16)"
@@ -832,9 +832,49 @@ components:
     todo: ["bước + cao cục vít", "cục vít lòi khỏi mép bo bao nhiêu", "dòng/áp: TODO datasheet L9110S"]
     anh:
       - {file: images/l9110s-2ch/20261216-top.jpg, goc: top, ngay: 2026-12-16, ghi_chu: "cục vít cạnh ngắn trên, hàng chân cạnh ngắn dưới; cặp lỗ B cách cạnh cục vít 9,5"}
+      - {file: images/l9110s-2ch/20261216-dim.png, goc: dim, ngay: 2026-12-16, ghi_chu: "hình duyệt kích thước (bản ô 24 – vòng 4 ô 22,5)"}
     dung_trong: ["maker/stlab-goedu/hub (hub-params.json driver.tray) – 2 module trong khay hub"]
     lich_su:
       - "2026-12-12: Tuan đo 28 × 22 × 14,2 (cắm đứng trong rãnh, bộ não cấp 1)"
       - "2026-12-16: đổi sang khay phẳng; ô rộng 22 → 23 → 24 (in thử hub vòng 1–2 chật)"
       - "2026-12-16: sửa vị trí lỗ – trước hiểu nhầm 2 cặp dọc 2 cạnh dài; đúng là 2 cặp ngang ở 2 đầu (ảnh)"
       - "2026-12-16: cách cạnh dài 2,5 / 3,5 → cả 4 lỗ 2,6 (Tuan sửa, lỗ thẳng hàng dọc)"
+      - "2026-12-16: in thử vòng 3 lỏng → khay ngoài 26,8 → 25,3 (Tuan): ô 24 → 22,5; lỗ cách cạnh dài 2,6 → tâm–tâm ngang 17,3 (khớp ảnh ~17,5)"
+  - id: cn3302-2s-usbc
+    ten: Mạch sạc 2S Li-ion CN3302 boost, cổng USB-C (mạch xanh lá, silk DDTCCRUB)
+    loai: sac-pin
+    thong_so:
+      bo_mm: "35,6 × 17 × 4,1 (USB-C lồi khỏi mép 1,7) – Tuan đo 2026-12-12"
+      o_lap_hub_mm: "ô 18 (in thử vòng 2: +1), gờ kê 3,0 – Tuan 2026-12-16"
+      bo_tri: "cạnh ngắn trên: USB-C giữa, 2 lỗ đệm hàn GND (trái) / VIN (phải) ở 2 góc; cạnh ngắn dưới: 2 đệm BAT+/GND (hàn dây pin) giữa + 2 lỗ ốc ở 2 góc; 2 LED OK / CR"
+      lo_bat: "2 lỗ ốc ở 2 góc đầu BAT: tâm cách cạnh ngắn (BAT) 2,2 và cách 2 cạnh dài 2,2 (Tuan đo 2026-12-16) → tâm–tâm ngang ~12,6 với bo 17 – TODO đo Ø lỗ"
+      ic: "CN3302 (sạc boost 2S) + MOSFET 4468, cuộn 10 µH, diode SS34, RCS R050 × 2"
+    nguon:
+      - "Tuan đo hàng thật 2026-12-12 / 2026-12-16 + ảnh"
+    todo: ["Ø lỗ ốc", "dòng sạc thật (RCS 2 × R050) – TODO datasheet CN3302", "nhiệt khi sạc trong hộp kín"]
+    anh:
+      - {file: images/cn3302-2s-usbc/20261216-top.jpg, goc: top, ngay: 2026-12-16, ghi_chu: "USB-C cạnh ngắn trên, BAT + 2 lỗ ốc cạnh ngắn dưới; 2 lỗ ốc cách 2 mép 2,2 (Tuan 2026-12-16)"}
+      - {file: images/cn3302-2s-usbc/20261216-dim.png, goc: dim, ngay: 2026-12-16, ghi_chu: "hình duyệt kích thước trụ vít hub vòng 4"}
+    dung_trong: ["maker/stlab-goedu/hub (hub-params.json charger) – khay pin hub"]
+    lich_su:
+      - "2026-12-12: Tuan đo 35,6 × 17 × 4,1"
+      - "2026-12-16: ô 17 → 18, gờ kê 3,0; in thử vòng 3 khay tốt, thêm 2 trụ vít ở 2 lỗ ốc"
+  - id: lm2596s-buck
+    ten: Module hạ áp LM2596S-ADJ (mạch xanh dương, biến trở chỉnh áp ra)
+    loai: nguon-ha-ap
+    thong_so:
+      bo_mm: "20 × 42, cao cả tụ 9 (Tuan đo 2026-12-15)"
+      o_lap_hub_mm: "ô 21 × 44 (in thử vòng 2 +1/+2)"
+      bo_tri: "cạnh ngắn trên: đệm IN− (trái) / IN+ (phải); cạnh ngắn dưới: OUT− (trái) / OUT+ (phải); biến trở + LED cạnh phải giữa; 2 tụ 100 µF 35 V ở 2 đầu"
+      lo_bat: "2 lỗ ốc tròn Ø3 chéo góc: trên phải (gần IN+) + dưới trái (gần OUT−); ảnh đo ~2,2 từ cạnh dài, ~5,7 từ cạnh ngắn; hub vòng 4 vẽ 2,5 / 6 (Tuan 2026-12-16: trụ vào giữa 1 mm) – TODO Tuan xác nhận trục"
+      ic: "LM2596S-ADJ, cuộn 47 µH (470), diode SS34"
+    nguon:
+      - "Tuan đo 2026-12-15 / ảnh 2026-12-16"
+    todo: ["xác nhận chiều dịch 1 mm (rộng hay dài)", "áp ra chỉnh 5 V trước khi nối DevKit – đo bằng đồng hồ"]
+    anh:
+      - {file: images/lm2596s-buck/20261216-top.jpg, goc: top, ngay: 2026-12-16, ghi_chu: "IN−/IN+ cạnh ngắn trên, OUT−/OUT+ cạnh ngắn dưới; 2 lỗ ốc chéo (trên phải, dưới trái)"}
+      - {file: images/lm2596s-buck/20261216-dim.png, goc: dim, ngay: 2026-12-16, ghi_chu: "hình duyệt kích thước trụ vít hub vòng 4"}
+    dung_trong: ["maker/stlab-goedu/hub (hub-params.json buck) – tầng mạch hub"]
+    lich_su:
+      - "2026-12-15: Tuan đo 20 × 42, lỗ cách mép dài 2, mép ngắn ~7"
+      - "2026-12-16: ô 21 × 44, trụ (±8,5; ±15) → vòng 4 trụ x ±7,5 (Tuan: vào giữa 1 mm)"

@@ -1,0 +1,6 @@
+{"title": "LM2596S – trụ vít đang vẽ trong hub (vòng 4)",
+ "w": 20.0, "l": 42.0,
+ "edges": {"top": "IN−  |  IN+", "bottom": "OUT−  |  OUT+"},
+ "holes": [{"x": 17.5, "y": 36.0, "d": 3.0}, {"x": 2.5, "y": 6.0, "d": 3.0}],
+ "notes": ["Bo 20 × 42 (Tuan đo 2026-12-15), ô in 21 × 44", "Vòng 4: 2 trụ đưa vào giữa 1 mm theo chiều RỘNG (cách cạnh dài 1,5 → 2,5)",
+           "Chiều dài giữ: cách cạnh ngắn 6 (ảnh đo ~5,7)", "TODO Tuan xác nhận: 'vào trung tâm 1 mm' là theo chiều rộng (hình này) hay chiều dài?"]}

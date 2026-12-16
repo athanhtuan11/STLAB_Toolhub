@@ -37,3 +37,19 @@ def devkit_hold(m, B, D, dx0, dx1, dy0, FL, pcb_z0, k, tag, wall_x=None):
     k.ge('%s: lay -> hang chan (y)' % tag, min(min(y, D['w'] - y) for y in H['usb_latch_y']) - H['usb_latch_w'] / 2 - (1.8 + 1.27), 0.5)
     if wall_x is not None:
         k.ge('%s: tay lay -> vach trai (cho nhun)' % tag, xa - wall_x, flex)
+
+
+def charger_posts(m, B, CH, by0, floor_z, bz0, k, tag='sac'):
+    """2 tru vit O5 lo O1,5 (vit nhon) duoi 2 lo oc mach sac CN3302 - dau BAT (canh ngan truoc, y nho), dinh = mat go ke.
+    Lo tinh tren bo that board_w (o w rong hon) - Tuan 2026-12-16 vong 3. Tra ve [(x, y)]."""
+    bf = by0 + CH['clear']                              # mep truoc (canh BAT) cua bo that
+    pts = []
+    for a, e, s in CH.get('holes_edge', []):
+        x, y = s * (CH['board_w'] / 2 - e), bf + a
+        m.cyl(B, "join", CH['post_d'], floor_z - 0.05, bz0, x, y)
+        m.cyl(B, "cut", CH['post_hole_d'], floor_z - 0.3, bz0 + 0.1, x, y)
+        pts.append((x, y))
+    if pts:
+        k.ge('%s: lo vit cach mep bo' % tag, min(CH['holes_edge'][0][0], CH['holes_edge'][0][1]) - CH['post_hole_d'] / 2, 1.0)
+        k.ge('%s: tru vit trong o (x)' % tag, (CH['w'] / 2 + CH['clear']) - (abs(pts[0][0]) + CH['post_d'] / 2), -1.5)
+    return pts
