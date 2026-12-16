@@ -10,16 +10,22 @@ WIRING = BRAIN.parents[1] / "hardware" / "hub-wiring.yaml"
 
 # Bang chan HUB (hardware/hub-wiring.yaml la nguon duy nhat; spec-fw-hub-v04.md muc Viec 1)
 PINS = {
-    "PIN_PORT_A_ID": 1, "PIN_PORT_A_SIG": 4, "PIN_PORT_B_ID": 2, "PIN_PORT_B_SIG": 5,
-    "PIN_PORT_C_ID": 6, "PIN_PORT_C_SIG": 15, "PIN_PORT_D_ID": 7, "PIN_PORT_D_SIG": 16,
-    "PIN_M1_IA": 39, "PIN_M1_IB": 40, "PIN_M2_IA": 41, "PIN_M2_IB": 42,
-    "PIN_M3_IA": 17, "PIN_M3_IB": 18, "PIN_M4_IA": 21, "PIN_M4_IB": 47,
-    "PIN_MATRIX_DIN": 13, "PIN_BTN_RUN": 14, "PIN_BTN_SEL": 12, "PIN_SPEAKER": 11,
-    "PIN_I2C_SDA": 8, "PIN_I2C_SCL": 9, "PIN_BATT_ADC": 10,
-    "PIN_LED_BTN": 38,   # den nut Chay + Chon qua NPN (Tuan 2026-12-15: bo LED RGB tren bo)
+    "PIN_PORT_A_ID": 36, "PIN_PORT_A_SIG": 25, "PIN_PORT_B_ID": 39, "PIN_PORT_B_SIG": 26,
+    "PIN_PORT_C_ID": 34, "PIN_PORT_C_SIG": 27, "PIN_PORT_D_ID": 35, "PIN_PORT_D_SIG": 33,
+    "PIN_M1_IA": 4, "PIN_M1_IB": 16, "PIN_M2_IA": 17, "PIN_M2_IB": 18,
+    "PIN_M3_IA": 19, "PIN_M3_IB": 21, "PIN_M4_IA": 22, "PIN_M4_IB": 23,
+    "PIN_MATRIX_DIN": 13, "PIN_BTN_RUN": 15, "PIN_BTN_SEL": 0, "PIN_SPEAKER": 14,
+    "PIN_BATT_ADC": 32,
+    "PIN_LED_BTN": 2,   # den nut Chay + Chon qua NPN (Tuan 2026-12-15: bo LED RGB tren bo)
 }
-# Chan cam: strapping 0/3/45/46, USB 19/20, flash 26-32, PSRAM octal 33-37, UART0 43/44
-FORBIDDEN = {0, 3, 45, 46, 19, 20, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 43, 44}
+# Gyro I2C chua gan chan (Tuan 2026-12-16): pins.h dat -1, yaml khong co day SDA/SCL
+UNASSIGNED = ("PIN_I2C_SDA", "PIN_I2C_SCL")
+# ESP32 classic (WROOM-32D): chan cam = UART0 log 1/3, flash 6-11, strapping dien ap flash 12 (khong keo len)
+FORBIDDEN = {1, 3, 6, 7, 8, 9, 10, 11, 12}
+INPUT_ONLY = {34, 35, 36, 39}   # chi vao: chi duoc la ID (ADC) -> khong the la ngo ra / can keo noi
+ADC1_OK = {32, 33, 34, 35, 36, 37, 38, 39}
+VALID_GPIO = set(range(0, 40)) - {20, 24, 28, 29, 30, 31}
+
 
 
 def read(p):
@@ -55,9 +61,16 @@ def test_pins_match_spec_table():
     assert m and int(m.group(1)) == 4, "hub co 4 cong"
     assert not re.search(r"PIN_PORT_\w_EN", pins), "hub khong con chan EN cong (thay bang PTC)"
     assert "PIN_BTN_STOP" not in pins, "nut Dung rieng da bo (GPIO14 nay la nut Chay)"
+    for name in UNASSIGNED:
+        assert re.search(rf"#define\s+{name}\s+\(?-1\)?", pins), f"{name} phai = -1 (chua gan chan)"
     used = {int(n) for n in re.findall(r"#define\s+PIN_\w+\s+(?:GPIO_NUM_)?(\d+)\b", pins)}
     assert not (used & FORBIDDEN), f"dung chan cam GPIO{sorted(used & FORBIDDEN)}"
+    assert used <= VALID_GPIO, f"GPIO khong ton tai tren ESP32: {sorted(used - VALID_GPIO)}"
     assert len(used) == len(PINS), "co 2 ten PIN_ trung so GPIO"
+    ids = {PINS[f"PIN_PORT_{c}_ID"] for c in "ABCD"} | {PINS["PIN_BATT_ADC"]}
+    assert ids <= ADC1_OK, "ID cong + do pin phai la chan ADC1 (ADC2 xung dot Wi-Fi)"
+    outs = used - ids
+    assert not (outs & INPUT_ONLY), f"chan chi-vao (34-39) dung lam ngo ra/keo noi: {sorted(outs & INPUT_ONLY)}"
 
 
 def test_pins_match_wiring_yaml():
@@ -75,7 +88,7 @@ def test_pins_match_wiring_yaml():
         "drv1.A-IA": "PIN_M1_IA", "drv1.A-IB": "PIN_M1_IB", "drv1.B-IA": "PIN_M2_IA", "drv1.B-IB": "PIN_M2_IB",
         "drv2.A-IA": "PIN_M3_IA", "drv2.A-IB": "PIN_M3_IB", "drv2.B-IA": "PIN_M4_IA", "drv2.B-IB": "PIN_M4_IB",
         "lvl.1A": "PIN_MATRIX_DIN", "brun.NO": "PIN_BTN_RUN", "bsel.NO": "PIN_BTN_SEL", "spk.IN": "PIN_SPEAKER",
-        "imu.SDA": "PIN_I2C_SDA", "imu.SCL": "PIN_I2C_SCL", "div.Giữa": "PIN_BATT_ADC", "qled.B": "PIN_LED_BTN",
+        "div.Giữa": "PIN_BATT_ADC", "qled.B": "PIN_LED_BTN",
     }
     for pin, name in want.items():
         assert g.get(pin) == PINS[name], f"hub-wiring.yaml {pin} = {g.get(pin)} nhung {name} = {PINS[name]}"
@@ -85,7 +98,7 @@ def test_pins_match_wiring_yaml():
     h_gpio = {int(n) for n in re.findall(r"#define\s+PIN_\w+\s+(?:GPIO_NUM_)?(\d+)\b", pins)}
     assert yaml_gpio == h_gpio, f"yaml-pins.h lech: chi yaml {sorted(yaml_gpio - h_gpio)}, chi pins.h {sorted(h_gpio - yaml_gpio)}"
     assert not (yaml_gpio & FORBIDDEN), f"yaml dung chan cam {sorted(yaml_gpio & FORBIDDEN)}"
-    assert 48 not in yaml_gpio and 48 not in h_gpio
+    assert not any(k.startswith("imu.S") for k in g), "gyro I2C chua gan chan: yaml khong duoc co day SDA/SCL"
 
 
 def test_protocol_constants():
@@ -192,10 +205,11 @@ def test_todo_markers_kept():
 
 def test_sdkconfig_partitions():
     d = read("sdkconfig.defaults")
-    for k in ("CONFIG_IDF_TARGET=\"esp32s3\"", "CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y", "CONFIG_PARTITION_TABLE_CUSTOM=y",
-              "CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y", "CONFIG_HTTPD_WS_SUPPORT=y", "CONFIG_SPIRAM_MODE_OCT=y"):
+    for k in ("CONFIG_IDF_TARGET=\"esp32\"", "CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y", "CONFIG_PARTITION_TABLE_CUSTOM=y",
+              "CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y", "CONFIG_HTTPD_WS_SUPPORT=y"):
         assert k in d, k
     p = read("partitions.csv")
+    assert "SPIRAM" not in d, "WROOM-32D khong co PSRAM"
     assert "ota_0" in p and "ota_1" in p and "otadata" in p
     assert "project(block_coding_brain)" in read("CMakeLists.txt")
 

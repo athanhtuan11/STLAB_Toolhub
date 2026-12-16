@@ -10,7 +10,6 @@
 #include "pins.h"
 #include "batt.h"
 
-#define ADC_CH       (PIN_BATT_ADC - 1)   // GPIO10 = ADC1_CH9 tren ESP32-S3
 #define SAMPLES      8
 #define PERIOD_MS    500
 #define DIVIDER      3                    // chia ap 1/3 (TODO chon dien tro, 8,4 V -> 2,8 V)
@@ -21,7 +20,7 @@ static volatile int s_mv = 0;
 
 static int read_once(void)
 {
-    int mv = adc_hub_read_mv(ADC_CH, SAMPLES);
+    int mv = adc_hub_read_mv(PIN_BATT_ADC, SAMPLES);
     return mv > 0 ? mv * DIVIDER : 0;
 }
 

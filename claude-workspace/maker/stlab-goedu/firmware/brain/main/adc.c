@@ -1,4 +1,4 @@
-// ADC1 dung chung cho ports.c (ID cong A-D) va batt.c (pin): adc_oneshot + adc_cali (curve fitting) tung kenh.
+// ADC1 dung chung cho ports.c (ID cong A-D) va batt.c (pin): adc_oneshot + adc_cali tung kenh. Nhan GPIO, kenh ADC lay qua adc_oneshot_io_to_channel (khong phu thuoc chip).
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -12,7 +12,7 @@
 
 #include "adc.h"
 
-#define ADC_CHANNELS 10   // ADC1 ESP32-S3: CH0..CH9 = GPIO1..GPIO10
+#define ADC_CHANNELS 10   // du cho moi chip (ESP32: CH0..7, ESP32-S3: CH0..9)
 
 static const char *TAG = "adc";
 
@@ -38,6 +38,28 @@ bool adc_hub_init(void)
     return s_lock != NULL;
 }
 
+// Hieu chinh: chip co curve fitting (S3, C3...) dung curve fitting; ESP32 classic dung line fitting (eFuse Vref/two-point, thieu thi Vref mac dinh)
+static esp_err_t cali_create(adc_channel_t ch, adc_cali_handle_t *out)
+{
+#if ADC_CALI_SCHEME_CURVE_FITTING_SUPPORTED
+    adc_cali_curve_fitting_config_t cf = {
+        .unit_id = ADC_UNIT_1,
+        .chan = ch,
+        .atten = ADC_ATTEN_DB_12,
+        .bitwidth = ADC_BITWIDTH_DEFAULT,
+    };
+    return adc_cali_create_scheme_curve_fitting(&cf, out);
+#else
+    (void)ch;
+    adc_cali_line_fitting_config_t lf = {
+        .unit_id = ADC_UNIT_1,
+        .atten = ADC_ATTEN_DB_12,
+        .bitwidth = ADC_BITWIDTH_DEFAULT,
+    };
+    return adc_cali_create_scheme_line_fitting(&lf, out);
+#endif
+}
+
 static bool setup_channel(int ch)
 {
     adc_oneshot_chan_cfg_t cc = {
@@ -47,24 +69,22 @@ static bool setup_channel(int ch)
     if (adc_oneshot_config_channel(s_unit, (adc_channel_t)ch, &cc) != ESP_OK) {
         return false;
     }
-    adc_cali_curve_fitting_config_t cf = {
-        .unit_id = ADC_UNIT_1,
-        .chan = (adc_channel_t)ch,
-        .atten = ADC_ATTEN_DB_12,
-        .bitwidth = ADC_BITWIDTH_DEFAULT,
-    };
-    if (adc_cali_create_scheme_curve_fitting(&cf, &s_cali[ch]) != ESP_OK) {
+    if (cali_create((adc_channel_t)ch, &s_cali[ch]) != ESP_OK) {
         return false;
     }
     s_cfg[ch] = true;
     return true;
 }
 
-int adc_hub_read_mv(int channel, int samples)
+int adc_hub_read_mv(int gpio, int samples)
 {
-    if (s_unit == NULL || channel < 0 || channel >= ADC_CHANNELS || samples < 1) {
+    adc_unit_t unit;
+    adc_channel_t chan;
+    if (s_unit == NULL || samples < 1 || adc_oneshot_io_to_channel(gpio, &unit, &chan) != ESP_OK ||
+        unit != ADC_UNIT_1 || (int)chan < 0 || (int)chan >= ADC_CHANNELS) {
         return -1;
     }
+    int channel = (int)chan;
     xSemaphoreTake(s_lock, portMAX_DELAY);
     int result = -1;
     if (s_cfg[channel] || setup_channel(channel)) {

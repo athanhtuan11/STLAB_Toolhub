@@ -2,13 +2,13 @@
 long thiet bi that, cat bo moi phan khac. Lam lai tu ban thu bo nao cap 1 (2026-12-12, CHUA IN, nay o backup/20261214-dong-bo-1-hub)
 + 2 mau moi. So lay tu brick-system.json + hub-params.json; mach sac + L9110S dung SO DO THAT (Tuan 2026-12-12) thay so giu cho v0.1.
 Mau thu (moi cai 1 than rieng, 1 ban, profile 0.28mm Extra Draft):
-  fit-rj45     o mach RJ45 33x27 + gờ ke 2,5 + vanh + khe U jack + 4 tru vit M2.5 (thu: bo lot o, jack lot khe, vit giu bo)
-  fit-charger  o mach sac CN3302 35,6x17 (so do): go ke + vanh ben + vach sau mieng USB-C + coc chan truoc khe 0,4
-  fit-l9110    2 suon ranh 1,8 sau 1,5 cach nhau 28 + 0,4 (L9110S do 28 x 22) - cat cao 10
-  fit-devkit   dem module 0,4 + vien 1,2 cao 2 quanh DevKitC-1 nam ngua
+  fit-rj45     o mach RJ45 34x28 + go ke 3,0 (= ban in thu da khop, Tuan 2026-12-16) + vanh + khe U jack + 4 tru lo O1,5 vit nhon tu tao ren (Tuan 2026-12-16)
+  fit-charger  o mach sac CN3302 35,6x17 (so do): go ke 3,0 (Tuan 2026-12-16 +1) + vanh ben + vach sau mieng USB-C + coc chan truoc khe 0,4
+  fit-l9110    KHAY PHANG L9110S 29 x 22 (+0,2/ben), 4 go ke goc 2,7 cho chan han + 4 tru O5 lo O1,5 theo lo bo that (2,5 x 6 / 3,5 x 9,5), rong 23, vanh 2 canh dai, 2 dau ho (Tuan 2026-12-16)
+  fit-devkit   ESP32-DevKitC V4 (ESP32-D) 29 x 55: dem module 1,0 + vien 1,2 cao 2, bo up chan huong len
   fit-cells    2 goi + 2 go chan dau cho 2 cell (O18,4 + 0,4 thiet ke; cell dang co O17,3 -> xop), BMS ranh giua
   fit-tongue-a / fit-tongue-b  go 1,0 x 1,5 + ranh +0,2 (khay <-> tang mach, than <-> nap)
-  fit-buck     MOI: LM2596S 20 x 42 tren 2 tru O6 cao 4 (lo tu ren O2,4 sau 4,6 o +-8, +-14, vit M2.5x6 qua lo bo O3), vanh 2 canh dai, 2 dau ho cho day
+  fit-buck     MOI: LM2596S 20 x 42 tren 2 tru O6 cao 4 (lo O1,5 sau 4,6 o +-8, +-14 - Tuan 2026-12-16: vit tu tao ren; mep tru giu), vanh 2 canh dai, 2 dau ho cho day
   fit-button   MOI: tam day = vach khoi, 2 lo O12,0 (1 khia) / O12,2 (2 khia) cho nut kim loai ren O11,8 + gan mat trong cach tam 8,3
                (chua oc luc giac 14 x 2,3, goc 16,17 -> O16,6): thu ren lot lo nao, oc xoay het vong khong cham gan.
 Ra: stl-fit-hub/*.stl. Lenh: python hub/solidcraft/build_fit_test_hub.py  roi slice.py hub/print/print-testing-hub-fit.yaml"""
@@ -16,6 +16,11 @@ import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'level-1-preschool', 'solidcraft'))
 from brick_lib import load_system, Model, rj45_pocket, Checks
+
+def l9110_holes(LT):
+    """Lo L9110S trong toa do tam bo: (a doc canh 29, b doc canh w) tu holes_edge [a_tu_canh_ngan, cach_canh_dai, ben]."""
+    return [(a - LT['l'] / 2, s * (LT['w'] / 2 - e)) for a, e, s in LT['holes_edge']]
+
 
 S = load_system()
 P = json.load(open(os.path.join(HERE, 'hub-params.json'), encoding='utf-8'))
@@ -60,19 +65,28 @@ m.box(B, "cut", (-CH['usb_open_w'] / 2, CH['usb_open_w'] / 2), (tiy - 0.1, tiy +
 k.ge('sac: mieng USB tren san', uz - CH['usb_open_h'] / 2 - FL, 0.5)
 bodies.append(B)
 
-# ---------------------------------------------------------------- L9110S (ranh cam dung, cat cao 10)
-B = 'fit_l9110'; DR = P['driver']; H = 10.0
-sx = DR['l'] / 2 + 0.2
-m.box(B, "new", (-sx - DR['rib'], sx + DR['rib']), (-DR['slot'] / 2 - DR['rib'], DR['slot'] / 2 + DR['rib']), (0, FL))
-for s in (-1, 1):
-    xa, xb = sorted((s * (sx - DR['slot_depth']), s * (sx + DR['rib'])))
-    m.box(B, "join", (xa, xb), (-DR['slot'] / 2 - DR['rib'], -DR['slot'] / 2), (FL - 0.05, FL + H))
-    m.box(B, "join", (xa, xb), (DR['slot'] / 2, DR['slot'] / 2 + DR['rib']), (FL - 0.05, FL + H))
+# ---------------------------------------------------------------- L9110S KHAY PHANG (Tuan 2026-12-16, thay ranh cam dung)
+B = 'fit_l9110'; LT = P['driver']['tray']; c = LT['clear']
+hx, hy = LT['l'] / 2 + c, LT['w'] / 2 + c
+zb = FL + LT['under']; ztop = zb + LT['t'] + LT['rim_above']
+m.box(B, "new", (-hx - LT['rim'], hx + LT['rim']), (-hy - LT['rim'], hy + LT['rim']), (0, FL))
+for sx in (-1, 1):                                                                           # 4 go ke goc (chan han o giua bo)
+    for sy in (-1, 1):
+        xa, xb = sorted((sx * hx, sx * (hx - LT['pad'])))
+        ya, yb = sorted((sy * hy, sy * (hy - LT['pad'])))
+        m.box(B, "join", (xa, xb), (ya, yb), (FL - 0.05, zb))
+for ya, yb in ((-hy - LT['rim'], -hy), (hy, hy + LT['rim'])):                                # vanh 2 canh dai; 2 dau ho (cuc vit xanh + header)
+    m.box(B, "join", (-hx - LT['rim'], hx + LT['rim']), (ya, yb), (FL - 0.05, ztop))
+for x, y in l9110_holes(LT):                                                                     # 4 tru vit nhon (Tuan 2026-12-16)
+    m.A("solid.cylinder", diameter=LT['post_d'], height=LT['under'] + 0.05, base=[x, y, FL - 0.05], axis="Z", operation="join", targets=[B])
+    m.A("solid.cylinder", diameter=LT['post_hole_d'], height=LT['under'] + FL - 0.5 + 0.1, base=[x, y, 0.5], axis="Z", operation="cut", targets=[B])
+k.ge('l9110: go ke cho chan han', LT['under'], 2.0)
+k.ge('l9110: tru vit trong long bo (cach mep)', min(min(LT['l'] / 2 - abs(h[0]), LT['w'] / 2 - abs(h[1])) for h in l9110_holes(LT)) - LT['post_d'] / 2, 0.0)
 bodies.append(B)
 
 # ---------------------------------------------------------------- DevKitC-1 (nam ngua)
 B = 'fit_devkit'; D = P['devkit']; c, lt = D['clear'], D['lip_t']
-dx0, dx1 = 0.0, D['l'] + D['ant']; dy0, dy1 = 0.0, D['w']
+dx0, dx1 = 0.0, D['l'] + D['ant']; dy0, dy1 = 0.0, D['w'] + D.get('w_extra', 0.0)   # khay rong them 2 (Tuan 2026-12-16)
 pcb_z0 = FL + D['pad'] + D['module_h']; lip_top = pcb_z0 + D['lip']
 m.box(B, "new", (dx0 - c - 1.0, dx1 + c + lt), (dy0 - c - lt, dy1 + c + lt), (0, FL))
 m.box(B, "join", (dx0 + D['module_x'][0], dx0 + D['module_x'][1]), (dy0 + D['module_y'][0], dy0 + D['module_y'][1]), (FL - 0.05, FL + D['pad']))
@@ -80,6 +94,7 @@ m.box(B, "join", (dx0 - c - 1.0, dx1 + c + lt), (dy0 - c - lt, dy0 - c), (FL - 0
 m.box(B, "join", (dx0 - c - 1.0, dx1 + c + lt), (dy1 + c, dy1 + c + lt), (FL - 0.05, lip_top))
 m.box(B, "join", (dx1 + c, dx1 + c + lt), (dy0 - c - lt, dy1 + c + lt), (FL - 0.05, lip_top))
 m.box(B, "cut", (dx0 + 6, dx0 + D['module_x'][0] - 4), (dy0 + 4, dy1 - 4), (-0.1, FL + 0.1))     # khoet san duoi header
+k.ge('devkit: nut EN/BOOT cach san', D['pad'] + D['module_h'] - D['btn_h'], 0.3)
 bodies.append(B)
 
 # ---------------------------------------------------------------- 2 cell + BMS
@@ -118,7 +133,7 @@ for xa, xb in ((-hx - 1.2, -hx), (hx, hx + 1.2)):                               
     m.box(B, "join", (xa, xb), (-hy + 9.0, hy - 9.0), (FL - 0.05, FL + post_h + BK['t'] + 0.6))
 for x, y in BK['holes']:
     m.A("solid.cylinder", diameter=post_d, height=post_h + 0.05, base=[x, y, FL - 0.05], axis="Z", operation="join", targets=[B])
-    m.A("solid.cylinder", diameter=sc['tap_d'], height=tap_depth + 0.1, base=[x, y, FL + post_h - tap_depth], axis="Z", operation="cut", targets=[B])
+    m.A("solid.cylinder", diameter=BK['post_hole_d'], height=tap_depth + 0.1, base=[x, y, FL + post_h - tap_depth], axis="Z", operation="cut", targets=[B])
 k.ge('buck: tru cao hon han duoi bo', post_h, 2.5)
 k.ge('buck: day con duoi lo vit', FL + post_h - tap_depth, 0.5)
 bodies.append(B)
@@ -137,6 +152,8 @@ for x in xs:
 k.ge('nut: gan cach tam > nua goc oc', ribr - NUT['ac'] / 2, 0.2)
 bodies.append(B)
 
+DAT = {'fit_cells', 'fit_tongue_a', 'fit_tongue_b', 'fit_button'}   # Tuan 2026-12-16: da in DAT -> khong xuat lai
+bodies = [b for b in bodies if b not in DAT]
 for b in bodies:
     m.export(b, os.path.join(OUT, b.replace('_', '-') + '.stl'))
 res = m.run(os.path.join(BUILD, 'fit-hub.json'), os.path.join(HERE, 'fit-test-hub.sc'), os.path.join(BUILD, 'fit-hub-result.json'))

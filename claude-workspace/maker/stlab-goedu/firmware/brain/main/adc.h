@@ -6,5 +6,5 @@
 // Goi 1 lan. Tra false neu khong tao duoc unit.
 bool adc_hub_init(void);
 
-// Doc kenh ADC1 (0..9 = GPIO1..10), trung binh `samples` mau, tra mV o chan ADC (da hieu chinh). < 0 neu loi.
-int adc_hub_read_mv(int channel, int samples);
+// Doc chan GPIO thuoc ADC1 (kenh tu adc_oneshot_io_to_channel; GPIO khong thuoc ADC1 -> -1), trung binh `samples` mau, tra mV o chan ADC (da hieu chinh). < 0 neu loi.
+int adc_hub_read_mv(int gpio, int samples);

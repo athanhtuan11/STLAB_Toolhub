@@ -52,14 +52,16 @@ Thứ tự chi tiết từng bước + bảng dây có ô ☐ đánh dấu: **m�
 Tóm tắt: **H1** LM2596S (đã thử) → **H2** DevKit → **H3** 2 L9110S → **H4** cổng C/D vách sau → **H5** nút nguồn + cầu chì + chia áp →
 **H6** nắp (ma trận, nút Chạy/Chọn) → **H7** cổng A/B hông + loa + gyro (khay) → **H8 pin + BMS + sạc – LUÔN CUỐI** → đo theo mục An toàn → cắm DevKit.
 
+Chip: **ESP32-DevKitC V4 38 chân (WROOM-32D)**, Tuan chốt 2026-12-16 (đổi từ ESP32-S3). Chân 34–39 chỉ vào (ID có R kéo lên ngoài).
+
 | Chức năng | GPIO | | Chức năng | GPIO |
 |---|---|---|---|---|
-| Cổng A ▲ – ID / SIG_A / motor IA, IB | 1 / 4 / 39, 40 | | Ma trận DIN | 13 |
-| Cổng B ★ – ID / SIG_A / motor IA, IB | 2 / 5 / 41, 42 | | Nút Chạy / nút Chọn | 14 / 12 |
-| Cổng C ● – ID / SIG_A / motor IA, IB | 6 / 15 / 17, 18 | | Loa (PWM) | 11 |
-| Cổng D ■ – ID / SIG_A / motor IA, IB | 7 / 16 / 21, 47 | | Gyro SDA / SCL | 8 / 9 |
-| Đo pin (chia áp) | 10 | | Đèn nút Chạy + Chọn (qua NPN) | 38 |
-| **Không dùng** | 0, 3, 19, 20, 26–37, 43–46, 48 | | | |
+| Cổng A ▲ – ID / SIG_A / motor IA, IB | 36 / 25 / 4, 16 | | Ma trận DIN | 13 |
+| Cổng B ★ – ID / SIG_A / motor IA, IB | 39 / 26 / 17, 18 | | Nút Chạy / nút Chọn (= BOOT) | 15 / 0 |
+| Cổng C ● – ID / SIG_A / motor IA, IB | 34 / 27 / 19, 21 | | Loa (PWM) | 14 |
+| Cổng D ■ – ID / SIG_A / motor IA, IB | 35 / 33 / 22, 23 | | Gyro SDA / SCL | **chưa gán** |
+| Đo pin (chia áp) | 32 | | Đèn nút Chạy + Chọn (qua NPN) | 2 |
+| **Không dùng** | 1, 3 (UART log), 6–11 (flash), 12 (strapping, không kéo lên) | | **Còn trống** | 5, 12 |
 
 Linh kiện chưa chọn (`TODO`, chỉ chừa chân): module ma trận 5×5, loa + mạch khuếch đại, gyro, PTC, cầu chì. Mạch 5 V đã chốt: LM2596S (Tuan 2026-12-15).
 

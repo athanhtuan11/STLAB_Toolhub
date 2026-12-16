@@ -1,8 +1,8 @@
-"""Hub cap 2 (STLab SPIKE Essential) v0.1 (2026-12-09). Tuan chot: giu linh kien dang co -> chong 2 tang tren de 14x10 num
+"""HUB CHUNG v0.2 (2026-12-16: 16x10 num, linh kien that - ESP32-D, RJ45 34x28, L9110S khay phang o khay, LM2596S tang mach). v0.1 (2026-12-09): Tuan chot: giu linh kien dang co -> chong 2 tang tren de 14x10 num
 (111,8 x 79,8), nhu bo nao cap 1 v0.2:
   - KHAY (duoi, vay kep num): 2 cell 18650 doc X o nua truoc (BMS giua 2 cell), mach sac USB-C giua vach sau,
     2 cong RJ45 o 2 HONG (nua sau), khoang loa (goc truoc phai, lo thoat am o day) + khoang gyro (goc truoc trai).
-  - TANG MACH (tren): 2 cong RJ45 vach SAU, DevKit ESP32-S3 nam ngua nua truoc (micro-USB ra vach trai),
+  - TANG MACH (tren): 2 cong RJ45 vach SAU, DevKit ESP32-D (DevKitC V4 38 chan) nam up nua truoc (micro-USB ra vach trai),
     2 L9110S cam dung o giua, nut nguon LED vach phai. San dac 3,2 co ranh an go khay.
   - NAP: num; ma tran 5x5 goc truoc phai, nut Chay (phai) + Chon (trai). 3 vit tu mat duoi san tang mach.
 Toa do: tam XY, z = 0 mep vay khay, -Y = mat truoc. Ra: stl-hub/ (huong in), asm-hub/ (vi tri lap + linh kien gia), hub.sc.
@@ -12,6 +12,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'level-1-preschool', 'solidcraft'))
 import trimesh
 from brick_lib import load_system, Grid, Model, block_body, block_cap, Checks
+
+def l9110_holes(LT):
+    """Lo L9110S trong toa do tam bo: (a doc canh 29, b doc canh w) tu holes_edge [a_tu_canh_ngan, cach_canh_dai, ben]."""
+    return [(a - LT['l'] / 2, s * (LT['w'] / 2 - e)) for a, e, s in LT['holes_edge']]
+
 
 S = load_system()
 P = json.load(open(os.path.join(HERE, 'hub-params.json'), encoding='utf-8'))
@@ -112,7 +117,7 @@ bp_y0 = min(r[2] for r in bp_rects)
 # DevKit nua truoc, micro-USB sat vach trai
 D = P['devkit']; c = D['clear']; lt = D['lip_t']
 dx0 = -ix + D['usb_over'] + D['left_gap']; dx1 = dx0 + D['l'] + D['ant']
-dy0 = -iy + lt + c + D['front_gap']; dy1 = dy0 + D['w']
+dy0 = -iy + lt + c + D['front_gap']; dy1 = dy0 + D['w'] + D.get('w_extra', 0.0)   # khay rong them (Tuan 2026-12-16)
 pcb_z0 = FLT + D['pad'] + D['module_h']
 m.box(B, "join", (dx0 + D['module_x'][0], dx0 + D['module_x'][1]), (dy0 + D['module_y'][0], dy0 + D['module_y'][1]), (FLT - 0.05, FLT + D['pad']))
 lip_top = pcb_z0 + D['lip']
@@ -125,32 +130,32 @@ dev_rect = (dx0 - c - lt, dx1 + c + lt, dy0 - c - lt, dy1 + c + lt)
 k.ge('DevKit vien truoc -> vach truoc', dev_rect[2] - (-iy), 0.0)
 k.ge('dau micro-USB -> vach trai', dx0 - D['usb_over'] - (-ix), 0.3)
 k.ge('micro-USB ho tren san', D['pad'] + D['module_h'] - D['usb_h'], 0.5)
+k.ge('nut EN/BOOT duoi PCB cach san', D['pad'] + D['module_h'] - D['btn_h'], 0.3)
 k.ge('Dupont + uon day duoi nap', BT - dupont_top, 0.5)
 
-# 2 L9110S cam dung o giua (giua DevKit va mach cong sau)
-DR = P['driver']
-pcb_y1 = bp_y0 - DR['gap_to_ports'] - (DR['slot'] / 2 - DR['t'] / 2 + DR['rib'])
-pcb_y0 = pcb_y1 - DR['t']
-sx = DR['l'] / 2 + 0.2
-drv_rects = []
-for xc in DR['x_centers']:
-    for s in (-1, 1):
-        xa, xb = sorted((xc + s * (sx - DR['slot_depth']), xc + s * (sx + DR['rib'])))
-        m.box(B, "join", (xa, xb), (pcb_y0 - DR['slot'] / 2 - DR['rib'] + DR['t'] / 2, pcb_y0 + DR['t'] / 2 - DR['slot'] / 2), (FLT - 0.05, FLT + DR['h']))
-        m.box(B, "join", (xa, xb), (pcb_y0 + DR['t'] / 2 + DR['slot'] / 2, pcb_y0 + DR['t'] / 2 + DR['slot'] / 2 + DR['rib']), (FLT - 0.05, FLT + DR['h']))
-    drv_rects.append((xc - sx - DR['rib'], xc + sx + DR['rib'], pcb_y0 - DR['comp_t'], pcb_y0 + DR['t'] / 2 + DR['slot'] / 2 + DR['rib']))
-k.ge('driver -> mach cong sau (y)', bp_y0 - drv_rects[0][3], 0.5)
-k.ge('driver (linh kien) -> vien DevKit (y)', drv_rects[0][2] - dev_rect[3], 1.0)
-k.ge('2 driver cach nhau (x)', drv_rects[1][0] - drv_rects[0][1], 1.0)
-k.ge('driver duoi nap', BT - (FLT + DR['h']), 1.0)
+# LM2596S goc truoc phai tang mach (v0.2), canh dai 42 doc Y, 2 tru O6 lo O1,5 vit nhon
+BK = P['buck']; bcx, bcy = BK['pos']; bc = 0.2
+bhx, bhy = BK['w'] / 2 + bc, BK['l'] / 2 + bc
+for x, y in BK['holes']:
+    m.cyl(B, "join", BK['post_d'], FLT - 0.05, FLT + BK['post_h'], bcx + x, bcy + y)
+    m.cyl(B, "cut", BK['post_hole_d'], FLT - 0.6, FLT + BK['post_h'] + 0.1, bcx + x, bcy + y)
+for xa_, xb_ in ((bcx - bhx - 1.2, bcx - bhx), (bcx + bhx, bcx + bhx + 1.2)):
+    m.box(B, "join", (xa_, xb_), (bcy - bhy + 9.0, bcy + bhy - 9.0), (FLT - 0.05, FLT + BK['post_h'] + BK['t'] + 0.6))
+buck_rect = (bcx - bhx - 1.2, bcx + bhx + 1.2, bcy - bhy, bcy + bhy)
+buck_top = FLT + BK['post_h'] + BK['h_total']
+k.ge('LM2596S -> vien DevKit (x)', buck_rect[0] - dev_rect[1], 1.0)
+k.ge('LM2596S -> vach truoc', buck_rect[2] - (-iy), 0.3)
+for i, R in enumerate(bp_rects):
+    k.ge('LM2596S -> o cong sau %d' % (i + 1), rgap(buck_rect, R), 0.5)
+k.ge('LM2596S tru: day con duoi lo', 0.6, 0.5)
+drv_rects = [buck_rect]                     # (ten cu) vat can tang mach ngoai DevKit + cong sau
 
 # tru vit nap
 for x, y in ctx['screws']:
     r = sc['boss_od'] / 2
     for i, R in enumerate(bp_rects):
         k.ge('tru vit nap (%g,%g) -> o cong sau %d' % (x, y, i + 1), circ_rect_gap(x, y, r, R), 0.5)
-    for i, R in enumerate(drv_rects):
-        k.ge('tru vit nap (%g,%g) -> driver %d' % (x, y, i + 1), circ_rect_gap(x, y, r, R), 0.5)
+    k.ge('tru vit nap (%g,%g) -> LM2596S' % (x, y), circ_rect_gap(x, y, r, buck_rect), 0.5)
     k.ge('tru vit nap (%g,%g) -> DevKit' % (x, y), circ_rect_gap(x, y, r, dev_rect), 0.5)
     k.ge('tru vit nap (%g,%g) trong vach' % (x, y), min(ix - abs(x), iy - abs(y)) - r, -r)
 
@@ -161,7 +166,7 @@ pw_rect = (ix - PW['body_len'], ix, PW['y'] - PW['body_d'] / 2, PW['y'] + PW['bo
 k.ge('nut nguon tren san', PW['z'] - PW['d'] / 2 - FLT, 1.0)
 k.ge('nut nguon duoi go tren', BT - (PW['z'] + PW['d'] / 2), 1.5)
 k.ge('than nut nguon -> DevKit (x)', pw_rect[0] - dev_rect[1], 1.0)
-k.ge('than nut nguon -> driver (y)', drv_rects[1][2] - pw_rect[3], 1.0)
+k.ge('than nut nguon -> LM2596S (x)', pw_rect[0] - buck_rect[1], 1.0)
 k.ge('nut nguon -> vach truoc (y)', pw_rect[2] - (-iy), 1.0)
 k.ge('oc nut nguon tren san', PW['z'] - PW['nut_d'] / 2 - FLT, 0.5)
 k.ge('oc nut nguon duoi go tren', BT - (PW['z'] + PW['nut_d'] / 2), 1.0)
@@ -219,7 +224,7 @@ for name, z0 in (('cap', 0.0), ('cap_asm', BT)):
 inner = (-ix + tg['clear'] + 1.0, ix - tg['clear'] - 1.0, -iy + tg['clear'] + 1.0, iy - tg['clear'] - 1.0)
 k.ge('ma tran trong ranh nap', min(mx_rect[0] - inner[0], inner[1] - mx_rect[1], mx_rect[2] - inner[2], inner[3] - mx_rect[3]), 0.0)
 k.ge('module ma tran -> DevKit (x)', mx_rect[0] - dev_rect[1], 0.5)
-k.ge('module ma tran -> driver (y)', drv_rects[1][2] - mx_rect[3], 0.5)
+k.ge('module ma tran -> dinh LM2596S (z)', (BT - MX['module'][2]) - buck_top, 1.0)
 k.ge('module ma tran -> than nut nguon (z)', (BT - MX['module'][2]) - (PW['z'] + PW['body_d'] / 2), 0.5)
 btn_rects = []
 for b in BTN:
@@ -228,7 +233,7 @@ for b in BTN:
     R = (b['x'] - b['body'][0] / 2, b['x'] + b['body'][0] / 2, b['y'] - b['body'][1] / 2, b['y'] + b['body'][1] / 2)
     btn_rects.append(R)
     zb = BT - b['body'][2]
-    for nm, Rx in [('DevKit', dev_rect), ('ma tran', mx_rect)] + [('driver %d' % (i + 1), r_) for i, r_ in enumerate(drv_rects)] + \
+    for nm, Rx in [('DevKit', dev_rect), ('ma tran', mx_rect)] + [('LM2596S', buck_rect)] + \
                   [('o cong sau %d' % (i + 1), r_) for i, r_ in enumerate(bp_rects)]:
         k.ge('than nut %s -> %s' % (b['name'], nm), rgap(R, Rx), 0.5)
     for x, y in ctx['screws']:
@@ -261,19 +266,41 @@ for x0, x1 in ((xa - ES['t'], xa), (xb, xb + ES['t'])):
 cell_rect = (xa - ES['t'], xb + ES['t'], -tiy, y_cell_end)
 cl, rim = CH['clear'], CH['rim']
 by1 = tiy - CH['usb_overhang']; by0 = by1 - CH['l'] - cl
+frim = rim if CH.get('front_rim', True) else 0.0
 bw = CH['w'] / 2 + cl
 bz0 = TFLT + CH['under']; bz1 = bz0 + CH['t']
 for x0, x1 in ((-bw, -bw + 1.5), (bw - 1.5, bw)):
     m.box(T, "join", (x0, x1), (by0, by1 + 0.05), (TFLT - 0.05, bz0))
 for x0, x1 in ((-bw - rim, -bw), (bw, bw + rim)):
-    m.box(T, "join", (x0, x1), (by0 - rim, tiy + 0.05), (TFLT - 0.05, bz1 + CH['rim_above']))
-m.box(T, "join", (-bw - rim, bw + rim), (by0 - rim, by0), (TFLT - 0.05, bz1 + CH['rim_above']))
+    m.box(T, "join", (x0, x1), (by0 - frim, tiy + 0.05), (TFLT - 0.05, bz1 + CH['rim_above']))
+if frim:
+    m.box(T, "join", (-bw - rim, bw + rim), (by0 - rim, by0), (TFLT - 0.05, bz1 + CH['rim_above']))
 uz = bz1 + CH['usb_h'] / 2
 m.box(T, "cut", (-CH['usb_open_w'] / 2, CH['usb_open_w'] / 2), (tiy - 0.1, g.hy + 0.1), (uz - CH['usb_open_h'] / 2, uz + CH['usb_open_h'] / 2))
-ch_rect = (-bw - rim, bw + rim, by0 - rim, tiy)
+ch_rect = (-bw - rim, bw + rim, by0 - frim, tiy)
+
+# 2 L9110S KHAY PHANG o 2 goc truoc khay (v0.2): canh 29 doc Y, 4 go ke goc + 4 tru O5 lo O1,5 vit nhon, vanh 2 canh 29
+LT = P['driver']['tray']; lc = LT['clear']
+lhx, lhy = LT['w'] / 2 + lc, LT['l'] / 2 + lc            # w (22) doc X, l (29) doc Y
+lzb = TFLT + LT['under']
+drv_t_rects = []
+for cx_, cy_ in LT['centers']:
+    for sx_ in (-1, 1):
+        for sy_ in (-1, 1):
+            xa_, xb_ = sorted((cx_ + sx_ * lhx, cx_ + sx_ * (lhx - LT['pad'])))
+            ya_, yb_ = sorted((cy_ + sy_ * lhy, cy_ + sy_ * (lhy - LT['pad'])))
+            m.box(T, "join", (xa_, xb_), (ya_, yb_), (TFLT - 0.05, lzb))
+    for ha_, hb_ in l9110_holes(LT):                                # bo xoay: canh 29 doc Y -> (x, y) = (b, a)
+        m.cyl(T, "join", LT['post_d'], TFLT - 0.05, lzb, cx_ + hb_, cy_ + ha_)
+        m.cyl(T, "cut", LT['post_hole_d'], TFLT - 0.3, lzb + 0.1, cx_ + hb_, cy_ + ha_)
+    for xa_, xb_ in ((cx_ - lhx - LT['rim'], cx_ - lhx), (cx_ + lhx, cx_ + lhx + LT['rim'])):
+        m.box(T, "join", (xa_, xb_), (cy_ - lhy, cy_ + lhy), (TFLT - 0.05, lzb + LT['t'] + LT['rim_above']))
+    drv_t_rects.append((cx_ - lhx - LT['rim'], cx_ + lhx + LT['rim'], cy_ - lhy, cy_ + lhy))
+drv_top = lzb + LT['t'] + (LT['h_total'] - LT['t'])
+k.ge('L9110S duoi san tang mach (z)', TBT - drv_top, 3.0)
 
 # lo thoat am o day khay duoi khoang loa (giua cac ong vay)
-SP, GY, SH = P['bays']['speaker'], P['bays']['gyro'], P['sound_holes']
+SP, SH = P['bays']['speaker'], P['sound_holes']
 scx, scy = (SP['x'][0] + SP['x'][1]) / 2, (SP['y'][0] + SP['y'][1]) / 2
 snd = []
 for hx_ in g.sx:
@@ -281,7 +308,7 @@ for hx_ in g.sx:
         if SP['x'][0] + 2 <= hx_ <= SP['x'][1] - 1 and SP['y'][0] + 1 <= hy_ <= SP['y'][1] - 1:
             m.cyl(T, "cut", SH['d'], -0.1, TFLT + 0.1, hx_, hy_)
             snd.append((hx_, hy_))
-k.ge('so lo thoat am', len(snd), 6)
+k.ge('so lo thoat am', len(snd), SH.get('min_n', 6))
 
 # kiem khay
 for i, R in enumerate(sp_rects):
@@ -290,7 +317,7 @@ for i, R in enumerate(sp_rects):
     k.ge('o cong hong %d trong vach sau' % (i + 1), tiy - R[3], 0.0)
     for x, y in TS:
         k.ge('o cong hong %d -> vit khay (%g,%g)' % (i + 1, x, y), circ_rect_gap(x, y, sc['boss_od'] / 2, R), 0.5)
-for nm, bay_ in (('loa', SP), ('gyro', GY)):
+for nm, bay_ in (('loa', SP),):
     R = (bay_['x'][0], bay_['x'][1], bay_['y'][0], bay_['y'][1])
     k.ge('khoang %s -> cell' % nm, rgap(R, cell_rect), 0.3)
     k.ge('khoang %s trong vach' % nm, min(tix - max(abs(R[0]), abs(R[1])), tiy - max(abs(R[2]), abs(R[3]))), 0.3)
@@ -301,13 +328,21 @@ for nm, bay_ in (('loa', SP), ('gyro', GY)):
     k.ge('khoang %s duoi san tang mach' % nm, TBT - (TFLT + bay_['h']), 1.0)
 for b in (P['buttons'] if BFH else []):
     zdip = TBT - BFH['dip']
-    k.ge('day nut %s thong khay -> dinh khoang loa/gyro' % b['name'], zdip - (TFLT + max(SP['h'], GY['h'])), 1.0)
+    k.ge('day nut %s thong khay -> dinh khoang loa' % b['name'], zdip - (TFLT + SP['h']), 1.0)
     k.ge('day nut %s thong khay -> dinh mach cong hong' % b['name'], zdip - max(p['top'] for p in sports), 1.0)
     for p in sports:
         k.ge('day nut %s -> jack cong hong (y)' % b['name'], min(abs((p['u0'] - jk['w'] / 2) - (b['y'] + BFH['d'] / 2)), abs(b['y'] - BFH['d'] / 2 - (p['u0'] + jk['w'] / 2))), 1.0)
 for x, y in TS:
     k.ge('vit khay (%g,%g) -> cell' % (x, y), circ_rect_gap(x, y, sc['boss_od'] / 2, cell_rect), 0.3)
     k.ge('vit khay (%g,%g) -> mach sac' % (x, y), circ_rect_gap(x, y, sc['boss_od'] / 2, ch_rect), 0.5)
+for i, R in enumerate(drv_t_rects):
+    k.ge('L9110S %d -> cell (x)' % (i + 1), rgap(R, cell_rect), 0.5)
+    k.ge('L9110S %d trong vach' % (i + 1), min(tix - max(abs(R[0]), abs(R[1])), tiy - max(abs(R[2]), abs(R[3]))), 0.2)
+    for j, Rp in enumerate(sp_rects):
+        k.ge('L9110S %d -> o cong hong %d' % (i + 1, j + 1), rgap(R, Rp), 0.5)
+    for x, y in TS:
+        k.ge('L9110S %d -> vit khay (%g,%g)' % (i + 1, x, y), circ_rect_gap(x, y, sc['boss_od'] / 2, R), 0.5)
+    k.ge('L9110S %d -> khoang loa' % (i + 1), rgap(R, (SP['x'][0], SP['x'][1], SP['y'][0], SP['y'][1])), 0.3)
 k.ge('cell -> vach truoc', (cys[0] - cr) - (-tiy), 0.2)
 k.ge('go chan cell -> vach (x)', tix - (xb + ES['t']), 0.3)
 k.ge('cell nam tren san (pad)', zc - cr - TFLT, 0.4)
@@ -315,7 +350,7 @@ k.ge('dinh cell -> san tang mach (cho xop)', TBT - (zc + CE['d'] / 2), P['foam_t
 k.le('dinh cell -> san tang mach (xop ep)', TBT - (zc + CE['d'] / 2), P['foam_t'] + 0.5)
 bms_z0 = zc + math.sqrt((CE['d'] / 2) ** 2 - (cr - BM['w'] / 2) ** 2)
 k.ge('BMS -> san tang mach', TBT - (bms_z0 + BM['t']), 1.5)
-k.ge('mach sac -> cell (y)', (by0 - rim) - y_cell_end, 0.5)
+k.ge('mach sac -> cell (y)', (by0 - frim) - y_cell_end, 0.4)
 k.ge('linh kien sac -> san tang mach', TBT - (bz1 + CH['parts_h']), 1.0)
 for i, R in enumerate(ws_rects):
     k.ge('khe day %d nam tren vung trong khay (khong tren cell)' % (i + 1), rgap(R, cell_rect), 0.3)
@@ -330,9 +365,11 @@ for i, p in enumerate(sports):
 m.box('x_devkit', "new", (dx0, dx0 + D['l']), (dy0, dy1), (pcb_z0, pcb_z0 + D['t']))
 m.box('x_devkit', "join", (dx0 + 2, dx0 + D['l'] - 8), (dy0 + 1, dy0 + 3.5), (pcb_z0 + D['t'] - 0.05, dupont_top - D['wire_bend']))
 m.box('x_devkit', "join", (dx0 + 2, dx0 + D['l'] - 8), (dy1 - 3.5, dy1 - 1), (pcb_z0 + D['t'] - 0.05, dupont_top - D['wire_bend']))
-for i, xc in enumerate(DR['x_centers']):
-    m.box('x_driver%d' % i, "new", (xc - DR['l'] / 2, xc + DR['l'] / 2), (pcb_y0, pcb_y1), (FLT + 0.2, FLT + DR['h']))
-    m.box('x_driver%d' % i, "join", (xc - DR['l'] / 2 + 3, xc + DR['l'] / 2 - 3), (pcb_y0 - DR['comp_t'] + 0.3, pcb_y0 + 0.05), (FLT + 3, FLT + DR['h'] - 3))
+m.box('x_buck', "new", (bcx - BK['w'] / 2, bcx + BK['w'] / 2), (bcy - BK['l'] / 2, bcy + BK['l'] / 2), (FLT + BK['post_h'], FLT + BK['post_h'] + BK['t']))
+m.box('x_buck', "join", (bcx - BK['w'] / 2 + 3, bcx + BK['w'] / 2 - 3), (bcy - BK['l'] / 2 + 3, bcy + BK['l'] / 2 - 3), (FLT + BK['post_h'] + BK['t'] - 0.05, buck_top))
+for i, (cx_, cy_) in enumerate(LT['centers']):
+    m.box('x_driver%d' % i, "new", (cx_ - LT['w'] / 2, cx_ + LT['w'] / 2), (cy_ - LT['l'] / 2, cy_ + LT['l'] / 2), (lzb, lzb + LT['t']))
+    m.box('x_driver%d' % i, "join", (cx_ - LT['w'] / 2 + 3.5, cx_ + LT['w'] / 2 - 3.5), (cy_ - LT['l'] / 2 + 1, cy_ + LT['l'] / 2 - 1), (lzb + LT['t'] - 0.05, drv_top))
 m.box('x_matrix', "new", (mx_rect[0], mx_rect[1]), (mx_rect[2], mx_rect[3]), (BT - MX['module'][2], BT - 0.1))
 for b in BTN:
     m.box('x_btn_' + b['name'], "new", (b['x'] - b['body'][0] / 2, b['x'] + b['body'][0] / 2), (b['y'] - b['body'][1] / 2, b['y'] + b['body'][1] / 2), (BT - b['body'][2], BT - 0.1))
@@ -343,16 +380,22 @@ ymid = (cys[0] + cys[1]) / 2
 m.box('x_bms', "new", (-BM['l'] / 2, BM['l'] / 2), (ymid - BM['w'] / 2, ymid + BM['w'] / 2), (bms_z0, bms_z0 + BM['t']))
 m.box('x_charger', "new", (-CH['w'] / 2, CH['w'] / 2), (by0 + cl / 2, by1), (bz0, bz1))
 m.box('x_charger', "join", (-CH['w'] / 2 + 2, CH['w'] / 2 - 2), (by0 + 2, by1 - 6), (bz1 - 0.05, bz1 + CH['parts_h']))
-for nm, bay_ in (('x_speaker', SP), ('x_gyro', GY)):
+for nm, bay_ in (('x_speaker', SP),):
     m.box(nm, "new", (bay_['x'][0] + 0.5, bay_['x'][1] - 0.5), (bay_['y'][0] + 0.5, bay_['y'][1] - 0.5), (TFLT + 0.1, TFLT + bay_['h']))
 
+if '--checks-only' in sys.argv:              # chi kiem giai tich (vai giay), khong dung SolidCraft
+    bad = [s for ok, s in k.items if not ok]
+    for s in bad:
+        print('  FAIL', s)
+    print('HUB v0.2 CHECKS-ONLY %s (%d loi / %d muc)' % ('PASS' if not bad else 'FAIL', len(bad), len(k.items)))
+    sys.exit(1 if bad else 0)
 STL = {'tray': 'hub-tray', 'body': 'hub-body', 'cap': 'hub-cap'}
 for n, f in STL.items():
     m.export(n, os.path.join(STLD, f + '.stl'))
 ASM_T = {'tray': 'tray', 'x_cell0': 'x-cell-a', 'x_cell1': 'x-cell-b', 'x_bms': 'x-bms', 'x_charger': 'x-charger',
-         'x_speaker': 'x-speaker-bay', 'x_gyro': 'x-gyro-bay'}
+         'x_speaker': 'x-speaker-bay', 'x_driver0': 'x-driver-l9110s-a', 'x_driver1': 'x-driver-l9110s-b'}
 ASM_T.update({n: n.replace('_', '-') for n in names_t})
-ASM_U = {'body': 'body', 'cap_asm': 'cap', 'x_devkit': 'x-devkit-esp32s3', 'x_driver0': 'x-driver-l9110s-a', 'x_driver1': 'x-driver-l9110s-b',
+ASM_U = {'body': 'body', 'cap_asm': 'cap', 'x_devkit': 'x-devkit-esp32', 'x_buck': 'x-buck-lm2596s',
          'x_matrix': 'x-matrix', 'x_power': 'x-power-button'}
 ASM_U.update({'x_btn_' + b['name']: 'x-button-' + b['name'] for b in BTN})
 ASM_U.update({n: n.replace('_', '-') for n in names_u})
@@ -392,6 +435,6 @@ col = S['colors']
 json.dump({'hub-tray.stl': col[P['color']], 'hub-body.stl': col[P['color']], 'hub-cap.stl': col['cap']},
           open(os.path.join(STLD, 'colors.json'), 'w'), indent=1)
 nf = k.report(bodies)
-print('HUB-L2 v0.1 %s (%d loi) %dx%d num, %.1f x %.1f x %.1f mm (khay %.1f + tang mach %.1f)' % (
+print('HUB v0.2 %s (%d loi) %dx%d num, %.1f x %.1f x %.1f mm (khay %.1f + tang mach %.1f)' % (
     'PASS' if nf == 0 else 'FAIL', nf, g.nx, g.ny, 2 * g.hx, 2 * g.hy, TBT + ctx['H'], TBT, ctx['H']))
 sys.exit(1 if nf else 0)

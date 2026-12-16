@@ -1,8 +1,10 @@
 # So do dau day HUB CHUNG STLab GoEdu (4 cong RJ45) + tung KHOI ngoai vi – Claude 2026-12-14 (Tuan: 1 hub cho ca 3 cap).
 # Thay hardware/brain-wiring.yaml (bo nao 2 cong, giu lai vi gate firmware cu con doc). Nguon chan cho firmware hub (pins.h) – doi chan -> sua ca 2.
-# Chan ESP32-S3-DevKitC-1 N16R8 TRANH: 0/3/45/46 (strapping), 19/20 (USB), 26-37 (flash + PSRAM octal), 43/44 (UART log), 48 (LED RGB tren bo v1.0).
-# GPIO38 (LED RGB tren bo v1.1) DUNG cho den nut Chay/Chon qua NPN (Tuan 2026-12-15: dung den tren nut, khong can den rieng) - bo v1.1 thi LED RGB tren bo nhay theo, nam trong hub nen khong sao.
-# Cong A/B giu dung chan bo nao cu (ID 1/2, SIG 4/5, motor 39-42) -> firmware sua it. Bo cong tac nguon tung cong (EN) – thieu chan; thay bang PTC
+# CHIP (Tuan chot 2026-12-16, doi tu ESP32-S3): ESP32-DevKitC V4 38 chan, module ESP32-WROOM-32D (ESP32 classic, flash 4 MB, KHONG PSRAM).
+# Chan ESP32 classic TRANH: 1/3 (UART0 log + lenh), 6-11 (flash SPI), 12 (strapping dien ap flash: KHONG keo len luc khoi dong -> de trong), 34-39 chi vao (khong co keo noi: ID da co R keo len 10 kOhm ngoai).
+# Strapping dang dung: GPIO0 = nut Chon (trung nut BOOT tren bo; giu luc cap dien = vao che do nap), GPIO2 = den nut qua NPN (mac dinh thap), GPIO15 = nut Chay (keo len; nhan luc khoi dong chi tat log boot).
+# Chan ID cong = ADC1 (GPIO36/39/34/35, kenh qua adc_oneshot_io_to_channel); do pin = GPIO32 (ADC1_CH4). Chan trong con lai: GPIO5, GPIO12. Gyro I2C: CHUA GAN chan (hết chân an toàn) – bo SDA/SCL, firmware bo qua khi PIN_I2C_* = -1.
+# Den nut Chay/Chon (Tuan 2026-12-15: dung den tren nut, khong can den rieng) qua NPN S8050 + R 1k. Bo cong tac nguon tung cong (EN) – thieu chan; thay bang PTC
 # tung cong; chan motor chi co dien khi firmware doc ID = motor (L9110 IN de LOW) -> giu y form-spec 3.3.
 # ID (form-spec 3.0, chot 2026-12-06): keo len 10 kOhm -> 3V3 trong hub; trong khoi: servo 1 k, nut 2,2 k, den 4,7 k, motor 10 k (xuong GND).
 # Chan RJ45 (T568B thang): 1-2 5V, 3 ID, 4-5 GND, 6 SIG_A, 7 MOT_A, 8 MOT_B. Khoi khong phai motor de 7/8 ho; khoi motor de 6 ho.
@@ -29,7 +31,7 @@ parts:
   fuse: {label: "Cầu chì sau P+ (TODO dòng)", pins: ["1", "2"]}
   pwr: {label: "Nút nguồn inox Ø12 tự khóa (vách phải) – TODO dòng định mức", pins: ["C", "NO", "LED+", "LED−"]}
   bb: {label: "Mạch hạ áp LM2596S (20 × 42) – chỗ biến trở để trống: ĐO áp ra trước", pins: ["IN+", "IN−", "OUT+", "OUT−"]}
-  esp: {label: "ESP32-S3-DevKitC-1 N16R8", pins: ["5V", "3V3", "GND", "GPIO1", "GPIO2", "GPIO4", "GPIO5", "GPIO6", "GPIO7", "GPIO8", "GPIO9", "GPIO10", "GPIO11", "GPIO12", "GPIO13", "GPIO14", "GPIO15", "GPIO16", "GPIO17", "GPIO18", "GPIO21", "GPIO39", "GPIO40", "GPIO41", "GPIO42", "GPIO47", "GPIO38"]}
+  esp: {label: "ESP32-DevKitC V4 38 chân (WROOM-32D)", pins: ["5V", "3V3", "GND", "GPIO36", "GPIO39", "GPIO34", "GPIO35", "GPIO32", "GPIO25", "GPIO26", "GPIO27", "GPIO33", "GPIO4", "GPIO16", "GPIO17", "GPIO18", "GPIO19", "GPIO21", "GPIO22", "GPIO23", "GPIO13", "GPIO14", "GPIO15", "GPIO0", "GPIO2"]}
   drv1: {label: "L9110S #1 (28 × 22) – kênh A → cổng A, kênh B → cổng B", pins: ["VCC", "GND", "A-IA", "A-IB", "B-IA", "B-IB", "OA1", "OB1", "OA2", "OB2"]}
   drv2: {label: "L9110S #2 – kênh A → cổng C, kênh B → cổng D", pins: ["VCC", "GND", "A-IA", "A-IB", "B-IA", "B-IB", "OA1", "OB1", "OA2", "OB2"]}
   ja: {label: "Mạch RJ45 cổng A ▲ (hông trái)", pins: ["5V", "ID", "GND", "SIG_A", "MOT_A", "MOT_B"]}
@@ -50,7 +52,7 @@ parts:
   brun: {label: "Nút Chạy inox Ø12 nhấn nhả (nắp phải)", pins: ["C", "NO", "LED+", "LED−"]}
   bsel: {label: "Nút Chọn inox Ø12 nhấn nhả (nắp trái)", pins: ["C", "NO", "LED+", "LED−"]}
   spk: {label: "Loa + mạch khuếch đại nhỏ (TODO chọn)", pins: ["VCC", "GND", "IN"]}
-  imu: {label: "Gyro I2C 3,3 V (TODO chọn, khoang 17,8 × 27)", pins: ["VCC", "GND", "SDA", "SCL"]}
+  imu: {label: "Gyro I2C 3,3 V (TODO chọn, khoang 17,8 × 27) – SDA/SCL CHƯA GÁN chân ESP32", pins: ["VCC", "GND", "SDA", "SCL"]}
   div: {label: "Chia áp pin 1/3 (TODO điện trở, ≤ 2,8 V ở 8,4 V)", pins: ["Vào", "Giữa", "GND"]}
   # ---- trong khối (mỗi khối có 1 mạch RJ45 ra chân, bản ngang, cùng chân như cổng hub)
   kd_j: {label: "Mạch RJ45 trong khối đèn", pins: ["5V", "ID", "GND", "SIG_A"]}
@@ -86,49 +88,49 @@ wires:
   - {from: bms.P−, to: drv1.GND, level: gnd, color: BK, group: motor}
   - {from: pwr.NO, to: drv2.VCC, level: 5v, color: RD, group: motor}
   - {from: bms.P−, to: drv2.GND, level: gnd, color: BK, group: motor}
-  - {from: drv1.A-IA, to: esp.GPIO39, level: tin-hieu, color: BU, group: motor}
-  - {from: drv1.A-IB, to: esp.GPIO40, level: tin-hieu, color: PK, group: motor}
-  - {from: drv1.B-IA, to: esp.GPIO41, level: tin-hieu, color: BU, group: motor}
-  - {from: drv1.B-IB, to: esp.GPIO42, level: tin-hieu, color: PK, group: motor}
-  - {from: drv2.A-IA, to: esp.GPIO17, level: tin-hieu, color: BU, group: motor}
-  - {from: drv2.A-IB, to: esp.GPIO18, level: tin-hieu, color: PK, group: motor}
-  - {from: drv2.B-IA, to: esp.GPIO21, level: tin-hieu, color: BU, group: motor}
-  - {from: drv2.B-IB, to: esp.GPIO47, level: tin-hieu, color: PK, group: motor}
+  - {from: drv1.A-IA, to: esp.GPIO4, level: tin-hieu, color: BU, group: motor}
+  - {from: drv1.A-IB, to: esp.GPIO16, level: tin-hieu, color: PK, group: motor}
+  - {from: drv1.B-IA, to: esp.GPIO17, level: tin-hieu, color: BU, group: motor}
+  - {from: drv1.B-IB, to: esp.GPIO18, level: tin-hieu, color: PK, group: motor}
+  - {from: drv2.A-IA, to: esp.GPIO19, level: tin-hieu, color: BU, group: motor}
+  - {from: drv2.A-IB, to: esp.GPIO21, level: tin-hieu, color: PK, group: motor}
+  - {from: drv2.B-IA, to: esp.GPIO22, level: tin-hieu, color: BU, group: motor}
+  - {from: drv2.B-IB, to: esp.GPIO23, level: tin-hieu, color: PK, group: motor}
   # ---------------- 2-5. cổng (mỗi cổng: 5 V qua PTC, ID, SIG_A, GND, 2 dây motor)
   - {from: bb.OUT+, to: pa.1, level: 5v, color: RD, group: cong-a}
   - {from: pa.2, to: ja.5V, level: 5v, color: RD, group: cong-a, note: "chân 1 + 2"}
   - {from: ja.GND, to: esp.GND, level: gnd, color: BK, group: cong-a, note: "chân 4 + 5"}
-  - {from: ja.ID, to: esp.GPIO1, level: tin-hieu, color: GN, group: cong-a, note: "chân 3, ADC1"}
-  - {from: ra.1, to: esp.GPIO1, level: 3v3, color: GN, group: cong-a}
+  - {from: ja.ID, to: esp.GPIO36, level: tin-hieu, color: GN, group: cong-a, note: "chân 3, ADC1"}
+  - {from: ra.1, to: esp.GPIO36, level: 3v3, color: GN, group: cong-a}
   - {from: ra.2, to: esp.3V3, level: 3v3, color: RD, group: cong-a}
-  - {from: ja.SIG_A, to: esp.GPIO4, level: tin-hieu, color: WH, group: cong-a, note: "chân 6, nối tiếp 330 Ω (TODO)"}
+  - {from: ja.SIG_A, to: esp.GPIO25, level: tin-hieu, color: WH, group: cong-a, note: "chân 6, nối tiếp 330 Ω (TODO)"}
   - {from: drv1.OA1, to: ja.MOT_A, level: 5v, color: OG, group: cong-a, note: "chân 7"}
   - {from: drv1.OB1, to: ja.MOT_B, level: 5v, color: BN, group: cong-a, note: "chân 8"}
   - {from: bb.OUT+, to: pb.1, level: 5v, color: RD, group: cong-b}
   - {from: pb.2, to: jb.5V, level: 5v, color: RD, group: cong-b}
   - {from: jb.GND, to: esp.GND, level: gnd, color: BK, group: cong-b}
-  - {from: jb.ID, to: esp.GPIO2, level: tin-hieu, color: GN, group: cong-b, note: "ADC1"}
-  - {from: rb.1, to: esp.GPIO2, level: 3v3, color: GN, group: cong-b}
+  - {from: jb.ID, to: esp.GPIO39, level: tin-hieu, color: GN, group: cong-b, note: "ADC1"}
+  - {from: rb.1, to: esp.GPIO39, level: 3v3, color: GN, group: cong-b}
   - {from: rb.2, to: esp.3V3, level: 3v3, color: RD, group: cong-b}
-  - {from: jb.SIG_A, to: esp.GPIO5, level: tin-hieu, color: WH, group: cong-b}
+  - {from: jb.SIG_A, to: esp.GPIO26, level: tin-hieu, color: WH, group: cong-b}
   - {from: drv1.OA2, to: jb.MOT_A, level: 5v, color: OG, group: cong-b}
   - {from: drv1.OB2, to: jb.MOT_B, level: 5v, color: BN, group: cong-b}
   - {from: bb.OUT+, to: pc.1, level: 5v, color: RD, group: cong-c}
   - {from: pc.2, to: jc.5V, level: 5v, color: RD, group: cong-c}
   - {from: jc.GND, to: esp.GND, level: gnd, color: BK, group: cong-c}
-  - {from: jc.ID, to: esp.GPIO6, level: tin-hieu, color: GN, group: cong-c, note: "ADC1"}
-  - {from: rc.1, to: esp.GPIO6, level: 3v3, color: GN, group: cong-c}
+  - {from: jc.ID, to: esp.GPIO34, level: tin-hieu, color: GN, group: cong-c, note: "ADC1"}
+  - {from: rc.1, to: esp.GPIO34, level: 3v3, color: GN, group: cong-c}
   - {from: rc.2, to: esp.3V3, level: 3v3, color: RD, group: cong-c}
-  - {from: jc.SIG_A, to: esp.GPIO15, level: tin-hieu, color: WH, group: cong-c}
+  - {from: jc.SIG_A, to: esp.GPIO27, level: tin-hieu, color: WH, group: cong-c}
   - {from: drv2.OA1, to: jc.MOT_A, level: 5v, color: OG, group: cong-c}
   - {from: drv2.OB1, to: jc.MOT_B, level: 5v, color: BN, group: cong-c}
   - {from: bb.OUT+, to: pd.1, level: 5v, color: RD, group: cong-d}
   - {from: pd.2, to: jd.5V, level: 5v, color: RD, group: cong-d}
   - {from: jd.GND, to: esp.GND, level: gnd, color: BK, group: cong-d}
-  - {from: jd.ID, to: esp.GPIO7, level: tin-hieu, color: GN, group: cong-d, note: "ADC1"}
-  - {from: rd.1, to: esp.GPIO7, level: 3v3, color: GN, group: cong-d}
+  - {from: jd.ID, to: esp.GPIO35, level: tin-hieu, color: GN, group: cong-d, note: "ADC1"}
+  - {from: rd.1, to: esp.GPIO35, level: 3v3, color: GN, group: cong-d}
   - {from: rd.2, to: esp.3V3, level: 3v3, color: RD, group: cong-d}
-  - {from: jd.SIG_A, to: esp.GPIO16, level: tin-hieu, color: WH, group: cong-d}
+  - {from: jd.SIG_A, to: esp.GPIO33, level: tin-hieu, color: WH, group: cong-d}
   - {from: drv2.OA2, to: jd.MOT_A, level: 5v, color: OG, group: cong-d}
   - {from: drv2.OB2, to: jd.MOT_B, level: 5v, color: BN, group: cong-d}
   # ---------------- 7. ma trận, nút, loa, gyro, đo pin
@@ -139,25 +141,23 @@ wires:
   - {from: lvl.VCC, to: bb.OUT+, level: 5v, color: RD, group: mat-nut}
   - {from: lvl.GND, to: esp.GND, level: gnd, color: BK, group: mat-nut}
   - {from: lvl.1OE, to: esp.GND, level: gnd, color: BK, group: mat-nut, note: "OE thấp = luôn bật"}
-  - {from: brun.NO, to: esp.GPIO14, level: tin-hieu, color: GN, group: mat-nut, note: "kéo lên nội; nhấn = LOW. Đang chạy mà nhấn = Dừng"}
+  - {from: brun.NO, to: esp.GPIO15, level: tin-hieu, color: GN, group: mat-nut, note: "kéo lên nội; nhấn = LOW. Đang chạy mà nhấn = Dừng"}
   - {from: brun.C, to: esp.GND, level: gnd, color: BK, group: mat-nut}
-  - {from: bsel.NO, to: esp.GPIO12, level: tin-hieu, color: GN, group: mat-nut, note: "kéo lên nội; nhấn = LOW"}
+  - {from: bsel.NO, to: esp.GPIO0, level: tin-hieu, color: GN, group: mat-nut, note: "kéo lên nội; nhấn = LOW"}
   - {from: bsel.C, to: esp.GND, level: gnd, color: BK, group: mat-nut}
   - {from: brun.LED+, to: bb.OUT+, level: 5v, color: RD, group: mat-nut, note: "LED 3–6 V nối 5 V sau công tắc (Tuan 2026-12-09)"}
   - {from: brun.LED−, to: qled.C, level: gnd, color: BK, group: mat-nut, note: "đèn nút = đèn trạng thái (Tuan 2026-12-15, bỏ RGB trên bo)"}
   - {from: bsel.LED+, to: bb.OUT+, level: 5v, color: RD, group: mat-nut}
   - {from: bsel.LED−, to: qled.C, level: gnd, color: BK, group: mat-nut}
-  - {from: esp.GPIO38, to: qled.B, level: tin-hieu, color: VT, group: mat-nut, note: "qua R 1 kΩ; mức cao = đèn sáng. Sáng liền: sẵn sàng · nháy chậm: nối Wi-Fi · nháy đôi: điểm phát · nháy nhanh: pin yếu"}
+  - {from: esp.GPIO2, to: qled.B, level: tin-hieu, color: VT, group: mat-nut, note: "qua R 1 kΩ; mức cao = đèn sáng. Sáng liền: sẵn sàng · nháy chậm: nối Wi-Fi · nháy đôi: điểm phát · nháy nhanh: pin yếu"}
   - {from: qled.E, to: esp.GND, level: gnd, color: BK, group: mat-nut}
-  - {from: esp.GPIO11, to: spk.IN, level: tin-hieu, color: YE, group: mat-nut, note: "PWM (LEDC) – bíp/nốt nhạc"}
+  - {from: esp.GPIO14, to: spk.IN, level: tin-hieu, color: YE, group: mat-nut, note: "PWM (LEDC) – bíp/nốt nhạc"}
   - {from: spk.VCC, to: bb.OUT+, level: 5v, color: RD, group: mat-nut}
   - {from: spk.GND, to: esp.GND, level: gnd, color: BK, group: mat-nut}
   - {from: imu.VCC, to: esp.3V3, level: 3v3, color: RD, group: mat-nut}
   - {from: imu.GND, to: esp.GND, level: gnd, color: BK, group: mat-nut}
-  - {from: imu.SDA, to: esp.GPIO8, level: 3v3, color: BU, group: mat-nut}
-  - {from: imu.SCL, to: esp.GPIO9, level: 3v3, color: YE, group: mat-nut}
   - {from: div.Vào, to: pwr.NO, level: 5v, color: RD, group: mat-nut, note: "đo sau công tắc → tắt máy không hao pin"}
-  - {from: div.Giữa, to: esp.GPIO10, level: tin-hieu, color: YE, group: mat-nut, note: "ADC1"}
+  - {from: div.Giữa, to: esp.GPIO32, level: tin-hieu, color: YE, group: mat-nut, note: "ADC1"}
   - {from: div.GND, to: esp.GND, level: gnd, color: BK, group: mat-nut}
   # ---------------- 8. khối đèn
   - {from: kd_j.5V, to: kd_led.5V, level: 5v, color: RD, group: khoi-den}
@@ -197,7 +197,7 @@ assembly:
      how: "Hàn R ID + dây nút XA008, PCB lên 2 trụ, bắt vít; đo chân 3–4 ≈ 2,2 kΩ."}
   - {id: H1, title: "Mạch 5 V LM2596S", where: "tầng mạch – chỗ LM2596S (hub v0.2)", parts: [bb],
      how: "Chỉ lắp mạch ĐÃ THỬ ra 4,9–5,1 V (mục 2), 4 dây IN+/IN−/OUT+/OUT− đã hàn sẵn. Bắt 2 vít M2.5×6 qua 2 lỗ Ø3 chéo góc."}
-  - {id: H2, title: "ESP32-S3 DevKitC-1", where: "tầng mạch – khay DevKit, nằm ngửa, micro-USB ra cửa sổ vách trái", parts: [esp],
+  - {id: H2, title: "ESP32-DevKitC V4 (WROOM-32D)", where: "tầng mạch – khay DevKit, nằm ngửa, micro-USB ra cửa sổ vách trái", parts: [esp],
      how: "Đặt DevKit vào viền (đệm 0,4). Dây GPIO hàn dần ở các bước sau – mỗi bảng ghi đúng chân; dây hàn, không Dupont, chừa 8,5 mm + uốn 6 mm. Chân khó với khi đã đặt: nhấc DevKit ra hàn rồi đặt lại."}
   - {id: H3, title: "2 module L9110S", where: "tầng mạch – 2 rãnh đứng giữa", parts: [drv1, drv2],
      how: "Hàn 4 dây IN mỗi module tới DevKit, cắm module vào rãnh (linh kiện quay về phía DevKit). VCC/GND hàn ở bước nút nguồn và bước pin."}

@@ -1,5 +1,5 @@
 // Co cau HUB (4 cong). Moi cong dung DUNG 1 kenh LEDC: servo tren SIG_A hoac motor tren IA/IB (L9110S; chi 1 chan co PWM, chan kia LOW)
-// -> 4 kenh + 1 kenh loa (sound.c) <= 8 kenh LEDC cua ESP32-S3. Moi lan ghi LEDC/RMT nam trong khoa s_lock (rat ngan, khong delay trong khoa) de act_abort cat motor <= 50 ms.
+// -> 4 kenh + 1 kenh loa (sound.c) <= 8 kenh LEDC toc do thap (ESP32 va S3 deu co 8). Moi lan ghi LEDC/RMT nam trong khoa s_lock (rat ngan, khong delay trong khoa) de act_abort cat motor <= 50 ms.
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
@@ -61,7 +61,7 @@ static volatile bool s_abort = false;
 static bool s_servo_on[4];
 static int s_mdir[4];                   // chieu dang noi PWM cua motor m: +1 = IA, -1 = IB, 0 = chua noi (ca 2 chan LOW)
 static int s_mcur[4];                   // chieu dang quay (de biet co can doc tang toc)
-static led_strip_handle_t s_strip[4];   // den: RMT, tao khi cam khoi den (TODO: ESP32-S3 chi co 4 kenh RMT TX, 1 dung cho den tren bo)
+static led_strip_handle_t s_strip[4];   // den: RMT, tao khi cam khoi den (TODO: ESP32 co 8 kenh RMT TX, S3 chi 4; 1 kenh dung cho ma tran)
 
 // ---------------------------------------------------------------------------
 // Motor

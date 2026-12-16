@@ -1,6 +1,6 @@
 {
  "_about": "Hub cap 2 v0.1 (2026-12-09) - Tuan chot: giu linh kien dang co (DevKitC-1 + Dupont, 4 mach RJ45 34x28, 2 L9110S, 2x18650) -> hub to, chong 2 tang nhu bo nao cap 1 v0.2, de 14x10 num. 4 cong: 2 vach sau (tang tren) + 1 moi hong (khay). So rieng; so chung o ../../level-1-preschool/solidcraft/brick-system.json. Don vi mm. TODO = chua do / chua chon linh kien.",
- "nx": 14,
+ "nx": 16,
  "ny": 10,
  "plates": 11,
  "tray_plates": 9,
@@ -14,13 +14,14 @@
  "side_under": 5.6,
  "_src_ports": "Tuan 2026-12-09: 2 cong vach sau + 1 cong moi hong (mach RJ45 ra chan 34x28 dang co). Cong hong nam trong khay (tang duoi), sau cell; cong sau o tang tren. under chon de khe tren jack 0,8 (<= 1,5 keo xop)",
  "devkit": {
-  "l": 62.74,
-  "ant": 6.41,
-  "w": 25.4,
+  "l": 48.96,
+  "ant": 6.04,
+  "w": 29.0,
   "t": 1.6,
   "hdr_h": 2.5,
-  "pin_h": 6.0,
-  "dupont_h": 14.0,
+  "pin_h": 9.0,
+  "dupont_h": 16.5,
+  "w_extra": 0.0,
   "wire_bend": 6.0,
   "lip": 2.0,
   "lip_t": 1.2,
@@ -29,18 +30,19 @@
   "left_gap": 0.5,
   "module_h": 3.1,
   "module_x": [
-   43.65,
-   62.74
+   29.5,
+   55.0
   ],
   "module_y": [
-   3.75,
-   21.75
+   5.5,
+   23.5
   ],
-  "pad": 0.4,
+  "pad": 1.0,
+  "btn_h": 3.6,
   "usb_h": 2.8,
   "usb_over": 1.0,
   "usb_window_h": 7.0,
-  "_src": "giong bo nao cap 1 v0.2 (STEP DevKitC-1 chinh hang, nam NGUA tren vo module). O tang tren, nua truoc, dau micro-USB sat vach trai (cua so nap code). dupont_h/wire_bend = TODO do"
+  "_src": "ESP32-D = ESP32-DevKitC V4 38 chan (WROOM-32D) - Tuan 2026-12-16 doi tu S3 (co san nhieu). Ban ve chinh hang esp32_devkitc_v4_dimensions.pdf (dl.espressif.com): PCB 27,94 x 48,26, anten nho 6,04 (tong 54,3), 2 hang chan cach 25,40, buoc 2,54, 19 chan/hang, chan dau cach mep USB 1,29, module 18 rong giua bo. Tuan do hang that 29 x 55 x 14 (ca chan) -> dung so do (rong hon ban ve 1,06): w 29, l = 55 - 6,04. Module WROOM-32D 18 x 25,5 x 3,1 (Espressif) -> module_x = [l-19,46, l+6,04]. Bo UP (module xuong dem 1,0 -> mat duoi PCB cach san 4,1: chua dau chan han + nut EN/BOOT, TODO do cao nut), chan cam HUONG LEN 9: cam Dupont cai (16,5 tren mat PCB) / han day len dau chan / khong chan han thang vao lo. Vien chi ngoai mep bo. micro-USB sat vach trai (nap code)."
  },
  "driver": {
   "l": 30.0,
@@ -50,6 +52,55 @@
   "slot": 1.8,
   "slot_depth": 1.5,
   "rib": 1.2,
+  "tray": {
+   "l": 29.0,
+   "w": 23.0,
+   "t": 1.6,
+   "h_total": 12.0,
+   "under": 2.7,
+   "clear": 0.2,
+   "rim": 1.2,
+   "rim_above": 0.6,
+   "pad": 4.0,
+   "hole_d": 3.0,
+   "post_d": 5.0,
+   "post_hole_d": 1.5,
+   "_src": "Tuan 2026-12-16: L9110S nam PHANG trong KHAY (khong cam dung). Tuan do 29 x 22, cao 12 chua tinh chan han; listing shop 29 x 23,5 x 12 / 28 x 21, 4 lo O3 goc (khong co ban ve chinh hang). under 2,7 = cho chan han loi duoi bo (Tuan 2026-12-16). Tuan 2026-12-16: tam 4 lo cach mep 2,5 x 6 -> hieu la 2,5 tu canh DAI (29), 6 tu canh NGAN (22) = (+-8,5; +-8,5); tru O5 lo O1,5 vit nhon tu tao ren",
+   "centers": [
+    [
+     -48.1,
+     -22.9
+    ],
+    [
+     48.1,
+     -22.9
+    ]
+   ],
+   "_src_centers": "v0.2: 2 goc truoc KHAY, xoay canh 29 doc Y; vanh 2 canh 29, 2 dau ho (cuc vit xanh + header)",
+   "holes_edge": [
+    [
+     6.0,
+     2.5,
+     -1
+    ],
+    [
+     23.0,
+     2.5,
+     -1
+    ],
+    [
+     9.5,
+     3.5,
+     1
+    ],
+    [
+     19.5,
+     3.5,
+     1
+    ]
+   ],
+   "_src_holes": "Tuan 2026-12-16 (in thu): cap lo A tren 1 canh dai cach canh dai 2,5, cach canh ngan 6 = DUNG; cap lo B doc canh dai ben kia cach canh dai 3,5, cach canh ngan 9,5. holes_edge = [a tu canh ngan trai (doc 29), cach canh dai, canh -1/+1]. Be rong 22 -> 23 (Tuan: tang 1 mm). Lo tinh tu MEP bo nen doi theo w. Hieu \"2 lo doc\" = 2 lo cung 1 canh dai - TODO in thu xac nhan"
+  },
   "x_centers": [
    -19.0,
    19.0
@@ -74,12 +125,12 @@
  "_src_cap_screws": "3 vit M2.5x6 bat nap tu MAT DUOI san tang mach (thao khay moi thay), nhu bo nao cap 1",
  "tray_screws": [
   [
-   -48,
-   -32
+   -24,
+   8
   ],
   [
-   48,
-   -32
+   24,
+   8
   ],
   [
    -16,
@@ -90,7 +141,7 @@
    32
   ]
  ],
- "_src_tray_screws": "4 vit M2.5x6 tu day khay (vi tri ong vay) vao san tang mach; tranh cell (truoc), mach cong hong (sau 2 ben), mach sac (sau giua)",
+ "_src_tray_screws": "v0.2: 4 vit M2.5x6 tu day khay (vi tri ong) vao san tang mach; 2 goc truoc la L9110S nen 2 vit truoc doi ve (+-24,8) sau cum cell - mat truoc khay chi giu bang go-ranh (TODO in thu: neu ho them lay)",
  "cell": {
   "d": 18.4,
   "len": 65.2,
@@ -117,49 +168,39 @@
  },
  "foam_t": 3.0,
  "charger": {
-  "l": 22.0,
+  "l": 35.6,
   "w": 17.0,
-  "t": 1.6,
-  "parts_h": 4.0,
-  "under": 2.0,
+  "t": 1.0,
+  "parts_h": 3.1,
+  "under": 3.0,
   "clear": 0.2,
   "rim": 1.2,
   "rim_above": 0.6,
-  "usb_overhang": 0.6,
+  "usb_overhang": 1.0,
   "usb_h": 3.2,
   "usb_open_w": 12.5,
   "usb_open_h": 7.0,
-  "_src": "SO GIU CHO giong bo nao cap 1 - TODO do mach sac that. Giua vach sau khay, cong USB-C qua vach sau"
+  "_src": "v0.2 so that (Tuan do 2026-12-12): CN3302 35,6 x 17 x 1,0, linh kien 3,1; go ke 3,0 (Tuan 2026-12-16 +1 mm). Mep bo cach mat trong vach sau 1,0 (USB-C loi 1,7 -> thut 0,7 vao lo vach). KHONG vanh truoc: goi cell chan truoc (nhu bo nao cap 1).",
+  "front_rim": false
  },
  "bays": {
   "speaker": {
    "x": [
-    35.6,
-    53.4
+    -31.5,
+    -11.5
    ],
    "y": [
-    -27.4,
-    -0.4
+    12.5,
+    27.7
    ],
    "h": 12.0,
-   "_src": "khoang loa goc truoc phai khay - CHUA CHON loa (TODO); lo thoat am o day khay"
-  },
-  "gyro": {
-   "x": [
-    -53.4,
-    -35.6
-   ],
-   "y": [
-    -27.4,
-    -0.4
-   ],
-   "h": 6.0,
-   "_src": "khoang gyro goc truoc trai khay (vd GY-521 ~21x16 - TODO chon module)"
+   "_src": "v0.2: khoang loa sau trai khay (giua mach sac, cong hong trai, 2 vit) 20 x 15 - CHUA CHON loa (TODO); lo thoat am o day khay"
   }
  },
  "sound_holes": {
   "d": 2.0,
-  "_src": "lo thoat am O2 o vi tri num cua luoi (giua 4 ong vay) duoi khoang loa - loa CHUA CHON (TODO)"
+  "_src": "lo thoat am O2 o vi tri num cua luoi (giua 4 ong vay) duoi khoang loa - loa CHUA CHON (TODO)",
+  "min_n": 2
  },
  "wire_slots": [
   [
@@ -177,7 +218,7 @@
  ],
  "_src_wire_slots": "khe luon day giua 2 tang (x, y, dai x, rong y): day cong hong + day pin/sac len DevKit",
  "matrix": {
-  "x": 36.5,
+  "x": 44.5,
   "y": -23.5,
   "n": 5,
   "pitch": 4.4,
@@ -192,8 +233,8 @@
  "buttons": [
   {
    "name": "run",
-   "x": 45.5,
-   "y": -1.0,
+   "x": 53.5,
+   "y": 2.5,
    "d": 12.0,
    "body": [
     15.0,
@@ -203,8 +244,8 @@
   },
   {
    "name": "select",
-   "x": -45.5,
-   "y": -1.0,
+   "x": -53.5,
+   "y": 2.5,
    "d": 12.0,
    "body": [
     15.0,
@@ -230,6 +271,7 @@
   "t": 1.6,
   "h_total": 9.0,
   "hole_d": 3.0,
+  "post_hole_d": 1.5,
   "holes": [
    [
     -8.0,
@@ -240,12 +282,20 @@
     14.0
    ]
   ],
-  "_src": "Tuan do 2026-12-15: bo LM2596S 20 x 42 (x = rong 20, y = dai 42, tam bo), cao ca tu 9; 2 lo tron cheo goc (gan IN+ va gan OUT-) tam cach mep dai 2, cach mep ngan ~7. O lo 3,0 (Tuan xac nhan 2026-12-15) -> vit M2.5x6 qua lo, tu ren O2,4 vao tru. Cho bien tro de trong -> do ap ra truoc khi noi DevKit. Chua dung trong build (hub v0.1 khong con cho) -> hub v0.2."
+  "_src": "Tuan do 2026-12-15: bo LM2596S 20 x 42 (x = rong 20, y = dai 42, tam bo), cao ca tu 9; 2 lo tron cheo goc (gan IN+ va gan OUT-) tam cach mep dai 2, cach mep ngan ~7. O lo 3,0 (Tuan xac nhan 2026-12-15) -> vit M2.5x6 qua lo, tu ren O2,4 vao tru. Cho bien tro de trong -> do ap ra truoc khi noi DevKit. Tuan 2026-12-16: lo tru = O1,5 (vit tu tao ren, khong dung tu ren O2,4), mep tru O6 giu nguyen. Chua dung trong build (hub v0.1 khong con cho) -> hub v0.2.",
+  "pos": [
+   17.5,
+   -14.5
+  ],
+  "post_d": 6.0,
+  "post_h": 4.0,
+  "_src_pos": "v0.2: goc truoc phai TANG MACH, canh dai 42 doc Y; tam bo (17,5; -14,5) - giua DevKit va than nut nguon, duoi module ma tran; bien tro chinh tu tren khi chua dong nap"
  },
  "button_nut": {
   "af": 14.0,
   "t": 2.3,
   "ac": 16.17,
   "_src": "Tuan do 2026-12-15: oc nut kim loai O12 luc giac rong giac 14, day 2,3 (ca nut Chay/Chon + nut nguon cung ho). Chua dung trong build v0.1 (power.nut_d 16 giu cho < goc 16,17) -> hub v0.2 chua cho O16,6 (goc + 0,4)."
- }
+ },
+ "_note_v02": "v0.2 (Tuan 2026-12-16): 16x10 num (127,8 x 79,8) de chua linh kien that: ESP32-D 29x55, RJ45 34x28, L9110S KHAY PHANG o 2 goc truoc KHAY, LM2596S goc truoc phai tang mach, mach sac CN3302 35,6 that. Bo khoang gyro (ESP32-D het chan I2C). 2 vit khay truoc doi (+-48,-32) -> (+-24,8) vi goc truoc la L9110S."
 }

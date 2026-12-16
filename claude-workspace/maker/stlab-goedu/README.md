@@ -1,6 +1,6 @@
 # STLab GoEdu – hệ gạch robot STEAM kiểu SPIKE
 
-Hệ gạch in 3D + bộ não ESP32-S3 + khối motor / servo / đèn / cảm biến cắm cáp RJ45, lập trình kéo thả trên máy tính bảng.
+Hệ gạch in 3D + bộ não ESP32 (DevKitC V4 WROOM-32D, từ 2026-12-16) + khối motor / servo / đèn / cảm biến cắm cáp RJ45, lập trình kéo thả trên máy tính bảng.
 Học theo **cách dạy** của LEGO Education SPIKE (Essential → Prime, bản kế thừa Mindstorms) – thiết kế STLab riêng, **không** dùng tên/logo/chi tiết LEGO,
 không cần tương thích LEGO (Tuan 2026-12-04).
 
@@ -11,7 +11,7 @@ không cần tương thích LEGO (Tuan 2026-12-04).
 | **2 – STLab SPIKE Essential** (Technic v0.1 2026-12-14) | `level-2-essential/` | 6–10 | SPIKE Essential | **hub chung** `hub/` | **motor có encoder**, cảm biến màu / khoảng cách / chạm; **Technic in 3D** (thanh, chốt, trục) | khối hình + khối chữ |
 | **3 – STLab SPIKE Prime** (sau cấp 2) | `level-3-prime/` | 10–14 | SPIKE Prime / Mindstorms | **hub chung** `hub/` (thiếu cổng → khối chia cổng / 2 hub, TODO) | motor góc lớn/vừa, cảm biến lực… | khối chữ + Python |
 
-**1 hub chung cho cả 3 cấp** (Tuan 2026-12-14): `hub/` – ESP32-S3, pin 2S trong, 4 cổng RJ45, ma trận đèn 5×5, 2 nút, loa, gyro; 111,8 × 79,8 × 60,8. Cấp chỉ khác khối ngoại vi, bài học và chế độ app (cấp 1 ẩn bớt nút/ma trận).
+**1 hub chung cho cả 3 cấp** (Tuan 2026-12-14): `hub/` – ESP32-DevKitC V4 (WROOM-32D, Tuan chốt 2026-12-16, đổi từ S3), pin 2S trong, 4 cổng RJ45, ma trận đèn 5×5, 2 nút, loa (bỏ gyro – hết chân I2C); v0.2 16×10 núm = 127,8 × 79,8 × 60,8. Cấp chỉ khác khối ngoại vi, bài học và chế độ app (cấp 1 ẩn bớt nút/ma trận).
 Bộ não riêng cấp 1 (2 cổng, v0.1/v0.2) đã chuyển vào `claude-workspace/backup/20261214-dong-bo-1-hub/` – không dùng nữa; "bộ não" trong tài liệu cũ = hub.
 Tên cũ trong lịch sử/memory: cấp 0 = cấp 1 mẫu giáo, cấp A = cấp 2, cấp B = cấp 3.
 Nguyên tắc: cùng 1 giao thức cổng RJ45 (form-spec mục 3.0) và cùng số gạch (`level-1-preschool/solidcraft/brick-system.json`) cho mọi cấp → khối cấp thấp cắm được vào hub cấp cao.
@@ -94,6 +94,12 @@ Nguyên tắc: cùng 1 giao thức cổng RJ45 (form-spec mục 3.0) và cùng s
   3. Mọi khối motor phải đấu dây giống nhau để lệnh "tiến" = 2 bánh cùng lăn về phía jack (TODO thử xe thật).
 
 ## Lịch sử sửa
+- 2026-12-16: **hub v0.2 16×10 núm + đổi ESP32-D** (Tuan): ESP32-DevKitC V4 WROOM-32D úp, chân hướng lên; LM2596S góc trước phải; 2 L9110S khay phẳng góc trước khay; bỏ gyro;
+  lỗ trụ vít **Ø1,5 vít nhọn tự tạo ren** cho RJ45/LM2596S/L9110S; mạch RJ45 quay về **34 × 28 gờ kê 3,0** (bản 33 × 27 / 2,5 nhét không vừa); sạc CN3302 gờ kê 3,0.
+  Gate hub checks-only 150/150 PASS; bàn thử vòng 2 `print-testing-hub-fit.3mf` 36 ph 14,2 g PASS (vòng 1 đạt: khay cell, nút Ø12, gờ–rãnh → không in lại);
+  cắt lớp hub đầy đủ 4 giờ 35 ph 140,0 g (khay WARN sàn bắc cầu z 2,4 như cũ, không tô support) – **chưa in, chờ bàn thử vòng 2**.
+  Firmware sang ESP32 classic (`pins.h`, ADC, phân vùng 4 MB, sdkconfig) – pytest 216/216, build 1,05 MB, chưa nạp mạch.
+  `brick-system.json` đổi `rj45_board` (34 × 28, gờ kê 3,0, `tap_d` 1,5) → **TODO chạy `run_all.py` dựng lại khối cấp 1/2 sau khi bàn thử vòng 2 đạt**.
 - 2026-12-14 (tối): **firmware hub v0.4** (commit 8dc394a: 4 cổng, giao thức v4, ma trận, loa, nút – pytest 216/216 + build PASS, chưa nạp mạch) +
   **khối motor cấp 2 v0.1** (motor TT, trục 2 đầu → 2 đầu nối chữ thập lõm ở 2 hông; 2 khối giống hệt đặt cạnh nhau + hub úp ngang = xe 2 bánh thẳng hàng; bánh Technic Ø50) –
   gate 0 lỗi (va chạm motor/đầu nối/bánh bằng điểm mẫu), `level-2-essential/print/print-essential-motor2.yaml` (4 bàn 3 giờ 21 ph 87,6 g; thân WARN sàn bắc cầu z 2,4 như mọi khối – không cần tô support). Bài 5–8 sửa theo khối mới (quạt = trục 3 + bánh răng 36 + thanh 1×7;

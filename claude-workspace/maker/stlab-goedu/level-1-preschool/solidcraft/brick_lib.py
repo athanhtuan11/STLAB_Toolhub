@@ -211,7 +211,7 @@ def rj45_pocket(m, B, ctx, S, under=None, x0=0.0, holes=None):
     for hx, hy in (hl if holes is None else [hl[i] for i in holes]):
         m.A("solid.cylinder", diameter=bd['hole_boss'], height=z_b - FLT + 0.05, base=[x0 + hx, -iy + hy, FLT - 0.05], axis="Z", operation="join", targets=[B])
         dep = sc['len'] - bd['t'] + 0.3
-        m.A("solid.cylinder", diameter=sc['tap_d'], height=dep + 0.1, base=[x0 + hx, -iy + hy, z_b - dep], axis="Z", operation="cut", targets=[B])
+        m.A("solid.cylinder", diameter=bd.get('tap_d', sc['tap_d']), height=dep + 0.1, base=[x0 + hx, -iy + hy, z_b - dep], axis="Z", operation="cut", targets=[B])
     jx, sx = x0 + bd['jack_x'], j['w'] / 2 + j['clear'] / 2
     jz0 = top
     m.box(B, "cut", (jx - sx, jx + sx), (-iy - S['block']['wall'] - 0.1, -iy + 0.1), (jz0 - j['clear'], ctx['BT'] + S['tongue']['h'] + 0.1))

@@ -255,12 +255,13 @@ def ids(sim, mvs):
     return json.loads(r.stdout)
 
 
-@pytest.mark.parametrize("port,pin,ch", [("A", 1, 0), ("B", 2, 1), ("C", 6, 5), ("D", 7, 6)])
+@pytest.mark.parametrize("port,pin,ch", [("A", 36, 0), ("B", 39, 3), ("C", 34, 6), ("D", 35, 7)])
 def test_id_pins_are_adc1_channels(port, pin, ch):
     import re
     pins = (BRAIN / "main" / "pins.h").read_text(encoding="utf-8")
     m = re.search(rf"#define\s+PIN_PORT_{port}_ID\s+(\d+)", pins)
-    assert m and int(m.group(1)) == pin and pin - 1 == ch and 1 <= pin <= 10   # GPIO n = ADC1_CH(n-1)
+    ESP32_ADC1 = {36: 0, 37: 1, 38: 2, 39: 3, 32: 4, 33: 5, 34: 6, 35: 7}   # GPIO -> ADC1_CH (ESP32 classic)
+    assert m and int(m.group(1)) == pin and ESP32_ADC1[pin] == ch
 
 
 def test_id_resistors_classify_nominal(sim):

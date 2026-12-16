@@ -50,7 +50,7 @@ static bool scan_ids(void)
 {
     bool changed = false;
     for (int i = 0; i < PORT_COUNT; i++) {
-        int mv = adc_hub_read_mv(ID_PIN[i] - 1, ID_SAMPLES);   // GPIO n = ADC1_CH(n-1)
+        int mv = adc_hub_read_mv(ID_PIN[i], ID_SAMPLES);
         if (mv < 0) {
             continue;
         }
@@ -125,7 +125,7 @@ void ports_init(void (*on_change)(void), void (*on_touch)(int idx))
         s_cand[i] = PROG_DEV_NONE;
         s_cand_n[i] = 0;
         // Chan ID la ngo vao ADC (khong keo noi: pull-up 10 kΩ ngoai bo nao)
-        adc_hub_read_mv(ID_PIN[i] - 1, 1);
+        adc_hub_read_mv(ID_PIN[i], 1);
     }
     xTaskCreate(ports_task, "ports", 4096, NULL, 6, NULL);
 }

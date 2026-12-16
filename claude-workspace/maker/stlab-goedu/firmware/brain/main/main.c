@@ -1,4 +1,4 @@
-// HUB chung STLab GoEdu v0.4 (ESP32-S3-DevKitC-1 N16R8; thu muc van ten brain/). Web app tu flash + WebSocket /ws + thong dich v2/v3/v4
+// HUB chung STLab GoEdu v0.4 (ESP32-DevKitC V4 WROOM-32D; thu muc van ten brain/). Web app tu flash + WebSocket /ws + thong dich v2/v3/v4
 // + 4 cong A-D (doc ID) + servo / motor L9110S / den / nut cam bien cham + ma tran 5x5, loa, nut Chay / Chon.
 // Giao thuc: maker/stlab-goedu/protocol/PROTOCOL.md (muc 4, 6-15). Chan: pins.h. Chua thu tren mach that.
 #include <stdio.h>
@@ -608,7 +608,7 @@ static void on_run_button(void)
 }
 
 // ---------------------------------------------------------------------------
-// Nut Chay (GPIO14) + nut Chon (GPIO12): quet 10 ms, chong doi 30 ms (TODO theo nut that), bat suon nhan
+// Nut Chay + nut Chon (chan: pins.h): quet 10 ms, chong doi 30 ms (TODO theo nut that), bat suon nhan
 // ---------------------------------------------------------------------------
 static void btn_task(void *arg)
 {

@@ -1,4 +1,4 @@
-# STLab GoEdu - HUB CHUNG moi cap (Tuan 2026-12-14: 1 hub cho cap 1/2/3) - hub v0.1 (khay pin + 2 cong hong / tang mach DevKit + 2 cong sau + 2 L9110 / nap ma tran + 2 nut) (hub/solidcraft/build_hub.py)
+# STLab GoEdu - HUB CHUNG moi cap - v0.2 16x10 num (Tuan 2026-12-16): khay pin + 2 L9110S + 2 cong hong / tang mach ESP32-D + LM2596S + 2 cong sau / nap ma tran + 2 nut (hub/solidcraft/build_hub.py)
 # Cat lop: python tools/print/scripts/slice.py maker/stlab-goedu/hub/print/print-hub.yaml
 machine: Bambu Lab A1 0.4 nozzle
 filament: Bambu PETG Basic @BBL A1
