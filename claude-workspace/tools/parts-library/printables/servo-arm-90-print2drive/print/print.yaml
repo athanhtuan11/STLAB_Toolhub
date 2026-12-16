@@ -1,0 +1,15 @@
+# servo_arm_90 (Print2Drive "Servo Arm Universal Set – MG90 SG90 PG001 PG002") – Tuan mua, dua vao thu vien in 2026-12-16.
+# STL goc: community/purchased-servo-arm-90/ (chi tren may, khong dang lai) -> chep doi ten vao ../stl/ (khong len git).
+# Thong so in theo tac gia: A1 0,4 + Bambu PETG Basic, lop 0,16, 3 tuong, 20 %.
+# Cat lop: python tools/print/scripts/slice.py tools/parts-library/printables/servo-arm-90-print2drive/print/print.yaml
+machine: Bambu Lab A1 0.4 nozzle
+filament: Bambu PETG Basic @BBL A1
+stl: ../stl
+plates_dir: plates
+common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
+plates:
+  p1-servo-arm-90:
+    color: "#F2F2F2"
+    process: 0.16mm Optimal @BBL A1
+    overrides: {wall_loops: "3", sparse_infill_density: "20%"}
+    stl: ["servo-arm-*.stl"]

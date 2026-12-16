@@ -40,6 +40,8 @@ components:
     in_3d:   # phu kien in 3D tu thiet ke cho linh kien nay (Tuan 2026-11-12): thu muc tinh tu tools/parts-library/
       - ten: "Arm servo in 3D – khớp trục SG90, dáng/độ dài CyberBrick (half / line / cross)"
         thu_muc: printables/servo-horn-sg90
+      - ten: "servo_arm_90 Print2Drive (Tuan mua 2026-12-16) – 5 kiểu, lỗ côn Ø5,00→4,68 khớp SG90/MG90/PG001/PG002, đã chạy; 1 bàn 36 ph 4,7 g"
+        thu_muc: printables/servo-arm-90-print2drive
 
   - id: nema17-17hs4401
     ten: Động cơ bước NEMA 17 (17HS4401, thân 40 mm)
@@ -254,6 +256,8 @@ components:
     in_3d:   # phu kien in 3D tu thiet ke cho linh kien nay (Tuan 2026-11-12): thu muc tinh tu tools/parts-library/
       - ten: "Arm servo in 3D – khớp trục SG90, dáng/độ dài CyberBrick (half / line / cross)"
         thu_muc: printables/servo-horn-sg90
+      - ten: "servo_arm_90 Print2Drive (Tuan mua 2026-12-16) – 5 kiểu, lỗ côn Ø5,00→4,68 khớp SG90/MG90/PG001/PG002, đã chạy; 1 bàn 36 ph 4,7 g"
+        thu_muc: printables/servo-arm-90-print2drive
 
   - id: cb-la024-motor-030
     ten: CyberBrick – Động cơ DC 030 có SH1.0 (LA024) + hộp giảm tốc
