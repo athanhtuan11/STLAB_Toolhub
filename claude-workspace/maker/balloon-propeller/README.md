@@ -4,6 +4,7 @@
 Dựng lại theo ảnh mẫu Cults3D (tự thiết kế hình học). Quy ước + bảng khe: `CLAUDE.md`.
 
 ## Trạng thái
+- 2026-12-17 **Mô phỏng động lực học** `sim/balloon_copter_sim.py` → `docs/mo-phong-dong-luc-hoc.md`: với số giả định, v0.3 lực nâng ≈ trọng lượng (sát nút, ~0,2 m); vòi Ø3 → ~1 m, cánh 75 mm → ~2 m, ≤ 8 g @ 2,5 kPa. Chưa hiệu chỉnh – cần đo áp bóng (ống U nước), cân, vòng quay.
 - 2026-12-17 **v0.3 STRAW-COPTER (Tuan: vẫn muốn bay; ống hút làm đường khí, gờ giữ thay keo)** – `solidcraft/build_straw_copter.py` + `straw-copter-params.json`.
   Đường khí = **ống hút uốn Ø5 (mua, TODO đo)**, không in ống → nhẹ + kín. Giữ ống **không keo**: moay-ơ 3 **lỗ côn Ø5,3 → Ø4,7** (ép kín);
   cánh 65 × 16 × 0,4 có **3 kẹp chữ C** (Ø5,0, khe bấm 3,8) – xoay cánh quanh ống hút để chỉnh góc (bắt đầu 13° như kwalus).
@@ -54,6 +55,7 @@ Dựng lại theo ảnh mẫu Cults3D (tự thiết kế hình học). Quy ướ
 - Muốn thêm răng trang trí dọc mép cánh như ảnh mẫu không (thêm ~1 g)?
 
 ## Lịch sử sửa
+- 2026-12-17: thêm mô phỏng BEMT + phản lực (chưa sửa model).
 - 2026-12-17: v0.3 straw-copter (ống hút + gờ giữ, không keo), bàn thử 39 ph 5,9 g.
 - 2026-12-17: Tuan báo không khả thi → báo cáo bản in thay thế (chưa sửa model).
 - 2026-12-16: in thử v0.2 không bay → học mẫu kwalus (Thingiverse 152804), bàn thử nguyên bản 2 bàn 67 ph 11,4 g.
