@@ -4,6 +4,12 @@
 Dựng lại theo ảnh mẫu Cults3D (tự thiết kế hình học). Quy ước + bảng khe: `CLAUDE.md`.
 
 ## Trạng thái
+- 2026-12-17 **v0.3 STRAW-COPTER (Tuan: vẫn muốn bay; ống hút làm đường khí, gờ giữ thay keo)** – `solidcraft/build_straw_copter.py` + `straw-copter-params.json`.
+  Đường khí = **ống hút uốn Ø5 (mua, TODO đo)**, không in ống → nhẹ + kín. Giữ ống **không keo**: moay-ơ 3 **lỗ côn Ø5,3 → Ø4,7** (ép kín);
+  cánh 65 × 16 × 0,4 có **3 kẹp chữ C** (Ø5,0, khe bấm 3,8) – xoay cánh quanh ống hút để chỉnh góc (bắt đầu 13° như kwalus).
+  Ống thổi Ø13,2 ép lỗ Ø13,0 (số kwalus), vành chặn → **thổi bóng qua ống thổi** rồi mới ép vào moay-ơ. Thước thử Ø ống hút 4,6…5,6 (1…6 vạch).
+  Phần bay **≈ 4,9 g** in (kwalus 11,6 g). Gate PASS. **Bàn thử** `print/print-testing-straw-copter.yaml` → `print/plates-testing-straw-copter/print-testing-straw-copter.3mf`: **1 bàn 39 ph, 5,9 g, PASS, không support**. Ảnh: `design/straw-copter/contact-sheet.png`.
+  **CHỜ IN THỬ.**
 - 2026-12-17 **Tuan: cánh quạt bóng bay KHÔNG KHẢ THI** → tìm bản in khác: `docs/research-ban-in-thay-the.md` (hovercraft / xe phản lực bóng bay / heli ống hút Printables 276366). Chờ Tuan chọn, chưa dựng gì.
 - 2026-12-16 **In thử v0.2 – Tuan báo: gắn bóng OK nhưng (1) không có cách thổi bóng khi đã gắn, (2) cánh không quay khi thả, (3) quá nặng để bay.**
   Nguyên nhân gốc (Wikipedia "Balloon helicopter" + mẫu cộng đồng): cánh PHẲNG không có lực nâng (đồ thật cánh nghiêng), bóng phải thổi qua
@@ -26,12 +32,18 @@ Dựng lại theo ảnh mẫu Cults3D (tự thiết kế hình học). Quy ướ
 - Bóng bay cao su: trẻ < 8 tuổi có thể hóc mảnh bóng vỡ → người lớn thổi bóng và giám sát. Không dùng cho trẻ dị ứng latex.
 - Cánh quay: mép cánh bo R4, nhưng không thả gần mặt/mắt. Chơi trong phòng rộng.
 
-## Cách dùng
+## Cách dùng (v0.3 straw-copter)
+1. Cắt 3 ống hút uốn: đoạn dài ~85 mm tính từ khớp uốn, đoạn ngắn sau khớp ~15 mm. Ép đầu dài vào 3 lỗ côn moay-ơ.
+2. Bấm 3 kẹp mỗi cánh vào ống hút (cánh nằm sau ống theo chiều quay); bẻ khớp uốn về phía sau cánh = vòi phun. Xoay cánh: mép ống cao hơn mép sau ~13°.
+3. Lồng cổ bóng vào ống thổi (qua gờ đáy), thổi bóng QUA ống thổi, bóp cổ, ép ống thổi vào moay-ơ tới vành chặn. Thả tay.
+
+## Cách dùng (v0.2 – cũ)
 1. Thổi bóng, bóp chặt cổ, lồng cổ bóng qua gờ ngạnh Ø24 tới rãnh sau gờ (v0.2).
 2. Quấn 2–3 vòng dây thun vào rãnh cho kín.
 3. Giữ cánh nằm ngang, ống cổ hướng xuống, thả tay: cả bóng + cánh quay.
 
 ## Câu hỏi chờ Tuan
+- **2026-12-17 in thử v0.3:** (1) ống hút lọt lỗ thước số mấy (vừa khít); (2) kẹp chữ C bấm vào ống được không, xoay cánh có giữ góc không; (3) ống hút ép vào moay-ơ có kín không (bóp bóng nghe xì); (4) ống thổi ép moay-ơ chặt quá/lỏng; (5) thả: có quay, có lên không; ống hút loại nào, nặng mấy g?
 - **2026-12-17:** chọn hướng thay thế nào: (a) hovercraft bóng bay (khuyến nghị), (b) xe phản lực bóng bay, (c) heli ống hút Printables 276366, hay dừng dự án?
 - **2026-12-16 in thử bàn kwalus:** màng 0,1 in liền không, ống thổi ép vào moay-ơ chặt quá không, thả có quay + bay lên không; bóng cỡ mấy inch?
 - **Tuan trả lời 2026-12-16: (1) hướng A – bỏ khớp quay, bóng quay cùng rotor; (2) khớp bóng lõi Ø20 luôn (1 gờ ngạnh + rãnh dây thun); (3) không thêm răng trang trí.** → làm v0.2 (chưa làm).
@@ -42,6 +54,7 @@ Dựng lại theo ảnh mẫu Cults3D (tự thiết kế hình học). Quy ướ
 - Muốn thêm răng trang trí dọc mép cánh như ảnh mẫu không (thêm ~1 g)?
 
 ## Lịch sử sửa
+- 2026-12-17: v0.3 straw-copter (ống hút + gờ giữ, không keo), bàn thử 39 ph 5,9 g.
 - 2026-12-17: Tuan báo không khả thi → báo cáo bản in thay thế (chưa sửa model).
 - 2026-12-16: in thử v0.2 không bay → học mẫu kwalus (Thingiverse 152804), bàn thử nguyên bản 2 bàn 67 ph 11,4 g.
 - 2026-12-16: nghiên cứu vì sao không quay + khớp gắn bóng (chưa sửa model, chờ Tuan chọn hướng).

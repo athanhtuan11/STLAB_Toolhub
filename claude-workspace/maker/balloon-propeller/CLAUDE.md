@@ -4,7 +4,9 @@ Dựng lại theo 3 ảnh Cults3D "Balloon propeller – print in place" (không
 không chép file. Đồ chơi STEAM cho trẻ (phản lực, định luật 3 Newton).
 
 ## Đang làm (2026-12-17)
-- Tuan: cánh quạt bóng bay KHÔNG KHẢ THI → chờ chọn bản thay thế (`docs/research-ban-in-thay-the.md`).
+- Tuan: v0.2 KHÔNG KHẢ THI; 2026-12-17 chọn **vẫn bay** → **v0.3 straw-copter**: ống hút làm đường khí, giữ bằng gờ (không keo). Chờ in thử bàn `print/print-testing-straw-copter.yaml`.
+  Dựng: `tools/model-study/.venv/Scripts/python.exe maker/balloon-propeller/solidcraft/build_straw_copter.py` · ảnh: `blender -b --python solidcraft/render_straw_copter.py -- solidcraft/straw-copter/asm design/straw-copter/render`
+  Bảng khe v0.3: ống hút Ø5,0 (TODO đo) → lỗ côn moay-ơ Ø5,3→4,7 (ép kín, cố ý nhỏ hơn quy tắc +0,2); kẹp C Ø5,0 khe 3,8 (cố ý ôm chặt để giữ góc); ống thổi Ø13,2 ↔ lỗ Ø13,0 (số kwalus, chưa in thật ở STLab).
 - v0.2 in thử KHÔNG bay (cánh phẳng, không thổi bóng được, nặng 11,8 g). Theo mẫu đã bay **kwalus Thingiverse 152804** (CC BY-NC, `community/thingiverse-kwalus-balloon-helicopter-152804/`):
   ống thổi riêng trong cổ bóng + moay-ơ ép lên ống + 3 cánh rời nghiêng 13°. Đang in thử nguyên bản (`print/print-testing-kwalus.yaml`); bản STLab chờ kết quả.
 

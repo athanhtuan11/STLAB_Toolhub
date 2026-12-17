@@ -1,0 +1,12 @@
+# Ban thu v0.3 straw-copter (solidcraft/build_straw_copter.py, 2026-12-17): hub + ong thoi + 3 canh kep ong hut + thuoc thu O ong hut.
+# Canh 0,4 mm = 2 lop 0,2 -> ban phai phang. Khong to support (lo con ngang O5,3 tu bac cau; khe kep chu C mo xuong ban).
+machine: Bambu Lab A1 0.4 nozzle
+filament: Bambu PETG Basic @BBL A1
+stl: ../solidcraft/straw-copter/stl
+plates_dir: plates-testing-straw-copter
+common: {sparse_infill_pattern: grid, curr_bed_type: Textured PEI Plate}
+plates:
+  p1-straw-copter:
+    process: 0.20mm Standard @BBL A1
+    overrides: {wall_loops: "2", sparse_infill_density: "15%", xy_hole_compensation: "0", xy_contour_compensation: "0"}
+    stl: ["straw-hub.stl", "straw-nozzle.stl", "straw-blade-*.stl", "straw-gauge.stl"]
