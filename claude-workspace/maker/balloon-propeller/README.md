@@ -4,6 +4,7 @@
 Dựng lại theo ảnh mẫu Cults3D (tự thiết kế hình học). Quy ước + bảng khe: `CLAUDE.md`.
 
 ## Trạng thái
+- 2026-12-17 **Tuan: cánh quạt bóng bay KHÔNG KHẢ THI** → tìm bản in khác: `docs/research-ban-in-thay-the.md` (hovercraft / xe phản lực bóng bay / heli ống hút Printables 276366). Chờ Tuan chọn, chưa dựng gì.
 - 2026-12-16 **In thử v0.2 – Tuan báo: gắn bóng OK nhưng (1) không có cách thổi bóng khi đã gắn, (2) cánh không quay khi thả, (3) quá nặng để bay.**
   Nguyên nhân gốc (Wikipedia "Balloon helicopter" + mẫu cộng đồng): cánh PHẲNG không có lực nâng (đồ thật cánh nghiêng), bóng phải thổi qua
   ỐNG THỔI riêng rồi mới cắm quạt, quạt phải rất nhẹ. **Học mẫu đã bay: kwalus, Thingiverse 152804 (CC BY-NC)** – `community/thingiverse-kwalus-balloon-helicopter-152804/`:
@@ -31,6 +32,7 @@ Dựng lại theo ảnh mẫu Cults3D (tự thiết kế hình học). Quy ướ
 3. Giữ cánh nằm ngang, ống cổ hướng xuống, thả tay: cả bóng + cánh quay.
 
 ## Câu hỏi chờ Tuan
+- **2026-12-17:** chọn hướng thay thế nào: (a) hovercraft bóng bay (khuyến nghị), (b) xe phản lực bóng bay, (c) heli ống hút Printables 276366, hay dừng dự án?
 - **2026-12-16 in thử bàn kwalus:** màng 0,1 in liền không, ống thổi ép vào moay-ơ chặt quá không, thả có quay + bay lên không; bóng cỡ mấy inch?
 - **Tuan trả lời 2026-12-16: (1) hướng A – bỏ khớp quay, bóng quay cùng rotor; (2) khớp bóng lõi Ø20 luôn (1 gờ ngạnh + rãnh dây thun); (3) không thêm răng trang trí.** → làm v0.2 (chưa làm).
 - ~~**2026-12-16 (in thử báo KHÔNG QUAY)** – nghiên cứu `docs/research-dong-luc-hoc-va-khop-bong.md`: khí rò qua khe ổ in liền (~39 mm²) + miệng phun hướng xuống nhiều hơn ra sau. Chọn hướng v0.2: **A** bỏ khớp quay, bóng quay cùng rotor (như đồ thương mại, khuyến nghị) hay **B** giữ trục cố định + làm kín khe? Thử nhanh trước: băng keo/mỡ bịt 2 khe ổ + bịt lỗ mặt dưới miệng phun.~~
@@ -40,6 +42,7 @@ Dựng lại theo ảnh mẫu Cults3D (tự thiết kế hình học). Quy ướ
 - Muốn thêm răng trang trí dọc mép cánh như ảnh mẫu không (thêm ~1 g)?
 
 ## Lịch sử sửa
+- 2026-12-17: Tuan báo không khả thi → báo cáo bản in thay thế (chưa sửa model).
 - 2026-12-16: in thử v0.2 không bay → học mẫu kwalus (Thingiverse 152804), bàn thử nguyên bản 2 bàn 67 ph 11,4 g.
 - 2026-12-16: nghiên cứu vì sao không quay + khớp gắn bóng (chưa sửa model, chờ Tuan chọn hướng).
 - 2026-12-15 v0.1: dựng mới; ống khí trong cánh thu 6,2 → 4,8 cho cầu được (bản đầu slicer đòi support trong ống).
