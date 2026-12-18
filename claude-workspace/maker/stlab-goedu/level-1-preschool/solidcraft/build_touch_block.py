@@ -5,7 +5,7 @@ mu nut O20 (cam) co go chan O23 duoi nap -> khong roi ra, ti len dinh nut. Giao 
 Ra: stl-touch/ (huong in), asm-touch/ (vi tri lap + linh kien gia), touch-block.sc. Skill: stlab-brick-block."""
 import json, os, sys, math
 import numpy as np, trimesh
-from brick_lib import HERE, load_system, Grid, Model, block_body, block_cap, rj45_pocket, rj45_proxies, jack_gap, Checks
+from brick_lib import HERE, load_system, Grid, Model, block_body, block_cap, rj45_pocket, rj45_proxies, jack_gap, Checks, collide_pairs
 
 WS = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
 S = load_system()
@@ -114,12 +114,14 @@ c.ge('nut that: dinh nut = day mu (do)', -abs(bb[1, 2] - cap_z_bot), -0.05)
 body_m = trimesh.load(os.path.join(ASMD, 'body.stl'))
 cap_m = trimesh.load(os.path.join(ASMD, 'cap.stl'))
 bc_m = trimesh.load(os.path.join(ASMD, 'button-cap.stl'))
-pts = bm.sample(8000)
-c.le('nut that xuyen than (diem, nang 0,1 bo mat ti len tru)', int(body_m.contains(pts + [0, 0, 0.1]).sum()), 0)
-c.le('nut that xuyen nap (diem)', int(cap_m.contains(pts).sum()), 0)
-bc_pts = bc_m.sample(4000)
-c.le('mu nut xuyen than (diem)', int(body_m.contains(bc_pts).sum()), 0)
-c.le('mu nut xuyen nap (diem)', int(cap_m.contains(bc_pts).sum()), 0)
+bm_up = bm.copy()
+bm_up.apply_translation([0, 0, 0.1])                              # nang 0,1: bo mat ti PCB len tru (nhu gate cu)
+hit = collide_pairs({'body': body_m, 'cap': cap_m, 'btn': bm, 'btn_up': bm_up, 'bcap': bc_m},   # giao khoi, 2026-12-18
+                    [('btn_up', 'body'), ('btn', 'cap'), ('bcap', 'body'), ('bcap', 'cap')], os.path.join(BUILD, 'collide-touch'))
+c.no_hit('nut that xuyen than (nang 0,1 bo mat ti len tru)', hit['btn_up', 'body'])
+c.no_hit('nut that xuyen nap', hit['btn', 'cap'])
+c.no_hit('mu nut xuyen than', hit['bcap', 'body'])
+c.no_hit('mu nut xuyen nap', hit['bcap', 'cap'])
 
 json.dump({'touch-body.stl': S['colors'][P['color']], 'touch-cap.stl': S['colors']['cap'],
            'touch-button-cap.stl': S['colors'][P['color']]}, open(os.path.join(STLD, 'colors.json'), 'w'), indent=1)

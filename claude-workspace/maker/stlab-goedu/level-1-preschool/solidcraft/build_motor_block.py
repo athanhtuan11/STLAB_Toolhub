@@ -5,7 +5,7 @@ ray truoc + goi do duoi hop so/duoi motor, nap de len vo hop so (khe 0,2). v0.2:
 mat ngoai 4 num 2x2. Ra: stl-motor/, asm-motor/ (+ hop so, lop chinh hang), motor-block.sc."""
 import json, os, sys
 import numpy as np, trimesh
-from brick_lib import HERE, load_system, Grid, Model, block_body, block_cap, rj45_pocket, rj45_proxies, jack_gap, Checks
+from brick_lib import HERE, load_system, Grid, Model, block_body, block_cap, rj45_pocket, rj45_proxies, jack_gap, Checks, collide_pairs
 
 S = load_system()
 P = json.load(open(os.path.join(HERE, 'motor-block-params.json'), encoding='utf-8'))
@@ -113,21 +113,17 @@ hm.apply_translation([xa, hub_y0, za])
 hm.export(os.path.join(ASMD, 'hub.stl'))
 json.dump({'motor-body.stl': S['colors'][P['color']], 'motor-cap.stl': S['colors']['cap'], 'motor-hub.stl': S['colors']['brain']},
           open(os.path.join(STLD, 'colors.json'), 'w'), indent=1)
-# va cham linh kien gia voi than / nap (diem mau nam trong)
+# va cham = the tich giao khoi (collide.py, 2026-12-18 thay contains 2-4 ph): mat ti chung (de hop so z 3,4) cho giao ~0
 body_m, cap_m = trimesh.load(os.path.join(ASMD, 'body.stl')), trimesh.load(os.path.join(ASMD, 'cap.stl'))
-pts = gm.sample(8000)
-def n_deep(mesh, p, tol=0.02):                                    # bo diem nam DUNG tren mat chung (hop so ti de z 3,4: contains bao lan lon 11-27 diem, sau 0,000)
-    h = p[mesh.contains(p)]
-    return int((mesh.nearest.signed_distance(h) > tol).sum()) if len(h) else 0
-
-
-c.le('hop so gia xuyen than (diem sau > 0,02)', n_deep(body_m, pts), 0)
-c.le('hop so gia xuyen nap (diem sau > 0,02)', n_deep(cap_m, pts), 0)
+hit = collide_pairs({'body': body_m, 'cap': cap_m, 'gearbox': gm, 'hub': hm}, [('gearbox', 'body'), ('gearbox', 'cap'), ('hub', 'body')],
+                    os.path.join(BUILD, 'collide-motor'))
+c.no_hit('hop so gia xuyen than', hit['gearbox', 'body'])
+c.no_hit('hop so gia xuyen nap', hit['gearbox', 'cap'])
 c.le('banh: so khoi roi', len(trimesh.load(os.path.join(STLD, 'motor-hub.stl')).split()), 1)
 for zc in [H['grooves'][0] - H['groove_w'] / 2 - 1.0, (H['grooves'][0] + H['grooves'][1]) / 2, WW - 1.0]:   # 3 vanh O44 con du
     sec = trimesh.load(os.path.join(STLD, 'motor-hub.stl')).section([0, 0, 1], [0, 0, zc])
     c.ge('banh: vanh O44 tai z %.1f (mm2)' % zc, 0 if sec is None else sec.to_2D()[0].area, 1400.0)
-c.le('may o xuyen than (diem)', int(body_m.contains(hm.sample(4000)).sum()), 0)
+c.no_hit('may o xuyen than', hit['hub', 'body'])
 nf = c.report(bodies)
 print('MOTOR-BLOCK %s (%d loi) %dx%d num, cao %.1f, truc ra x %.1f z %.1f, banh O%.0f thap hon day khoi %.1f' % (
     'PASS' if nf == 0 else 'FAIL', nf, g.nx, g.ny, ctx['H'], xa, za, WD, WD / 2 - za))

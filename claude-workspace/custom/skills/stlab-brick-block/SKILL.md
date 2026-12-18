@@ -43,9 +43,10 @@ tắt để dò lỗi: `STLAB_NO_COALESCE=1`. Bản ở vị trí lắp (nắp, 
 - Mạch RJ45 (bản ngang, Tuan tự hàn jack lên bo trần): ô định vị +0,2/bên trên gờ kê 3 (mối hàn dưới bo), mép trước bo sát vách trước,
   khe chữ U mặt trước = thân jack + 0,2, khe trên jack ≤ 1,5 (băng keo xốp). **Hàn dây vào bo trước khi lắp; không hàn header đực chĩa xuống.**
 - Khối cao hơn 8 tấm: `rj45_pocket(m, B, ctx, S, under=...)` nâng gờ kê để khe trên jack vẫn ≤ 1,5 (9 tấm → under 6,2).
-- Linh kiện đặt bằng trimesh từ STL hãng: kiểm `body.contains(mesh.sample(8000))` = 0 (mặt tựa chạm đúng vách cũng bị đếm → chừa khe 0,1);
-  `contains` chậm, đừng lấy > 10 000 điểm (khối motor/chạm/TT: gate này 2–4 ph, 3–5 GB RAM). Va chạm chi tiết in ↔ chi tiết in:
-  `tools/print/scripts/collide.py` (giao khối manifold3d, vài giây, hub dùng từ 2026-12-16).
+- Va chạm linh kiện (STL hãng / hộp giả) ↔ thân/nắp: `collide_pairs({ten: mesh}, [(a, b)], BUILD/collide-<khoi>)` + `c.no_hit(...)`
+  = thể tích giao khối ≤ 0,01 mm³ (`tools/print/scripts/collide.py`, manifold3d, vài giây; 2026-12-18 thay `trimesh.contains` 2–4 ph, 3–5 GB).
+  Chỉ liệt kê cặp cần kiểm (vít giả cố ý ăn vào lỗ). Mặt tì chung cho giao ~0; cần bỏ mặt tì thì dịch bản sao 0,1 (như nút XA008).
+  Linh kiện giả ghép từ nhiều hộp chồng nhau → `mesh.split()` kiểm từng mảnh (lưới chồng không phải khối kín).
 - Mạch 34 × 28 chiếm gần nửa khối 6×6 → khối có linh kiện to (servo, motor) phải xếp sau mạch hoặc chồng trên mạch (khối cao hơn);
   kiểm chỗ cho 2 vít trên lưới ống TRƯỚC khi chọn cỡ khối.
 - Linh kiện lấy số từ `tools/parts-library/components.yaml` + model chính hãng (`community/cyberbrick-official/models/`, đo bằng lát cắt trimesh);

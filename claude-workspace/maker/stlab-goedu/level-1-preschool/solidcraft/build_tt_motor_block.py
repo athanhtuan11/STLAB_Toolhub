@@ -6,7 +6,7 @@ tren hop so (khe 0,2). Banh O44 + 2 ranh chun nhu khoi 030, lo double-D TT + vit
 Linh kien gia (hop chu nhat theo ban ve) chi de xem lap + kiem va cham. Ra: stl-tt-motor/, asm-tt-motor/, tt-motor-block.sc."""
 import json, os, sys
 import numpy as np, trimesh
-from brick_lib import HERE, load_system, Grid, Model, block_body, block_cap, rj45_pocket, rj45_proxies, jack_gap, Checks
+from brick_lib import HERE, load_system, Grid, Model, block_body, block_cap, rj45_pocket, rj45_proxies, jack_gap, Checks, collide_pairs
 
 S = load_system()
 P = json.load(open(os.path.join(HERE, 'tt-motor-block-params.json'), encoding='utf-8'))
@@ -142,22 +142,21 @@ hm.apply_translation([xa, hub_y0, za])
 hm.export(os.path.join(ASMD, 'hub.stl'))
 json.dump({'tt-motor-body.stl': S['colors'][P['color']], 'tt-motor-cap.stl': S['colors']['cap'], 'tt-motor-hub.stl': S['colors']['brain']},
           open(os.path.join(STLD, 'colors.json'), 'w'), indent=1)
-def n_in(mesh, pts, step=500):                                   # chia lo: contains() 12000 diem 1 lan xin 4,9 GB
-    return int(sum(mesh.contains(pts[i:i + step]).sum() for i in range(0, len(pts), step)))
-
-
 body_m, cap_m = trimesh.load(os.path.join(ASMD, 'body.stl')), trimesh.load(os.path.join(ASMD, 'cap.stl'))
-pts = tt.sample(12000)
-c.le('motor TT gia xuyen than (diem)', n_in(body_m, pts), 0)
-c.le('motor TT gia xuyen nap (diem)', n_in(cap_m, pts), 0)
 brd = trimesh.load(os.path.join(ASMD, 'x-board-rj45.stl'))
-c.le('motor TT gia xuyen mach RJ45 (diem)', n_in(brd, pts), 0)
+parts = {'tt%d' % i: p for i, p in enumerate(tt.split(only_watertight=False))}   # tt = cac hop chong nhau: tung manh kin rieng -> giao khoi dung
+hit = collide_pairs({'body': body_m, 'cap': cap_m, 'board': brd, 'hub': hm, **parts},              # giao khoi, 2026-12-18
+                    [(p, s) for p in parts for s in ('body', 'cap', 'board')] + [('hub', 'body')], os.path.join(BUILD, 'collide-tt'))
+for s, vn in (('body', 'than'), ('cap', 'nap'), ('board', 'mach RJ45')):
+    rs = [hit[p, s] for p in parts]
+    c.no_hit('motor TT gia xuyen %s' % vn, {'points': sum(r['points'] for r in rs)} if any('points' in r for r in rs)
+             else {'vol': sum(r['vol'] for r in rs)})
 hub_s = trimesh.load(os.path.join(STLD, 'tt-motor-hub.stl'))
 c.le('banh: so khoi roi', len(hub_s.split()), 1)
 for zc in [H['grooves'][0] - H['groove_w'] / 2 - 1.0, (H['grooves'][0] + H['grooves'][1]) / 2, WW - 1.0]:
     sec = hub_s.section([0, 0, 1], [0, 0, zc])
     c.ge('banh: vanh O44 tai z %.1f (mm2)' % zc, 0 if sec is None else sec.to_2D()[0].area, 1400.0)
-c.le('may o xuyen than (diem)', n_in(body_m, hm.sample(4000)), 0)
+c.no_hit('may o xuyen than', hit['hub', 'body'])
 nf = c.report(bodies)
 print('TT-MOTOR-BLOCK %s (%d loi) %dx%d num, cao %.1f, truc ra x %.1f z %.1f, de nang %.2f, banh O%.0f thap hon day khoi %.1f' % (
     'PASS' if nf == 0 else 'FAIL', nf, g.nx, g.ny, ctx['H'], xa, za, z_bot - FLT, WD, WD / 2 - za))

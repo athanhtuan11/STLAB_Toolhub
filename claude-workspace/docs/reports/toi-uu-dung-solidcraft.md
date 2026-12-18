@@ -83,4 +83,4 @@ Hình giống hệt: 25/25 thân cùng `volume_mm3`, cùng số mặt, đều `c
 
 Thời gian wall mỗi build (chạy 4 build song song): hub 190 → 152 s, gạch 88,7 → 41,6 s, khối đèn 32,1 → 24,1 s. Chạy lại `run_all` khi không đổi gì: 268 → 12 s.
 
-**Còn lại:** khối motor / chạm / TT mất 140–232 s và 3–5 GB RAM, chủ yếu do gate `trimesh.contains` chạy sau CAD. Muốn đổi sang `collide.py` (giao khối) thì phải đổi ngữ nghĩa gate (dung sai mặt tựa 0,1, bỏ điểm trên mặt chung), nên `TODO` chờ Tuan quyết. Ngoài ra `TODO` thử lại giới hạn "gạch ≥ 16×16 đủ ống làm SolidCraft treo" khi đã có bước gộp.
+**Gate va chạm (Tuan duyệt đổi, 2026-12-18):** khối motor / chạm / TT trước đây mất 151 / 191 / 244 s và 3–5 GB RAM vì `trimesh.contains`. Nay dùng `brick_lib.collide_pairs` (giao khối, ngưỡng ≤ 0,01 mm³) nên còn **39 / 23 / 40 s**, các cặp đều PASS. Kiểm ngược: dịch linh kiện 1 mm (riêng nút XA008 so với nắp là dịch 12 mm ngang) thì giao 1–759 mm³, gate bắt được hết. Ngoài ra `TODO` thử lại giới hạn "gạch ≥ 16×16 đủ ống làm SolidCraft treo" khi đã có bước gộp.

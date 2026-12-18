@@ -330,6 +330,28 @@ def rj45_proxies(m, ctx, S):
 
 
 # ---------------------------------------------------------------- kiem
+WS = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
+VPY = os.path.join(WS, 'tools', 'model-study', '.venv', 'Scripts', 'python.exe')        # co manifold3d
+
+
+def collide_pairs(meshes, pairs, work_dir):
+    """Va cham = THE TICH GIAO KHOI (tools/print/scripts/collide.py, manifold3d) thay trimesh.contains (2026-12-18, Tuan duyet:
+    khoi motor/cham/TT 2-4 ph + 3-5 GB RAM -> vai giay). meshes {ten: trimesh} (da o vi tri lap), pairs [(a, b)].
+    Tra {(a, b): {'vol': mm3} | {'points': n}} - luoi ho thi collide.py du phong dem diem contains. Kiem bang Checks.no_hit()."""
+    os.makedirs(work_dir, exist_ok=True)
+    for f in os.listdir(work_dir):
+        if f.endswith('.stl') or f.endswith('.json'):
+            os.remove(os.path.join(work_dir, f))
+    for n, mesh in meshes.items():
+        mesh.export(os.path.join(work_dir, n + '.stl'))
+    jp = os.path.join(work_dir, 'collide.json')
+    subprocess.run([VPY, os.path.join(WS, 'tools', 'print', 'scripts', 'collide.py'), work_dir, '--solids', ','.join(meshes),
+                    '--prefix', '#none#', '--pairs', ','.join('%s:%s' % p for p in pairs), '--json', jp],
+                   check=True, stdout=subprocess.DEVNULL)
+    r = json.load(open(jp))
+    return {(a, b): r['%s|%s' % (a, b)] for a, b in pairs}
+
+
 class Checks:
     def __init__(self):
         self.items = []
@@ -356,6 +378,13 @@ class Checks:
             self.le('khe tren jack (keo xop chan)', gap, S['jack']['top_gap_max'])
             self.ge('khoang han duoi bo RJ45', S['rj45_board']['under'], 2.5)
             self.ge('vanh bo trong vach (x)', ctx['ix'] - ctx['board_x'], 0.0)
+
+    def no_hit(self, name, r, lim=0.01):
+        """r tu collide_pairs: {'vol': mm3} -> giao <= lim (mm3); {'points': n} (luoi ho, du phong contains) -> 0 diem."""
+        if 'vol' in r:
+            self.le(name + ' (mm3 giao)', r['vol'], lim)
+        else:
+            self.le(name + ' (diem, luoi khong kin)', r['points'], 0)
 
     def report(self, bodies):
         bad = 0
