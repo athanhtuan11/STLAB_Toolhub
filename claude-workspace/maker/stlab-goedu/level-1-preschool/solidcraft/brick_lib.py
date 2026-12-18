@@ -6,7 +6,8 @@ Moi chi tiet gom cac buoc nho (box/cylinder join/cut) -> doi so trong brick-syst
 
 Ham chinh:
   Grid(S, nx, ny)                       -> vi tri num / ong / nua canh ngoai
-  Model()                               -> gom lenh SolidCraft, box/cyl/frame, export, run
+  Model()                               -> gom lenh SolidCraft, box/cyl/frame, copy, export, run (tu gop tru/hop: coalesce)
+  --fast (argv)                         -> SolidCraft --validation off (vong sua; phat hanh chay khong co --fast)
   add_skirt(m, B, g, S, h, bore=..)     -> vach vay 1,2 + gan + ong (kep num khoi duoi)
   add_studs(m, B, g, S, z, skip=..)     -> num tren mat z
   brick(m, name, g, S, plates)          -> gach/tam thuong (vach 1,2, noc 1,0, ong + gan full chieu cao)
@@ -15,7 +16,7 @@ Ham chinh:
   rj45_pocket(m, B, ctx, S)             -> o dinh vi mach RJ45 + khe U mat truoc
   Checks                                -> kiem hinh hoc giai tich (PASS/FAIL co so)
 """
-import json, os, subprocess
+import json, os, subprocess, sys
 
 try:                                    # contains() chia lo 500 diem: luoi nhieu tam giac xin vai GB/lan -> vuot gioi han 90 % RAM (Tuan 2026-12-12)
     import numpy as _np, trimesh as _tm
@@ -33,6 +34,87 @@ except ImportError:
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLI = os.environ.get('SOLIDCRAFT_CLI', r'C:\Program Files\SolidCraft\solidcraft-cli.exe')
+
+
+FAST = '--fast' in sys.argv          # vong sua: --validation off (2026-12-18). Ban phat hanh / bao Tuan: chay KHONG co --fast
+GAP = 0.01                            # mm: 2 hinh trong 1 sketch phai cach nhau it nhat GAP (cham/long nhau -> sai hoac loi SMLib)
+
+
+def _shape(c):
+    """Lenh gop duoc -> (key, hinh 2D, hop bao); None neu khong. key = (than, op, z0, cao)."""
+    p = c['params']
+    t = p.get('targets') or []
+    if p.get('operation') not in ('join', 'cut') or len(t) != 1:
+        return None
+    if c['command'] == 'solid.cylinder' and set(p) <= {'diameter', 'height', 'base', 'axis', 'operation', 'targets'} \
+            and p.get('axis', 'Z') == 'Z' and p['height'] > 0 and p['diameter'] > 0:
+        x, y, z = p['base']
+        r = p['diameter'] / 2
+        return (t[0], p['operation'], round(z, 6), round(p['height'], 6)), ('c', x, y, p['diameter']), (x - r, x + r, y - r, y + r)
+    if c['command'] == 'solid.box' and set(p) <= {'corner', 'length', 'width', 'height', 'operation', 'targets'} \
+            and min(p['length'], p['width'], p['height']) > 0:
+        x, y, z = p['corner']
+        x1, y1 = x + p['length'], y + p['width']
+        return (t[0], p['operation'], round(z, 6), round(p['height'], 6)), ('r', x, y, x1, y1), (x, x1, y, y1)
+    return None
+
+
+def _apart(a, b):
+    return a[1] + GAP <= b[0] or b[1] + GAP <= a[0] or a[3] + GAP <= b[2] or b[3] + GAP <= a[2]
+
+
+def coalesce(cmds):
+    """Gop tru/hop join|cut cung than + cung (z0, cao) thanh 1 sketch + 1 extrude (2026-12-18, do: hub 118 -> 48 s).
+    Boolean tren cung 1 than cham dan theo so lenh (O(N^2)): gop N lenh thanh 1 bo gan het chi phi do.
+    Giu nguyen nghia: chi gop trong 1 DOT lenh cung loai (join hoac cut) lien tiep tren than do - phep hop/tru giao hoan
+    trong dot; lenh khac (new_body, sketch, export, move...) cat dot. Hinh cham/long nhau (hop bao cach < GAP) tach sang
+    sketch khac (SolidCraft: long nhau -> thanh lo, cham canh -> loi SMLib; da thu). Hinh le giu lenh goc.
+    Tat: bien moi truong STLAB_NO_COALESCE=1."""
+    out, pend, n = [], {}, [0]
+
+    def flush(t):
+        op, items = pend.pop(t)
+        groups = {}
+        for key, geom, bb, c in items:
+            groups.setdefault(key, []).append((geom, bb, c))
+        for key, lst in groups.items():
+            classes = []
+            for it in lst:                                  # chia lop: trong 1 lop moi cap hop bao tach roi
+                for cl in classes:
+                    if all(_apart(it[1], o[1]) for o in cl):
+                        cl.append(it)
+                        break
+                else:
+                    classes.append([it])
+            for cl in classes:
+                if len(cl) < 2:
+                    out.append(cl[0][2])
+                    continue
+                n[0] += 1
+                nm = '_grp%d' % n[0]
+                out.append({"command": "sketch.create", "params": {"plane": "XY", "offset": key[2], "name": nm}})
+                for g, _, _ in cl:
+                    if g[0] == 'c':
+                        out.append({"command": "sketch.circle.center", "params": {"center": [g[1], g[2]], "diameter": g[3]}})
+                    else:
+                        out.append({"command": "sketch.rectangle.two_point", "params": {"p0": [g[1], g[2]], "p1": [g[3], g[4]]}})
+                out.append({"command": "sketch.finish", "params": {}})
+                out.append({"command": "solid.extrude", "params": {"sketch": nm, "distance": key[3], "operation": op, "targets": [t]}})
+
+    for c in cmds:
+        s = _shape(c)
+        if s is None:
+            for t in list(pend):
+                flush(t)
+            out.append(c)
+            continue
+        key, geom, bb = s
+        if key[0] in pend and pend[key[0]][0] != key[1]:
+            flush(key[0])
+        pend.setdefault(key[0], (key[1], []))[1].append((key, geom, bb, c))
+    for t in list(pend):
+        flush(t)
+    return out
 
 
 def load_system(path=None):
@@ -89,11 +171,18 @@ class Model:
     def export(self, body, path):
         self.A("file.export_stl", path=path.replace(os.sep, '/'), bodies=[body], quality="fine")
 
-    def run(self, json_path, sc_path, result_path):
+    def copy(self, src, dst, dx=0.0, dy=0.0, dz=0.0):
+        """Ban sao than da dung, dich (dx, dy, dz) - 1 lenh solid.move thay vi dung lai ca chuoi (vd. nap o vi tri lap)."""
+        self.A("solid.move", bodies=[src], translate=[dx, dy, dz], copy=True, body_name=dst)
+
+    def run(self, json_path, sc_path, result_path, validation=None):
+        """validation: None -> 'off' neu chay voi --fast, con lai 'each_feature' (mac dinh SolidCraft)."""
         self.A("inspect.measure")
-        json.dump({"commands": self.cmds}, open(json_path, 'w'))
-        r = subprocess.run([CLI, 'run', json_path, '--save', sc_path, '--results', '--json-out', result_path, '--quiet'],
-                           capture_output=True, text=True, encoding='utf-8', errors='replace')
+        cmds = self.cmds if os.environ.get('STLAB_NO_COALESCE') else coalesce(self.cmds)
+        json.dump({"commands": cmds}, open(json_path, 'w'))
+        v = validation or ('off' if FAST else 'each_feature')
+        r = subprocess.run([CLI, 'run', json_path, '--save', sc_path, '--results', '--json-out', result_path, '--quiet',
+                            '--validation', v], capture_output=True, text=True, encoding='utf-8', errors='replace')
         if r.returncode != 0:
             raise SystemExit('SolidCraft LOI:\n' + r.stdout[-2000:] + r.stderr[-2000:])
         return json.load(open(result_path, encoding='utf-8'))[-1]['bodies']

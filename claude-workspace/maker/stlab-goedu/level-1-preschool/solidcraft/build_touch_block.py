@@ -44,7 +44,7 @@ def cap_part(name, dz):
 
 
 cap_part('button_cap', cap_z_bot)                  # in: mat duoi go chan tai z = 0
-cap_part('button_cap_asm', 0.0)
+m.copy('button_cap', 'button_cap_asm', dz=cap_z_bot)   # = cap_part(.., 0.0): ban sao dich len (2026-12-18)
 
 hole_d = C['d'] + 2 * C['hole_clear']
 st_r = S['stud']['d'] / 2
@@ -55,9 +55,9 @@ def skip(x, y):
 
 
 cap_holes_circ = (0, yc, hole_d)
-for name, z0 in (('cap', 0.0), ('cap_asm', BT)):
-    block_cap(m, name, g, S, ctx, z0, stud_skip=skip)
-    m.cyl(name, "cut", hole_d, z0 - 0.1, z0 + S['block']['cap_t'] + 0.1, 0, yc)
+block_cap(m, 'cap', g, S, ctx, 0.0, stud_skip=skip)
+m.cyl('cap', "cut", hole_d, -0.1, S['block']['cap_t'] + 0.1, 0, yc)
+m.copy('cap', 'cap_asm', dz=BT)            # nap o vi tri lap = ban sao dich len (1 lenh, khong dung lai - 2026-12-18)
 
 # ---- linh kien gia
 rj45_proxies(m, ctx, S)

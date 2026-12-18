@@ -1,0 +1,6 @@
+capsk-ef                         rc=0 wall=  33.28s total_ms=33128.965 last_op_ms=981.776  
+capsk-off                        rc=0 wall=  10.02s total_ms=9861.697 last_op_ms=1060.905  
+traysk-off                       rc=0 wall=  32.66s total_ms=32207.247 last_op_ms=2015.63  
+traysk-ef                        rc=0 wall= 205.57s total_ms=205116.128 last_op_ms=2110.912  
+hubcap-save4                     rc=0 wall=  66.59s total_ms=65916.425 last_op_ms=1055.884  
+hubcap-off-save                  rc=0 wall=  16.41s total_ms=15774.173 last_op_ms=284.929  

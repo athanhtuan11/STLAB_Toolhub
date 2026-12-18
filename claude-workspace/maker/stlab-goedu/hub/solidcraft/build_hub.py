@@ -226,8 +226,8 @@ def stud_skip(x, y):
     return any(math.hypot(x - b['x'], y - b['y']) < b['d'] / 2 + st for b in BTN)
 
 
-for name, z0 in (('cap', 0.0), ('cap_asm', BT)):
-    block_cap(m, name, g, S, ctx, z0, holes=holes, stud_skip=stud_skip, pockets=pockets)
+block_cap(m, 'cap', g, S, ctx, 0.0, holes=holes, stud_skip=stud_skip, pockets=pockets)
+m.copy('cap', 'cap_asm', dz=BT)            # nap o vi tri lap = ban sao dich len (1 lenh, khong dung lai - 2026-12-18)
 inner = (-ix + tg['clear'] + 1.0, ix - tg['clear'] - 1.0, -iy + tg['clear'] + 1.0, iy - tg['clear'] - 1.0)
 k.ge('ma tran trong ranh nap', min(mx_rect[0] - inner[0], inner[1] - mx_rect[1], mx_rect[2] - inner[2], inner[3] - mx_rect[3]), 0.0)
 k.ge('module ma tran -> DevKit (x)', mx_rect[0] - dev_rect[1], 0.5)

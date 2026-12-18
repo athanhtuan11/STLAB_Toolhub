@@ -17,7 +17,7 @@ Tách từ `../block-coding-car` (bản mẫu giáo 2026-12-02→12-06). Trạng
 ## Gate
 - App: `cd app-tablet && node --test "tests/*.test.mjs"` · Firmware: `cd firmware/brain && ..\.venv-host\Scripts\python.exe -m pytest -q tests` + `build.ps1`
   (`firmware/.venv-host` là junction tới `../block-coding-car/firmware/.venv-host`, không lên git).
-- CAD cấp 1: `python level-1-preschool/solidcraft/run_all.py` (skill `stlab-brick-block`). Hub chung: `python hub/solidcraft/build_hub.py` (~3 ph; va chạm = `tools/print/scripts/collide.py` giao khối; khi sửa số chỉ chạy `--checks-only` + bàn thử, dựng đủ + cắt lớp hub khi bàn thử đạt) + `slice.py maker/stlab-goedu/hub/print/print-hub.yaml`. Technic cấp 2: `python level-2-essential/solidcraft/build_technic.py` (~15 s). Đổi giao thức → sửa `protocol/PROTOCOL.md` + `make_golden*.py` trước, chạy lại gate app + firmware **cả 2 dự án**.
+- CAD cấp 1: `python level-1-preschool/solidcraft/run_all.py` (skill `stlab-brick-block`; `--fast` vòng sửa, `--hub` gộp hub, có cache dựng, đo vào `metrics/runs.jsonl`). Hub chung: `python hub/solidcraft/build_hub.py` (~2,5 ph, CAD ~50 s nhờ gộp boolean trong `brick_lib`; `--fast` = validation off; va chạm = `tools/print/scripts/collide.py` giao khối; khi sửa số chỉ chạy `--checks-only` + bàn thử, dựng đủ + cắt lớp hub khi bàn thử đạt) + `slice.py maker/stlab-goedu/hub/print/print-hub.yaml`. Technic cấp 2: `python level-2-essential/solidcraft/build_technic.py` (~15 s). Đổi giao thức → sửa `protocol/PROTOCOL.md` + `make_golden*.py` trước, chạy lại gate app + firmware **cả 2 dự án**.
 
 ## Bảng khe (cấp 1, dùng chung mọi cấp) – (**nguồn số: `level-1-preschool/solidcraft/brick-system.json`**, skill `stlab-brick-block`, 1 lệnh `run_all.py`)
 | Mối ghép | Số | Nguồn |

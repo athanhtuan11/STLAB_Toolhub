@@ -47,8 +47,8 @@ sd = P['wall_slot_d']
 m.A("solid.cylinder", diameter=sd, height=g.hy - iy + 0.4, base=[xa, iy - 0.2, za], axis="Y", operation="cut", targets=[B])
 m.box(B, "cut", (xa - sd / 2, xa + sd / 2), (iy - 0.2, g.hy + 0.2), (za, BT + S['tongue']['h'] + 0.1))
 
-for name, z0 in (('cap', 0.0), ('cap_asm', BT)):
-    block_cap(m, name, g, S, ctx, z0)
+block_cap(m, 'cap', g, S, ctx, 0.0)
+m.copy('cap', 'cap_asm', dz=BT)            # nap o vi tri lap = ban sao dich len (1 lenh, khong dung lai - 2026-12-18)
 
 # banh O44 + chun (v0.2): in phang mat trong xuong ban, num len; lo double-D tu day; 2 ranh chun o vanh
 st = S['stud']

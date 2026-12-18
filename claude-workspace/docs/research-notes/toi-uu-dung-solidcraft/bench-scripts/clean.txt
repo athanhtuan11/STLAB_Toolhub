@@ -1,0 +1,5 @@
+hubcap-ef3                       rc=0 wall=  73.52s total_ms=73232.614 last_op_ms=1407.91  
+hubcap-save3                     rc=1 wall=  82.37s total_ms=None last_op_ms=None  error: /tmp/claude/s/344449565623/scratchpad/sc-bench/hubcap3.sc: The system cannot find the path specified. (os error 3)
+hubcap-off3                      rc=0 wall=  16.73s total_ms=16480.5 last_op_ms=290.748  
+hubtray-off                      rc=0 wall=  85.90s total_ms=84299.612 last_op_ms=561.078  
+hubtray-ef                       rc=0 wall= 602.46s total_ms=600616.409 last_op_ms=4660.243  

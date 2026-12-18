@@ -24,7 +24,15 @@ Số đã in thật (núm 5,10, ống 6,50, tự ren 2,4) chỉ đổi khi Tuan 
 ## 1 lệnh
 `python run_all.py` = dựng mọi chi tiết song song + kiểm hình học + cắt lớp mọi yaml `print/print-preschool-*.yaml` + `.3mf` lắp ráp.
 `--release` thêm `.sc/.step/.blend` (trước khi báo Tuan đo). `--no-slice` khi lặp nhanh.
+`--fast` = SolidCraft `--validation off` (vòng sửa, ~1,4× nhanh hơn; **cấm** đi cùng `--release`). `--hub` thêm hub chung. `--force` bỏ cache.
+Cache dựng (2026-12-18): khối có script + `brick_lib` + `brick-system.json` + params/STL nó đọc + bản CLI không đổi → bỏ qua (chạy lại ~10 s).
+Mỗi lần chạy ghi `maker/stlab-goedu/metrics/runs.jsonl` (`python tools/metrics/runlog.py maker/stlab-goedu/metrics` xem lịch sử).
 Thêm khối mới → thêm vào `BUILDS`, `YAMLS`, `ASMS` trong `run_all.py`.
+
+**Tốc độ (2026-12-18, đo):** boolean trên cùng 1 thân chậm dần theo số lệnh (O(N²)). `Model.run()` tự **gộp** trụ/hộp join|cut
+cùng thân + cùng (z0, cao) trong 1 đợt liên tiếp thành 1 sketch + 1 extrude (`coalesce`; hub 118 → 48 s, 87/87 thân giống hệt).
+Hình chạm/lồng nhau tự tách ra (SolidCraft: lồng → thành lỗ, chạm cạnh → lỗi). Cứ viết `m.cyl`/`m.box` từng cái, đừng tự gộp tay;
+tắt để dò lỗi: `STLAB_NO_COALESCE=1`. Bản ở vị trí lắp (nắp, mũ nút, đĩa) = `m.copy(src, dst, dz=...)`, **không** dựng lại lần 2.
 
 ## Quy tắc hình học (đã chốt, đừng phá)
 - Tọa độ: tâm XY, z = 0 mép váy, **−Y = mặt trước** (mặt có jack RJ45).
@@ -36,7 +44,8 @@ Thêm khối mới → thêm vào `BUILDS`, `YAMLS`, `ASMS` trong `run_all.py`.
   khe chữ U mặt trước = thân jack + 0,2, khe trên jack ≤ 1,5 (băng keo xốp). **Hàn dây vào bo trước khi lắp; không hàn header đực chĩa xuống.**
 - Khối cao hơn 8 tấm: `rj45_pocket(m, B, ctx, S, under=...)` nâng gờ kê để khe trên jack vẫn ≤ 1,5 (9 tấm → under 6,2).
 - Linh kiện đặt bằng trimesh từ STL hãng: kiểm `body.contains(mesh.sample(8000))` = 0 (mặt tựa chạm đúng vách cũng bị đếm → chừa khe 0,1);
-  `contains` chậm, đừng lấy > 10 000 điểm.
+  `contains` chậm, đừng lấy > 10 000 điểm (khối motor/chạm/TT: gate này 2–4 ph, 3–5 GB RAM). Va chạm chi tiết in ↔ chi tiết in:
+  `tools/print/scripts/collide.py` (giao khối manifold3d, vài giây, hub dùng từ 2026-12-16).
 - Mạch 34 × 28 chiếm gần nửa khối 6×6 → khối có linh kiện to (servo, motor) phải xếp sau mạch hoặc chồng trên mạch (khối cao hơn);
   kiểm chỗ cho 2 vít trên lưới ống TRƯỚC khi chọn cỡ khối.
 - Linh kiện lấy số từ `tools/parts-library/components.yaml` + model chính hãng (`community/cyberbrick-official/models/`, đo bằng lát cắt trimesh);

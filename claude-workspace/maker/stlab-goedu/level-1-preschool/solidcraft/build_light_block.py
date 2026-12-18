@@ -28,8 +28,8 @@ m.box(B, "cut", (lx - pk + 1.0, lx + pk - 1.0), (ly - pk + 1.0, ly + pk - 1.0), 
 m.box(B, "cut", (lx - 1.6, lx + 1.6), (ly - po / 2 - 0.1, ly), (ctx['FLT'], ctx['FLT'] + 4.0))
 
 dp = P['diffuser_pocket']
-for name, z0 in (('cap', 0.0), ('cap_asm', ctx['BT'])):
-    block_cap(m, name, g, S, ctx, z0, pockets=[(lx, ly, dp['d'], dp['depth'])])
+block_cap(m, 'cap', g, S, ctx, 0.0, pockets=[(lx, ly, dp['d'], dp['depth'])])
+m.copy('cap', 'cap_asm', dz=ctx['BT'])            # nap o vi tri lap = ban sao dich len (1 lenh, khong dung lai - 2026-12-18)
 
 rj45_proxies(m, ctx, S)
 m.box('x_led', "new", (lx - L['w'] / 2, lx + L['w'] / 2), (ly - L['w'] / 2, ly + L['w'] / 2), (led_z0, post_top))

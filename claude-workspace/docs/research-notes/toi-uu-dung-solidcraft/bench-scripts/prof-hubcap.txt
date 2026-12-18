@@ -1,0 +1,27 @@
+profile: 66010.5 ms wall, 5025 spans (0 not kept for the trace)
+self time by category: solidcore 62012.9 ms (53.7%), doc 49792.9 ms (43.1%), kernel 3445.5 ms (3.0%), feature 141.5 ms (0.1%), command 19.9 ms (0.0%)
+    self ms    total ms    count     max ms  span
+  49792.879   65814.669      310   1066.535  doc evaluate
+  49576.677   49576.677      155    738.375  solidcore check
+   5060.972    5060.972       68    201.681  solidcore bounds
+   3677.690    3677.690      154     62.453  solidcore SmApiBoolean
+   2078.016    2090.659      240     32.461  kernel mesh
+   1103.281    1103.281      616     13.612  solidcore SmApiBrepCopy
+    833.757     833.757      617     10.692  solidcore FlatFromBrep
+    694.087    8049.240      154    130.041  kernel boolean
+    689.424     689.424      308     10.751  solidcore BrepFromFlat
+    606.193    1007.423      309     16.135  kernel body_from_smlib_ordered
+    560.012     560.012      308      8.681  solidcore smlib_history_tag
+    395.085     395.085      155      4.259  solidcore smlib_extrude
+    114.558     114.558      154      2.629  solidcore smlib_history_read
+    103.544    8936.282      125    254.390  feature CylinderFeature
+     48.205    1059.233      308     18.371  kernel smlib_body
+     37.998    7085.508       30    326.182  feature BoxFeature
+     14.608   42298.389      125    855.962  command solid.cylinder
+     12.643      12.643      240      0.378  kernel brep_record
+      5.871     433.090      155      4.511  kernel extrude
+      5.328   23536.142       30   1067.555  command solid.box
+      1.437       1.437      154      0.031  solidcore is_manifold_solid
+      0.164      32.135      155      0.531  kernel body_from_smlib
+      0.161     391.335      125      4.513  kernel cylinder
+      0.129      42.046       30      2.865  kernel box_solid

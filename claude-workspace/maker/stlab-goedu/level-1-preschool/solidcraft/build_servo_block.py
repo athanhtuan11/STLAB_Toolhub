@@ -39,8 +39,8 @@ m.box(B, "cut", (x0 - 0.1, x1 + 0.1), (ys - TP['cable_arch_w'] / 2, ys + TP['cab
 hole = (bx0 - cl - 0.1, bx1 + cl + 0.1, ys - sv['body_w'] / 2 - cl - 0.1, ys + sv['body_w'] / 2 + cl + 0.1)
 rs = S['stud']['d'] / 2 + 0.6
 skip = lambda x, y: (hole[0] - rs < x < hole[1] + rs) and (hole[2] - rs < y < hole[3] + rs)
-for name, z0 in (('cap', 0.0), ('cap_asm', ctx['BT'])):
-    block_cap(m, name, g, S, ctx, z0, holes=[hole], stud_skip=skip)
+block_cap(m, 'cap', g, S, ctx, 0.0, holes=[hole], stud_skip=skip)
+m.copy('cap', 'cap_asm', dz=ctx['BT'])            # nap o vi tri lap = ban sao dich len (1 lenh, khong dung lai - 2026-12-18)
 
 D = P['disc']                                 # dia xoay: in phang num len, lo con tu day
 spl_top = zs + sv['spline_top']
@@ -63,7 +63,7 @@ def disc(name, z0, x0=0.0, y0=0.0):
 
 
 disc('disc', 0.0)
-disc('disc_asm', disc_z, 0.0, ys)
+m.copy('disc', 'disc_asm', dy=ys, dz=disc_z)     # = disc(.., disc_z, 0, ys): ban sao dich (2026-12-18)
 
 rj45_proxies(m, ctx, S)
 sc = S['screw']
