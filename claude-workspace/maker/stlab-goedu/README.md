@@ -94,6 +94,7 @@ Nguyên tắc: cùng 1 giao thức cổng RJ45 (form-spec mục 3.0) và cùng s
   3. Mọi khối motor phải đấu dây giống nhau để lệnh "tiến" = 2 bánh cùng lăn về phía jack (TODO thử xe thật).
 
 ## Lịch sử sửa
+- 2026-12-19: **rà hướng dẫn lắp + đấu dây hub theo v0.2** (`hardware/hub-wiring.yaml` mục `assembly`, `hardware/WIRING.md` → `hardware/WIRING.pdf` 20 trang): L9110S sang khay phẳng 2 góc trước khay (bước H5), DevKit úp + Type-C + mỏ chặn/2 lẫy, loa sau trái, bỏ gyro; trụ Ø1,5 = vít nhọn tự tạo ren (RJ45, LM2596S, L9110S, sạc); **đổi thứ tự**: khay (L9110S, cổng A/B) trước, đóng nắp (3 vít từ dưới sàn tầng mạch) H7, pin H8 cuối; 5V DevKit qua Dupont để rút khi đo lần đầu. Gate thứ tự lắp 12 bước 104/104 dây PASS. **TODO cỡ × dài vít nhọn.**
 - 2026-12-16 (chiều): **Tuan báo bàn thử vòng 2** – RJ45 đạt; ô sạc +1 (18), L9110S +1 (24, khay dời ±48,6), LM2596S 21 × 44 (trụ ±8,5; ±15); ESP32-D thêm mỏ chặn anten + 2 lẫy bấm đầu USB (`hub/solidcraft/hub_parts.py`, dùng chung hub + bàn thử).
   Gate hub checks-only 156/156; bàn thử vòng 3 PASS 28 ph 10,4 g (lớp 0,20).
 - 2026-12-16: **hub v0.2 16×10 núm + đổi ESP32-D** (Tuan): ESP32-DevKitC V4 WROOM-32D úp, chân hướng lên; LM2596S góc trước phải; 2 L9110S khay phẳng góc trước khay; bỏ gyro;
