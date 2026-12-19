@@ -232,3 +232,38 @@ def test_no_secrets():
         if p.is_file() and p.name != "index.html.gz":
             t = p.read_text(encoding="utf-8", errors="ignore")
             assert not re.search(r'(?i)(password|pass|ssid|key)\s*=\s*"[^"]{3,}"', t), f"nghi co bi mat trong {p.name}"
+
+
+def _func_body(src, head):
+    i = src.index(head)
+    j = src.index("{", i)
+    depth = 0
+    for k in range(j, len(src)):
+        depth += src[k] == "{"
+        depth -= src[k] == "}"
+        if depth == 0:
+            return src[j:k + 1]
+    raise AssertionError(head)
+
+
+def test_net_setup_commands_and_codes():
+    src = strip_comments(read("main/main.c"))
+    body = _func_body(src, "static void handle_msg(int fd, const char *text)")
+    for t in ("net_get", "net_scan", "net_set", "name_set", "net_cancel"):
+        assert f'strcmp(t, "{t}") == 0' in body, f"handle_msg thieu lenh {t}"
+    for code in ("bad_net", "bad_name", "busy", "confirm_cancel", "confirm_timeout"):
+        assert f'"{code}"' in src, f"thieu ma loi {code}"
+    for t in ("net", "net_scan", "confirm", "net_ok"):
+        assert f'"{t}"' in src, f"thieu loai thong diep {t}"
+    assert '"0111010001001100000000100"' in src, "ma tran cho xac nhan = dau ?"
+    assert "CONFIRM_SECS 30" in src and "LED_ST_CONFIRM" in src
+    assert "netval.c" in read("main/CMakeLists.txt")
+
+
+def test_no_log_of_wifi_password():
+    # moi cau lenh co ESP_LOG* / printf khong duoc nhac toi bien mat khau
+    secret = re.compile(r"\b(pass|pw|s_pw|s_pass|password|\w*_pass|\w*_pw)\b|->pass\b|\.pass\b|\"pass\"")
+    for p in sorted(MAIN.glob("*.c")):
+        for stmt in strip_comments(p.read_text(encoding="utf-8")).replace("{", ";").replace("}", ";").split(";"):
+            if re.search(r"\b(ESP_LOG[EWIDV]|printf|vprintf|puts|uart_write_bytes|uart_reply)\s*\(", stmt):
+                assert not secret.search(stmt), f"{p.name}: in bien mat khau: {stmt.strip()[:100]}"

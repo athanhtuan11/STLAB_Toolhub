@@ -156,6 +156,67 @@ setTimeout(function () { document.documentElement.setAttribute('data-errs', wind
       </div>
       <div id="cards-pages"></div>
     </section>
+
+    <section id="screen-net" class="screen">
+      <h1 class="net-title">Cài mạng hub</h1>
+      <div class="net-body">
+        <div class="net-col">
+          <article class="net-card">
+            <h2>Hub đang dùng</h2>
+            <div class="net-hub"><i id="net-dot"></i><b id="net-state"></b></div>
+            <p id="net-details"></p>
+            <p id="net-guide" class="net-guide" hidden>Vào Wi-Fi <b>hub-&lt;màu&gt;</b> trên máy tính bảng rồi mở <b>192.168.4.1</b></p>
+          </article>
+          <article class="net-card net-grow">
+            <h2>Mạng Wi-Fi quanh đây</h2>
+            <div class="net-row">
+              <button id="net-scan" class="tmb">Quét mạng</button>
+              <span id="net-scan-status" class="net-note"></span>
+            </div>
+            <div id="net-list"></div>
+          </article>
+        </div>
+        <div class="net-col">
+          <article class="net-card">
+            <h2>Lưu mạng vào hub</h2>
+            <label class="net-lbl" for="net-ssid">Tên mạng</label>
+            <input id="net-ssid" class="net-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="chạm một mạng ở bên trái hoặc gõ tên">
+            <p id="net-err-ssid" class="net-err"></p>
+            <label class="net-lbl" for="net-pass">Mật khẩu</label>
+            <div class="net-row">
+              <input id="net-pass" class="net-in" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <button id="net-pass-toggle" class="tmb">Hiện</button>
+            </div>
+            <p id="net-err-pass" class="net-err"></p>
+            <button id="net-save" class="tmb net-main">Lưu vào hub</button>
+          </article>
+          <article class="net-card">
+            <h2>Đổi tên và màu hub</h2>
+            <div id="net-colors" class="net-colors"></div>
+            <label class="net-lbl" for="net-name">Tên hub</label>
+            <div class="net-row">
+              <input id="net-name" class="net-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24">
+              <button id="net-name-save" class="tmb">Lưu tên</button>
+            </div>
+            <p id="net-err-name" class="net-err"></p>
+            <p class="net-note">Hub sẽ khởi động lại.</p>
+          </article>
+        </div>
+      </div>
+      <div id="net-overlay" hidden>
+        <div class="net-box">
+          <h2 id="net-ov-title"></h2>
+          <p id="net-ov-text"></p>
+          <div id="net-ov-count"></div>
+          <div class="net-row">
+            <button id="net-cancel" class="tmb">Hủy</button>
+            <button id="net-use-address" class="tmb net-main">Dùng địa chỉ này</button>
+            <button id="net-retry" class="tmb net-main">Thử lại</button>
+            <button id="net-close" class="tmb">Đóng</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <div id="runbar">
@@ -182,6 +243,7 @@ setTimeout(function () { document.documentElement.setAttribute('data-errs', wind
     </div>
     <p id="tm-status" class="tm-note"></p>
     <div class="tm-row">
+      <button id="btn-tm-net" class="tmb wide">Cài mạng hub</button>
       <button id="btn-challenge" class="tmb wide">Thử thách</button>
       <button id="btn-cards" class="tmb wide">In thẻ giấy</button>
       <button id="btn-tm-close" class="tmb">Đóng</button>

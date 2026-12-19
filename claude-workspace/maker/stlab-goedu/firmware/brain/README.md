@@ -35,11 +35,18 @@ Chân trống: 5, 12 (12 không được kéo lên lúc khởi động). Cấm: 
 **Đổi chip** = sửa `pins.h` + `$Chip` ở đầu `build.ps1` + `sdkconfig.defaults`/`partitions.csv` + `hub-wiring.yaml`.
 Bỏ: chân EN 5 V từng cổng (thay PTC trên mạch), nút Dừng riêng (GPIO15 nay là nút Chạy).
 
+## Cài mạng hub từ app (PROTOCOL mục 16)
+Lệnh WS mới: `net_get` (trả `net`), `net_scan` (quét không chặn → `net_scan` gửi mọi client, tối đa 12 mạng), `net_set {ssid,pass}`, `name_set {name,color}`, `net_cancel`.
+`net_set`/`name_set` hợp lệ → chờ xác nhận 30 s: gửi `confirm`, ma trận hiện dấu `?` (màu 3), đèn nút nháy 6 Hz; **nút Chọn = xác nhận**
+(lưu NVS → `net_ok` → nối STA mới / khởi động lại sau 1 s nếu đổi tên), **nút Chạy** hoặc `net_cancel` → `err confirm_cancel`, hết giờ → `err confirm_timeout`.
+Lỗi: `bad_net`, `bad_name`, `busy` (đang chạy chương trình hoặc đang chờ xác nhận). Mật khẩu không log, không gửi lại, xóa buffer sau khi lưu.
+Hub gửi `net` cho mọi client khi STA có IP hoặc mất kết nối. Kiểm hợp lệ: `main/netval.c` (C thuần, test host `tests/test_netval_fw.py` theo `golden-net.json`).
+
 ## Cấu trúc
 `main/prog.c` v2/v3 (C thuần, test host) · `prog4.c` v4: kiểm + chuẩn hóa + bung + `mismatches4` (C thuần, golden-v4) · `run4.c` thông dịch cây v4 +
 bộ quyết định sự kiện/nút (C thuần, phần cứng qua `p4_hal_t`, test bằng đồng hồ ảo `tests/run_sim4.c`) · `portid.h` ngưỡng ID · `ports.c` đọc ID + chống dội nút chạm ·
 `act.c` servo/motor/đèn (mỗi cổng đúng 1 kênh LEDC: servo trên SIG hoặc motor trên IA/IB; 4 + 1 kênh loa ≤ 8 kênh LEDC) · `matrix.c` 5×5 ·
-`sound.c` loa (LEDC timer 2, gam Đô C4–C6) · `adc.c` · `batt.c` · `led.c` LED bo · `netcfg.c` Wi-Fi/mDNS/UART · `main.c` WebSocket, runner, nút, OTA.
+`sound.c` loa (LEDC timer 2, gam Đô C4–C6) · `adc.c` · `batt.c` · `led.c` LED bo · `netcfg.c` Wi-Fi/mDNS/UART/quét mạng · `netval.c` kiểm SSID/mật khẩu/tên/màu (C thuần) · `main.c` WebSocket, runner, nút, OTA.
 
 ## TODO còn mở (cần mạch thật / chốt phần cứng)
 - Điện trở ID thật (servo 1 k, nút 2,2 k, đèn 4,7 k, motor 10 k) → ngưỡng mV trong `ports.c`; pull-up 10 kΩ.

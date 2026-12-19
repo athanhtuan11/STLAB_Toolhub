@@ -8,6 +8,8 @@ import { expand3, mismatches3 } from './proto3.js';
 import { LEVEL_MAX, MODELS, allModels, palette, buildDoc2, buildDoc3, countBlocks2, canAdd2, checkBeforeRun, moveBlock, modelStatus, CHALLENGES, checkChallenge } from './models.js';
 import { initialState, reduce, msgHello, msgStop, msgRun } from './link.js';
 import { cardPages } from './cards.js';
+import { initialNet, reduceNet } from './net.js';
+import { installNetUI } from './uinet.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -28,11 +30,12 @@ const HEADS = ['N', 'E', 'S', 'W'];
 // ---------- trạng thái ----------
 const S = {
   screen: 'home', modelId: 'car', level: 1, strips: {}, evs: {}, sel: null, uid: 0,
-  link: initialState(), running: false, token: 0, idMap: {}, realRun: false,
+  link: initialState(), net: initialNet(), running: false, token: 0, idMap: {}, realRun: false,
   chIdx: 0, chDone: false, chStage: null, lpFired: false, addr: '',
   active: 'main', armed: false, eventRunning: false, cardsBack: 'home', dragFired: false,
   drag: null
 };
+let netUI = null;
 let ws = null, wsHost = '', wsRetry = null, toastTimer = null, carAng = 0, carHead = 'N', modelStage = null, touchWaiter = null;
 
 function store(k, v) { try { localStorage.setItem('stlab.' + k, String(v)); } catch (e) { /* không lưu được thì thôi */ } }
@@ -280,7 +283,7 @@ function renderConn() {
   $('conn-img').src = curModel().img;
   const noWork = S.screen === 'home' || S.screen === 'levels' || S.screen === 'l2';
   $('btn-home').hidden = noWork;
-  $('btn-clear').hidden = noWork || S.screen === 'cards';
+  $('btn-clear').hidden = noWork || S.screen === 'cards' || S.screen === 'net';
   $('app').classList.toggle('home', noWork);
   $('app').classList.toggle('cards', S.screen === 'cards');
   document.body.dataset.screen = S.screen;
@@ -867,8 +870,9 @@ function showScreen(name) {
   if (S.running) onStop();
   S.screen = name;
   S.sel = null;
-  ['home', 'car', 'model', 'challenge', 'cards', 'levels', 'l2'].forEach(n => $('screen-' + n).classList.toggle('on', n === name));
+  ['home', 'car', 'model', 'challenge', 'cards', 'levels', 'l2', 'net'].forEach(n => $('screen-' + n).classList.toggle('on', n === name));
   if (name === 'levels' || name === 'l2') { /* ui2.js tự vẽ (openL2) */ }
+  else if (name === 'net') { /* uinet.js tự vẽ */ }
   else if (name === 'cards') renderCards();
   else if (name !== 'home') { mount(); renderWork(); }
   else renderHome();
@@ -940,7 +944,9 @@ function nextChallenge() {
 // ---------- kết nối WebSocket (PROTOCOL mục 4 và 9) ----------
 function linkMsg(msg) {
   S.link = reduce(S.link, msg);
+  S.net = reduceNet(S.net, msg);
   l2LinkMsg(msg);
+  if (netUI) netUI.update(msg);
   if (msg.t === 'step') { if (S.realRun) setActive(S.idMap[msg.id]); }
   else if (msg.t === 'event') {
     flashTouch(msg.port);
@@ -1189,6 +1195,7 @@ function bindUI() {
   for (let i = 1; i <= 3; i++) $('level-' + i).addEventListener('click', () => setLevel(i));
   $('btn-connect').addEventListener('click', () => { connectTo($('addr').value); renderTeacherStatus(); });
   $('addr').addEventListener('keydown', ev => { if (ev.key === 'Enter') { connectTo($('addr').value); renderTeacherStatus(); } });
+  $('btn-tm-net').addEventListener('click', () => { $('teacher-menu').hidden = true; netUI.open(false); });
   $('btn-challenge').addEventListener('click', () => startChallenge(0));
   if ($('btn-cards')) $('btn-cards').addEventListener('click', openCards);
   if ($('btn-cards-print')) $('btn-cards-print').addEventListener('click', () => window.print());
@@ -1255,6 +1262,8 @@ function applyHash() {
         renderWork();
       }
     }
+  } else if (head === 'net') {
+    netUI.open(demo, parts.indexOf('confirm') >= 0 ? 'confirm' : parts.indexOf('joined') >= 0 ? 'joined' : parts.indexOf('failed') >= 0 ? 'failed' : '');
   } else if (head === 'teacher') {
     openTeacher();
   } else if (demo) {
@@ -1268,6 +1277,11 @@ function init() {
   const lv = Number(load('level', '1'));
   S.level = lv >= 1 && lv <= 3 ? lv : 1;
   S.addr = load('addr', '');
+  netUI = installNetUI(S, {
+    send,
+    showScreen,
+    useAddress: host => { S.addr = host; $('addr').value = host; store('addr', host); connectTo(host); }
+  });
   buildGrid();
   bindUI();
   initL2();

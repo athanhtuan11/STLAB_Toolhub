@@ -46,6 +46,16 @@ Bố cục B "Hub ở giữa" theo `../level-2-essential/design/app-design-spec.
   (thêm/xóa/đổi chỗ/sửa luôn kiểm lại bằng validate4), `src/ui2.js` + `src/style2.css`. Ảnh duyệt: `review/l2-*.png` (1180 × 820; `l2-2…-1366.png` ở 1366 × 1024).
 - TODO: ảnh lắp từng bài; pin % theo `batt_mv` là công thức đề xuất 6,0–8,4 V (2S) chờ số thật; sim: vòng lặp mãi mãi tối thiểu 10 ms/vòng, armed 5 phút; chưa thử cảm ứng kéo thả trên iPad/Android thật.
 
+## Cài mạng hub (v0.5)
+Giáo viên đổi Wi-Fi + tên/màu hub ngay trên máy tính bảng (giao thức: `../protocol/PROTOCOL.md` mục 16). Menu giáo viên (nhấn giữ 1 giây) → **Cài mạng hub**; xem thử không cần hub: `#net,demo` (thêm `,confirm` / `,joined` / `,failed` để xem lớp phủ).
+1. Vào Wi-Fi `hub-<màu>` của hub trên máy tính bảng, mở `192.168.4.1`.
+2. Mở **Cài mạng hub**, bấm **Quét mạng**, chạm tên mạng trường, nhập mật khẩu (mạng không khóa thì để trống).
+3. Bấm **Lưu vào hub** – app báo xác nhận và đếm ngược 30 giây.
+4. **Nhấn nút Chọn (nút trái) trên hub** để xác nhận; hub nối mạng và báo địa chỉ mới.
+5. Chuyển máy tính bảng sang Wi-Fi trường, bấm **Dùng địa chỉ này**.
+Đổi tên/màu: chọn 1 trong 6 màu, sửa tên nếu cần, **Lưu tên** (cũng phải nhấn nút Chọn; hub khởi động lại).
+An toàn: mật khẩu chỉ nằm trong ô nhập, xóa ngay sau khi gửi, không lưu máy, không ghi log; không có nút Chọn trên hub thì không ai đổi được mạng. Mã: `src/net.js` (logic), `src/uinet.js` (giao diện).
+
 ## Chạy thử
 ```
 node --test "tests/*.test.mjs"      # gate (logic + giao diện thật + bản build)

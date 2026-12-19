@@ -6,6 +6,7 @@ typedef enum {
     LED_ST_WIFI_OK,          // sang lien tuc – cho lenh
     LED_ST_AP,               // nhap doi (150/150/150/550 ms) – che do diem phat
     LED_ST_BATT_LOW,         // nhap nhanh 4 Hz – pin yeu
+    LED_ST_CONFIRM,          // nhap rat nhanh 6 Hz – cho nhan nut Chon xac nhan cai mang
 } led_status_t;
 
 void led_init(void);

@@ -35,13 +35,13 @@ def wrap(src, names):
 
 
 def bundle():
-    parts = [strip_module(read(ROOT / 'src' / n)) for n in ('proto2.js', 'proto3.js', 'proto4.js', 'models.js', 'link.js', 'cards.js')]
+    parts = [strip_module(read(ROOT / 'src' / n)) for n in ('net.js', 'proto2.js', 'proto3.js', 'proto4.js', 'models.js', 'link.js', 'cards.js')]
     parts.append(wrap(read(APP_V1 / 'sim.js'), ['expand', 'simulate']))
     parts.append(wrap(read(APP_V1 / 'program.js'), ['buildDoc']))
     # bai hoc cap 2: nhung nguyen lessons.json (nguon duy nhat) thanh 1 dong JS, lessons.js doc LESSONS_JSON
     lessons = json.loads(read(LESSONS_JSON))
     parts.append('const LESSONS_JSON = %s;' % json.dumps(lessons, ensure_ascii=False, separators=(',', ':')))
-    parts += [strip_module(read(ROOT / 'src' / n)) for n in ('lessons.js', 'sim4.js', 'edit4.js', 'ui2.js', 'ui.js')]
+    parts += [strip_module(read(ROOT / 'src' / n)) for n in ('lessons.js', 'sim4.js', 'edit4.js', 'ui2.js', 'uinet.js', 'ui.js')]
     return '\n'.join(parts)
 
 

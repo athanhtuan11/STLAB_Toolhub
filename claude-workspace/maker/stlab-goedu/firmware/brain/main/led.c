@@ -23,6 +23,7 @@ typedef struct {
 static const step_t P_CONNECTING[] = {{500, true}, {500, false}};
 static const step_t P_AP[] = {{150, true}, {150, false}, {150, true}, {550, false}};
 static const step_t P_BATT[] = {{125, true}, {125, false}};
+static const step_t P_CONFIRM[] = {{75, true}, {75, false}};
 
 static SemaphoreHandle_t s_lock = NULL;
 static led_status_t s_status = LED_ST_CONNECTING;
@@ -46,6 +47,10 @@ static void select_pattern_locked(void)
     case LED_ST_BATT_LOW:
         s_pat = P_BATT;
         s_pat_len = (int)(sizeof(P_BATT) / sizeof(P_BATT[0]));
+        break;
+    case LED_ST_CONFIRM:
+        s_pat = P_CONFIRM;
+        s_pat_len = (int)(sizeof(P_CONFIRM) / sizeof(P_CONFIRM[0]));
         break;
     case LED_ST_WIFI_OK:
     default:

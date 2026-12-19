@@ -19,3 +19,29 @@ void netcfg_ip(char *buf, size_t n);          // IP STA neu co, khong thi 192.16
 led_status_t netcfg_eye_status(void);
 
 bool ota_key_check(const char *given);
+
+// ---- Cai mang tu app (PROTOCOL muc 16). Mat khau khong bao gio in ra log. ----
+#include <stdint.h>
+
+#define NETCFG_SCAN_REC 20                   // doc toi da 20 ban ghi quet
+#define NETCFG_SCAN_OUT 12                   // gui toi da 12 mang
+#define NETCFG_SCAN_GUARD_US (10 * 1000000LL)   // quet treo > 10 s thi cho quet lai
+
+typedef struct {
+    char ssid[33];
+    int rssi;
+    bool lock;   // authmode != OPEN
+} netcfg_ap_t;
+
+typedef void (*netcfg_net_cb_t)(void);                            // STA co IP / mat ket noi (chay trong task su kien Wi-Fi)
+typedef void (*netcfg_scan_cb_t)(const netcfg_ap_t *aps, int n);   // quet xong: da loc + sap manh truoc (task su kien Wi-Fi)
+
+void netcfg_set_callbacks(netcfg_net_cb_t net_cb, netcfg_scan_cb_t scan_cb);
+void netcfg_saved_ssid(char *buf, size_t n);   // SSID da luu ("" = chua co)
+void netcfg_sta_ip(char *buf, size_t n);       // IP STA hoac ""
+void netcfg_ap_ssid(char *buf, size_t n);      // ten diem phat hub-<mau>
+bool netcfg_scan_start(void);                  // khong chan; true = dang quet (ke ca quet san), false = loi
+bool netcfg_wifi_save(const char *ssid, const char *pw);   // kiem + luu NVS (chua ap dung)
+void netcfg_wifi_apply(void);                  // noi STA theo cau hinh da luu (nhu lenh UART WIFI), diem phat van bat
+bool netcfg_name_save(const char *name, const char *color);   // kiem + luu NVS (chua khoi dong lai)
+void netcfg_restart_later(int ms);             // esp_restart sau ms (timer, khong chan)

@@ -19,6 +19,7 @@
 #include "mdns.h"
 
 #include "netcfg.h"
+#include "netval.h"
 
 #define SSID_MAX       32
 #define PW_MAX         63
@@ -42,6 +43,13 @@ static volatile bool s_ap_on = false;
 static char s_ip[16];
 static esp_timer_handle_t s_retry_timer = NULL;
 static esp_timer_handle_t s_ap_timer = NULL;
+static esp_timer_handle_t s_restart_timer = NULL;
+static netcfg_net_cb_t s_net_cb = NULL;
+static netcfg_scan_cb_t s_scan_cb = NULL;
+static volatile bool s_scanning = false;
+static volatile int64_t s_scan_start_us = 0;
+static wifi_ap_record_t s_recs[NETCFG_SCAN_REC];
+static netcfg_ap_t s_found[NETCFG_SCAN_REC];
 
 // ---------------------------------------------------------------------------
 // NVS
@@ -186,6 +194,13 @@ static void sta_set_config(void)
     }
 }
 
+static void make_ap_ssid(char *out, size_t n)
+{
+    // AP "hub-<mau>": lay phan sau dau '-' cuoi cua ten (hub-xanh -> hub-xanh; bo-nao-xanh cu -> hub-xanh)
+    const char *suf = strrchr(s_name, '-');
+    snprintf(out, n, "hub-%s", suf != NULL ? suf + 1 : s_name);
+}
+
 static void start_ap(void)
 {
     if (s_ap_on) {
@@ -193,10 +208,8 @@ static void start_ap(void)
     }
     wifi_config_t wc;
     memset(&wc, 0, sizeof(wc));
-    // AP "hub-<mau>": lay phan sau dau '-' cuoi cua ten (hub-xanh -> hub-xanh; bo-nao-xanh cu -> hub-xanh)
-    const char *suf = strrchr(s_name, '-');
     char ap_ssid[33];
-    snprintf(ap_ssid, sizeof(ap_ssid), "hub-%s", suf != NULL ? suf + 1 : s_name);
+    make_ap_ssid(ap_ssid, sizeof(ap_ssid));
     size_t nl = strlen(ap_ssid);
     memcpy(wc.ap.ssid, ap_ssid, nl);
     wc.ap.ssid_len = (uint8_t)nl;
@@ -229,6 +242,63 @@ static void retry_cb(void *arg)
     }
 }
 
+static void notify_net(void)
+{
+    if (s_net_cb != NULL) {
+        s_net_cb();
+    }
+}
+
+// Xong quet: loc ten rong / khong phai UTF-8, gop trung ten (giu RSSI manh nhat), sap manh truoc, toi da NETCFG_SCAN_OUT
+static void on_scan_done(void)
+{
+    uint16_t num = NETCFG_SCAN_REC;
+    if (esp_wifi_scan_get_ap_records(&num, s_recs) != ESP_OK) {
+        num = 0;
+    }
+    int n = 0;
+    for (int i = 0; i < (int)num; i++) {
+        const char *ssid = (const char *)s_recs[i].ssid;
+        if (ssid[0] == '\0' || !netval_utf8_ok(ssid)) {
+            continue;
+        }
+        int dup = -1;
+        for (int j = 0; j < n; j++) {
+            if (strcmp(s_found[j].ssid, ssid) == 0) {
+                dup = j;
+                break;
+            }
+        }
+        if (dup >= 0) {
+            if (s_recs[i].rssi > s_found[dup].rssi) {
+                s_found[dup].rssi = s_recs[i].rssi;
+                s_found[dup].lock = s_recs[i].authmode != WIFI_AUTH_OPEN;
+            }
+            continue;
+        }
+        snprintf(s_found[n].ssid, sizeof(s_found[n].ssid), "%s", ssid);
+        s_found[n].rssi = s_recs[i].rssi;
+        s_found[n].lock = s_recs[i].authmode != WIFI_AUTH_OPEN;
+        n++;
+    }
+    for (int i = 1; i < n; i++) {   // chen: manh truoc
+        netcfg_ap_t t = s_found[i];
+        int j = i - 1;
+        while (j >= 0 && s_found[j].rssi < t.rssi) {
+            s_found[j + 1] = s_found[j];
+            j--;
+        }
+        s_found[j + 1] = t;
+    }
+    if (n > NETCFG_SCAN_OUT) {
+        n = NETCFG_SCAN_OUT;
+    }
+    s_scanning = false;
+    if (s_scan_cb != NULL) {
+        s_scan_cb(s_found, n);
+    }
+}
+
 static void on_wifi_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     (void)arg;
@@ -239,12 +309,18 @@ static void on_wifi_event(void *arg, esp_event_base_t base, int32_t id, void *da
             esp_wifi_connect();
         }
     } else if (id == WIFI_EVENT_STA_DISCONNECTED) {
+        bool was = s_connected;
         s_connected = false;
         s_ip[0] = '\0';
         if (s_enabled) {
             esp_timer_stop(s_retry_timer);
             esp_timer_start_once(s_retry_timer, RETRY_US);
         }
+        if (was) {
+            notify_net();
+        }
+    } else if (id == WIFI_EVENT_SCAN_DONE) {
+        on_scan_done();
     }
 }
 
@@ -260,6 +336,7 @@ static void on_ip_event(void *arg, esp_event_base_t base, int32_t id, void *data
     s_connected = true;
     esp_timer_stop(s_retry_timer);
     ESP_LOGI(TAG, "STA IP=%s - mo http://%s.local", s_ip, s_name);
+    notify_net();
 }
 
 // Ap dung cau hinh STA moi (lenh WIFI)
@@ -271,6 +348,7 @@ static void sta_apply(void)
     if (mode == WIFI_MODE_AP) {
         esp_wifi_set_mode(WIFI_MODE_APSTA);
     }
+    bool was = s_connected;
     s_connected = false;
     s_ip[0] = '\0';
     sta_set_config();
@@ -279,6 +357,9 @@ static void sta_apply(void)
     if (!s_ap_on) {
         esp_timer_stop(s_ap_timer);
         esp_timer_start_once(s_ap_timer, STA_WAIT_US);
+    }
+    if (was) {
+        notify_net();
     }
 }
 
@@ -322,6 +403,110 @@ led_status_t netcfg_eye_status(void)
         return LED_ST_WIFI_OK;
     }
     return s_ap_on ? LED_ST_AP : LED_ST_CONNECTING;
+}
+
+
+// ---------------------------------------------------------------------------
+// API cai mang tu app (PROTOCOL muc 16)
+// ---------------------------------------------------------------------------
+void netcfg_set_callbacks(netcfg_net_cb_t net_cb, netcfg_scan_cb_t scan_cb)
+{
+    s_net_cb = net_cb;
+    s_scan_cb = scan_cb;
+}
+
+void netcfg_saved_ssid(char *buf, size_t n)
+{
+    snprintf(buf, n, "%s", s_ssid);
+}
+
+void netcfg_sta_ip(char *buf, size_t n)
+{
+    snprintf(buf, n, "%s", s_connected ? s_ip : "");
+}
+
+void netcfg_ap_ssid(char *buf, size_t n)
+{
+    make_ap_ssid(buf, n);
+}
+
+bool netcfg_wifi_save(const char *ssid, const char *pw)
+{
+    if (!netval_ssid_ok(ssid) || !netval_pass_ok(pw)) {
+        return false;
+    }
+    if (!save_wifi(ssid, pw)) {
+        return false;
+    }
+    snprintf(s_ssid, sizeof(s_ssid), "%s", ssid);
+    snprintf(s_pw, sizeof(s_pw), "%s", pw);
+    s_enabled = true;
+    return true;
+}
+
+void netcfg_wifi_apply(void)
+{
+    sta_apply();
+}
+
+bool netcfg_name_save(const char *name, const char *color)
+{
+    return netval_name_ok(name) && netval_color_ok(color) && save_name(name, color);
+}
+
+static void restart_cb(void *arg)
+{
+    (void)arg;
+    esp_restart();
+}
+
+void netcfg_restart_later(int ms)
+{
+    if (s_restart_timer == NULL) {
+        const esp_timer_create_args_t a = {.callback = restart_cb, .arg = NULL, .dispatch_method = ESP_TIMER_TASK, .name = "net_restart"};
+        if (esp_timer_create(&a, &s_restart_timer) != ESP_OK) {
+            s_restart_timer = NULL;
+            return;
+        }
+    }
+    esp_timer_stop(s_restart_timer);
+    esp_timer_start_once(s_restart_timer, (uint64_t)ms * 1000ULL);
+}
+
+bool netcfg_scan_start(void)
+{
+    int64_t now = esp_timer_get_time();
+    if (s_scanning && now - s_scan_start_us < NETCFG_SCAN_GUARD_US) {
+        return true;   // dang quet: ket qua gui chung cho moi client
+    }
+    wifi_mode_t mode = WIFI_MODE_NULL;
+    if (esp_wifi_get_mode(&mode) != ESP_OK) {
+        return false;
+    }
+    if (mode == WIFI_MODE_AP) {
+        if (esp_wifi_set_mode(WIFI_MODE_APSTA) != ESP_OK) {   // AP-only khong quet duoc
+            return false;
+        }
+    }
+    wifi_scan_config_t sc;
+    memset(&sc, 0, sizeof(sc));
+    sc.show_hidden = false;
+    sc.scan_type = WIFI_SCAN_TYPE_ACTIVE;
+    sc.scan_time.active.min = 100;
+    sc.scan_time.active.max = 300;
+    s_scanning = true;
+    s_scan_start_us = now;
+    esp_err_t e = esp_wifi_scan_start(&sc, false);
+    if (e == ESP_ERR_WIFI_STATE && !s_connected) {   // STA dang thu noi: ngat roi quet lai (retry_cb noi lai sau 10 s)
+        esp_wifi_disconnect();
+        e = esp_wifi_scan_start(&sc, false);
+    }
+    if (e != ESP_OK) {
+        s_scanning = false;
+        ESP_LOGW(TAG, "khong quet duoc Wi-Fi: %s", esp_err_to_name(e));
+        return false;
+    }
+    return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -404,37 +589,6 @@ static void cmd_otakey_set(const char *k)
     uart_reply(e == ESP_OK ? "OTAKEY OK\r\n" : "OTAKEY ERR\r\n");
 }
 
-static bool name_ok(const char *s)
-{
-    size_t n = strlen(s);
-    if (n < 1 || n > NAME_MAX_LEN) {
-        return false;
-    }
-    for (size_t i = 0; i < n; i++) {
-        char c = s[i];
-        bool ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-';
-        if (!ok) {
-            return false;
-        }
-    }
-    return true;
-}
-
-static bool color_ok(const char *s)
-{
-    if (strlen(s) != 7 || s[0] != '#') {
-        return false;
-    }
-    for (int i = 1; i < 7; i++) {
-        char c = s[i];
-        bool ok = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f');
-        if (!ok) {
-            return false;
-        }
-    }
-    return true;
-}
-
 // NAME <ten> <#mau>
 static void cmd_name(char *args)
 {
@@ -446,7 +600,7 @@ static void cmd_name(char *args)
     *sp = '\0';
     const char *name = args;
     const char *color = sp + 1;
-    if (!name_ok(name) || !color_ok(color)) {
+    if (!netval_name_ok(name) || !netval_color_ok(color)) {
         uart_reply("NAME ERR ten a-z 0-9 - (toi da 24), mau #RRGGBB\r\n");
         return;
     }

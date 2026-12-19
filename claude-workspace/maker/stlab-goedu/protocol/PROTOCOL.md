@@ -239,3 +239,41 @@ Quy tắc hợp lệ (thứ tự kiểm như v2/v3: kiểu khối → `op` → `
   `drive` cần **cả A và B** là motor. Định nghĩa chuẩn trong `make_golden_v4.py`.
 - Pin % từ `batt_mv` (2S): 6 000 mV = 0 %, 8 400 mV = 100 %, tuyến tính, kẹp 0–100 – `TODO` chỉnh theo đường xả cell thật.
 - `repeat` mãi mãi: mỗi vòng tối thiểu 10 ms (chống treo khi body toàn khối 0 ms).
+
+## 16. Cài mạng hub từ app (Claude 2026-12-19, Tuan chọn "cài Wi-Fi hub từ app")
+Mục đích: giáo viên đổi Wi-Fi + tên hub bằng máy tính bảng, không cần máy tính + `wifi-setup.py`. Mở rộng v4 – không đổi mục 1–15.
+Luồng thường: hub chưa có Wi-Fi (hoặc 20 s không nối được) → bật **điểm phát mở** `hub-<màu>` (mục 5) → máy tính bảng vào điểm phát, mở `http://192.168.4.1`
+→ menu giáo viên → **Cài mạng hub** → chọn mạng trường + mật khẩu → **nhấn nút Chọn trên hub để xác nhận** → hub nối mạng trường (điểm phát vẫn bật) và báo IP mới.
+
+App → hub:
+| `t` | Trường | Hub làm |
+|---|---|---|
+| `net_get` | – | trả `net` cho client hỏi |
+| `net_scan` | – | quét Wi-Fi không chặn (~3 s) → `net_scan` gửi **mọi client**; đang quét thì không quét lại (kết quả gửi chung) |
+| `net_set` | `ssid`, `pass` | kiểm `ssid_ok`/`pass_ok` (sai → `err bad_net`); đang chạy chương trình → `err busy`; OK → **chờ xác nhận** (dưới) với `what:"wifi"` |
+| `name_set` | `name`, `color` | kiểm `name_ok`/`color_ok` (sai → `err bad_name`); đang chạy → `err busy`; OK → chờ xác nhận với `what:"name"` |
+| `net_cancel` | – | đang chờ xác nhận → hủy, `err confirm_cancel`; không chờ → bỏ qua |
+
+Chờ xác nhận (chặn người lạ trong điểm phát mở đổi mạng):
+- Hub gửi `{"t":"confirm","what":"wifi"|"name","secs":30}` cho mọi client, **ma trận hiện dấu ?** (`"0111010001001100000000100"`, màu 3) + đèn nút nháy nhanh.
+- **Nhấn nút Chọn** trong 30 s → lưu NVS → `{"t":"net_ok","what":...}` (mọi client) → áp dụng:
+  `wifi` = nối STA mới như lệnh UART `WIFI` (`sta_apply`, điểm phát vẫn bật); `name` = khởi động lại sau 1 s (tên mới cho mDNS + điểm phát).
+- **Nhấn nút Chạy** hoặc `net_cancel` → `err confirm_cancel`; hết 30 s → `err confirm_timeout`. Xong/hủy → ma trận tắt, đèn nút về trạng thái thường.
+- Trong lúc chờ: nút Chọn/Chạy **không** làm việc thường (không gửi `event`, không chạy lại); `run` → `err busy`. `net_set`/`name_set` mới thay yêu cầu cũ, đếm lại 30 s.
+
+Hub → app:
+| `t` | Trường |
+|---|---|
+| `net` | `name`, `color`, `ssid` (đã lưu, `""` = chưa có – **không bao giờ gửi mật khẩu**), `sta` (bool, đã có IP), `ip` (IP STA hoặc `""`), `ap` (bool), `ap_ssid` |
+| `net_scan` | `aps`: `[{"ssid","rssi","lock"}]` – tối đa 12, mạnh trước, bỏ tên rỗng + trùng tên (giữ mạnh nhất); `lock` = có mật khẩu |
+| `confirm` | `what`, `secs` |
+| `net_ok` | `what` |
+Hub gửi `net` cho **mọi client** khi STA có IP hoặc mất kết nối (app đang ở điểm phát thấy ngay IP mới).
+
+Hợp lệ (bản tham chiếu `make_golden_net.py` → `golden-net.json`, độ dài tính theo **byte UTF-8**):
+- `ssid_ok`: 1–32 byte, không byte < 0x20 hay 0x7F (được dấu tiếng Việt, dấu cách). `pass_ok`: `""` (mạng mở) hoặc 8–63 ký tự ASCII 0x20–0x7E.
+- `name_ok`: a–z 0–9 `-`, 1–24 ký tự (như UART `NAME`). `color_ok`: `#RRGGBB`. Vạch sóng app: RSSI ≥ −55 → 4, ≥ −67 → 3, ≥ −75 → 2, còn lại 1.
+- Mã lỗi thêm: `bad_net`, `bad_name`, `confirm_cancel`, `confirm_timeout`.
+
+An toàn / riêng tư: điểm phát mở + WebSocket không mã hóa → mật khẩu Wi-Fi đi dạng rõ trong sóng gần hub lúc cài (chấp nhận cho lớp học;
+`TODO` điểm phát có mật khẩu). Hub và app **không lưu/không in/không gửi lại** mật khẩu (app xóa ô mật khẩu sau khi gửi). Nút Chọn xác nhận = phải cầm hub thật.

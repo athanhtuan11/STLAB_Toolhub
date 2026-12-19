@@ -28,6 +28,7 @@
 #include "batt.h"
 #include "led.h"
 #include "netcfg.h"
+#include "netval.h"
 #include "pins.h"
 #include "ports.h"
 #include "matrix.h"
@@ -73,6 +74,32 @@ static const char *volatile s_stop_why = NULL;
 static prog_run_t s_prog;                       // chuong trinh v2/v3 dang nap (chi doi khi !s_busy, trong s_state_lock)
 static prog4_t s_prog4;                         // chuong trinh v4 dang nap (nhu tren)
 static int s_ver = 0;                           // 2 / 3 / 4: phien ban chuong trinh dang nap (0 = chua co)
+
+// ---- Cai mang tu app (PROTOCOL muc 16): 1 yeu cau cho xac nhan (nut Chon), dem 30 s ----
+#define CONFIRM_SECS 30
+#define CONFIRM_IMG  "0111010001001100000000100"   // dau ?
+#define CONFIRM_COLOR 3
+enum { NET_WIFI = 0, NET_NAME = 1 };
+
+typedef struct {
+    bool active;
+    int what;   // NET_WIFI | NET_NAME
+    char ssid[NETVAL_SSID_MAX + 1];
+    char pass[NETVAL_PASS_MAX + 1];   // khong bao gio log / gui lai; memset sau khi luu
+    char name[NETVAL_NAME_MAX + 1];
+    char color[8];
+    int64_t deadline_ms;
+} net_req_t;
+
+static net_req_t s_pend;                        // yeu cau dang cho xac nhan (doi trong s_net_lock)
+static net_req_t s_apply;                       // yeu cau da xac nhan, cho timer luu + ap dung
+static SemaphoreHandle_t s_net_lock = NULL;
+static esp_timer_handle_t s_confirm_timer = NULL;
+static esp_timer_handle_t s_apply_timer = NULL;
+static volatile bool s_confirm_active = false;  // dang cho xac nhan: ma tran ?, den nhap nhanh, nut Chon/Chay doi nghia
+static volatile bool s_apply_pending = false;   // da xac nhan, chua luu xong
+static bool net_accept(void);
+static bool net_take(net_req_t *out);
 
 static const char SHAPES[4][7] = {"tri", "star", "circle", "square"};
 
@@ -149,6 +176,10 @@ static const char *err_msg(const char *code)
         {"too_many_events", "Quá nhiều khối sự kiện (Khi chạm / Khi nhấn)."},
         {"too_deep", "Chỉ được đặt khối lặp trong khối lặp tối đa 2 lớp."},
         {"port_mismatch", "Khối cắm ở cổng không đúng loại."},
+        {"bad_net", "Tên Wi-Fi hoặc mật khẩu không hợp lệ."},
+        {"bad_name", "Tên hub hoặc màu không hợp lệ."},
+        {"confirm_cancel", "Đã hủy cài đặt mạng."},
+        {"confirm_timeout", "Hết 30 giây chưa xác nhận trên hub."},
     };
     for (size_t i = 0; i < sizeof(MSGS) / sizeof(MSGS[0]); i++) {
         if (strcmp(code, MSGS[i].code) == 0) {
@@ -539,6 +570,10 @@ static void on_touch(int idx)
 // Nut Chon (v4): gui `event btn sel`; giai phong wait_btn hoac chay chuoi when_btn neu ranh
 static void on_btn_sel(void)
 {
+    if (s_confirm_active) {   // dang cho xac nhan cai mang: nut Chon = dong y, khong gui event / chay chuoi
+        net_accept();
+        return;
+    }
     bool run = false;
     int evi = -1;
     xSemaphoreTake(s_state_lock, portMAX_DELAY);
@@ -585,6 +620,12 @@ static void queue_main(int fd, int n_steps)
 // Nut Chay: dang chay = Dung; ranh = chay lai chuong trinh nap gan nhat (RAM)
 static void on_run_button(void)
 {
+    if (s_confirm_active) {   // nut Chay = huy cai mang, khong chay lai chuong trinh
+        if (net_take(NULL)) {
+            send_err(-1, "confirm_cancel");
+        }
+        return;
+    }
     xSemaphoreTake(s_state_lock, portMAX_DELAY);
     p4_btn_action_t act = p4_sess_run_button(&s_sess);
     int n_steps = 0;
@@ -648,7 +689,7 @@ static void btn_init(void)
     io.pull_up_en = GPIO_PULLUP_ENABLE;
     io.intr_type = GPIO_INTR_DISABLE;
     ESP_ERROR_CHECK(gpio_config(&io));
-    xTaskCreate(btn_task, "btn", 3072, NULL, 10, NULL);
+    xTaskCreate(btn_task, "btn", 4096, NULL, 10, NULL);
 }
 
 // ---------------------------------------------------------------------------
@@ -825,6 +866,10 @@ static int doc_ver(const cJSON *root)
 
 static void on_run(int fd, const cJSON *root)
 {
+    if (s_confirm_active || s_apply_pending) {
+        send_err(fd, "busy");
+        return;
+    }
     if (doc_ver(root) == 4) {
         on_run4(fd, root);
     } else {
@@ -933,6 +978,258 @@ static void on_dry(int fd, const cJSON *root)
     free(b);
 }
 
+// ---------------------------------------------------------------------------
+// Cai mang tu app (PROTOCOL muc 16)
+// ---------------------------------------------------------------------------
+static void send_net(int fd)
+{
+    char ssid[33];
+    char ip[16];
+    char ap[33];
+    netcfg_saved_ssid(ssid, sizeof(ssid));
+    netcfg_sta_ip(ip, sizeof(ip));
+    netcfg_ap_ssid(ap, sizeof(ap));
+    cJSON *o = cJSON_CreateObject();
+    if (o == NULL) {
+        return;
+    }
+    cJSON_AddStringToObject(o, "t", "net");
+    cJSON_AddStringToObject(o, "name", netcfg_name());
+    cJSON_AddStringToObject(o, "color", netcfg_color());
+    cJSON_AddStringToObject(o, "ssid", ssid);   // chi SSID; khong bao gio gui mat khau
+    cJSON_AddBoolToObject(o, "sta", netcfg_sta_connected());
+    cJSON_AddStringToObject(o, "ip", ip);
+    cJSON_AddBoolToObject(o, "ap", netcfg_ap_on());
+    cJSON_AddStringToObject(o, "ap_ssid", ap);
+    char *txt = cJSON_PrintUnformatted(o);
+    cJSON_Delete(o);
+    if (txt != NULL) {
+        ws_send(fd, txt);
+        cJSON_free(txt);
+    }
+}
+
+static void send_net_scan(int fd, const netcfg_ap_t *aps, int n)
+{
+    cJSON *o = cJSON_CreateObject();
+    cJSON *arr = cJSON_CreateArray();
+    if (o == NULL || arr == NULL) {
+        cJSON_Delete(o);
+        cJSON_Delete(arr);
+        return;
+    }
+    cJSON_AddStringToObject(o, "t", "net_scan");
+    for (int i = 0; i < n; i++) {
+        cJSON *e = cJSON_CreateObject();
+        if (e == NULL) {
+            break;
+        }
+        cJSON_AddStringToObject(e, "ssid", aps[i].ssid);
+        cJSON_AddNumberToObject(e, "rssi", aps[i].rssi);
+        cJSON_AddBoolToObject(e, "lock", aps[i].lock);
+        cJSON_AddItemToArray(arr, e);
+    }
+    cJSON_AddItemToObject(o, "aps", arr);
+    char *txt = cJSON_PrintUnformatted(o);
+    cJSON_Delete(o);
+    if (txt != NULL) {
+        ws_send(fd, txt);
+        cJSON_free(txt);
+    }
+}
+
+// Quet xong (task su kien Wi-Fi): gui MOI client
+static void on_scan_result(const netcfg_ap_t *aps, int n)
+{
+    send_net_scan(-1, aps, n);
+}
+
+// STA co IP / mat ket noi: gui `net` cho moi client
+static void on_net_change(void)
+{
+    send_net(-1);
+}
+
+static void send_what(const char *type, int what, bool with_secs)
+{
+    char b[80];
+    int o = jt(b, sizeof(b), type);
+    o += snprintf(b + o, sizeof(b) - (size_t)o, ",\"what\":\"%s\"", what == NET_WIFI ? "wifi" : "name");
+    if (with_secs) {
+        o += snprintf(b + o, sizeof(b) - (size_t)o, ",\"secs\":%d", CONFIRM_SECS);
+    }
+    snprintf(b + o, sizeof(b) - (size_t)o, "}");
+    ws_send(-1, b);
+}
+
+// Lay + xoa yeu cau dang cho (neu co); tat ma tran. Tra true neu co. out co the NULL.
+static bool net_take(net_req_t *out)
+{
+    xSemaphoreTake(s_net_lock, portMAX_DELAY);
+    bool had = s_pend.active;
+    if (had && out != NULL) {
+        memcpy(out, &s_pend, sizeof(*out));
+    }
+    memset(&s_pend, 0, sizeof(s_pend));
+    s_confirm_active = false;
+    esp_timer_stop(s_confirm_timer);
+    xSemaphoreGive(s_net_lock);
+    if (had) {
+        matrix_off();
+    }
+    return had;
+}
+
+// Nut Chon trong luc cho: dong y -> giao timer luu NVS + ap dung (khong chan task nut)
+static bool net_accept(void)
+{
+    xSemaphoreTake(s_net_lock, portMAX_DELAY);
+    if (!s_pend.active) {
+        xSemaphoreGive(s_net_lock);
+        return false;
+    }
+    memcpy(&s_apply, &s_pend, sizeof(s_apply));
+    memset(&s_pend, 0, sizeof(s_pend));
+    s_confirm_active = false;
+    s_apply_pending = true;
+    esp_timer_stop(s_confirm_timer);
+    xSemaphoreGive(s_net_lock);
+    matrix_off();
+    esp_timer_stop(s_apply_timer);
+    esp_timer_start_once(s_apply_timer, 50 * 1000);
+    return true;
+}
+
+// Task timer: luu NVS -> net_ok (moi client) -> ap dung (Wi-Fi: noi STA moi; ten: khoi dong lai sau 1 s)
+static void net_apply_cb(void *arg)
+{
+    (void)arg;
+    const int what = s_apply.what;
+    bool ok = what == NET_WIFI ? netcfg_wifi_save(s_apply.ssid, s_apply.pass) : netcfg_name_save(s_apply.name, s_apply.color);
+    memset(&s_apply, 0, sizeof(s_apply));   // xoa mat khau
+    if (!ok) {
+        s_apply_pending = false;
+        send_err_msg(-1, what == NET_WIFI ? "bad_net" : "bad_name", "Không lưu được cài đặt, hãy thử lại.");
+        return;
+    }
+    send_what("net_ok", what, false);
+    if (what == NET_WIFI) {
+        netcfg_wifi_apply();
+        s_apply_pending = false;
+        send_net(-1);
+    } else {
+        netcfg_restart_later(1000);   // s_apply_pending giu true toi khi khoi dong lai
+    }
+}
+
+static void net_confirm_timeout_cb(void *arg)
+{
+    (void)arg;
+    bool expired = false;
+    xSemaphoreTake(s_net_lock, portMAX_DELAY);
+    if (s_pend.active && now_ms() >= s_pend.deadline_ms) {
+        memset(&s_pend, 0, sizeof(s_pend));
+        s_confirm_active = false;
+        expired = true;
+    }
+    xSemaphoreGive(s_net_lock);
+    if (expired) {
+        matrix_off();
+        send_err(-1, "confirm_timeout");
+    }
+}
+
+// Bat dau cho xac nhan (thay yeu cau cu, dem lai 30 s). rq bi xoa sau khi sao chep.
+static void net_begin(net_req_t *rq)
+{
+    matrix_show(CONFIRM_IMG, CONFIRM_COLOR);
+    led_set_status(LED_ST_CONFIRM);
+    send_what("confirm", rq->what, true);
+    rq->active = true;
+    rq->deadline_ms = now_ms() + CONFIRM_SECS * 1000;
+    xSemaphoreTake(s_net_lock, portMAX_DELAY);
+    memcpy(&s_pend, rq, sizeof(s_pend));
+    s_confirm_active = true;
+    esp_timer_stop(s_confirm_timer);
+    esp_timer_start_once(s_confirm_timer, (uint64_t)CONFIRM_SECS * 1000000ULL);
+    xSemaphoreGive(s_net_lock);
+    memset(rq, 0, sizeof(*rq));
+}
+
+static bool net_refused(int fd)
+{
+    if (s_busy || s_ota_busy || s_apply_pending) {
+        send_err(fd, "busy");
+        return true;
+    }
+    return false;
+}
+
+static void on_net_scan(int fd)
+{
+    if (!netcfg_scan_start()) {
+        send_net_scan(fd, NULL, 0);   // khong quet duoc: bao danh sach rong de app khong cho mai
+    }
+}
+
+static void on_net_set(int fd, const cJSON *root)
+{
+    const cJSON *js = cJSON_GetObjectItemCaseSensitive(root, "ssid");
+    const cJSON *jp = cJSON_GetObjectItemCaseSensitive(root, "pass");
+    const bool have = cJSON_IsString(js) && js->valuestring != NULL && cJSON_IsString(jp) && jp->valuestring != NULL;
+    if (!have || !netval_ssid_ok(js->valuestring) || !netval_pass_ok(jp->valuestring)) {
+        send_err(fd, "bad_net");
+        return;
+    }
+    if (net_refused(fd)) {
+        return;
+    }
+    net_req_t rq;
+    memset(&rq, 0, sizeof(rq));
+    rq.what = NET_WIFI;
+    snprintf(rq.ssid, sizeof(rq.ssid), "%s", js->valuestring);
+    snprintf(rq.pass, sizeof(rq.pass), "%s", jp->valuestring);
+    memset(jp->valuestring, 0, strlen(jp->valuestring));   // xoa ban mat khau trong cay JSON
+    net_begin(&rq);
+}
+
+static void on_name_set(int fd, const cJSON *root)
+{
+    const cJSON *jn = cJSON_GetObjectItemCaseSensitive(root, "name");
+    const cJSON *jc = cJSON_GetObjectItemCaseSensitive(root, "color");
+    const bool have = cJSON_IsString(jn) && jn->valuestring != NULL && cJSON_IsString(jc) && jc->valuestring != NULL;
+    if (!have || !netval_name_ok(jn->valuestring) || !netval_color_ok(jc->valuestring)) {
+        send_err(fd, "bad_name");
+        return;
+    }
+    if (net_refused(fd)) {
+        return;
+    }
+    net_req_t rq;
+    memset(&rq, 0, sizeof(rq));
+    rq.what = NET_NAME;
+    snprintf(rq.name, sizeof(rq.name), "%s", jn->valuestring);
+    snprintf(rq.color, sizeof(rq.color), "%s", jc->valuestring);
+    net_begin(&rq);
+}
+
+static void on_net_cancel(void)
+{
+    if (net_take(NULL)) {
+        send_err(-1, "confirm_cancel");
+    }
+}
+
+static void net_init(void)
+{
+    s_net_lock = xSemaphoreCreateMutex();
+    const esp_timer_create_args_t ca = {.callback = net_confirm_timeout_cb, .arg = NULL, .dispatch_method = ESP_TIMER_TASK, .name = "net_confirm"};
+    const esp_timer_create_args_t aa = {.callback = net_apply_cb, .arg = NULL, .dispatch_method = ESP_TIMER_TASK, .name = "net_apply"};
+    ESP_ERROR_CHECK(esp_timer_create(&ca, &s_confirm_timer));
+    ESP_ERROR_CHECK(esp_timer_create(&aa, &s_apply_timer));
+    netcfg_set_callbacks(on_net_change, on_scan_result);
+}
+
 static void handle_msg(int fd, const char *text)
 {
     cJSON *root = cJSON_Parse(text);
@@ -953,6 +1250,16 @@ static void handle_msg(int fd, const char *text)
         request_stop("client");
     } else if (strcmp(t, "dry") == 0) {
         on_dry(fd, root);
+    } else if (strcmp(t, "net_get") == 0) {
+        send_net(fd);
+    } else if (strcmp(t, "net_scan") == 0) {
+        on_net_scan(fd);
+    } else if (strcmp(t, "net_set") == 0) {
+        on_net_set(fd, root);
+    } else if (strcmp(t, "name_set") == 0) {
+        on_name_set(fd, root);
+    } else if (strcmp(t, "net_cancel") == 0) {
+        on_net_cancel();
     } else {
         send_err(fd, "bad_msg");   // hub khong co `cal`
     }
@@ -988,10 +1295,12 @@ static esp_err_t ws_handler(httpd_req_t *req)
     if (e == ESP_OK) {
         if (f.type == HTTPD_WS_TYPE_TEXT) {
             handle_msg(fd, (const char *)buf);
+            memset(buf, 0, f.len);   // buffer co the chua mat khau Wi-Fi
         } else {
             send_err(fd, "bad_msg");
         }
     }
+    memset(buf, 0, f.len);
     free(buf);
     return e;
 }
@@ -1170,7 +1479,7 @@ static void housekeeping_task(void *arg)
         vTaskDelay(pdMS_TO_TICKS(500));
         int mv = batt_mv();
 
-        led_status_t st = (mv > 0 && mv < BATT_RUN_REFUSE_MV) ? LED_ST_BATT_LOW : netcfg_eye_status();
+        led_status_t st = s_confirm_active ? LED_ST_CONFIRM : ((mv > 0 && mv < BATT_RUN_REFUSE_MV) ? LED_ST_BATT_LOW : netcfg_eye_status());
         if (st != last) {
             last = st;
             led_set_status(st);
@@ -1178,7 +1487,9 @@ static void housekeeping_task(void *arg)
 
         // Pin yeu (< nguong tu choi run): ma tran bao dau cham than khi ranh; het yeu -> tat
         bool low = mv > 0 && mv < BATT_RUN_REFUSE_MV;
-        if (low && !s_busy && !batt_shown) {
+        if (s_confirm_active) {
+            batt_shown = false;   // ma tran dang bao xac nhan; het cho thi ve trang thai binh thuong o vong sau
+        } else if (low && !s_busy && !batt_shown) {
             matrix_show_batt_low();
             batt_shown = true;
         } else if (!low && batt_shown) {
@@ -1241,6 +1552,7 @@ void app_main(void)
     xTaskCreate(runner_task, "runner", 6144, NULL, 5, NULL);
     ports_init(on_ports_change, on_touch);
 
+    net_init();
     netcfg_start();
     http_start();
     xTaskCreate(housekeeping_task, "house", 4096, NULL, 3, NULL);
