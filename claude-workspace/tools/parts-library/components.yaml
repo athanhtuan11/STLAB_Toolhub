@@ -11,7 +11,7 @@
 #     (dung_tu_ban_ve: true, library/boards_param.py): mat bang dung ban ve, chieu cao linh kien la UOC -> do hang that.
 #   - thu_vien: espressif -> STEP module ESP32 chinh hang (espressif/kicad-libraries 3.2.1, CC-BY-SA-4.0).
 version: 1
-cap_nhat: 2026-12-16
+cap_nhat: 2026-12-23
 library_root: community/freecad-library
 library_roots:
   cyberbrick: community/cyberbrick-official/models
@@ -883,3 +883,44 @@ components:
     lich_su:
       - "2026-12-15: Tuan đo 20 × 42, lỗ cách mép dài 2, mép ngắn ~7"
       - "2026-12-16: ô 21 × 44, trụ (±8,5; ±15) → vòng 4 trụ x ±7,5 (Tuan: vào giữa 1 mm)"
+  - id: solenoid-valve-uni-d-uw-25
+    ten: Van điện từ nước UNI-D UW-25, 1", cuộn 220 VAC
+    loai: van-dien-tu
+    du_an: [pump-control]
+    thong_so:
+      cuon_day_v: "220 VAC, 50/60 Hz (ô đánh dấu trên hộp)"
+      ren_ong: "1 inch, PT1 (nhãn thân + hộp)"
+      lo_van_mm: "25 (ORIFICE trên nhãn thân)"
+      ap_suat_kg_cm2: "0–10 (nhãn thân)"
+      nhiet_do_c: "nhãn thân 80; hộp ghi −5~99 – mâu thuẫn, dùng 80"
+      day_ra: "2 dây cuộn hút; mũi tên trên thân = chiều nước"
+    nguon:
+      - "Nhãn thân + nhãn hộp (ảnh Tuan gửi 2026-12-23)"
+    todo:
+      - "thường đóng (NC) hay thường mở (NO): nhãn không ghi – thử thổi hơi khi chưa có điện"
+      - "công suất / dòng cuộn hút (W, A): nhãn không ghi – đo hoặc tra catalog"
+      - "ô III đánh dấu trên hộp nghĩa là gì – chưa rõ"
+    anh:
+      - {file: images/solenoid-valve-uni-d-uw-25/20261223-top.jpg, goc: top, ngay: 2026-12-23, ghi_chu: "nhãn thân UW-25, mũi tên chiều nước"}
+      - {file: images/solenoid-valve-uni-d-uw-25/20261223-label.jpg, goc: label, ngay: 2026-12-23, ghi_chu: "nhãn hộp: AC220V, PT1"}
+    dung_trong: ["maker/pump-control – 2 van sau bơm (đang thiết kế)"]
+  - id: float-switch-jy-121
+    ten: Phao điện JY-121 (công tắc mực nước, 2 quả phao treo dây, tiếp điểm A/B)
+    loai: phao-dien
+    du_an: [pump-control]
+    thong_so:
+      dien_ap_v: "110–240 VAC (nhãn hộp)"
+      dong_toi_da: "15 A 240 VAC; motor tối đa 0,75 kW / 1 HP 240 VAC (nhãn hộp)"
+      tiep_diem_a: "A1–A2: cạn thì đóng, đầy thì ngắt (bơm lên bồn chứa)"
+      tiep_diem_b: "B1–B2: đầy thì đóng, cạn thì ngắt (chống chạy khô ở bồn hút)"
+      cam: "không nối tiếp điểm A với tiếp điểm B (nhãn hộp)"
+      ghi_chu: "Pump-control motor 2 HP vượt mức 1 HP: chỉ cho phao đóng cắt cuộn hút contactor, không cho dòng motor đi qua"
+    nguon:
+      - "Nhãn hộp (tiếng Trung, ảnh Tuan gửi 2026-12-23)"
+    todo:
+      - "đo thông mạch A1–A2 và B1–B2 khi kéo / thả dây phao trước khi đấu"
+      - "kích thước, ren gắn nắp bồn (mm)"
+    anh:
+      - {file: images/float-switch-jy-121/20261223-label.jpg, goc: label, ngay: 2026-12-23, ghi_chu: "sơ đồ tiếp điểm A/B, thông số điện"}
+      - {file: images/float-switch-jy-121/20261223-box.jpg, goc: box, ngay: 2026-12-23, ghi_chu: "mặt trước hộp JY-121"}
+    dung_trong: ["maker/pump-control – vị trí bồn chờ Tuan chốt"]
