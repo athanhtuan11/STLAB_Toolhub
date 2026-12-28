@@ -6,8 +6,8 @@ static const char *TAG = "relay";
 
 void relays_init(void)
 {
-    const gpio_num_t pins[3] = {PUMP_RELAY_GPIO, VALVE1_RELAY_GPIO, VALVE2_RELAY_GPIO};
-    for (int i = 0; i < 3; i++) {
+    const gpio_num_t pins[4] = {PUMP_RELAY_GPIO, VALVE1_RELAY_GPIO, VALVE2_RELAY_GPIO, LIGHT_RELAY_GPIO};
+    for (int i = 0; i < 4; i++) {
         // Muc 0 TRUOC khi bat output de khong co xung dong relay luc khoi dong
         gpio_set_level(pins[i], 0);
         gpio_config_t io = {
@@ -28,6 +28,7 @@ void relays_init(void)
     ESP_ERROR_CHECK(gpio_config(&fl));
     ESP_LOGI(TAG, "bom GPIO%d / van1 GPIO%d / van2 GPIO%d = TAT; phao GPIO%d", PUMP_RELAY_GPIO, VALVE1_RELAY_GPIO,
              VALVE2_RELAY_GPIO, FLOAT_GPIO);
+    ESP_LOGI(TAG, "den GPIO%d = TAT", LIGHT_RELAY_GPIO);
 }
 
 void relays_write(bool pump, bool valve1, bool valve2)
@@ -35,6 +36,11 @@ void relays_write(bool pump, bool valve1, bool valve2)
     gpio_set_level(PUMP_RELAY_GPIO, pump ? 1 : 0);
     gpio_set_level(VALVE1_RELAY_GPIO, valve1 ? 1 : 0);
     gpio_set_level(VALVE2_RELAY_GPIO, valve2 ? 1 : 0);
+}
+
+void light_write(bool on)
+{
+    gpio_set_level(LIGHT_RELAY_GPIO, on ? 1 : 0);
 }
 
 bool float_read_dry(void)

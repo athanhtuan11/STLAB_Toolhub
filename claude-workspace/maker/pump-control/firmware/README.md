@@ -35,6 +35,7 @@ Thiết bị "Máy bơm" (node "STLab Máy bơm").
 | Phiên bản, Bản mới | chỉ đọc | "Bản mới" hiện tiến trình cập nhật |
 | Kiểm tra bản mới, Cập nhật | nút | xem mục Cập nhật firmware từ xa |
 | Khởi động lại | nút | khởi động lại ESP32 sau 2 s (relay TẮT); từ chối khi đang tưới/bơm hoặc đang tải bản mới (Tuan 2026-12-28) |
+| **Thiết bị "Đèn"** (riêng) – Bật/Tắt | công tắc, đặt lịch được | relay **GPIO27** chung đèn trụ + đèn hắt; mất điện có lại = TẮT (Tuan 2026-12-28) |
 - **Hai nút Tưới cây / Bơm nước lên bồn loại trừ nhau**: bật nút này → nút kia tự TẮT. Không bao giờ chạy 2 việc cùng lúc.
   Chuyển việc khi bơm đang chạy = "mở trước, đóng sau": mở van mới, 2 s sau mới đóng van cũ, bơm không tắt.
 - Cài đặt (Thời gian tưới, Tự bơm, Bơm bồn tối đa) lưu bằng NVS namespace `stlab`, khóa `irr_min`, `tank_on`, `tank_max`

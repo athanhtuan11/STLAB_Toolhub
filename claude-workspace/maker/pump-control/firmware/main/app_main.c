@@ -211,6 +211,22 @@ static void sync_all(void)
     esp_rmaker_report_updated_params();
 }
 
+// ---- Den (thiet bi rieng tren app; relay GPIO27; mat dien co lai = TAT) ----
+static esp_rmaker_param_t *s_light;
+static bool s_light_on;
+
+static esp_err_t light_cb(const esp_rmaker_device_t *device, const esp_rmaker_param_t *param,
+                          const esp_rmaker_param_val_t val, void *priv_data, esp_rmaker_write_ctx_t *ctx)
+{
+    if (param == s_light) {
+        s_light_on = val.val.b;
+        light_write(s_light_on);
+        ESP_LOGI(TAG, "den %s tu %s", s_light_on ? "BAT" : "TAT", esp_rmaker_device_cb_src_to_str(ctx->src));
+        esp_rmaker_param_update_and_report(param, val);
+    }
+    return ESP_OK;
+}
+
 static void mqtt_event_handler(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     if (!s_ready) {
@@ -218,6 +234,9 @@ static void mqtt_event_handler(void *arg, esp_event_base_t base, int32_t id, voi
     }
     ESP_LOGI(TAG, "MQTT ket noi -> dong bo app, kiem ban moi sau %d s", OTA_FIRST_CHECK_S);
     sync_all();
+    if (s_light) {
+        esp_rmaker_param_update_and_report(s_light, esp_rmaker_bool(s_light_on));
+    }
     if (s_ota_first) {
         esp_timer_stop(s_ota_first);
         esp_timer_start_once(s_ota_first, OTA_FIRST_CHECK_S * 1000000LL);
@@ -587,6 +606,16 @@ void app_main(void)
     ota_pull_init(ota_status_cb, ota_work_cb);
 
     esp_rmaker_node_add_device(node, dev);
+
+    esp_rmaker_device_t *light = esp_rmaker_device_create("Đèn", ESP_RMAKER_DEVICE_LIGHTBULB, NULL);
+    esp_rmaker_device_add_cb(light, light_cb, NULL);
+    esp_rmaker_device_add_param(light, esp_rmaker_name_param_create(ESP_RMAKER_DEF_NAME_PARAM, "Đèn trụ + hắt"));
+    s_light = esp_rmaker_param_create("Bật/Tắt", ESP_RMAKER_PARAM_POWER, esp_rmaker_bool(false),
+                                      PROP_FLAG_READ | PROP_FLAG_WRITE);  // khong luu: mat dien co lai = TAT
+    esp_rmaker_param_add_ui_type(s_light, ESP_RMAKER_UI_TOGGLE);
+    esp_rmaker_device_add_param(light, s_light);
+    esp_rmaker_device_assign_primary_param(light, s_light);
+    esp_rmaker_node_add_device(node, light);
 
     esp_rmaker_ota_enable_default();
     esp_rmaker_timezone_service_enable();
