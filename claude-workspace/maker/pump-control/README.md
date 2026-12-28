@@ -12,6 +12,7 @@
 | 2026-12-28 | Thêm **2 van UW-25 thường đóng**: van 1 lên bồn chứa (phao JY-121), van 2 tưới vườn; nguồn giếng khoan (không chống chạy khô) |
 | 2026-12-28 | **Khóa liên động**: bơm chỉ chạy khi có van mở ≥ 2 s; tắt bơm trước, 2 s sau đóng van. **Bỏ vị trí TAY** (chỉ TẮT / TỰ ĐỘNG) vì TAY bơm vào van đóng |
 | 2026-12-28 | Phao: tiếp điểm khô 3,3 V vào **GPIO25, pull-up trong chip**, không điện trở/tụ (Tuan bỏ RC; bản RC cũ ở `docs/draw_float_wiring.py`); relay 2 kênh cũ hỏng |
+| 2026-12-28 | **Không dùng dây đất PE** (Tuan quyết, đã được cảnh báo rò điện ra vỏ motor / trụ đèn) → bắt buộc RCD 30 mA, TEST phải nhảy: `TODO` chưa kiểm |
 
 ## Giai đoạn
 | GĐ | Việc | Trạng thái |

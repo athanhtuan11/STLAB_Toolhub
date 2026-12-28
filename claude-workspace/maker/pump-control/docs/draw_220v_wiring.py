@@ -11,8 +11,8 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 
 OUT = Path(__file__).parent / "img" / "wiring-220v.png"
-C_L, C_N, C_PE, C_LV = "#c53030", "#2b6cb0", "#2f855a", "#4a5568"
-Y_L, Y_N, Y_PE = 14.0, 1.6, 0.6
+C_L, C_N, C_LV = "#c53030", "#2b6cb0", "#4a5568"
+Y_L, Y_N = 14.0, 1.6
 
 
 def line(ax, pts, c, lw=2.6):
@@ -48,7 +48,7 @@ def main():
     ax.axis("off")
     ax.text(12, 15.5, "pump-control – đấu relay ra thiết bị 220 VAC (fw 1.5.0, có KP36)", ha="center", fontsize=17,
             fontweight="bold")
-    for y, c, t in ((Y_L, C_L, "L"), (Y_N, C_N, "N"), (Y_PE, C_PE, "PE")):
+    for y, c, t in ((Y_L, C_L, "L"), (Y_N, C_N, "N")):
         line(ax, [(0.2, y), (24.4, y)], c, lw=3.6)
         ax.text(0, y, t, ha="right", va="center", fontsize=15, fontweight="bold", color=c)
     ax.text(0.3, Y_L + 0.25, "từ aptomat + RCD tủ nhà", fontsize=10, color=C_L)
@@ -75,8 +75,6 @@ def main():
     dot(ax, 10.4, Y_N, C_N)
     box(ax, 7.5, 8.8, 3.4, 1.4, "Tiếp điểm chính\ncontactor MC-22b", "#fefcbf")
     box(ax, 7.5, 4.6, 3.4, 1.6, "MOTOR BƠM\n2 HP", "#e9d8fd")
-    line(ax, [(7.5, 4.6), (7.5, Y_PE)], C_PE)
-    dot(ax, 7.5, Y_PE, C_PE)
     ax.text(7.5, 12.2, "dây 2,5 mm²", ha="center", fontsize=10, color="#744210")
 
     # 3 cot con lai: L -> COM, NO -> tai -> N
@@ -91,9 +89,6 @@ def main():
         dot(ax, x, Y_N, C_N)
         part(ax, x, 8.8, 3.2, 1.4, f"Relay {name}\nIN ← {gpio}", "#ebf8ff", "COM", "NO")
         part(ax, x, 4.2, 3.2, 1.6, load, fc, "dây 1", "dây 2")
-    line(ax, [(23.4, 4.2), (23.4, Y_PE)], C_PE)
-    dot(ax, 23.4, Y_PE, C_PE)
-    ax.text(23.55, 3.0, "vỏ đèn\nkim loại", fontsize=9, color=C_PE, va="center")
 
     notes = [
         ("Mỗi relay chỉ dùng COM + NO, để trống NC. Jumper H. Dây điều khiển 1 mm².", "#222"),
@@ -101,9 +96,11 @@ def main():
          "KHÔNG đưa 220 V vào phao.", C_LV),
         ("KP36: chưa có áp, cặp chân đúng phải THÔNG; áp cao phải HỞ. Đo đồng hồ trước khi đấu.", "#222"),
         ("⚠ CẮT APTOMAT, thử không điện rồi mới đấu. Công tắc ở TẮT thì van và đèn VẪN có thể có điện.", C_L),
+        ("⚠ KHÔNG có dây đất (Tuan chọn 2026-12-28): BẮT BUỘC có RCD 30 mA, bấm TEST phải nhảy. "
+         "Cắt aptomat trước khi chạm vỏ motor / trụ đèn.", C_L),
     ]
     for i, (t, c) in enumerate(notes):
-        ax.text(-0.6, -0.5 - i * 0.75, t, fontsize=11.5, va="top", color=c, fontweight="bold" if c == C_L else "normal")
+        ax.text(-0.6, 0.6 - i * 0.75, t, fontsize=11.5, va="top", color=c, fontweight="bold" if c == C_L else "normal")
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT, bbox_inches="tight", facecolor="white")
