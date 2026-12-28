@@ -54,7 +54,7 @@ def capacitor(ax, x, y_top, y_bot, label):
     line(ax, [(x, mid - 0.12), (x, y_bot)], C_GND)
     for yy in (mid + 0.12, mid - 0.12):
         line(ax, [(x - 0.4, yy), (x + 0.4, yy)], lw=3)
-    ax.text(x + 0.55, mid, label, ha="left", va="center", fontsize=13, fontweight="bold")
+    ax.text(x - 0.55, mid, label, ha="right", va="center", fontsize=13, fontweight="bold")
 
 
 def main():
@@ -64,7 +64,7 @@ def main():
     ax.set_aspect("equal")
     ax.axis("off")
 
-    ax.text(3.5, 8.25, "pump-control – Đấu phao JY-121 vào ESP32 (3,3 V, không cách ly)",
+    ax.text(3.5, 8.25, "pump-control – Đấu phao JY-121 vào ESP32 (3,3 V, không cách ly) – linh kiện có sẵn: 2 kΩ + 47 µF",
             ha="center", va="center", fontsize=16, fontweight="bold")
 
     # --- Ngan dien ap thap trong tu ---
@@ -87,14 +87,14 @@ def main():
 
     # 3V3 -> R keo len 470 -> nut N
     line(ax, [(9.6, y33), (xN, y33)], C_33)
-    resistor(ax, xN, y33, xN, ysig, "470 Ω\n(kéo lên)")
+    resistor(ax, xN, y33, xN, ysig, "2 × 2 kΩ\nsong song\n(= 1 kΩ, kéo lên)")
     dot(ax, xN, ysig)
     # N -> R noi tiep 1k -> nut G -> GPIO32
-    resistor(ax, xN, ysig, xG, ysig, "1 kΩ (nối tiếp)")
+    resistor(ax, xN, ysig, xG, ysig, "2 kΩ (nối tiếp)")
     dot(ax, xG, ysig)
     line(ax, [(xG, ysig), (9.6, ysig)])
     # tu 100 nF G -> GND
-    capacitor(ax, xG, ysig, ygnd, "100 nF")
+    capacitor(ax, xG, ysig, ygnd, "47 µF hóa\n(+ phía GPIO,\n− về GND)")
     dot(ax, xG, ygnd)
     # ray GND
     line(ax, [(-1.0, ygnd), (9.6, ygnd)], C_GND)
@@ -127,7 +127,7 @@ def main():
     ax.text(-5.9, -1.0,
             "Cạn: A1–A2 đóng → GPIO32 = LOW → mở van 1 + bơm lên bồn.     "
             "Đầy hoặc ĐỨT DÂY: GPIO32 = HIGH → dừng (an toàn).\n"
-            "Dòng qua tiếp điểm ≈ 3,3 V / 470 Ω ≈ 7 mA.  Firmware lọc: giữ nguyên ≈ 5 s mới tính.  "
+            "Dòng qua tiếp điểm ≈ 3,3 V / 1 kΩ ≈ 3,3 mA.  Firmware lọc: giữ nguyên ≈ 5 s mới tính.  "
             "\"Chạy tối đa\" chặn bơm mãi nếu phao kẹt.",
             fontsize=10.5, va="top")
     ax.text(-5.9, -2.05,
