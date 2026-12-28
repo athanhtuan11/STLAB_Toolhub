@@ -25,10 +25,10 @@ Thiết bị "Máy bơm" (node "STLab Máy bơm").
 |---|---|---|
 | **Tưới cây** (nút chính, `esp.param.power`) | công tắc | mở van 2 + bơm; không lưu (mất điện có lại TẮT); đặt được trong **Lịch (Schedules)**; tự tắt khi hết "Thời gian tưới" |
 | **Bơm nước lên bồn** | công tắc | mở van 1 + bơm; không lưu; tự tắt khi phao **Đầy** (ổn định 5 s) hoặc hết "Bơm bồn tối đa" (lỗi phao); phao Đầy lúc bấm → từ chối + alert "Bồn đã đầy" |
-| Thời gian tưới (phút) | thanh kéo 1–240, bước 1 | mặc định **15**, lưu NVS (Tuan 2026-12-28) |
+| Thời gian tưới (phút) | thanh kéo 1–30, bước 1 | mặc định **15**, lưu NVS (Tuan 2026-12-28) |
 | Còn lại (phút) | chỉ đọc | phút tưới còn lại |
 | Tự bơm lên bồn | công tắc | lưu NVS; **chỉ bơm bồn, không bao giờ tự bật Tưới cây**; ưu tiên thấp (nhường Tưới cây rồi tự bơm tiếp) |
-| Bơm bồn tối đa (phút) | thanh kéo 1–240, bước 1 | mặc định **3**, lưu NVS (Tuan 2026-12-28); quá giới hạn → lỗi phao + alert |
+| Bơm bồn tối đa (phút) | thanh kéo 1–30, bước 1 | mặc định **3**, lưu NVS (Tuan 2026-12-28); quá giới hạn → lỗi phao + alert |
 | Mức bồn | chỉ đọc | Cạn / Đầy / Chưa rõ |
 | Trạng thái | chỉ đọc | Nghỉ / Đang tưới cây / Đang bơm lên bồn / Đang chuyển van / Đang mở van / Lỗi phao – kiểm tra / Bồn đầy |
 | Giờ thiết bị | chỉ đọc, mỗi phút | phải trùng giờ Việt Nam |

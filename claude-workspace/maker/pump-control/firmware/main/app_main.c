@@ -104,6 +104,7 @@ static water_inputs_t s_in = {
 };
 static volatile bool s_ready;  // RainMaker da start -> moi duoc bao len app
 static bool s_busy;  // co viec dang chay (cho nut cai firmware)
+static bool s_tank_by_auto;  // nut "Bơm nước lên bồn" dang BAT do che do tu bom bat (khong phai khach bam)
 
 static const char *const STATE_TEXT[] = {
     [WATER_ST_IDLE] = "Nghỉ",
@@ -298,10 +299,12 @@ static void water_tick_cb(void *arg)
     }
     if (o.events & (WATER_EV_TANK_DONE | WATER_EV_TANK_REFUSED_FULL | WATER_EV_FLOAT_FAULT)) {
         s_in.tank_req = false;  // nut bom bon ve TAT
+        s_tank_by_auto = false;
     }
     bool tank_mirror = false;
     if (o.tanking && !s_in.tank_req && !s_in.irrigate_req) {
         s_in.tank_req = true;  // tu bom dang chay -> nut "Bơm nước lên bồn" hien BAT
+        s_tank_by_auto = true;
         tank_mirror = true;
     }
     bool tank_btn_off = (o.events & (WATER_EV_TANK_DONE | WATER_EV_TANK_REFUSED_FULL | WATER_EV_FLOAT_FAULT)) != 0;
@@ -384,6 +387,7 @@ static esp_err_t write_cb(const esp_rmaker_device_t *device, const esp_rmaker_pa
         ESP_LOGI(TAG, "lenh BOM BON %s tu %s", val.val.b ? "BAT" : "TAT", esp_rmaker_device_cb_src_to_str(ctx->src));
         xSemaphoreTake(s_lock, portMAX_DELAY);
         s_in.tank_req = val.val.b;
+        s_tank_by_auto = false;  // khach bam tay -> tu do la lenh tay
         bool irr_was = s_in.irrigate_req;
         if (val.val.b) {
             s_in.irrigate_req = false;  // 2 nut loai tru nhau
@@ -414,9 +418,19 @@ static esp_err_t write_cb(const esp_rmaker_device_t *device, const esp_rmaker_pa
     } else if (strcmp(name, PARAM_TANK) == 0) {
         xSemaphoreTake(s_lock, portMAX_DELAY);
         s_in.tank_mode = val.val.b;
+        // Tat che do tu bom -> dung luon lan bom ma che do tu dong da bat (Tuan 2026-12-28: nut van ON la loi)
+        bool stop_auto = !val.val.b && s_tank_by_auto && s_in.tank_req;
+        if (stop_auto) {
+            s_in.tank_req = false;
+            s_tank_by_auto = false;
+        }
         xSemaphoreGive(s_lock);
         settings_save_u8(NVS_KEY_TANK, val.val.b ? 1 : 0);  // mat dien co lai van giu che do
-        esp_rmaker_param_update_and_report(param, val);
+        esp_rmaker_param_update(param, val);
+        if (stop_auto) {
+            upd(s_tankbtn, esp_rmaker_bool(false));
+        }
+        esp_rmaker_report_updated_params();
     } else if (strcmp(name, PARAM_CHECK) == 0) {
         if (val.val.b) {
             ota_pull_check_async(true);  // dang kiem/tai -> bo qua

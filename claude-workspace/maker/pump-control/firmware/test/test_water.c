@@ -40,7 +40,7 @@ static void sim_init(sim_t *s, uint32_t t0)
     s->t0 = t0;
     water_init(&s->w, t0);
     s->in.irrigate_minutes = 30;
-    s->in.tank_max_minutes = 60;
+    s->in.tank_max_minutes = 30;
     s->in.float_dry = false;
     s->pump_off = t0;
 }
@@ -581,7 +581,7 @@ static void case_ota_block(void)
 
 static void case_minutes_clamp(void)
 {
-    begin("so phut ngoai khoang bi kep 1..240");
+    begin("so phut ngoai khoang bi kep 1..30");
     sim_t s;
     sim_init(&s, 0);
     settle_full(&s);
@@ -591,7 +591,7 @@ static void case_minutes_clamp(void)
     CHECK(s.o.irrigate_left_min == 1, "kep len 1 (%d)", s.o.irrigate_left_min);
     s.in.irrigate_minutes = 100000;
     sim_step(&s, 100);
-    CHECK(s.o.irrigate_left_min == 240, "kep xuong 240 (%d)", s.o.irrigate_left_min);
+    CHECK(s.o.irrigate_left_min == 30, "kep xuong 30 (%d)", s.o.irrigate_left_min);
 }
 
 static void case_time_wrap(void)
@@ -629,8 +629,8 @@ static long case_random_sweep(void)
             if (((rnd >> 12) & flip_mask) == 0) s.in.tank_mode = !s.in.tank_mode;
             if (((rnd >> 4) & (flip_mask >> 1)) == 0) s.in.float_dry = !s.in.float_dry;
             if (((rnd >> 16) & 0x3FFF) == 0) s.in.block_new = !s.in.block_new;
-            if (((rnd >> 18) & 0x7FF) == 0) s.in.irrigate_minutes = 5 + 5 * (int)((rnd >> 9) % 48);
-            if (((rnd >> 20) & 0x7FF) == 0) s.in.tank_max_minutes = 5 + 5 * (int)((rnd >> 9) % 48);
+            if (((rnd >> 18) & 0x7FF) == 0) s.in.irrigate_minutes = 1 + (int)((rnd >> 9) % 30);
+            if (((rnd >> 20) & 0x7FF) == 0) s.in.tank_max_minutes = 1 + (int)((rnd >> 9) % 30);
             if ((rnd & 0xFFFFF) == 5) s.in.irrigate_minutes = 5, s.in.tank_max_minutes = 5;
             uint32_t dt = ((seed >> 5) & 0x1F) == 0 ? 200 : 100;
             sim_step(&s, dt);

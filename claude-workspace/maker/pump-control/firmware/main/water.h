@@ -14,7 +14,7 @@
 #define WATER_FLOAT_STABLE_MS 5000u  // phao phai on dinh 5 s moi nhan (FLOAT_STABLE_S = 5)
 
 #define WATER_MIN_MINUTES 1   // Tuan 2026-12-28: bom bon 3 phut -> cho xuong 1
-#define WATER_MAX_MINUTES 240
+#define WATER_MAX_MINUTES 30   // Tuan 2026-12-28: thang 1..30 cho de nhin (truoc 240)
 #define WATER_IRRIGATE_DEFAULT_MIN 15  // Tuan 2026-12-28
 #define WATER_TANK_MAX_DEFAULT_MIN 3   // Tuan 2026-12-28
 
@@ -48,8 +48,8 @@ typedef struct {
     bool tank_mode;         // che do tu bom len bon (uu tien thap: chi chay khi phao can va khong tuoi)
     bool float_dry;         // phao tho: true = LOW = can
     bool block_new;         // dang OTA: khong bat dau viec moi
-    int irrigate_minutes;   // 1..240 (ngoai khoang -> kep lai)
-    int tank_max_minutes;   // 1..240
+    int irrigate_minutes;   // 1..30 (ngoai khoang -> kep lai)
+    int tank_max_minutes;   // 1..30
 } water_inputs_t;
 
 typedef struct {
