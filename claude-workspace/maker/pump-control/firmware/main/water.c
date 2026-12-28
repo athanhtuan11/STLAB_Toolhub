@@ -52,11 +52,19 @@ water_outputs_t water_step(water_t *w, uint32_t now, const water_inputs_t *in)
         w->level = w->cand_dry ? WATER_LEVEL_DRY : WATER_LEVEL_FULL;
     }
 
-    // 2) Loi phao: xoa khi tat che do bom bon hoac phao bao DAY
-    if (w->fault && (!in->tank_mode || w->level == WATER_LEVEL_FULL)) {
+    // 2) Loi phao: xoa khi tat che do tu dong, hoac phao bao DAY;
+    //    nut tay vua bat (canh len) cung xoa loi (khach chu dong thu lai)
+    bool tr = in->tank_req;
+    if (!tr) {
+        w->tank_ignore = false;
+    }
+    bool mode_off_edge = !in->tank_mode && w->prev_tank_mode;  // tat che do tu dong = xoa loi (nhu cu)
+    w->prev_tank_mode = in->tank_mode;
+    if (w->fault && (mode_off_edge || w->level == WATER_LEVEL_FULL || (tr && !w->prev_tank_req))) {
         w->fault = false;
         events |= WATER_EV_FLOAT_FAULT_CLEAR;
     }
+    w->prev_tank_req = tr;
 
     // 3) Viec tuoi vuon (muc yeu cau; viec moi bi chan khi OTA)
     if (!in->irrigate_req) {
@@ -77,8 +85,14 @@ water_outputs_t water_step(water_t *w, uint32_t now, const water_inputs_t *in)
         events |= WATER_EV_IRRIGATE_DONE;
     }
 
-    // 4) Viec bom len bon
-    bool can_tank = in->tank_mode && !w->fault && w->level == WATER_LEVEL_DRY;
+    // 4) Viec bom len bon (loai tru voi tuoi: dang tuoi thi bom bon nhuong; tuoi xong thi tu bom tiep neu van can)
+    bool manual = tr && !w->tank_ignore;
+    if (manual && w->level == WATER_LEVEL_FULL) {
+        events |= w->tank_active ? WATER_EV_TANK_DONE : WATER_EV_TANK_REFUSED_FULL;
+        w->tank_ignore = true;  // cho app tat nut roi moi nhan lai
+        manual = false;
+    }
+    bool can_tank = !w->fault && !w->irrig_active && w->level == WATER_LEVEL_DRY && (manual || in->tank_mode);
     if (!can_tank) {
         w->tank_active = false;
     } else if (!w->tank_active && !in->block_new) {
@@ -143,14 +157,16 @@ water_outputs_t water_step(water_t *w, uint32_t now, const water_inputs_t *in)
     }
     if (pump_want && !w->pump) {
         o.status = WATER_ST_WAIT_VALVE;
-    } else if (want1 && want2) {
-        o.status = WATER_ST_BOTH;
+    } else if (w->pump && w->valve1 && w->valve2) {
+        o.status = WATER_ST_SWITCH;
     } else if (want2) {
         o.status = WATER_ST_IRRIGATE;
     } else if (want1) {
         o.status = WATER_ST_TANK;
     } else if (w->fault) {
         o.status = WATER_ST_FLOAT_FAULT;
+    } else if (w->level == WATER_LEVEL_FULL && in->tank_mode) {
+        o.status = WATER_ST_TANK_FULL;
     } else {
         o.status = WATER_ST_IDLE;
     }

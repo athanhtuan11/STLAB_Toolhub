@@ -30,6 +30,7 @@ typedef struct {
     uint32_t ev;      // su kien cong don
     int viol;         // so lan vi pham bat bien
     uint32_t t0;
+    bool app;         // mo phong app: xu ly su kien, 2 nut loai tru nhau
 } sim_t;
 
 static void sim_init(sim_t *s, uint32_t t0)
@@ -76,10 +77,36 @@ static void sim_step(sim_t *s, uint32_t dt)
         s->viol++;
         CHECK(0, "bom bat nhung khong van nao mo");
     }
+    // BAT BIEN 5: khong bao gio 2 viec cung luc, khong bao gio 2 nut cung BAT (khi mo phong app)
+    if (s->o.irrigating && s->o.tanking) {
+        s->viol++;
+        CHECK(0, "bat bien 5: tuoi va bom bon cung luc");
+    }
+    if (s->app) {
+        if (s->o.events & (WATER_EV_IRRIGATE_DONE | WATER_EV_IRRIGATE_BLOCKED)) s->in.irrigate_req = false;
+        if (s->o.events & (WATER_EV_TANK_DONE | WATER_EV_TANK_REFUSED_FULL | WATER_EV_FLOAT_FAULT)) s->in.tank_req = false;
+        if (s->in.irrigate_req && s->in.tank_req) {
+            s->viol++;
+            CHECK(0, "bat bien 5: 2 nut cung BAT");
+        }
+    }
     if (!s->o.pump && s->p_pump) s->pump_off = s->t;
     s->p_pump = s->o.pump;
     s->p_v1 = s->o.valve1;
     s->p_v2 = s->o.valve2;
+}
+
+// Bam nut (mo phong app): bat nut nay -> nut kia tu TAT
+static void press_irrigate(sim_t *s, bool on)
+{
+    s->in.irrigate_req = on;
+    if (on) s->in.tank_req = false;
+}
+
+static void press_tank(sim_t *s, bool on)
+{
+    s->in.tank_req = on;
+    if (on) s->in.irrigate_req = false;
 }
 
 static void run_ms(sim_t *s, uint32_t ms)
@@ -288,65 +315,195 @@ static void case_tank_fault(void)
 
 static void case_overlap(void)
 {
-    begin("2 viec chong nhau roi ket thuc lan luot");
+    begin("tu bom bon dang chay, khach bat tuoi: chuyen van 2 s bom khong tat; tuoi xong tu bom bon tiep");
     sim_t s;
     sim_init(&s, 0);
+    s.app = true;
     s.in.tank_mode = true;
     s.in.float_dry = true;
     run_ms(&s, 10000);
-    CHECK(s.o.pump && s.o.valve1, "dang bom bon");
-    s.in.irrigate_req = true;
+    CHECK(s.o.pump && s.o.valve1 && !s.o.valve2, "dang bom bon");
+    press_irrigate(&s, true);
     sim_step(&s, 100);
-    CHECK(s.o.valve1 && s.o.valve2 && s.o.pump, "mo them van2, bom van chay");
-    CHECK(s.o.status == WATER_ST_BOTH, "Tuoi + bom bon");
-    run_ms(&s, 5000);
-    // bon day truoc: dong van1 ngay, bom van chay
-    s.in.float_dry = false;
-    run_ms(&s, 5300);
-    CHECK(s.o.pump && s.o.valve2 && !s.o.valve1, "bon day: van1 dong ngay, bom chay tiep cho tuoi");
-    CHECK(s.o.status == WATER_ST_IRRIGATE, "con tuoi");
-    s.in.irrigate_req = false;
+    CHECK(s.o.valve1 && s.o.valve2 && s.o.pump, "mo van2 truoc, van1 con mo, bom van chay");
+    CHECK(s.o.status == WATER_ST_SWITCH, "Dang chuyen van");
+    CHECK(s.o.irrigating && !s.o.tanking, "bom bon nhuong tuoi");
+    uint32_t t0 = s.t;
+    while (s.o.valve1 && s.t - t0 < 5000) {
+        sim_step(&s, 100);
+        CHECK(s.o.pump, "bom khong duoc tat trong luc chuyen van");
+    }
+    CHECK(s.t - t0 >= WATER_VALVE_LEAD_MS - 100 && s.t - t0 <= WATER_VALVE_LEAD_MS + 300, "van1 dong sau ~2 s (%u)", (unsigned)(s.t - t0));
+    CHECK(s.o.pump && s.o.valve2 && !s.o.valve1 && s.o.status == WATER_ST_IRRIGATE, "da sang tuoi");
+    run_ms(&s, 20000);
+    CHECK(s.o.pump && s.o.valve2 && !s.o.valve1, "tuoi on dinh du phao van can (tu bom nhuong)");
+    // tuoi xong (tat tay) -> phao van can -> tu bom bon tiep, bom van chay
+    press_irrigate(&s, false);
     sim_step(&s, 100);
-    CHECK(!s.o.pump && s.o.valve2, "tat tuoi: bom tat truoc");
-    run_ms(&s, 2200);
-    CHECK(!s.o.valve2, "van2 dong sau 2 s");
-    // dao nguoc: tuoi xong truoc, bon con
-    s.in.float_dry = true;
-    run_ms(&s, 10000);
-    s.in.irrigate_req = true;
-    run_ms(&s, 4000);
-    s.in.irrigate_req = false;
-    sim_step(&s, 100);
-    CHECK(s.o.pump && s.o.valve1 && !s.o.valve2, "tuoi xong: van2 dong ngay, bom van chay cho bon");
+    CHECK(s.o.pump && s.o.valve1 && s.o.valve2 && s.o.tanking, "tuoi tat: tu bom bon lai, bom khong tat");
+    run_ms(&s, 2500);
+    CHECK(s.o.pump && s.o.valve1 && !s.o.valve2, "van2 dong sau 2 s, bom bon tiep");
     CHECK(s.viol == 0, "vi pham bat bien");
 }
 
-static void case_new_job_not_ready(void)
+static void case_switch_tank_to_irrigate(void)
 {
-    begin("viec 1 xong khi viec 2 vua mo van (<2 s): van viec 1 giu cho den khi van 2 san sang");
+    begin("nut: dang bom bon -> bat tuoi (nut bom bon tu TAT), van chong 2 s, bom chay lien tuc; roi nguoc lai");
     sim_t s;
     sim_init(&s, 0);
+    s.app = true;
+    s.in.float_dry = true;
+    run_ms(&s, 6000);  // phao can on dinh
+    press_tank(&s, true);
+    run_ms(&s, 3000);
+    CHECK(s.o.pump && s.o.valve1 && !s.o.valve2 && s.o.status == WATER_ST_TANK, "bom bon bang nut tay");
+    press_irrigate(&s, true);
+    CHECK(!s.in.tank_req, "nut bom bon tu TAT");
+    sim_step(&s, 100);
+    CHECK(s.o.pump && s.o.valve1 && s.o.valve2 && s.o.status == WATER_ST_SWITCH, "2 van mo, bom chay");
+    uint32_t t0 = s.t;
+    while (s.o.valve1 && s.t - t0 < 5000) {
+        sim_step(&s, 100);
+        CHECK(s.o.pump, "bom lien tuc");
+    }
+    CHECK(s.t - t0 >= WATER_VALVE_LEAD_MS - 100, "van cu dong sau >= 2 s (%u)", (unsigned)(s.t - t0));
+    CHECK(s.o.pump && s.o.valve2 && !s.o.valve1 && s.o.status == WATER_ST_IRRIGATE, "dang tuoi");
+    // nguoc lai: tuoi -> bom bon
+    press_tank(&s, true);
+    CHECK(!s.in.irrigate_req, "nut tuoi tu TAT");
+    sim_step(&s, 100);
+    CHECK(s.o.pump && s.o.valve1 && s.o.valve2, "mo van1, van2 con mo, bom chay");
+    t0 = s.t;
+    while (s.o.valve2 && s.t - t0 < 5000) {
+        sim_step(&s, 100);
+        CHECK(s.o.pump, "bom lien tuc (chieu nguoc)");
+    }
+    CHECK(s.t - t0 >= WATER_VALVE_LEAD_MS - 100, "van2 dong sau >= 2 s (%u)", (unsigned)(s.t - t0));
+    CHECK(s.o.pump && s.o.valve1 && !s.o.valve2 && s.o.status == WATER_ST_TANK, "dang bom bon");
+    CHECK(s.viol == 0, "vi pham bat bien");
+}
+
+static void case_rapid_toggle(void)
+{
+    begin("bam qua lai tuoi <-> bom bon don dap (< 2 s moi lan): bom khong tat, bat bien giu");
+    sim_t s;
+    sim_init(&s, 0);
+    s.app = true;
+    s.in.float_dry = true;
+    run_ms(&s, 6000);
+    press_irrigate(&s, true);
+    run_ms(&s, 3000);
+    CHECK(s.o.pump, "dang tuoi");
+    for (int k = 0; k < 60; k++) {
+        if (k & 1) press_irrigate(&s, true); else press_tank(&s, true);
+        run_ms(&s, 300 + (k % 5) * 200);  // 0,3 .. 1,1 s
+        CHECK(s.o.pump, "bom van chay khi bam don dap (k=%d)", k);
+        CHECK(s.o.valve1 || s.o.valve2, "co van mo");
+    }
+    // ket thuc: tat het -> bom tat truoc, van dong sau
+    press_tank(&s, false);
+    press_irrigate(&s, false);
+    sim_step(&s, 100);
+    CHECK(!s.o.pump, "tat het -> bom tat");
+    run_ms(&s, 2500);
+    CHECK(!s.o.valve1 && !s.o.valve2, "van dong sau 2 s");
+    CHECK(s.viol == 0, "vi pham bat bien");
+}
+
+static void case_tank_refused_full(void)
+{
+    begin("bom bon khi phao DAY -> tu choi (nut ve TAT); phao CHUA RO -> cho; xong khi day");
+    sim_t s;
+    sim_init(&s, 0);
+    s.app = true;
+    s.in.float_dry = false;
+    press_tank(&s, true);
+    run_ms(&s, 3000);  // chua ro: cho
+    CHECK(!s.o.pump && !s.o.valve1 && s.in.tank_req && !(s.ev & WATER_EV_TANK_REFUSED_FULL), "chua ro -> cho, chua tu choi");
+    run_ms(&s, 3000);  // phao day on dinh
+    CHECK(s.ev & WATER_EV_TANK_REFUSED_FULL, "bon day -> tu choi");
+    CHECK(!s.in.tank_req, "nut ve TAT");
+    CHECK(!s.o.pump && !s.o.valve1, "khong bom");
+    // can -> bom -> day -> tu dung + nut TAT
+    s.in.float_dry = true;
+    run_ms(&s, 6000);
+    s.ev = 0;
+    press_tank(&s, true);
+    run_ms(&s, 5000);
+    CHECK(s.o.pump && s.o.valve1 && s.o.tanking, "bom bon duoc khi phao can");
+    s.in.float_dry = false;
+    run_ms(&s, 6000);
+    CHECK(s.ev & WATER_EV_TANK_DONE, "day -> su kien xong");
+    CHECK(!s.in.tank_req && !s.o.pump, "nut TAT, bom tat");
+    run_ms(&s, 2500);
+    CHECK(!s.o.valve1, "van dong");
+    // loi phao voi nut tay
+    s.in.float_dry = true;
+    s.in.tank_max_minutes = 5;
+    run_ms(&s, 6000);
+    press_tank(&s, true);
+    run_ms(&s, 5u * 60000u + 5000);
+    CHECK((s.ev & WATER_EV_FLOAT_FAULT) && !s.in.tank_req && !s.o.pump && s.o.fault, "qua han -> loi phao, nut TAT");
+    CHECK(s.o.status == WATER_ST_FLOAT_FAULT, "trang thai loi phao");
+    press_tank(&s, true);
+    run_ms(&s, 6000);
+    CHECK(s.o.pump && s.o.tanking, "bat nut lai -> xoa loi, chay lai");
+    CHECK(s.viol == 0, "vi pham bat bien");
+}
+
+static void case_auto_yield_resume(void)
+{
+    begin("tu bom nhuong tuoi roi chay lai: tuoi het gio -> phao can -> tu bom tiep");
+    sim_t s;
+    sim_init(&s, 0);
+    s.app = true;
     s.in.tank_mode = true;
     s.in.float_dry = true;
+    s.in.irrigate_minutes = 5;
     run_ms(&s, 10000);
-    CHECK(s.o.pump, "dang bom bon");
-    s.in.irrigate_req = true;
-    sim_step(&s, 100);
+    CHECK(s.o.tanking && s.o.pump, "tu bom bon");
+    press_irrigate(&s, true);
+    run_ms(&s, 4000);
+    CHECK(s.o.irrigating && !s.o.tanking && s.o.pump && !s.o.valve1, "nhuong tuoi");
+    run_ms(&s, 5u * 60000u);
+    CHECK(s.ev & WATER_EV_IRRIGATE_DONE, "tuoi het gio");
+    CHECK(!s.in.irrigate_req, "nut tuoi TAT");
+    run_ms(&s, 4000);
+    CHECK(s.o.tanking && s.o.pump && s.o.valve1 && !s.o.irrigating, "tu bom bon tiep (phao con can)");
+    // phao day luc dang tuoi -> tuoi xong khong bom lai
+    press_irrigate(&s, true);
+    run_ms(&s, 4000);
     s.in.float_dry = false;
-    run_ms(&s, 5100);  // phao day on dinh, nhung van2 moi mo them chua toi 2 s? (da > 2 s) kiem bang bat bien
+    run_ms(&s, 6000);
+    press_irrigate(&s, false);
+    run_ms(&s, 8000);
+    CHECK(!s.o.pump && !s.o.tanking, "phao day -> khong tu bom lai");
     CHECK(s.viol == 0, "vi pham bat bien");
-    // truong hop ngat: tat bon dung luc van2 vua mo
-    sim_t u;
-    sim_init(&u, 0);
-    u.in.tank_mode = true;
-    u.in.float_dry = true;
-    run_ms(&u, 10000);
-    u.in.tank_mode = false;  // dung bon
-    sim_step(&u, 100);
-    u.in.irrigate_req = true;  // tuoi vua mo
-    for (int k = 0; k < 30; k++) sim_step(&u, 100);
-    CHECK(u.viol == 0, "vi pham bat bien (chuyen viec)");
-    CHECK(u.o.valve2, "van2 mo");
+}
+
+static void case_auto_never_irrigates(void)
+{
+    begin("che do tu bom chay dai, phao Can/Day luan phien: KHONG BAO GIO tu bat tuoi cay (van2 khong mo)");
+    sim_t s;
+    sim_init(&s, 0);
+    s.app = true;
+    s.in.tank_mode = true;
+    s.in.tank_max_minutes = 20;
+    int fills = 0;
+    for (int k = 0; k < 30; k++) {
+        s.in.float_dry = (k & 1) == 0;
+        for (uint32_t d = 0; d < 10u * 60000u; d += 100) {
+            sim_step(&s, 100);
+            if (s.o.valve2 || s.o.irrigating || s.in.irrigate_req) {
+                CHECK(0, "tuoi cay tu bat (k=%d)", k);
+                d = 10u * 60000u;
+            }
+            if (s.o.tanking && s.o.pump) fills++;
+        }
+    }
+    CHECK(fills > 0, "che do tu bom co bom bon that");
+    CHECK(!(s.ev & WATER_EV_IRRIGATE_DONE), "khong co su kien tuoi");
+    CHECK(s.viol == 0, "vi pham bat bien");
 }
 
 static void case_lockout(void)
@@ -461,12 +618,14 @@ static long case_random_sweep(void)
     for (int r = 0; r < runs; r++) {
         sim_t s;
         sim_init(&s, (uint32_t)(r * 7777u) + (r == 3 ? 0xFFFFF000u : 0));
+        s.app = true;
         // moi lan co kieu dao dong khac: nhanh (don dap) / cham (on dinh dai)
         uint32_t flip_mask = (r % 4 == 0) ? 0x7 : (r % 4 == 1) ? 0x3F : (r % 4 == 2) ? 0x1FF : 0x7FF;
         for (int k = 0; k < steps; k++) {
             seed = seed * 1664525u + 1013904223u;
             uint32_t rnd = seed >> 8;
-            if ((rnd & flip_mask) == 0) s.in.irrigate_req = !s.in.irrigate_req;
+            if ((rnd & flip_mask) == 0) press_irrigate(&s, !s.in.irrigate_req);
+            if (((rnd >> 7) & flip_mask) == 0) press_tank(&s, !s.in.tank_req);
             if (((rnd >> 12) & flip_mask) == 0) s.in.tank_mode = !s.in.tank_mode;
             if (((rnd >> 4) & (flip_mask >> 1)) == 0) s.in.float_dry = !s.in.float_dry;
             if (((rnd >> 16) & 0x3FFF) == 0) s.in.block_new = !s.in.block_new;
@@ -493,7 +652,11 @@ int main(void)
     case_float_unknown_boot();
     case_tank_fault();
     case_overlap();
-    case_new_job_not_ready();
+    case_switch_tank_to_irrigate();
+    case_rapid_toggle();
+    case_tank_refused_full();
+    case_auto_yield_resume();
+    case_auto_never_irrigates();
     case_lockout();
     case_boot_lockout();
     case_ota_block();

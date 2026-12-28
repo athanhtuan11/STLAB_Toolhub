@@ -1,5 +1,6 @@
 // Logic nuoc THUAN (khong goi ESP-IDF / RainMaker) - test duoc tren may tinh (test/test_water.c).
-// 2 viec: tuoi vuon (van 2) va tu bom len bon (van 1, theo phao). 1 bom chung, 2 van thuong dong.
+// 2 viec LOAI TRU NHAU (khong bao gio chay cung luc): tuoi cay (van 2) va bom len bon (van 1, nut tay hoac tu dong theo phao).
+// 1 bom chung, 2 van thuong dong. Chuyen viec khi bom dang chay = mo van moi truoc, 2 s sau moi dong van cu.
 // Bat bien an toan: bom BAT => co it nhat 1 van dang mo va da mo >= WATER_VALVE_LEAD_MS.
 // Thoi gian: ms (uint32, tran so an toan khi tru). Goi water_step moi <= 200 ms.
 #pragma once
@@ -27,20 +28,24 @@ typedef enum {
     WATER_ST_IDLE = 0,    // "Nghi"
     WATER_ST_IRRIGATE,    // "Dang tuoi"
     WATER_ST_TANK,        // "Dang bom len bon"
-    WATER_ST_BOTH,        // "Tuoi + bom bon"
+    WATER_ST_SWITCH,      // "Dang chuyen van" (bom chay, 2 van cung mo trong luc doi viec)
     WATER_ST_WAIT_VALVE,  // "Cho van mo" (co viec nhung bom chua bat: cho van / cho het khoa 5 s)
-    WATER_ST_FLOAT_FAULT  // "Loi phao - kiem tra"
+    WATER_ST_FLOAT_FAULT, // "Loi phao - kiem tra"
+    WATER_ST_TANK_FULL    // "Bon day" (nghi, che do tu bom bat, phao day)
 } water_status_t;
 
 // Su kien (bitmask) tra ve moi buoc
 #define WATER_EV_IRRIGATE_DONE 0x01u     // het gio tuoi -> bao "Da tuoi xong", app dat Power = Off
 #define WATER_EV_FLOAT_FAULT 0x02u       // bon khong bao day sau X phut -> alert
 #define WATER_EV_FLOAT_FAULT_CLEAR 0x04u // loi phao da xoa
-#define WATER_EV_IRRIGATE_BLOCKED 0x08u  // lenh tuoi bi tu choi (dang OTA) -> app tra Power ve Off
+#define WATER_EV_IRRIGATE_BLOCKED 0x08u  // lenh tuoi bi tu choi (dang OTA) -> app tra nut tuoi ve Off
+#define WATER_EV_TANK_REFUSED_FULL 0x10u // nut bom bon bi tu choi vi bon da day -> app tra nut ve Off + alert
+#define WATER_EV_TANK_DONE 0x20u         // dang bom bon thi phao bao day -> app dat nut bom bon Off
 
 typedef struct {
     bool irrigate_req;      // yeu cau tuoi (muc: toggle Power cua app)
-    bool tank_mode;         // che do tu bom len bon
+    bool tank_req;          // nut tay "Bom nuoc len bon" (app giu nut nay va irrigate_req loai tru nhau)
+    bool tank_mode;         // che do tu bom len bon (uu tien thap: chi chay khi phao can va khong tuoi)
     bool float_dry;         // phao tho: true = LOW = can
     bool block_new;         // dang OTA: khong bat dau viec moi
     int irrigate_minutes;   // 5..240 (ngoai khoang -> kep lai)
@@ -69,6 +74,7 @@ typedef struct {
     bool irrig_active, irrig_ignore;
     uint32_t irrig_start_ms;
     bool tank_active, fault;
+    bool tank_ignore, prev_tank_req, prev_tank_mode;  // nut bom bon: da bi tu choi/xong -> cho tat roi bat lai
     uint32_t tank_start_ms;
     // phao
     water_level_t level;
