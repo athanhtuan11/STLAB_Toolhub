@@ -11,7 +11,7 @@
 #     (dung_tu_ban_ve: true, library/boards_param.py): mat bang dung ban ve, chieu cao linh kien la UOC -> do hang that.
 #   - thu_vien: espressif -> STEP module ESP32 chinh hang (espressif/kicad-libraries 3.2.1, CC-BY-SA-4.0).
 version: 1
-cap_nhat: 2026-12-23
+cap_nhat: 2026-12-28
 library_root: community/freecad-library
 library_roots:
   cyberbrick: community/cyberbrick-official/models
@@ -653,12 +653,31 @@ components:
     todo: []
 
   # ---------- Relay ----------
+  - id: relay-module-srd-05vdc-1ch
+    ten: Module relay 1 kênh 5 V opto, chọn kích H/L (relay Songle SRD-05VDC-SL-C, đấu vít)
+    loai: relay
+    du_an: [pump-control]
+    thong_so:
+      relay: "Songle SRD-05VDC-SL-C ×1, 1 tiếp điểm chuyển (NO/COM/NC) – cùng loại relay với bản 2 kênh"
+      tiep_diem: "10 A 250 VAC, 10 A 125 VAC, 10 A 30 VDC, 10 A 28 VDC (in trên vỏ relay, ảnh 2026-12-28)"
+      cuon_day_v: 5
+      chan: "Vào: DC+, DC−, IN (cầu vít 3 chân); 1 jumper H/L (in lụa '1 Relay Module high/low level trigger'). Ra: cầu vít 3 chân NO/COM/NC (thứ tự TODO đo)"
+    nguon:
+      - "Nhãn relay + chữ in lụa PCB (ảnh Tuan gửi 2026-12-28)"
+    todo:
+      - "thứ tự NO/COM/NC trên cầu vít: đo thông mạch trước khi đấu"
+      - "kích thước bo, lỗ bắt (mm)"
+    anh:
+      - {file: images/relay-module-srd-05vdc-1ch/20261228-top.jpg, goc: top, ngay: 2026-12-28, ghi_chu: "đang đấu cuộn contactor pump-control (dây vàng), ESP32 đi dây tạm"}
+    dung_trong: ["maker/pump-control – kênh bơm (cuộn hút contactor)"]
   - id: relay-module-2ch-srd-05vdc
     ten: Module relay 2 kênh 5 V opto, chọn kích H/L (relay Songle SRD-05VDC-SL-C, đấu vít)
     loai: relay
     du_an: [pump-control]
     bbox_mm: []
-    anh: maker/pump-control/docs/img/relay-module-2ch-srd-05vdc.jpg
+    anh:
+      - {file: maker/pump-control/docs/img/relay-module-2ch-srd-05vdc.jpg, goc: top, ngay: 2026-10-28, ghi_chu: "ảnh gốc pump-control"}
+      - {file: images/relay-module-2ch-srd-05vdc/20261228-top.jpg, goc: top, ngay: 2026-12-28, ghi_chu: "Tuan có sẵn, chưa đấu – dự kiến 2 van UW-25"}
     thong_so:
       relay: "Songle SRD-05VDC-SL-C ×2, 1 tiếp điểm chuyển (NO/COM/NC)"
       tiep_diem: "10 A 250 VAC, 10 A 125 VAC, 10 A 30 VDC, 10 A 28 VDC (in trên vỏ relay)"
