@@ -1,8 +1,8 @@
 {
-    "version":  "1.4.0",
-    "url":  "https://raw.githubusercontent.com/athanhtuan11/STLAB_Toolhub/main/claude-workspace/maker/pump-control/firmware/releases/pump_control-1.4.0.bin",
-    "notes":  "Giao dien tieng Viet, nut Tuoi cay / Bom nuoc len bon, OTA de dung",
-    "date":  "2026-12-28 10:22",
-    "size":  1475552,
-    "sha256":  "d7a1b8adbb48600a7bb40b8db820161845338e25e09afce8ac2c94b69ec6c332"
+    "version":  "1.4.1",
+    "url":  "https://raw.githubusercontent.com/athanhtuan11/STLAB_Toolhub/main/claude-workspace/maker/pump-control/firmware/releases/pump_control-1.4.1.bin",
+    "notes":  "Mac dinh tuoi 15p, bom bon 3p; nut Khoi dong lai",
+    "date":  "2026-12-28 10:31",
+    "size":  1476032,
+    "sha256":  "a67b121b2ecfe14e3869b7d969f547518372df763ee299e9ac749a995b7081b9"
 }
