@@ -14,17 +14,24 @@ Motor 220 V 1 pha 2 HP (≈ 1,5 kW), dòng chạy ≈ 12,5 A, khởi động ~60
 | 4 | Module relay | Opto 1–2 kênh 5 V, jumper H/L → **đặt H**. Thử bật/tắt khi nhận hàng | 1 | Đóng cuộn hút contactor |
 | 5 | Dây | Cu **2,5 mm²** động lực (L, N, PE); 1 mm² điều khiển | – | |
 | 6 | Tủ nhựa | IP65 (nếu ngoài trời), ray DIN, cầu đấu, ốc siết cáp | 1 | |
-| 7 | Công tắc xoay | **3 vị trí giữ nguyên TAY – TẮT – TỰ ĐỘNG**, lỗ **Ø22 mm**, **2NO (Tuan chốt 2026-10-25)**, ≥ 220 VAC. Tìm: "công tắc xoay 3 vị trí phi 22 2NO" (vd. Schneider XB7ND33 – `TODO` kiểm mô tả khi mua; Hanyoung/Idec/Chint tương đương) | 1 | Mất Wi-Fi / hỏng ESP32 vẫn bật bơm tay; TẮT tại tủ |
+| 7 | Công tắc xoay | **2026-12-28 BỎ vị trí TAY → chỉ dùng TẮT – TỰ ĐỘNG** (TAY bơm vào 2 van đang đóng → áp tăng, bơm nóng). Bản cũ: 3 vị trí giữ nguyên TAY – TẮT – TỰ ĐỘNG, lỗ **Ø22 mm**, **2NO (Tuan chốt 2026-10-25)**, ≥ 220 VAC. Tìm: "công tắc xoay 3 vị trí phi 22 2NO" (vd. Schneider XB7ND33 – `TODO` kiểm mô tả khi mua; Hanyoung/Idec/Chint tương đương) | 1 | Mất Wi-Fi / hỏng ESP32 vẫn bật bơm tay; TẮT tại tủ |
+
+| 8 | Van điện từ | **UNI-D UW-25** 1", cuộn 220 VAC, **thường đóng** (Tuan xác nhận 2026-12-28) – `solenoid-valve-uni-d-uw-25` | 2 | Van 1 lên bồn, van 2 tưới vườn |
+| 9 | Phao điện | **JY-121**, dùng cặp A1–A2 làm tiếp điểm khô 3,3 V (KHÔNG cấp 220 V) – `float-switch-jy-121` | 1 | Báo bồn cạn/đầy |
+| 10 | Relay cho 2 van | 2 kênh 5 V opto, kích mức cao (H) – module 2 kênh cũ hỏng 2026-12-28 | 2 kênh | Đóng cuộn van 220 VAC |
+| 11 | Mạch phao | 3 điện trở 2 kΩ + tụ hóa 47 µF 50 V (Tuan có sẵn) | – | Kéo lên + lọc nhiễu dây phao 12 m |
 
 Bỏ (Tuan 2026-10-25): cầu chì mạch điều khiển, bảo vệ motor.
 
 ## Nối mạch cuộn hút
 ```
-L ─► chân chung công tắc ─┬─ TAY ───────────────────────────► A1 cuộn hút contactor
+L ─► chân chung công tắc ─┬─ (TAY: BỎ 2026-12-28, không đấu)
                           ├─ TẮT: hở
                           └─ TỰ ĐỘNG ─► NO relay kênh 1 (ESP32) ─► A1
 A2 ─► N.   Contactor đóng L và N tới motor; PE nối thẳng motor + tủ.
 GPIO26 → IN1 module relay (jumper H); 5V/GND chung với ESP32.
+Van (2026-12-28): L ─► NO relay van 1 (GPIO33) ─► cuộn van 1 ─► N;  L ─► NO relay van 2 (GPIO32) ─► cuộn van 2 ─► N.
+Phao A1–A2 ─► GPIO34 / GND (3,3 V, sơ đồ docs/img/float-wiring.png từ docs/draw_float_wiring.py).
 ```
 Công tắc **1NO + 1NC** (thay vì 2NO): NC đóng cả ở vị trí giữa → vị trí TẮT vẫn để ESP32 bật bơm = chỉ còn 2 chế độ
 TAY / TỰ ĐỘNG (tắt tại tủ bằng CB nhà). Muốn TẮT thật: dùng 2NO hoặc thay khối NC bằng khối NO. Mua loại nào cũng **đo

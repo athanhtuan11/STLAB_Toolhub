@@ -9,6 +9,9 @@
 | 2026-10-25 | Điều khiển qua **ESP RainMaker**, kết nối bằng **Wi-Fi của khách** |
 | 2026-10-25 | License/điều khoản RainMaker: Tuan chấp nhận rủi ro, tự giải quyết (không chặn) |
 | 2026-10-25 | **Chỉ điều khiển bật/tắt qua Wi-Fi**, bỏ bảo vệ motor; MCB/RCD dùng của nhà khách |
+| 2026-12-28 | Thêm **2 van UW-25 thường đóng**: van 1 lên bồn chứa (phao JY-121), van 2 tưới vườn; nguồn giếng khoan (không chống chạy khô) |
+| 2026-12-28 | **Khóa liên động**: bơm chỉ chạy khi có van mở ≥ 2 s; tắt bơm trước, 2 s sau đóng van. **Bỏ vị trí TAY** (chỉ TẮT / TỰ ĐỘNG) vì TAY bơm vào van đóng |
+| 2026-12-28 | Phao vào GPIO34 dạng tiếp điểm khô 3,3 V, không cách ly (kéo lên 2 × 2 kΩ song song + nối tiếp 2 kΩ + 47 µF) – `docs/draw_float_wiring.py`; relay 2 kênh cũ hỏng |
 
 ## Giai đoạn
 | GĐ | Việc | Trạng thái |
@@ -18,6 +21,7 @@
 | 2 | BOM tối giản (`docs/bom.md`) | xong |
 | 3 | Tuan lắp tủ → thử không tải → có tải, đo dòng khởi động; bàn giao + hướng dẫn khách | chưa |
 | 4 | Bàn giao app cho khách | chưa |
+| 5 | Firmware 1.3.0: 2 van + phao + khóa liên động (spec `docs/spec-valves-float.md`; test 15 ca PASS; GPIO bơm 26, van 1 33, van 2 32, phao 34) | phát hành OTA 2026-12-28, chưa thử trên mạch |
 
 ## Khảo sát
 - Motor: **220 V, 1 pha, 2 HP**. Wi-Fi tại chỗ đặt tủ: **có**. CB/RCD nhà khách: Tuan bỏ qua kiểm.
