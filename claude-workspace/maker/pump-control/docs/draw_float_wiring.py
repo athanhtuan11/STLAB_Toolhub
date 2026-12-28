@@ -75,13 +75,13 @@ def main():
     # --- ESP32 ---
     ax.add_patch(FancyBboxPatch((9.6, 0.3), 2.8, 6.2, boxstyle="round,pad=0.1", fc="#edf2f7", ec=C_WIRE, lw=LW, zorder=1))
     ax.text(11.0, 6.05, "ESP32\nDevKitC", ha="center", va="top", fontsize=13, fontweight="bold")
-    pins = {"3V3": 5.6 - 0.6, "GPIO35": 3.0, "GND": 0.8}
+    pins = {"3V3": 5.6 - 0.6, "GPIO34": 3.0, "GND": 0.8}
     for name, y in pins.items():
         ax.plot(9.6, y, "s", color=C_WIRE, ms=7, zorder=3)
         ax.text(9.8, y, name, ha="left", va="center", fontsize=12, fontweight="bold",
                 color={"3V3": C_33, "GND": C_GND}.get(name, C_WIRE))
 
-    y33, ysig, ygnd = pins["3V3"], pins["GPIO35"], pins["GND"]
+    y33, ysig, ygnd = pins["3V3"], pins["GPIO34"], pins["GND"]
     xN = 2.6      # nut sau dien tro keo len
     xG = 7.6      # nut chan GPIO (tu)
 
@@ -89,7 +89,7 @@ def main():
     line(ax, [(9.6, y33), (xN, y33)], C_33)
     resistor(ax, xN, y33, xN, ysig, "2 × 2 kΩ\nsong song\n(= 1 kΩ, kéo lên)")
     dot(ax, xN, ysig)
-    # N -> R noi tiep 1k -> nut G -> GPIO35
+    # N -> R noi tiep 1k -> nut G -> GPIO34
     resistor(ax, xN, ysig, xG, ysig, "2 kΩ (nối tiếp)")
     dot(ax, xG, ysig)
     line(ax, [(xG, ysig), (9.6, ysig)])
@@ -125,8 +125,8 @@ def main():
 
     # --- Bang logic + canh bao ---
     ax.text(-5.9, -1.0,
-            "Cạn: A1–A2 đóng → GPIO35 = LOW → mở van 1 + bơm lên bồn.     "
-            "Đầy hoặc ĐỨT DÂY: GPIO35 = HIGH → dừng (an toàn).\n"
+            "Cạn: A1–A2 đóng → GPIO34 = LOW → mở van 1 + bơm lên bồn.     "
+            "Đầy hoặc ĐỨT DÂY: GPIO34 = HIGH → dừng (an toàn).\n"
             "Dòng qua tiếp điểm ≈ 3,3 V / 1 kΩ ≈ 3,3 mA.  Firmware lọc: giữ nguyên ≈ 5 s mới tính.  "
             "\"Chạy tối đa\" chặn bơm mãi nếu phao kẹt.",
             fontsize=10.5, va="top")
