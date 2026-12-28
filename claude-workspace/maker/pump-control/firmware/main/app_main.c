@@ -492,7 +492,7 @@ void app_main(void)
     s_irr = irr;
     esp_rmaker_param_add_ui_type(irr, ESP_RMAKER_UI_SLIDER);
     esp_rmaker_param_add_bounds(irr, esp_rmaker_int(WATER_MIN_MINUTES), esp_rmaker_int(WATER_MAX_MINUTES),
-                                esp_rmaker_int(5));
+                                esp_rmaker_int(1));
     esp_rmaker_device_add_param(dev, irr);
 
     s_left = esp_rmaker_param_create(PARAM_LEFT, "stlab.param.minutes-left", esp_rmaker_int(0), PROP_FLAG_READ);
@@ -510,7 +510,7 @@ void app_main(void)
     s_tmax = tmax;
     esp_rmaker_param_add_ui_type(tmax, ESP_RMAKER_UI_SLIDER);
     esp_rmaker_param_add_bounds(tmax, esp_rmaker_int(WATER_MIN_MINUTES), esp_rmaker_int(WATER_MAX_MINUTES),
-                                esp_rmaker_int(5));
+                                esp_rmaker_int(1));
     esp_rmaker_device_add_param(dev, tmax);
 
     s_level = esp_rmaker_param_create(PARAM_LEVEL, "stlab.param.tank-level", esp_rmaker_str("Chưa rõ"), PROP_FLAG_READ);

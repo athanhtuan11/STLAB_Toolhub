@@ -581,14 +581,14 @@ static void case_ota_block(void)
 
 static void case_minutes_clamp(void)
 {
-    begin("so phut ngoai khoang bi kep 5..240");
+    begin("so phut ngoai khoang bi kep 1..240");
     sim_t s;
     sim_init(&s, 0);
     settle_full(&s);
     s.in.irrigate_minutes = 0;
     s.in.irrigate_req = true;
     sim_step(&s, 100);
-    CHECK(s.o.irrigate_left_min == 5, "kep len 5 (%d)", s.o.irrigate_left_min);
+    CHECK(s.o.irrigate_left_min == 1, "kep len 1 (%d)", s.o.irrigate_left_min);
     s.in.irrigate_minutes = 100000;
     sim_step(&s, 100);
     CHECK(s.o.irrigate_left_min == 240, "kep xuong 240 (%d)", s.o.irrigate_left_min);
