@@ -1,8 +1,8 @@
 {
-    "version":  "1.2.0",
-    "url":  "https://raw.githubusercontent.com/athanhtuan11/STLAB_Toolhub/main/claude-workspace/maker/pump-control/firmware/releases/pump_control-1.2.0.bin",
-    "notes":  "Chong bat tat lien tuc: tat xong 5 s moi bat lai",
-    "date":  "2026-10-29 15:53",
-    "size":  1470672,
-    "sha256":  "f6b2f071eceb61b6050ac0497993c578e5d41357aac07505603ad1f1ed915bd8"
+    "version":  "1.3.0",
+    "url":  "https://raw.githubusercontent.com/athanhtuan11/STLAB_Toolhub/main/claude-workspace/maker/pump-control/firmware/releases/pump_control-1.3.0.bin",
+    "notes":  "2 van (len bon + tuoi vuon) + phao, khoa lien dong",
+    "date":  "2026-12-28 09:48",
+    "size":  1472112,
+    "sha256":  "299f38cf3950daa33847ed533cbd52a53e871333fd45a999ba63980548484af1"
 }
