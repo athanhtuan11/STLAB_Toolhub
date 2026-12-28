@@ -12,6 +12,7 @@
 #include <time.h>
 
 #include "esp_event.h"
+#include "esp_system.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -50,6 +51,7 @@
 #define PARAM_NEW   "Bản mới"
 #define PARAM_CHECK "Kiểm tra bản mới"
 #define PARAM_UPD   "Cập nhật"
+#define PARAM_REBOOT "Khởi động lại"
 #define OTA_CHECK_HOURS 1
 #define OTA_FIRST_CHECK_S 30  // kiem ban moi 30 s sau khi MQTT ket noi
 
@@ -69,6 +71,15 @@ static esp_rmaker_param_t *s_tank;
 static esp_rmaker_param_t *s_tmax;
 static esp_rmaker_param_t *s_check;
 static esp_rmaker_param_t *s_upd;
+static esp_rmaker_param_t *s_reboot;
+static esp_timer_handle_t s_reboot_timer;
+
+// Khoi dong lai sau 2 s (de kip bao len app); relay TAT truoc
+static void reboot_cb(void *arg)
+{
+    relays_write(false, false, false);
+    esp_restart();
+}
 static esp_rmaker_param_t *s_left;
 static esp_rmaker_param_t *s_level;
 static esp_rmaker_param_t *s_state;
@@ -411,6 +422,21 @@ static esp_err_t write_cb(const esp_rmaker_device_t *device, const esp_rmaker_pa
             ota_pull_check_async(true);  // dang kiem/tai -> bo qua
         }
         esp_rmaker_param_update_and_report(param, esp_rmaker_bool(false));
+    } else if (strcmp(name, PARAM_REBOOT) == 0) {
+        if (val.val.b) {
+            if (ota_pull_installing()) {
+                esp_rmaker_raise_alert("Đang tải bản mới – chưa khởi động lại được");
+            } else if (ota_work_cb()) {
+                esp_rmaker_raise_alert("Đang tưới/bơm – tắt rồi bấm Khởi động lại");  // khong ngat giua luc bom
+            } else if (!s_reboot_timer) {
+                const esp_timer_create_args_t a = {.callback = reboot_cb, .name = "reboot"};
+                if (esp_timer_create(&a, &s_reboot_timer) == ESP_OK) {
+                    ESP_LOGW(TAG, "khoi dong lai theo lenh app sau 2 s");
+                    esp_timer_start_once(s_reboot_timer, 2000LL * 1000);
+                }
+            }
+        }
+        esp_rmaker_param_update_and_report(param, esp_rmaker_bool(false));
     } else if (strcmp(name, PARAM_UPD) == 0) {
         if (val.val.b) {
             if (ota_pull_installing()) {
@@ -540,6 +566,10 @@ void app_main(void)
                                     PROP_FLAG_READ | PROP_FLAG_WRITE);
     esp_rmaker_param_add_ui_type(s_upd, ESP_RMAKER_UI_TRIGGER);
     esp_rmaker_device_add_param(dev, s_upd);
+    s_reboot = esp_rmaker_param_create(PARAM_REBOOT, "stlab.param.reboot", esp_rmaker_bool(false),
+                                       PROP_FLAG_READ | PROP_FLAG_WRITE);
+    esp_rmaker_param_add_ui_type(s_reboot, ESP_RMAKER_UI_TRIGGER);
+    esp_rmaker_device_add_param(dev, s_reboot);
     ota_pull_init(ota_status_cb, ota_work_cb);
 
     esp_rmaker_node_add_device(node, dev);
