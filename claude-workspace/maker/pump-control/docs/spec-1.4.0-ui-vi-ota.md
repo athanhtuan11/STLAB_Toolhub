@@ -77,3 +77,7 @@ Mục này **được phép sửa `main/water.c`** + thêm test; mọi bất bi�
 - Trạng thái: "Nghỉ", "Đang tưới cây", "Đang bơm lên bồn", "Đang chuyển van", "Đang mở van", "Lỗi phao – kiểm tra", "Bồn đầy".
 - Test thêm: bật tưới → bật bơm bồn (chuyển, bơm không tắt, 2 van chồng ≥ 2 s rồi van 2 đóng); ngược lại; bấm qua lại liên tục < 2 s;
   bơm bồn khi Đầy bị từ chối; tự bơm nhường tưới rồi chạy lại; quét ngẫu nhiên giữ bất biến + **không bao giờ 2 nút cùng BẬT**.
+- **Tuan chốt 2026-12-28:** (1) bơm bồn bằng tay vẫn dừng khi phao Đầy – đồng ý; (2) chế độ "Tự bơm lên bồn" **CHỈ bơm lên bồn, KHÔNG
+  BAO GIỜ tự bật "Tưới cây"**; tưới cây chỉ khi bấm nút hoặc theo **lịch (Schedules) khách tạo** trên app → "Tưới cây" phải đặt
+  được trong lịch (param power, ghi được); (3) mất điện có lại cả 2 nút TẮT – đồng ý.
+  Test thêm: chạy chế độ tự bơm dài (phao Cạn/Đầy luân phiên) → "Tưới cây" không bao giờ tự BẬT.
