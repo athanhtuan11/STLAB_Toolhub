@@ -669,15 +669,16 @@ components:
       - "kích thước bo, lỗ bắt (mm)"
     anh:
       - {file: images/relay-module-srd-05vdc-1ch/20261228-top.jpg, goc: top, ngay: 2026-12-28, ghi_chu: "đang đấu cuộn contactor pump-control (dây vàng), ESP32 đi dây tạm"}
-    dung_trong: ["maker/pump-control – kênh bơm (cuộn hút contactor)"]
+    dung_trong: ["maker/pump-control – kênh bơm (cuộn hút contactor, GPIO26) – relay duy nhất còn lại; 2 van UW-25 còn thiếu 2 kênh"]
   - id: relay-module-2ch-srd-05vdc
     ten: Module relay 2 kênh 5 V opto, chọn kích H/L (relay Songle SRD-05VDC-SL-C, đấu vít)
     loai: relay
-    du_an: [pump-control]
+    du_an: []
+    trang_thai: "HỎNG – không dùng (Tuan 2026-12-28). Giữ mục làm mẫu sơ đồ chân cho Toolhub (studio/tests); pump-control dùng relay-module-srd-05vdc-1ch"
     bbox_mm: []
     anh:
       - {file: maker/pump-control/docs/img/relay-module-2ch-srd-05vdc.jpg, goc: top, ngay: 2026-10-28, ghi_chu: "ảnh gốc pump-control"}
-      - {file: images/relay-module-2ch-srd-05vdc/20261228-top.jpg, goc: top, ngay: 2026-12-28, ghi_chu: "Tuan có sẵn, chưa đấu – dự kiến 2 van UW-25"}
+      - {file: images/relay-module-2ch-srd-05vdc/20261228-top.jpg, goc: top, ngay: 2026-12-28, ghi_chu: "module của Tuan – đã hỏng 2026-12-28"}
     thong_so:
       relay: "Songle SRD-05VDC-SL-C ×2, 1 tiếp điểm chuyển (NO/COM/NC)"
       tiep_diem: "10 A 250 VAC, 10 A 125 VAC, 10 A 30 VDC, 10 A 28 VDC (in trên vỏ relay)"
@@ -703,7 +704,7 @@ components:
     # Sơ đồ đấu theo dự án: noi = [chân linh kiện, nối tới, ghi chú]; chân không có trong noi = để trống
     so_do:
       - du_an: pump-control
-        tieu_de: "Kênh 1 đóng cuộn hút contactor (S1 = Com–High, cấp từ chân 5V ESP32)"
+        tieu_de: "(Sơ đồ cũ, module đã hỏng) Kênh 1 đóng cuộn hút contactor (S1 = Com–High, cấp từ chân 5V ESP32)"
         noi:
           - [DC+, "ESP32 5V", "5 V từ USB-C"]
           - [DC−, "ESP32 GND", ""]
