@@ -32,6 +32,20 @@ static bool valve_ready(bool open, bool wanted, uint32_t open_ms, uint32_t now)
     return open && wanted && age(now, open_ms) >= WATER_VALVE_LEAD_MS;
 }
 
+bool water_press_tank(const water_t *w, water_inputs_t *in, bool on)
+{
+    if (on) {
+        if (in->irrigate_req && w->level == WATER_LEVEL_FULL) {
+            return false;
+        }
+        in->irrigate_req = false;  // 2 nut loai tru nhau
+    } else if (in->tank_req) {
+        in->tank_mode = false;
+    }
+    in->tank_req = on;
+    return true;
+}
+
 water_outputs_t water_step(water_t *w, uint32_t now, const water_inputs_t *in)
 {
     uint32_t events = 0;

@@ -405,16 +405,26 @@ static esp_err_t write_cb(const esp_rmaker_device_t *device, const esp_rmaker_pa
     } else if (strcmp(name, PARAM_TANKBTN) == 0) {
         ESP_LOGI(TAG, "lenh BOM BON %s tu %s", val.val.b ? "BAT" : "TAT", esp_rmaker_device_cb_src_to_str(ctx->src));
         xSemaphoreTake(s_lock, portMAX_DELAY);
-        s_in.tank_req = val.val.b;
-        s_tank_by_auto = false;  // khach bam tay -> tu do la lenh tay
         bool irr_was = s_in.irrigate_req;
-        if (val.val.b) {
-            s_in.irrigate_req = false;  // 2 nut loai tru nhau
+        bool mode_was = s_in.tank_mode;
+        bool ok = water_press_tank(&s_water, &s_in, val.val.b);
+        if (ok) {
+            s_tank_by_auto = false;  // khach bam tay -> tu do la lenh tay
         }
+        bool mode_off = mode_was && !s_in.tank_mode;
         xSemaphoreGive(s_lock);
+        if (!ok) {
+            esp_rmaker_raise_alert("Bồn đã đầy – vẫn tưới tiếp");
+            esp_rmaker_param_update_and_report(param, esp_rmaker_bool(false));
+            return ESP_OK;
+        }
         esp_rmaker_param_update(param, val);
         if (val.val.b && irr_was) {
             upd(s_power, esp_rmaker_bool(false));
+        }
+        if (mode_off) {
+            settings_save_u8(NVS_KEY_TANK, 0);
+            upd(s_tank, esp_rmaker_bool(false));
         }
         esp_rmaker_report_updated_params();
     } else if (strcmp(name, PARAM_IRRIGATE) == 0 || strcmp(name, PARAM_TANKMAX) == 0) {

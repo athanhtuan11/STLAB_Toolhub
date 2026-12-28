@@ -37,6 +37,8 @@ Thiết bị "Máy bơm" (node "STLab Máy bơm").
 | Khởi động lại | nút | khởi động lại ESP32 sau 2 s (relay TẮT); từ chối khi đang tưới/bơm hoặc đang tải bản mới (Tuan 2026-12-28) |
 | **Thiết bị "Đèn"** (riêng) – Bật/Tắt | công tắc, đặt lịch được | relay **GPIO27** chung đèn trụ + đèn hắt; mất điện có lại = TẮT (Tuan 2026-12-28) |
 - **Hai nút Tưới cây / Bơm nước lên bồn loại trừ nhau**: bật nút này → nút kia tự TẮT. Không bao giờ chạy 2 việc cùng lúc.
+  Đang tưới mà bấm bơm bồn khi bồn Đầy → báo Bồn đã đầy, vẫn tưới tiếp (1.5.1).
+  Tắt nút Bơm nước lên bồn khi nó đang BẬT → dừng thật và tắt luôn chế độ Tự bơm lên bồn (1.5.1).
   Chuyển việc khi bơm đang chạy = "mở trước, đóng sau": mở van mới, 2 s sau mới đóng van cũ, bơm không tắt.
 - Cài đặt (Thời gian tưới, Tự bơm, Bơm bồn tối đa) lưu bằng NVS namespace `stlab`, khóa `irr_min`, `tank_on`, `tank_max`
   (không dùng PROP_FLAG_PERSIST: khóa NVS ≤ 15 byte, tên có dấu không lưu được).
@@ -67,7 +69,7 @@ Thiết bị "Máy bơm" (node "STLab Máy bơm").
 powershell -ExecutionPolicy Bypass -File test\run_tests.ps1
 ```
 Dùng `gcc` nếu có, không thì `python -m ziglang cc` (`python -m pip install ziglang`). Kết quả mong đợi dòng cuối:
-`test_water: 19 ca, ~407000 buoc kiem bat bien, 0 loi -> PASS` (gồm quét ngẫu nhiên 200 000 bước, seed cố định).
+`test_water: 21 ca, ~408000 buoc kiem bat bien, 0 loi -> PASS` (gồm quét ngẫu nhiên 200 000 bước, seed cố định).
 
 ## Cập nhật firmware từ xa (khách bấm nút)
 Tuan sửa code ở nhà → `powershell -ExecutionPolicy Bypass -File release.ps1 -Version x.y.z -Notes "mô tả"`

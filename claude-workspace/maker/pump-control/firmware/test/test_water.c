@@ -105,8 +105,7 @@ static void press_irrigate(sim_t *s, bool on)
 
 static void press_tank(sim_t *s, bool on)
 {
-    s->in.tank_req = on;
-    if (on) s->in.irrigate_req = false;
+    water_press_tank(&s->w, &s->in, on);  // ham THAT app dang dung
 }
 
 static void run_ms(sim_t *s, uint32_t ms)
@@ -642,6 +641,50 @@ static long case_random_sweep(void)
     return total;
 }
 
+static void case_tank_press_full_keeps_irrigate(void)
+{
+    begin("dang tuoi, bam bom bon khi bon DAY: tu choi, van tuoi tiep, bom khong tat");
+    sim_t s;
+    sim_init(&s, 0);
+    s.app = true;
+    settle_full(&s);
+    press_irrigate(&s, true);
+    run_ms(&s, 3000);
+    CHECK(s.o.pump && s.o.valve2, "dang tuoi");
+    CHECK(!water_press_tank(&s.w, &s.in, true), "bon day -> tu choi");
+    CHECK(s.in.irrigate_req && !s.in.tank_req, "yeu cau giu nguyen");
+    for (int k = 0; k < 100; k++) {
+        sim_step(&s, 100);
+        CHECK(s.o.pump && s.o.valve2 && !s.o.valve1, "van tuoi lien tuc");
+    }
+    CHECK(s.viol == 0, "vi pham bat bien");
+}
+
+static void case_tank_off_stops_auto(void)
+{
+    begin("tu bom dang chay (nut hien BAT), khach TAT nut: dung that, che do tu bom TAT; dang tuoi thi TAT nut khong doi che do");
+    sim_t s;
+    sim_init(&s, 0);
+    s.app = true;
+    s.in.float_dry = true;
+    s.in.tank_mode = true;
+    run_ms(&s, 10000);
+    CHECK(s.o.pump && s.o.tanking, "tu bom dang chay");
+    s.in.tank_req = true;  // app hien nut BAT (mirror)
+    sim_step(&s, 100);
+    press_tank(&s, false);
+    CHECK(!s.in.tank_mode && !s.in.tank_req, "nut + che do ve TAT");
+    sim_step(&s, 100);
+    CHECK(!s.o.pump, "bom tat ngay");
+    run_ms(&s, 20000);
+    CHECK(!s.o.pump && !s.o.valve1 && !s.o.tanking, "khong tu chay lai");
+    s.in.tank_mode = true;
+    press_irrigate(&s, true);
+    press_tank(&s, false);  // nut von dang TAT
+    CHECK(s.in.tank_mode && s.in.irrigate_req, "khong tat nham che do tu bom");
+    CHECK(s.viol == 0, "vi pham bat bien");
+}
+
 int main(void)
 {
     case_irrigate_basic();
@@ -662,6 +705,8 @@ int main(void)
     case_ota_block();
     case_minutes_clamp();
     case_time_wrap();
+    case_tank_press_full_keeps_irrigate();
+    case_tank_off_stops_auto();
     long sweep = case_random_sweep();
     if (sweep < 10000) {
         printf("FAIL: quet < 10000 buoc\n");

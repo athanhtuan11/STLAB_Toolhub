@@ -87,3 +87,7 @@ typedef struct {
 void water_init(water_t *w, uint32_t now_ms);
 // Mot buoc dieu khien (goi <= 200 ms/lan). Tra ve muc 3 relay + su kien.
 water_outputs_t water_step(water_t *w, uint32_t now_ms, const water_inputs_t *in);
+// Khach bam nut "Bom nuoc len bon" (sua yeu cau trong *in). Tuan 2026-12-28:
+//  - BAT khi dang tuoi ma bon DAY -> tra false, KHONG doi gi (van tuoi tiep).
+//  - BAT -> nut tuoi ve TAT.  TAT khi nut dang BAT -> tat luon che do tu bom (khong thi no tu bat lai ngay).
+bool water_press_tank(const water_t *w, water_inputs_t *in, bool on);
