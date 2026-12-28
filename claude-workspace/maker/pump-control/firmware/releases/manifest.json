@@ -1,8 +1,8 @@
 {
-    "version":  "1.4.1",
-    "url":  "https://raw.githubusercontent.com/athanhtuan11/STLAB_Toolhub/main/claude-workspace/maker/pump-control/firmware/releases/pump_control-1.4.1.bin",
-    "notes":  "Mac dinh tuoi 15p, bom bon 3p; nut Khoi dong lai",
-    "date":  "2026-12-28 10:31",
+    "version":  "1.4.2",
+    "url":  "https://raw.githubusercontent.com/athanhtuan11/STLAB_Toolhub/main/claude-workspace/maker/pump-control/firmware/releases/pump_control-1.4.2.bin",
+    "notes":  "Phao GPIO25 (pull-up trong chip)",
+    "date":  "2026-12-28 10:57",
     "size":  1476032,
-    "sha256":  "a67b121b2ecfe14e3869b7d969f547518372df763ee299e9ac749a995b7081b9"
+    "sha256":  "7be97d01acd8b86d494225a8d905d65197c93302f3f3ea441039b807e895b17d"
 }
