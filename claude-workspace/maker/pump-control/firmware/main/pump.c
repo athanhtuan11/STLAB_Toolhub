@@ -18,11 +18,12 @@ void relays_init(void)
         ESP_ERROR_CHECK(gpio_config(&io));
         gpio_set_level(pins[i], 0);
     }
-    // Phao: vao, keo len ngoai 1 kOhm; bat them pull-up trong chip (dut day -> HIGH = day = khong bom)
+    // Phao: vao, keo len NGOAI 1 kOhm (GPIO34-39 khong co pull-up/down trong chip); dut day -> HIGH = day = khong bom
     gpio_config_t fl = {
         .pin_bit_mask = 1ULL << FLOAT_GPIO,
         .mode = GPIO_MODE_INPUT,
-        .pull_up_en = GPIO_PULLUP_ENABLE,
+        .pull_up_en = GPIO_PULLUP_DISABLE,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
     };
     ESP_ERROR_CHECK(gpio_config(&fl));
     ESP_LOGI(TAG, "bom GPIO%d / van1 GPIO%d / van2 GPIO%d = TAT; phao GPIO%d", PUMP_RELAY_GPIO, VALVE1_RELAY_GPIO,

@@ -15,9 +15,9 @@ ESP-IDF **5.5.4** (`C:\Espressif`), `esp_rainmaker` ~1.17.0, `rmaker_app_network
 | Tín hiệu | GPIO | Mức |
 |---|---|---|
 | Relay bơm → cuộn hút contactor | 26 | ra, HIGH = bật (jumper H) |
-| Relay van 1 (lên bồn chứa, UW-25 thường đóng) | 27 | ra, HIGH = mở van |
-| Relay van 2 (tưới vườn, UW-25 thường đóng) | 25 | ra, HIGH = mở van |
-| Phao JY-121 | 32 | vào, kéo lên 1 kΩ ngoài (+ pull-up trong chip); **LOW = bồn cạn**, HIGH = đầy / đứt dây |
+| Relay van 1 (lên bồn chứa, UW-25 thường đóng) | 33 | ra, HIGH = mở van |
+| Relay van 2 (tưới vườn, UW-25 thường đóng) | 32 | ra, HIGH = mở van |
+| Phao JY-121 | 35 | chỉ vào, kéo lên 1 kΩ NGOÀI (GPIO35 không có pull-up trong chip – thiếu điện trở kéo lên thì chân thả nổi); **LOW = bồn cạn**, HIGH = đầy / đứt dây |
 
 ## Giao diện trên app "ESP RainMaker" (iOS / Android)
 | Mục | Kiểu | Ghi chú |
@@ -81,7 +81,7 @@ Muốn sáng/chiều tưới khác thời lượng: thêm lịch **Power = Off**
 Tự tắt do hết giờ → app nhận thông báo "May bom da tu tat…".
 
 ## Nối dây
-Xem bảng GPIO ở trên (relay bơm GPIO26 jumper **H**, van 1 GPIO27, van 2 GPIO25, phao GPIO32); 5V/GND chung. Nút BOOT (GPIO0): giữ **3 s** = xóa Wi-Fi, **10 s** = reset nhà máy.
+Xem bảng GPIO ở trên (relay bơm GPIO26 jumper **H**, van 1 GPIO33, van 2 GPIO32, phao GPIO35); 5V/GND chung. Nút BOOT (GPIO0): giữ **3 s** = xóa Wi-Fi, **10 s** = reset nhà máy.
 
 ## Nạp nhanh
 - **Bấm đúp `flash.bat`** (COM5) hoặc `flash.bat COM7`: build → nạp → mở monitor (Ctrl+] thoát).

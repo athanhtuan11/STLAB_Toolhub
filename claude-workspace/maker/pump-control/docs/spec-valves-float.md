@@ -5,12 +5,13 @@ Phần cứng (Tuan đang hàn):
 | Tín hiệu | GPIO | Mức | Ghi chú |
 |---|---|---|---|
 | Relay bơm → cuộn hút contactor | GPIO26 | ra, HIGH = bật | giữ như cũ (jumper H) |
-| Relay van 1 (lên bồn chứa) | GPIO27 | ra, HIGH = mở van | van UW-25 **thường đóng** |
-| Relay van 2 (tưới vườn) | GPIO25 | ra, HIGH = mở van | van UW-25 **thường đóng** |
-| Phao JY-121 A1–A2 | GPIO32 | vào | kéo lên 1 kΩ ngoài + nối tiếp 2 kΩ + 47 µF; **LOW = bồn cạn**, HIGH = đầy / đứt dây |
+| Relay van 1 (lên bồn chứa) | GPIO33 | ra, HIGH = mở van | van UW-25 **thường đóng** |
+| Relay van 2 (tưới vườn) | GPIO32 | ra, HIGH = mở van | van UW-25 **thường đóng** |
+| Phao JY-121 A1–A2 | GPIO35 | chỉ vào (không pull-up trong chip) | kéo lên 1 kΩ ngoài + nối tiếp 2 kΩ + 47 µF; **LOW = bồn cạn**, HIGH = đầy / đứt dây |
 
 Nguồn nước: giếng khoan (không chống chạy khô). Công tắc TAY bị bỏ (chỉ TẮT / TỰ ĐỘNG).
 Sơ đồ phao: `docs/draw_float_wiring.py`.
+Đổi chân 2026-12-28 theo mạch Tuan hàn: van 1 27→33, van 2 25→32, phao 32→35.
 
 ## Yêu cầu an toàn (bất biến – test phải kiểm)
 1. **Bơm BẬT ⇒ có ít nhất 1 van đang mở, và van đó đã mở ≥ `VALVE_LEAD_S` = 2 s.** Không có trạng thái nào vi phạm, kể cả khi
