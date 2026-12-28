@@ -31,7 +31,7 @@ L ─► chân chung công tắc ─┬─ (TAY: BỎ 2026-12-28, không đấu)
 A2 ─► N.   Contactor đóng L và N tới motor; PE nối thẳng motor + tủ.
 GPIO26 → IN1 module relay (jumper H); 5V/GND chung với ESP32.
 Van (2026-12-28): L ─► NO relay van 1 (GPIO33) ─► cuộn van 1 ─► N;  L ─► NO relay van 2 (GPIO32) ─► cuộn van 2 ─► N.
-Phao A1–A2 ─► GPIO34 / GND (3,3 V, sơ đồ docs/img/float-wiring.png từ docs/draw_float_wiring.py).
+Phao A1 ─► GPIO25, A2 ─► GND (3,3 V, pull-up trong chip, không điện trở/tụ – 2026-12-28; sơ đồ cũ có RC: docs/draw_float_wiring.py).
 ```
 Công tắc **1NO + 1NC** (thay vì 2NO): NC đóng cả ở vị trí giữa → vị trí TẮT vẫn để ESP32 bật bơm = chỉ còn 2 chế độ
 TAY / TỰ ĐỘNG (tắt tại tủ bằng CB nhà). Muốn TẮT thật: dùng 2NO hoặc thay khối NC bằng khối NO. Mua loại nào cũng **đo

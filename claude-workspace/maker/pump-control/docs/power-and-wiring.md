@@ -28,7 +28,7 @@ Nhiều module relay opto "5 V, kích mức thấp" nối VCC = 5 V. Khi GPIO ra
 Relay này chỉ đóng **cuộn hút contactor** (dòng nhỏ), không đóng dòng motor.
 
 ## 3. Chọn GPIO
-- **Đang dùng (2026-12-28):** bơm GPIO26, van 1 GPIO33, van 2 GPIO32 (ra); phao GPIO34 (chỉ vào, không pull trong chip → kéo lên ngoài).
+- **Đang dùng (2026-12-28):** bơm GPIO26, van 1 GPIO33, van 2 GPIO32 (ra); phao GPIO25 (pull-up trong chip, không linh kiện ngoài). GPIO34/35 bỏ trống – chỉ vào, KHÔNG dùng cho relay.
 - Ra relay: **GPIO26 hoặc GPIO27** (hoặc 25/32/33).
 - Tránh: GPIO0, 2, 12, 15 (chân strapping – ảnh hưởng chế độ khởi động; datasheet mục 3.1), GPIO1/3 (UART nạp code),
   GPIO34–39 (chỉ vào). `TODO`: kiểm chân nào phát xung lúc khởi động trên bo thật (đo bằng LED/oscilloscope) trước khi

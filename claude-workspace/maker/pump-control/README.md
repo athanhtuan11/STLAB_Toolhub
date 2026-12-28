@@ -11,7 +11,7 @@
 | 2026-10-25 | **Chỉ điều khiển bật/tắt qua Wi-Fi**, bỏ bảo vệ motor; MCB/RCD dùng của nhà khách |
 | 2026-12-28 | Thêm **2 van UW-25 thường đóng**: van 1 lên bồn chứa (phao JY-121), van 2 tưới vườn; nguồn giếng khoan (không chống chạy khô) |
 | 2026-12-28 | **Khóa liên động**: bơm chỉ chạy khi có van mở ≥ 2 s; tắt bơm trước, 2 s sau đóng van. **Bỏ vị trí TAY** (chỉ TẮT / TỰ ĐỘNG) vì TAY bơm vào van đóng |
-| 2026-12-28 | Phao vào GPIO34 dạng tiếp điểm khô 3,3 V, không cách ly (kéo lên 2 × 2 kΩ song song + nối tiếp 2 kΩ + 47 µF) – `docs/draw_float_wiring.py`; relay 2 kênh cũ hỏng |
+| 2026-12-28 | Phao: tiếp điểm khô 3,3 V vào **GPIO25, pull-up trong chip**, không điện trở/tụ (Tuan bỏ RC; bản RC cũ ở `docs/draw_float_wiring.py`); relay 2 kênh cũ hỏng |
 
 ## Giai đoạn
 | GĐ | Việc | Trạng thái |

@@ -13,7 +13,7 @@
   chống chạy khô, đo dòng). Không tự thêm lại – chỉ nhắc khi Tuan hỏi.
 - ESP32 **chỉ đóng cuộn hút contactor**, không đóng dòng motor (relay module không chịu dòng khởi động ~60–90 A).
 - Firmware (Tuan đồng ý): mặc định TẮT khi khởi động/có điện lại; tự tắt sau thời gian chạy tối đa.
-- Công tắc xoay: **2026-12-28 bỏ vị trí TAY, chỉ TẮT–TỰ ĐỘNG** (có 2 van thường đóng, TAY = bơm vào van đóng). 2 van UW-25 (GPIO33 lên bồn, GPIO32 tưới) + phao JY-121 (GPIO34, tiếp điểm khô 3,3 V); khóa liên động trong `firmware/main/water.c` – không nới. Không cầu chì điều khiển (Tuan bỏ).
+- Công tắc xoay: **2026-12-28 bỏ vị trí TAY, chỉ TẮT–TỰ ĐỘNG** (có 2 van thường đóng, TAY = bơm vào van đóng). 2 van UW-25 (GPIO33 lên bồn, GPIO32 tưới) + phao JY-121 (GPIO25 pull-up trong chip, tiếp điểm khô 3,3 V); khóa liên động trong `firmware/main/water.c` – không nới. Không cầu chì điều khiển (Tuan bỏ).
 - Số liệu dòng điện hiện là **ước tính** – chốt theo nhãn motor (`docs/survey-checklist.md`). Không bịa thông số linh kiện.
 
 ## Cấu trúc
