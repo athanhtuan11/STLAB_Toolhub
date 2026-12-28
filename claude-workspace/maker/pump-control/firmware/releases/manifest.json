@@ -1,8 +1,8 @@
 {
-    "version":  "1.4.3",
-    "url":  "https://raw.githubusercontent.com/athanhtuan11/STLAB_Toolhub/main/claude-workspace/maker/pump-control/firmware/releases/pump_control-1.4.3.bin",
-    "notes":  "Thang 1-30 phut; tat Tu bom thi dung bom bon",
-    "date":  "2026-12-28 11:08",
-    "size":  1476048,
-    "sha256":  "da486bfeded91ad6e683bde21783d86d7c30a4e330d534580477aac2226e4446"
+    "version":  "1.5.0",
+    "url":  "https://raw.githubusercontent.com/athanhtuan11/STLAB_Toolhub/main/claude-workspace/maker/pump-control/firmware/releases/pump_control-1.5.0.bin",
+    "notes":  "Them den (GPIO27): Bat/Tat + hen lich",
+    "date":  "2026-12-28 11:14",
+    "size":  1476512,
+    "sha256":  "7bf4e12f5314bbb6d1c84a87fdd79ab39e52abca2be4de2792d076ad11a72bd2"
 }
