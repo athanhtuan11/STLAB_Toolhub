@@ -949,7 +949,7 @@ components:
     loai: cong-tac
     du_an: [pump-control]
     thong_so:
-      tiep_diem: "3 vị trí; hồng chỉ thông khi vặn PHẢI (như NO); xanh thông ở GIỮA + 1 đầu (như NC) – Tuan đo 2026-12-29; TODO đo lại khi đã tháo dây, xanh có hở khi vặn PHẢI không"
+      tiep_diem: "3 vị trí, 2 NO: GIỮA cả 2 hở; vặn PHẢI hồng thông, xanh hở; vặn TRÁI xanh thông (Tuan đo 2026-12-29, GIỮA + PHẢI đo lại lần cuối)"
       dinh_muc: "AC 250 V 6 A (nhãn)"
       lo_bat_mm: "22 (theo BOM pump-control, TODO đo)"
     nguon:
@@ -958,6 +958,7 @@ components:
     lich_su:
       - "2026-12-29: đoán theo màu là 1 NO + 1 NC (id đặt theo đó) → Tuan đo: cả 2 hở ở giữa, mỗi bên thông 1 khối"
       - "2026-12-29 (sau): Tuan đo lại xanh thông ở giữa + 1 đầu → xanh là kiểu NC, không phải 2 NO"
+      - "2026-12-29 (lần 3): Tuan đo lại theo yêu cầu tháo dây: GIỮA cả 2 hở, PHẢI hồng thông + xanh hở → là 2 NO; lần đo trước nghi do dây đang nối"
     anh:
       - {file: images/selector-switch-22mm-1no-1nc/20261229-back.jpg, goc: back, ngay: 2026-12-29, ghi_chu: "mặt sau, 2 khối tiếp điểm, 4 vít"}
       - {file: images/selector-switch-22mm-1no-1nc/20261229-label.jpg, goc: label, ngay: 2026-12-29, ghi_chu: "nhãn YungSung YSAR2-311L, AC250V 6A"}

@@ -1,6 +1,6 @@
 """So do 220 V co chay tay (mo ca 2 van), cong tac YSAR2-311L co san -> docs/img/wiring-220v-manual.png.
 
-Hong chi thong khi van PHAI (= TAY). Xanh thong o GIUA + TRAI (= TU DONG) -> KHONG co vi tri TAT.
+Hong chi thong khi van PHAI (= TAY). Xanh chi thong khi van TRAI (= TU DONG). GIUA ca 2 ho = TAT bom.
 
 Chay tay di qua chan NC (relay nghi). Mach motor giu nhu draw_220v_wiring.py. Truoc khi ve: kiem moi to hop.
 Chay: python docs/draw_220v_manual.py
@@ -29,13 +29,15 @@ def solve(pos, pump, v1, v2):
 
 
 def check():
-    for pos, p, a, b in product(("TU DONG", "TAY"), *[(0, 1)] * 3):
+    for pos, p, a, b in product(("TU DONG", "TAT", "TAY"), *[(0, 1)] * 3):
         n = solve(pos, p, a, b)
         if pos == "TU DONG":
             assert ("P" in n, "V1" in n, "V2" in n) == (bool(p), bool(a), bool(b)), "tu dong phai dung lenh ESP32"
+        if pos == "TAT":
+            assert ("P" in n, "V1" in n, "V2" in n) == (False, bool(a), bool(b)), "TAT: bom khong bao gio chay"
         if pos == "TAY":
             assert "V1" in n and "V2" in n and ("P" in n) == (not p), "TAY: 2 van luon mo; relay bom nghi thi bom chay"
-    print("kiem 16 to hop: PASS")
+    print("kiem 24 to hop: PASS")
 
 
 def main():
@@ -59,7 +61,7 @@ def main():
 
     # Bom
     column(2.4, 2.8)
-    d.part(ax, 2.4, 11.6, 3.0, 1.2, "Khối XANH\nGIỮA + TRÁI = TỰ ĐỘNG", "#c6f6d5", "", "", fs=8)
+    d.part(ax, 2.4, 11.6, 3.0, 1.2, "Khối XANH\nvặn TRÁI = TỰ ĐỘNG", "#c6f6d5", "", "", fs=8)
     d.box(ax, 3.1, 8.6, 4.4, 1.4, "Relay BƠM\nIN ← GPIO26", "#ebf8ff")
     d.pin(ax, 2.4, 10.0, "NO")
     d.pin(ax, 4.6, 10.0, "NC")
@@ -99,9 +101,9 @@ def main():
 
     notes = [
         ("Dây cam cắt ngang dây đỏ không có chấm = KHÔNG nối.  Đèn và mạch motor qua contactor: giữ như cũ.", "#222"),
-        ("Công tắc này KHÔNG có vị trí TẮT: muốn tắt hẳn phải cắt aptomat.  Chỉ chạy TAY sau khi tắt mọi nút tưới / bơm trên app; app hỏng thì rút nguồn 5 V của ESP32.", "#222"),
+        ("GIỮA = TẮT bơm (van, đèn vẫn theo app).  Chỉ chạy TAY sau khi tắt mọi nút tưới / bơm trên app; app hỏng thì rút nguồn 5 V của ESP32.", "#222"),
         ("⚠ TAY: phao và hẹn giờ KHÔNG ngắt bơm – phải có người canh, bồn có ống tràn. KP36 vẫn ngắt.", d.C_L),
-        ("⚠ CẮT APTOMAT, thử không điện rồi mới đấu.", d.C_L),
+        ("⚠ CẮT APTOMAT, thử không điện rồi mới đấu. Ở GIỮA trong tủ VẪN có điện.", d.C_L),
         ("⚠ KHÔNG có dây đất: BẮT BUỘC RCD 30 mA, bấm TEST phải nhảy.", d.C_L),
     ]
     for i, (t, c) in enumerate(notes):
