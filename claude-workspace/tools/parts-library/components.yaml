@@ -944,3 +944,16 @@ components:
       - {file: images/float-switch-jy-121/20261223-label.jpg, goc: label, ngay: 2026-12-23, ghi_chu: "sơ đồ tiếp điểm A/B, thông số điện"}
       - {file: images/float-switch-jy-121/20261223-box.jpg, goc: box, ngay: 2026-12-23, ghi_chu: "mặt trước hộp JY-121"}
     dung_trong: ["maker/pump-control – vị trí bồn chờ Tuan chốt"]
+  - id: selector-switch-22mm-1no-1nc
+    ten: Công tắc xoay tủ điện (tủ pump-control), 2 khối tiếp điểm đỏ + xanh
+    loai: cong-tac
+    du_an: [pump-control]
+    thong_so:
+      tiep_diem: "2 khối: đỏ (thường là NC) + xanh (thường là NO) – đoán theo màu, TODO đo thông mạch từng vị trí"
+      lo_bat_mm: "22 (theo BOM pump-control, TODO đo)"
+    nguon:
+      - "Ảnh Tuan gửi 2026-12-29 (mặt sau, chưa thấy số chân và hãng)"
+    todo: ["hãng, số chân in trên khối", "số vị trí (2 hay 3)", "dòng / áp tiếp điểm"]
+    anh:
+      - {file: images/selector-switch-22mm-1no-1nc/20261229-back.jpg, goc: back, ngay: 2026-12-29, ghi_chu: "mặt sau, 2 khối tiếp điểm, 4 vít"}
+    dung_trong: ["maker/pump-control – công tắc cửa tủ"]
