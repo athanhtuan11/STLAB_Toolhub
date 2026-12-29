@@ -1,4 +1,6 @@
-"""So do 220 V co chay tay: TU DONG - TAT - TAY BON, cong tac 2 tiep diem co san -> docs/img/wiring-220v-manual.png.
+"""So do 220 V co chay tay (mo ca 2 van), cong tac YSAR2-311L co san -> docs/img/wiring-220v-manual.png.
+
+Hong chi thong khi van PHAI (= TAY). Xanh thong o GIUA + TRAI (= TU DONG) -> KHONG co vi tri TAT.
 
 Chay tay di qua chan NC (relay nghi). Mach motor giu nhu draw_220v_wiring.py. Truoc khi ve: kiem moi to hop.
 Chay: python docs/draw_220v_manual.py
@@ -13,13 +15,11 @@ C_M = "#dd6b20"
 
 def solve(pos, pump, v1, v2):
     """Tra ve tap nut co pha L. Relay: COM = thiet bi; van1 NO = L, bom NO = tiep diem xanh; NC ca hai = day TAY."""
-    e = [("P", "AUTO" if pump else "M"), ("V1", "L" if v1 else "M")]
+    e = [("P", "AUTO" if pump else "M"), ("V1", "L" if v1 else "M"), ("V2", "L" if v2 else "M")]
     if pos == "TU DONG":
         e.append(("L", "AUTO"))
     if pos == "TAY":
         e.append(("L", "M"))
-    if v2:
-        e.append(("L", "V2"))
     live = {"L"}
     for _ in e:
         for a, b in e:
@@ -29,15 +29,13 @@ def solve(pos, pump, v1, v2):
 
 
 def check():
-    for pos, p, a, b in product(("TU DONG", "TAT", "TAY"), *[(0, 1)] * 3):
+    for pos, p, a, b in product(("TU DONG", "TAY"), *[(0, 1)] * 3):
         n = solve(pos, p, a, b)
         if pos == "TU DONG":
             assert ("P" in n, "V1" in n, "V2" in n) == (bool(p), bool(a), bool(b)), "tu dong phai dung lenh ESP32"
-        if pos == "TAT":
-            assert "P" not in n
         if pos == "TAY":
-            assert "V1" in n and ("P" in n) == (not p), "TAY: van bon luon mo; relay bom nghi thi bom chay"
-    print("kiem 24 to hop: PASS")
+            assert "V1" in n and "V2" in n and ("P" in n) == (not p), "TAY: 2 van luon mo; relay bom nghi thi bom chay"
+    print("kiem 16 to hop: PASS")
 
 
 def main():
@@ -47,7 +45,7 @@ def main():
     ax.set_xlim(-1, 25)
     ax.set_ylim(-3.6, 16)
     ax.axis("off")
-    ax.text(12, 15.5, "pump-control – 220 VAC có chạy tay: TỰ ĐỘNG – TẮT – TAY BỒN", ha="center", fontsize=17,
+    ax.text(12, 15.5, "pump-control – 220 VAC có chạy tay (mở cả 2 van)", ha="center", fontsize=17,
             fontweight="bold")
     for y, c, t in ((d.Y_L, d.C_L, "L"), (d.Y_N, d.C_N, "N")):
         d.line(ax, [(0.2, y), (24.4, y)], c, lw=3.6)
@@ -61,7 +59,7 @@ def main():
 
     # Bom
     column(2.4, 2.8)
-    d.part(ax, 2.4, 11.6, 3.0, 1.2, "Khối XANH\nvặn TRÁI = TỰ ĐỘNG", "#c6f6d5", "", "", fs=9)
+    d.part(ax, 2.4, 11.6, 3.0, 1.2, "Khối XANH\nGIỮA + TRÁI = TỰ ĐỘNG", "#c6f6d5", "", "", fs=8)
     d.box(ax, 3.1, 8.6, 4.4, 1.4, "Relay BƠM\nIN ← GPIO26", "#ebf8ff")
     d.pin(ax, 2.4, 10.0, "NO")
     d.pin(ax, 4.6, 10.0, "NC")
@@ -72,9 +70,11 @@ def main():
     d.line(ax, [(7.6, d.Y_L), (7.6, 11.6)], d.C_L)
     d.dot(ax, 7.6, d.Y_L, d.C_L)
     d.line(ax, [(7.6, 11.6), (7.6, 10.9)], C_M)
-    d.line(ax, [(4.6, 10.0), (4.6, 10.9), (10.6, 10.9), (10.6, 10.0)], C_M)
+    d.line(ax, [(4.6, 10.0), (4.6, 10.9), (15.6, 10.9), (15.6, 10.0)], C_M)
+    d.line(ax, [(10.6, 10.9), (10.6, 10.0)], C_M)
+    d.dot(ax, 10.6, 10.9, C_M)
     d.dot(ax, 7.6, 10.9, C_M)
-    d.part(ax, 7.6, 11.6, 3.0, 1.2, "Khối HỒNG\nvặn PHẢI = TAY BỒN", "#fbb6ce", "", "", fs=9)
+    d.part(ax, 7.6, 11.6, 3.0, 1.2, "Khối HỒNG\nvặn PHẢI = TAY", "#fbb6ce", "", "", fs=8)
     ax.text(7.6, 10.6, "dây TAY", ha="center", va="top", fontsize=11, fontweight="bold", color=C_M)
     # Van bon
     column(12.8, 4.2)
@@ -83,19 +83,25 @@ def main():
     d.pin(ax, 12.8, 10.0, "NO")
     d.pin(ax, 12.8, 8.6, "COM", below=True)
     d.part(ax, 12.8, 4.2, 3.2, 1.6, "Van UW-25 #1\nLÊN BỒN", "#f0fff4", "dây 1", "dây 2")
-    # Van tuoi + den: giu nhu cu
-    for x, name, gpio, load, fc in ((17.8, "VAN TƯỚI", "GPIO32", "Van UW-25 #2\nTƯỚI VƯỜN", "#f0fff4"),
-                                    (22.2, "ĐÈN", "GPIO27", "Đèn trụ + đèn hắt\n(song song)", "#fffff0")):
+    # Van tuoi (nhu van bon)
+    column(17.8, 4.2)
+    d.box(ax, 16.9, 8.6, 4.0, 1.4, "Relay VAN TƯỚI\nIN ← GPIO32", "#ebf8ff")
+    d.pin(ax, 15.6, 10.0, "NC")
+    d.pin(ax, 17.8, 10.0, "NO")
+    d.pin(ax, 17.8, 8.6, "COM", below=True)
+    d.part(ax, 17.8, 4.2, 3.2, 1.6, "Van UW-25 #2\nTƯỚI VƯỜN", "#f0fff4", "dây 1", "dây 2")
+    # Den: giu nhu cu
+    for x, name, gpio, load, fc in ((22.2, "ĐÈN", "GPIO27", "Đèn trụ + đèn hắt\n(song song)", "#fffff0"),):
         column(x, 4.2)
         d.part(ax, x, 8.6, 3.2, 1.4, f"Relay {name}\nIN ← {gpio}", "#ebf8ff", "COM", "NO")
         d.part(ax, x, 4.2, 3.2, 1.6, load, fc, "dây 1", "dây 2")
-    ax.text(20, 11.6, "giữ như cũ", ha="center", fontsize=11, color=d.C_LV)
+    ax.text(23.2, 11.6, "giữ như cũ", ha="center", fontsize=11, color=d.C_LV)
 
     notes = [
-        ("Relay BƠM và VAN BỒN đổi chân: thiết bị vào COM.  Van tưới, đèn, mạch motor qua contactor: giữ như cũ.", "#222"),
-        ("GIỮA = TẮT bơm.  Chỉ chạy TAY sau khi tắt mọi nút tưới / bơm trên app; app hỏng thì rút nguồn 5 V của ESP32.", "#222"),
+        ("Dây cam cắt ngang dây đỏ không có chấm = KHÔNG nối.  Đèn và mạch motor qua contactor: giữ như cũ.", "#222"),
+        ("Công tắc này KHÔNG có vị trí TẮT: muốn tắt hẳn phải cắt aptomat.  Chỉ chạy TAY sau khi tắt mọi nút tưới / bơm trên app; app hỏng thì rút nguồn 5 V của ESP32.", "#222"),
         ("⚠ TAY: phao và hẹn giờ KHÔNG ngắt bơm – phải có người canh, bồn có ống tràn. KP36 vẫn ngắt.", d.C_L),
-        ("⚠ CẮT APTOMAT, thử không điện rồi mới đấu. Ở TẮT, van và đèn VẪN có thể có điện.", d.C_L),
+        ("⚠ CẮT APTOMAT, thử không điện rồi mới đấu.", d.C_L),
         ("⚠ KHÔNG có dây đất: BẮT BUỘC RCD 30 mA, bấm TEST phải nhảy.", d.C_L),
     ]
     for i, (t, c) in enumerate(notes):
