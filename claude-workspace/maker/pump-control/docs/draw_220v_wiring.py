@@ -1,4 +1,4 @@
-"""Ve so do dau 220 V cho 4 relay + KP36 + motor -> docs/img/wiring-220v.png.
+"""Ve so do dau 220 V cho 4 relay + motor (ban KHONG co chay tay) -> docs/img/wiring-220v.png.
 
 Chan GPIO theo firmware/main/pump.h (fw 1.5.0). Chay: python docs/draw_220v_wiring.py
 """
@@ -46,14 +46,14 @@ def main():
     ax.set_xlim(-1, 25)
     ax.set_ylim(-3.6, 16)
     ax.axis("off")
-    ax.text(12, 15.5, "pump-control – đấu relay ra thiết bị 220 VAC (fw 1.5.0, có KP36)", ha="center", fontsize=17,
+    ax.text(12, 15.5, "pump-control – đấu relay ra thiết bị 220 VAC (bản KHÔNG có chạy tay)", ha="center", fontsize=17,
             fontweight="bold")
     for y, c, t in ((Y_L, C_L, "L"), (Y_N, C_N, "N")):
         line(ax, [(0.2, y), (24.4, y)], c, lw=3.6)
         ax.text(0, y, t, ha="right", va="center", fontsize=15, fontweight="bold", color=c)
     ax.text(0.3, Y_L + 0.25, "từ aptomat + RCD tủ nhà", fontsize=10, color=C_L)
 
-    # Cot 1: L -> cong tac -> relay bom -> KP36 -> A1 cuon contactor A2 -> N
+    # Cot 1: L -> cong tac -> relay bom -> A1 cuon contactor A2 -> N
     x = 2.4
     line(ax, [(x, Y_L), (x, Y_N)], C_L)
     line(ax, [(x, 2.7), (x, Y_N)], C_N)
@@ -61,7 +61,6 @@ def main():
     dot(ax, x, Y_N, C_N)
     part(ax, x, 11.8, 3.2, 1.0, "Công tắc\nTẮT / TỰ ĐỘNG", "#fffaf0", "vào", "ra", ec="#b7791f")
     part(ax, x, 8.8, 3.2, 1.4, "Relay BƠM\nIN ← GPIO26", "#ebf8ff", "COM", "NO")
-    part(ax, x, 5.8, 3.2, 1.4, "KP36\náp cao thì HỞ", "#fed7d7", "1", "2 (đo lại)", ec="#c53030")
     part(ax, x, 2.8, 3.2, 1.4, "Cuộn hút\ncontactor MC-22b", "#fefcbf", "A1", "A2")
 
     # Cot motor: tiep diem chinh contactor
@@ -94,7 +93,6 @@ def main():
         ("Mỗi relay chỉ dùng COM + NO, để trống NC. Jumper H. Dây điều khiển 1 mm².", "#222"),
         ("Bên 5 V: nguồn +5V → 5V ESP32 + VCC các relay; GND nối chung.   Phao (3,3 V): A1 → GPIO25, A2 → GND. "
          "KHÔNG đưa 220 V vào phao.", C_LV),
-        ("KP36: chưa có áp, cặp chân đúng phải THÔNG; áp cao phải HỞ. Đo đồng hồ trước khi đấu.", "#222"),
         ("⚠ CẮT APTOMAT, thử không điện rồi mới đấu. Công tắc ở TẮT thì van và đèn VẪN có thể có điện.", C_L),
         ("⚠ KHÔNG có dây đất (Tuan chọn 2026-12-28): BẮT BUỘC có RCD 30 mA, bấm TEST phải nhảy. "
          "Cắt aptomat trước khi chạm vỏ motor / trụ đèn.", C_L),

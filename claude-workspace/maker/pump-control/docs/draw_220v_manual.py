@@ -66,7 +66,6 @@ def main():
     d.pin(ax, 2.4, 10.0, "NO")
     d.pin(ax, 4.6, 10.0, "NC")
     d.pin(ax, 2.4, 8.6, "COM", below=True)
-    d.part(ax, 2.4, 5.7, 3.2, 1.4, "KP36\náp cao thì HỞ", "#fed7d7", "1", "2 (đo lại)", ec="#c53030")
     d.part(ax, 2.4, 2.8, 3.2, 1.4, "Cuộn hút\ncontactor MC-22b", "#fefcbf", "A1", "A2")
     # Day TAY
     d.line(ax, [(7.6, d.Y_L), (7.6, 11.6)], d.C_L)
@@ -102,7 +101,7 @@ def main():
     notes = [
         ("Dây cam cắt ngang dây đỏ không có chấm = KHÔNG nối.  Đèn và mạch motor qua contactor: giữ như cũ.", "#222"),
         ("GIỮA = TẮT bơm (van, đèn vẫn theo app).  Chỉ chạy TAY sau khi tắt mọi nút tưới / bơm trên app; app hỏng thì rút nguồn 5 V của ESP32.", "#222"),
-        ("⚠ TAY: phao và hẹn giờ KHÔNG ngắt bơm – phải có người canh, bồn có ống tràn. KP36 vẫn ngắt.", d.C_L),
+        ("⚠ TAY: phao và hẹn giờ KHÔNG ngắt bơm – phải có người canh, bồn có ống tràn. Van không mở / không ra nước: vặn GIỮA ngay.", d.C_L),
         ("⚠ CẮT APTOMAT, thử không điện rồi mới đấu. Ở GIỮA trong tủ VẪN có điện.", d.C_L),
         ("⚠ KHÔNG có dây đất: BẮT BUỘC RCD 30 mA, bấm TEST phải nhảy.", d.C_L),
     ]
