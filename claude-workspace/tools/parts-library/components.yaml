@@ -949,11 +949,13 @@ components:
     loai: cong-tac
     du_an: [pump-control]
     thong_so:
-      tiep_diem: "2 khối: đỏ (thường là NC) + xanh (thường là NO) – đoán theo màu, TODO đo thông mạch từng vị trí"
+      tiep_diem: "3 vị trí, 2 tiếp điểm: GIỮA cả 2 hở; vặn PHẢI khối hồng thông; vặn TRÁI khối xanh thông (Tuan đo 2026-12-29) – mỗi bên 1 NO"
       lo_bat_mm: "22 (theo BOM pump-control, TODO đo)"
     nguon:
       - "Ảnh Tuan gửi 2026-12-29 (mặt sau, chưa thấy số chân và hãng)"
-    todo: ["hãng, số chân in trên khối", "số vị trí (2 hay 3)", "dòng / áp tiếp điểm"]
+    todo: ["hãng, số chân in trên khối", "dòng / áp tiếp điểm", "xoay rồi đứng yên hay tự bật về giữa"]
+    lich_su:
+      - "2026-12-29: đoán theo màu là 1 NO + 1 NC (id đặt theo đó) → Tuan đo: cả 2 hở ở giữa, mỗi bên thông 1 khối"
     anh:
       - {file: images/selector-switch-22mm-1no-1nc/20261229-back.jpg, goc: back, ngay: 2026-12-29, ghi_chu: "mặt sau, 2 khối tiếp điểm, 4 vít"}
     dung_trong: ["maker/pump-control – công tắc cửa tủ"]
