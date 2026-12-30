@@ -14,6 +14,7 @@
 | 2026-12-28 | Phao: tiếp điểm khô 3,3 V vào **GPIO25, pull-up trong chip**, không điện trở/tụ (Tuan bỏ RC; bản RC cũ ở `docs/draw_float_wiring.py`); relay 2 kênh cũ hỏng |
 | 2026-12-28 | **Không dùng dây đất PE** (Tuan quyết, đã được cảnh báo rò điện ra vỏ motor / trụ đèn) → bắt buộc RCD 30 mA, TEST phải nhảy: `TODO` chưa kiểm |
 | 2026-12-29 | **Không dùng công tắc áp KP36** (Tuan quyết): relay bơm COM → thẳng A1 contactor. Van kẹt đóng khi bơm chạy thì không có gì tự ngắt theo áp, chỉ còn hẹn giờ tối đa của firmware (chạy TAY thì không có) |
+| 2026-12-30 | Báo giá khách **7.000.000 đ** (chưa VAT), mức sàn 6.000.000 đ, bảo hành 3 tháng; dây điện, đường ống, đèn tính riêng ở phần điện nước sân vườn. Chưa gửi khách |
 
 ## Giai đoạn
 | GĐ | Việc | Trạng thái |
@@ -27,3 +28,11 @@
 
 ## Khảo sát
 - Motor: **220 V, 1 pha, 2 HP**. Wi-Fi tại chỗ đặt tủ: **có**. CB/RCD nhà khách: Tuan bỏ qua kiểm.
+
+## Báo giá
+`quote/pump-control-quote.xlsx`: sheet `Tinh gia` (nội bộ: vật tư, công, công thức) và `Bao gia khach`. Chỉ xuất PDF sheet `Bao gia khach` để gửi; PDF và bản cũ chỉ ở trên máy, không ghi tên khách vào file Excel vì repo công khai.
+```
+Chi phí  = vật tư × 1,1 + 3 ngày công × 700.000 + 10 h lập trình × 100.000 + đi lại 200.000 = 5.701.850 đ
+Giá vốn  = chi phí × 1,05 (dự phòng bảo hành) = 5.986.943 đ
+Giá báo  = giá vốn ÷ 0,85 (lợi nhuận 15 %) ≈ 7.000.000 đ
+```

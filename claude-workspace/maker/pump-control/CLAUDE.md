@@ -21,6 +21,7 @@
 - `docs/power-and-wiring.md` – nguồn ESP32, mức logic, chọn GPIO, sơ đồ khối tủ.
 - `docs/survey-checklist.md` – khảo sát tại chỗ khách (GĐ0).
 - `design/` – bước 0 "giao diện trước": vẽ trước app + bố trí tủ, duyệt bằng ảnh.
+- `quote/` – báo giá khách (`pump-control-quote.xlsx`); không ghi tên khách vào file được commit, PDF chỉ ở trên máy.
 - `firmware/` – firmware 2 lớp: điều khiển + an toàn (độc lập) / kết nối (RainMaker hoặc Telegram).
 
 ## Quy ước
