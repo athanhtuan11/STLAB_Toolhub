@@ -9,3 +9,5 @@ managed_components/
 sdkconfig
 sdkconfig.old
 build.log
+# ELF tung ban phat hanh (giai ma backtrace, ~14 MB/ban) - chi tren may
+elf/

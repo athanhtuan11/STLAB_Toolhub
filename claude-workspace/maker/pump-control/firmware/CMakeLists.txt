@@ -4,3 +4,5 @@ cmake_minimum_required(VERSION 3.16)
 set(PROJECT_VER "1.5.1")
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(pump_control)
+# main/diag.c bat panic (task + backtrace vao RTC RAM) roi goi tiep trinh xu ly goc
+target_link_libraries(${project_elf} PRIVATE "-Wl,--wrap=esp_panic_handler")

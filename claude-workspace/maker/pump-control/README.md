@@ -26,6 +26,16 @@
 | 4 | Bàn giao app cho khách | chưa |
 | 5 | Firmware 1.3.0: 2 van + phao + khóa liên động (spec `docs/spec-valves-float.md`; test 15 ca PASS; GPIO bơm 26, van 1 33, van 2 32, phao 34) | phát hành OTA 2026-12-28, chưa thử trên mạch |
 
+## Sự cố đang theo dõi
+**2026-12-31 – tự bơm lên bồn thì ESP32 khởi động lại liên tục; sau đó đèn không bật/tắt được dù relay vẫn kêu.** Nguyên nhân: **chưa xác định**.
+- Firmware 1.5.2 thêm "Nhật ký lỗi" trên app để biết là sụt nguồn hay lỗi code (`firmware/README.md`), và sửa lỗi nhiều task cùng cập nhật app không khóa.
+- "Tự bơm lên bồn" được lưu nên sau mỗi lần khởi động lại nó tự bơm tiếp, và giới hạn "Bơm bồn tối đa" đếm lại từ 0.
+- Đèn: relay kêu = GPIO27 và cuộn relay còn chạy → kiểm tiếp điểm relay, dây, bộ nguồn đèn.
+
+### Câu hỏi chờ Tuan
+- Đèn kẹt **sáng** hay kẹt **tắt**?
+- Có cho firmware tạm ngưng tự bơm khi khởi động lại bất thường 3 lần trong 10 phút không?
+
 ## Khảo sát
 - Motor: **220 V, 1 pha, 2 HP**. Wi-Fi tại chỗ đặt tủ: **có**. CB/RCD nhà khách: Tuan bỏ qua kiểm.
 

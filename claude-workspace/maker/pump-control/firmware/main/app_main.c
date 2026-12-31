@@ -27,10 +27,13 @@
 #include "esp_rmaker_standard_types.h"
 
 #include "esp_rmaker_common_events.h"
+#include "esp_rmaker_work_queue.h"
+#include "esp_wifi.h"
 
 #include "app_network.h"
 #include "app_reset.h"
 
+#include "diag.h"
 #include "ota_pull.h"
 #include "pump.h"
 #include "water.h"
@@ -52,6 +55,12 @@
 #define PARAM_CHECK "Kiểm tra bản mới"
 #define PARAM_UPD   "Cập nhật"
 #define PARAM_REBOOT "Khởi động lại"
+#define PARAM_BOOT "Lần khởi động"
+#define PARAM_PANIC "Lỗi gần nhất"
+#define PARAM_LOG "Nhật ký"
+#define PARAM_HEALTH "Sức khỏe"
+#define LOG_MIN_GAP_MS 15000   // day nhat ky len app khong day hon 15 s (han muc MQTT cua RainMaker)
+#define HEALTH_EVERY_MIN 5
 #define OTA_CHECK_HOURS 1
 #define OTA_FIRST_CHECK_S 30  // kiem ban moi 30 s sau khi MQTT ket noi
 
@@ -77,6 +86,7 @@ static esp_timer_handle_t s_reboot_timer;
 // Khoi dong lai sau 2 s (de kip bao len app); relay TAT truoc
 static void reboot_cb(void *arg)
 {
+    diag_event("khoi dong lai theo lenh app");
     relays_write(false, false, false);
     esp_restart();
 }
@@ -85,6 +95,7 @@ static esp_rmaker_param_t *s_level;
 static esp_rmaker_param_t *s_state;
 static esp_rmaker_param_t *s_clock;
 static esp_rmaker_param_t *s_new;
+static esp_rmaker_param_t *s_boot, *s_panic, *s_log, *s_health;  // thiet bi "Nhật ký"
 static esp_timer_handle_t s_water_tick;
 static esp_timer_handle_t s_clock_tick;
 static esp_timer_handle_t s_ota_tick;
@@ -129,10 +140,45 @@ static void upd(esp_rmaker_param_t *p, esp_rmaker_param_val_t v)
     }
 }
 
-static void report_updated(void)
+// ---- Bao len app: CHI chay trong work queue cua RainMaker ----
+// Ly do (1.5.2): esp_rmaker_param_update() free() chuoi cu khong khoa, bo dem JSON cung dung chung; truoc day goi tu 4 task
+// (esp_timer, sys_evt, ota_pull, mqtt) -> co the doc vung nho da free. Ngoai ra MQTT publish co the cho mang nhieu giay,
+// goi thang trong timer 200 ms thi dung ca viec doc phao / tat bom.
+// Task khac chi dat co REP_*; gia tri lay luc bao (moi nhat), co gop lai nen khong mat.
+#define REP_STATE 0x0001u
+#define REP_LEVEL 0x0002u
+#define REP_LEFT 0x0004u
+#define REP_BUTTONS 0x0008u  // 2 nut tuoi / bom bon theo s_in
+#define REP_NEW 0x0010u
+#define REP_CLOCK 0x0020u
+#define REP_LOG 0x0040u
+#define REP_HEALTH 0x0080u
+#define REP_SYNC 0x0100u     // toan bo (MQTT vua noi)
+#define REP_FLUSH 0x0200u    // param da update san, chi can gui
+#define REP_AL_IRR_DONE 0x0400u
+#define REP_AL_FLOAT 0x0800u
+#define REP_AL_FULL 0x1000u
+#define REP_AL_FULL_KEEP 0x2000u
+#define REP_AL_OTA 0x4000u
+#define REP_AL_BUSY 0x8000u
+
+static uint32_t s_rep;
+static bool s_rep_queued;
+static void report_work(void *arg);
+
+static void post(uint32_t bits)
 {
-    if (s_ready) {
-        esp_rmaker_report_updated_params();
+    taskENTER_CRITICAL(&s_txt_mux);
+    s_rep |= bits;
+    bool add = s_ready && s_rep && !s_rep_queued;
+    if (add) {
+        s_rep_queued = true;
+    }
+    taskEXIT_CRITICAL(&s_txt_mux);
+    if (add && esp_rmaker_work_queue_add_task(report_work, NULL) != ESP_OK) {
+        taskENTER_CRITICAL(&s_txt_mux);
+        s_rep_queued = false;  // hang doi day -> tick sau goi post(0) thu lai
+        taskEXIT_CRITICAL(&s_txt_mux);
     }
 }
 
@@ -146,9 +192,7 @@ static void set_new_text(const char *text)
 static void ota_status_cb(const char *text)
 {
     set_new_text(text);
-    if (s_new) {
-        esp_rmaker_param_update_and_report(s_new, esp_rmaker_str(text));
-    }
+    post(REP_NEW);
 }
 
 static bool ota_work_cb(void)
@@ -178,53 +222,138 @@ static void clock_cb(void *arg)
     taskENTER_CRITICAL(&s_txt_mux);
     strlcpy(s_clock_text, buf, sizeof(s_clock_text));
     taskEXIT_CRITICAL(&s_txt_mux);
-    if (s_clock) {
-        esp_rmaker_param_update_and_report(s_clock, esp_rmaker_str(buf));
-    }
+    static int minutes;
+    post(REP_CLOCK | (++minutes % HEALTH_EVERY_MIN == 0 ? REP_HEALTH : 0));
 }
 
-// Bao lai TOAN BO param chi doc + trang thai hien tai (khi MQTT ket noi / noi lai)
-static void sync_all(void)
+static void alert_fmt(const char *fmt, int v)
 {
-    char buf[256];
-    xSemaphoreTake(s_lock, portMAX_DELAY);
-    water_inputs_t in = s_in;
-    xSemaphoreGive(s_lock);
-    upd(s_state, esp_rmaker_str(STATE_TEXT[s_cur_state]));
-    upd(s_level, esp_rmaker_str(level_text((water_level_t)s_cur_level)));
-    upd(s_left, esp_rmaker_int(s_cur_left));
-    taskENTER_CRITICAL(&s_txt_mux);
-    strlcpy(buf, s_clock_text, sizeof(buf));
-    taskEXIT_CRITICAL(&s_txt_mux);
-    upd(s_clock, esp_rmaker_str(buf));
-    taskENTER_CRITICAL(&s_txt_mux);
-    strlcpy(buf, s_new_text, sizeof(buf));
-    taskEXIT_CRITICAL(&s_txt_mux);
-    upd(s_new, esp_rmaker_str(buf));
-    upd(s_power, esp_rmaker_bool(in.irrigate_req));
-    upd(s_tankbtn, esp_rmaker_bool(in.tank_req));
-    upd(s_tank, esp_rmaker_bool(in.tank_mode));
-    upd(s_irr, esp_rmaker_int(in.irrigate_minutes));
-    upd(s_tmax, esp_rmaker_int(in.tank_max_minutes));
-    upd(s_check, esp_rmaker_bool(false));
-    upd(s_upd, esp_rmaker_bool(false));
-    esp_rmaker_report_updated_params();
+    char msg[160];
+    snprintf(msg, sizeof(msg), fmt, v);
+    esp_rmaker_raise_alert(msg);
 }
 
 // ---- Den (thiet bi rieng tren app; relay GPIO27; mat dien co lai = TAT) ----
 static esp_rmaker_param_t *s_light;
 static bool s_light_on;
 
+// Chay trong work queue: gop moi thu da doi thanh 1 lan bao
+static void report_work(void *arg)
+{
+    static char buf[1200];  // chi task nay dung
+    taskENTER_CRITICAL(&s_txt_mux);
+    uint32_t b = s_rep;
+    s_rep = 0;
+    s_rep_queued = false;
+    taskEXIT_CRITICAL(&s_txt_mux);
+    if (b & REP_SYNC) {
+        b |= REP_STATE | REP_LEVEL | REP_LEFT | REP_BUTTONS | REP_NEW | REP_CLOCK | REP_LOG | REP_HEALTH;
+    }
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    water_inputs_t in = s_in;
+    xSemaphoreGive(s_lock);
+
+    if (b & REP_AL_IRR_DONE) {
+        alert_fmt("Đã tưới xong (hết %d phút)", in.irrigate_minutes);
+    }
+    if (b & REP_AL_FLOAT) {
+        alert_fmt("Bồn không báo đầy sau %d phút – kiểm tra phao", in.tank_max_minutes);
+    }
+    if (b & REP_AL_FULL) {
+        esp_rmaker_raise_alert("Bồn đã đầy");
+    }
+    if (b & REP_AL_FULL_KEEP) {
+        esp_rmaker_raise_alert("Bồn đã đầy – vẫn tưới tiếp");
+    }
+    if (b & REP_AL_OTA) {
+        esp_rmaker_raise_alert("Đang tải bản mới – chưa khởi động lại được");
+    }
+    if (b & REP_AL_BUSY) {
+        esp_rmaker_raise_alert("Đang tưới/bơm – tắt rồi bấm Khởi động lại");  // khong ngat giua luc bom
+    }
+
+    if (b & REP_STATE) {
+        upd(s_state, esp_rmaker_str(STATE_TEXT[s_cur_state]));
+    }
+    if (b & REP_LEVEL) {
+        upd(s_level, esp_rmaker_str(level_text((water_level_t)s_cur_level)));
+    }
+    if (b & REP_LEFT) {
+        upd(s_left, esp_rmaker_int(s_cur_left));
+    }
+    if (b & REP_BUTTONS) {
+        upd(s_power, esp_rmaker_bool(in.irrigate_req));
+        upd(s_tankbtn, esp_rmaker_bool(in.tank_req));
+    }
+    if (b & REP_CLOCK) {
+        taskENTER_CRITICAL(&s_txt_mux);
+        strlcpy(buf, s_clock_text, sizeof(buf));
+        taskEXIT_CRITICAL(&s_txt_mux);
+        upd(s_clock, esp_rmaker_str(buf));
+    }
+    if (b & REP_NEW) {
+        taskENTER_CRITICAL(&s_txt_mux);
+        strlcpy(buf, s_new_text, sizeof(buf));
+        taskEXIT_CRITICAL(&s_txt_mux);
+        upd(s_new, esp_rmaker_str(buf));
+    }
+    if (b & REP_LOG) {
+        diag_log_text(buf, sizeof(buf));
+        upd(s_log, esp_rmaker_str(buf));
+    }
+    if (b & REP_HEALTH) {
+        diag_health_text(buf, sizeof(buf));
+        upd(s_health, esp_rmaker_str(buf));
+    }
+    if (b & REP_SYNC) {
+        upd(s_tank, esp_rmaker_bool(in.tank_mode));
+        upd(s_irr, esp_rmaker_int(in.irrigate_minutes));
+        upd(s_tmax, esp_rmaker_int(in.tank_max_minutes));
+        upd(s_check, esp_rmaker_bool(false));
+        upd(s_upd, esp_rmaker_bool(false));
+        upd(s_light, esp_rmaker_bool(s_light_on));
+        diag_boot_text(buf, sizeof(buf));
+        upd(s_boot, esp_rmaker_str(buf));
+        diag_panic_text(buf, sizeof(buf));
+        upd(s_panic, esp_rmaker_str(buf));
+    }
+    if (b) {
+        esp_rmaker_report_updated_params();
+    }
+}
+
 static esp_err_t light_cb(const esp_rmaker_device_t *device, const esp_rmaker_param_t *param,
                           const esp_rmaker_param_val_t val, void *priv_data, esp_rmaker_write_ctx_t *ctx)
 {
     if (param == s_light) {
         s_light_on = val.val.b;
+        diag_event("DEN=%d tu %s", s_light_on, esp_rmaker_device_cb_src_to_str(ctx->src));
         light_write(s_light_on);
         ESP_LOGI(TAG, "den %s tu %s", s_light_on ? "BAT" : "TAT", esp_rmaker_device_cb_src_to_str(ctx->src));
-        esp_rmaker_param_update_and_report(param, val);
+        esp_rmaker_param_update(param, val);
+        post(REP_FLUSH);
     }
     return ESP_OK;
+}
+
+static void wifi_event_handler(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    static uint8_t last_reason;  // thu noi lai lien tuc cung ly do -> ghi 1 dong, khong lam troi nhat ky
+    if (id == WIFI_EVENT_STA_DISCONNECTED) {
+        const wifi_event_sta_disconnected_t *d = data;
+        if (d->reason != last_reason) {
+            last_reason = d->reason;
+            diag_event("mat Wi-Fi ly do %d, %d dBm", d->reason, d->rssi);
+        }
+    } else if (id == WIFI_EVENT_STA_CONNECTED) {
+        last_reason = 0;
+        diag_event("co Wi-Fi");
+    }
+}
+
+static void mqtt_lost_handler(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    diag_event("mat MQTT");
 }
 
 static void mqtt_event_handler(void *arg, esp_event_base_t base, int32_t id, void *data)
@@ -233,10 +362,8 @@ static void mqtt_event_handler(void *arg, esp_event_base_t base, int32_t id, voi
         return;
     }
     ESP_LOGI(TAG, "MQTT ket noi -> dong bo app, kiem ban moi sau %d s", OTA_FIRST_CHECK_S);
-    sync_all();
-    if (s_light) {
-        esp_rmaker_param_update_and_report(s_light, esp_rmaker_bool(s_light_on));
-    }
+    diag_event("co MQTT");
+    post(REP_SYNC);
     if (s_ota_first) {
         esp_timer_stop(s_ota_first);
         esp_timer_start_once(s_ota_first, OTA_FIRST_CHECK_S * 1000000LL);
@@ -291,13 +418,6 @@ static void settings_save_u8(const char *key, uint8_t v)
     }
 }
 
-static void alert_fmt(const char *fmt, int v)
-{
-    char msg[160];
-    snprintf(msg, sizeof(msg), fmt, v);
-    esp_rmaker_raise_alert(msg);
-}
-
 // Chay moi WATER_TICK_MS: doc phao -> water_step -> ghi 3 relay -> bao app khi doi
 static void water_tick_cb(void *arg)
 {
@@ -305,6 +425,8 @@ static void water_tick_cb(void *arg)
     static water_level_t last_level = (water_level_t)-1;
     static int last_left = -1;
     static int left_ticks;
+    static int last_relays;
+    static uint32_t last_ms, log_ms, log_seq;
 
     xSemaphoreTake(s_lock, portMAX_DELAY);
     water_inputs_t in = s_in;
@@ -312,7 +434,17 @@ static void water_tick_cb(void *arg)
     in.block_new = ota_pull_installing();
     uint32_t now = (uint32_t)(esp_timer_get_time() / 1000);
     water_outputs_t o = water_step(&s_water, now, &in);
+    // Ghi nhat ky TRUOC khi dong relay: neu dong contactor lam sap / nhieu ESP32 thi dong cuoi chi dung thu pham
+    int relays = o.pump | o.valve1 << 1 | o.valve2 << 2;
+    if (relays != last_relays) {
+        last_relays = relays;
+        diag_event("BOM=%d VBON=%d VTUOI=%d", o.pump, o.valve1, o.valve2);
+    }
     relays_write(o.pump, o.valve1, o.valve2);
+    if (last_ms && now - last_ms > 1000) {
+        diag_event("TICK TRE %u ms", (unsigned)(now - last_ms));
+    }
+    last_ms = now;
     if (o.events & (WATER_EV_IRRIGATE_DONE | WATER_EV_IRRIGATE_BLOCKED)) {
         s_in.irrigate_req = false;  // tuoi da xong / bi tu choi -> yeu cau ve Off
     }
@@ -337,25 +469,24 @@ static void water_tick_cb(void *arg)
     if (!s_ready) {
         return;  // relay da ghi o tren; bao app sau khi esp_rmaker_start
     }
-    bool dirty = false;
+    uint32_t rep = 0;
     if (o.events & WATER_EV_IRRIGATE_DONE) {
         ESP_LOGI(TAG, "tuoi xong");
-        alert_fmt("Đã tưới xong (hết %d phút)", in.irrigate_minutes);
+        rep |= REP_AL_IRR_DONE;
     }
     if (o.events & WATER_EV_FLOAT_FAULT) {
         ESP_LOGW(TAG, "loi phao: bom bon qua gioi han");
-        alert_fmt("Bồn không báo đầy sau %d phút – kiểm tra phao", in.tank_max_minutes);
+        diag_event("LOI PHAO: qua %d phut", in.tank_max_minutes);
+        rep |= REP_AL_FLOAT;
     }
     if (o.events & (WATER_EV_IRRIGATE_DONE | WATER_EV_IRRIGATE_BLOCKED)) {
-        upd(s_power, esp_rmaker_bool(false));
-        dirty = true;
+        rep |= REP_BUTTONS;
     }
     if (o.events & WATER_EV_TANK_REFUSED_FULL) {
-        esp_rmaker_raise_alert("Bồn đã đầy");
+        rep |= REP_AL_FULL;
     }
     if (tank_btn_off || tank_mirror) {
-        upd(s_tankbtn, esp_rmaker_bool(tank_mirror && !tank_btn_off));
-        dirty = true;
+        rep |= REP_BUTTONS;
     }
     if (o.events & WATER_EV_IRRIGATE_BLOCKED) {
         ota_status_cb("Đang cập nhật firmware – chưa tưới được");
@@ -363,25 +494,26 @@ static void water_tick_cb(void *arg)
     if (o.status != last_status) {
         last_status = o.status;
         ESP_LOGI(TAG, "trang thai: %d (bom=%d van1=%d van2=%d)", (int)o.status, o.pump, o.valve1, o.valve2);
-        upd(s_state, esp_rmaker_str(STATE_TEXT[o.status]));
-        dirty = true;
+        rep |= REP_STATE;
     }
     if (o.level != last_level) {
         last_level = o.level;
-        upd(s_level, esp_rmaker_str(level_text(o.level)));
-        dirty = true;
+        diag_event("phao %s", o.level == WATER_LEVEL_DRY ? "CAN" : (o.level == WATER_LEVEL_FULL ? "DAY" : "?"));
+        rep |= REP_LEVEL;
     }
     // "Con lai": khi doi (bat dau/ket thuc/moi phut) + nhac lai moi 30 s khi dang tuoi
     left_ticks++;
     if (o.irrigate_left_min != last_left || (o.irrigate_left_min > 0 && left_ticks >= 30000 / WATER_TICK_MS)) {
         last_left = o.irrigate_left_min;
         left_ticks = 0;
-        upd(s_left, esp_rmaker_int(o.irrigate_left_min));
-        dirty = true;
+        rep |= REP_LEFT;
     }
-    if (dirty) {
-        report_updated();  // gop cac param doi trong cung 1 tick thanh 1 lan bao
+    if (diag_seq() != log_seq && now - log_ms >= LOG_MIN_GAP_MS) {
+        log_seq = diag_seq();
+        log_ms = now;
+        rep |= REP_LOG;
     }
+    post(rep);  // rep = 0: van goi de thu lai neu lan truoc hang doi day
 }
 
 static esp_err_t write_cb(const esp_rmaker_device_t *device, const esp_rmaker_param_t *param,
@@ -389,6 +521,7 @@ static esp_err_t write_cb(const esp_rmaker_device_t *device, const esp_rmaker_pa
 {
     const char *name = esp_rmaker_param_get_name(param);
     if (strcmp(name, PARAM_POWER) == 0) {
+        diag_event("lenh TUOI=%d tu %s", val.val.b, esp_rmaker_device_cb_src_to_str(ctx->src));
         ESP_LOGI(TAG, "lenh TUOI %s tu %s", val.val.b ? "BAT" : "TAT", esp_rmaker_device_cb_src_to_str(ctx->src));
         xSemaphoreTake(s_lock, portMAX_DELAY);
         s_in.irrigate_req = val.val.b;
@@ -401,8 +534,9 @@ static esp_err_t write_cb(const esp_rmaker_device_t *device, const esp_rmaker_pa
         if (val.val.b && tank_was) {
             upd(s_tankbtn, esp_rmaker_bool(false));
         }
-        esp_rmaker_report_updated_params();
+        post(REP_FLUSH);
     } else if (strcmp(name, PARAM_TANKBTN) == 0) {
+        diag_event("lenh BOMBON=%d tu %s", val.val.b, esp_rmaker_device_cb_src_to_str(ctx->src));
         ESP_LOGI(TAG, "lenh BOM BON %s tu %s", val.val.b ? "BAT" : "TAT", esp_rmaker_device_cb_src_to_str(ctx->src));
         xSemaphoreTake(s_lock, portMAX_DELAY);
         bool irr_was = s_in.irrigate_req;
@@ -414,8 +548,8 @@ static esp_err_t write_cb(const esp_rmaker_device_t *device, const esp_rmaker_pa
         bool mode_off = mode_was && !s_in.tank_mode;
         xSemaphoreGive(s_lock);
         if (!ok) {
-            esp_rmaker_raise_alert("Bồn đã đầy – vẫn tưới tiếp");
-            esp_rmaker_param_update_and_report(param, esp_rmaker_bool(false));
+            esp_rmaker_param_update(param, esp_rmaker_bool(false));
+            post(REP_FLUSH | REP_AL_FULL_KEEP);
             return ESP_OK;
         }
         esp_rmaker_param_update(param, val);
@@ -426,7 +560,7 @@ static esp_err_t write_cb(const esp_rmaker_device_t *device, const esp_rmaker_pa
             settings_save_u8(NVS_KEY_TANK, 0);
             upd(s_tank, esp_rmaker_bool(false));
         }
-        esp_rmaker_report_updated_params();
+        post(REP_FLUSH);
     } else if (strcmp(name, PARAM_IRRIGATE) == 0 || strcmp(name, PARAM_TANKMAX) == 0) {
         int m = val.val.i;
         if (m < WATER_MIN_MINUTES) {
@@ -443,8 +577,10 @@ static esp_err_t write_cb(const esp_rmaker_device_t *device, const esp_rmaker_pa
         }
         xSemaphoreGive(s_lock);
         settings_save_i32(is_irr ? NVS_KEY_IRR : NVS_KEY_TMAX, m);
-        esp_rmaker_param_update_and_report(param, esp_rmaker_int(m));  // gia tri sau khi kep
+        esp_rmaker_param_update(param, esp_rmaker_int(m));  // gia tri sau khi kep
+        post(REP_FLUSH);
     } else if (strcmp(name, PARAM_TANK) == 0) {
+        diag_event("TU BOM=%d tu %s", val.val.b, esp_rmaker_device_cb_src_to_str(ctx->src));
         xSemaphoreTake(s_lock, portMAX_DELAY);
         s_in.tank_mode = val.val.b;
         // Tat che do tu bom -> dung luon lan bom ma che do tu dong da bat (Tuan 2026-12-28: nut van ON la loi)
@@ -459,18 +595,19 @@ static esp_err_t write_cb(const esp_rmaker_device_t *device, const esp_rmaker_pa
         if (stop_auto) {
             upd(s_tankbtn, esp_rmaker_bool(false));
         }
-        esp_rmaker_report_updated_params();
+        post(REP_FLUSH);
     } else if (strcmp(name, PARAM_CHECK) == 0) {
         if (val.val.b) {
             ota_pull_check_async(true);  // dang kiem/tai -> bo qua
         }
-        esp_rmaker_param_update_and_report(param, esp_rmaker_bool(false));
+        esp_rmaker_param_update(param, esp_rmaker_bool(false));
+        post(REP_FLUSH);
     } else if (strcmp(name, PARAM_REBOOT) == 0) {
         if (val.val.b) {
             if (ota_pull_installing()) {
-                esp_rmaker_raise_alert("Đang tải bản mới – chưa khởi động lại được");
+                post(REP_AL_OTA);
             } else if (ota_work_cb()) {
-                esp_rmaker_raise_alert("Đang tưới/bơm – tắt rồi bấm Khởi động lại");  // khong ngat giua luc bom
+                post(REP_AL_BUSY);  // khong ngat giua luc bom
             } else if (!s_reboot_timer) {
                 const esp_timer_create_args_t a = {.callback = reboot_cb, .name = "reboot"};
                 if (esp_timer_create(&a, &s_reboot_timer) == ESP_OK) {
@@ -479,7 +616,8 @@ static esp_err_t write_cb(const esp_rmaker_device_t *device, const esp_rmaker_pa
                 }
             }
         }
-        esp_rmaker_param_update_and_report(param, esp_rmaker_bool(false));
+        esp_rmaker_param_update(param, esp_rmaker_bool(false));
+        post(REP_FLUSH);
     } else if (strcmp(name, PARAM_UPD) == 0) {
         if (val.val.b) {
             if (ota_pull_installing()) {
@@ -490,7 +628,8 @@ static esp_err_t write_cb(const esp_rmaker_device_t *device, const esp_rmaker_pa
                 ota_pull_update_async();
             }
         }
-        esp_rmaker_param_update_and_report(param, esp_rmaker_bool(false));
+        esp_rmaker_param_update(param, esp_rmaker_bool(false));
+        post(REP_FLUSH);
     }
     return ESP_OK;
 }
@@ -499,6 +638,7 @@ void app_main(void)
 {
     // 1) CA 3 relay TAT truoc moi thu khac (truoc NVS / Wi-Fi / RainMaker)
     relays_init();
+    diag_init();
     s_lock = xSemaphoreCreateMutex();
     water_init(&s_water, (uint32_t)(esp_timer_get_time() / 1000));
     const esp_timer_create_args_t targs = {.callback = water_tick_cb, .name = "water_tick"};
@@ -517,6 +657,7 @@ void app_main(void)
         err = nvs_flash_init();
     }
     ESP_ERROR_CHECK(err);
+    diag_count_boot_nvs();
 
     int set_irr, set_tmax;
     bool set_tank;
@@ -627,6 +768,23 @@ void app_main(void)
     esp_rmaker_device_assign_primary_param(light, s_light);
     esp_rmaker_node_add_device(node, light);
 
+    // Chan doan tu xa (1.5.2): chi doc, khong dieu khien gi
+    esp_rmaker_device_t *diag = esp_rmaker_device_create("Nhật ký", "stlab.device.diag", NULL);
+    esp_rmaker_device_add_param(diag, esp_rmaker_name_param_create(ESP_RMAKER_DEF_NAME_PARAM, "Nhật ký lỗi"));
+    const struct {
+        esp_rmaker_param_t **p;
+        const char *name, *type;
+    } dp[] = {{&s_boot, PARAM_BOOT, "stlab.param.boot"},
+              {&s_panic, PARAM_PANIC, "stlab.param.panic"},
+              {&s_log, PARAM_LOG, "stlab.param.log"},
+              {&s_health, PARAM_HEALTH, "stlab.param.health"}};
+    for (size_t i = 0; i < sizeof(dp) / sizeof(dp[0]); i++) {
+        *dp[i].p = esp_rmaker_param_create(dp[i].name, dp[i].type, esp_rmaker_str("…"), PROP_FLAG_READ);
+        esp_rmaker_param_add_ui_type(*dp[i].p, ESP_RMAKER_UI_TEXT);
+        esp_rmaker_device_add_param(diag, *dp[i].p);
+    }
+    esp_rmaker_node_add_device(node, diag);
+
     esp_rmaker_ota_enable_default();
     esp_rmaker_timezone_service_enable();
     esp_rmaker_schedule_enable();  // hen gio trong app: nut chinh = On = tuoi, tu tat sau thoi gian tuoi
@@ -637,6 +795,8 @@ void app_main(void)
     const esp_timer_create_args_t fargs = {.callback = ota_tick_cb, .name = "ota_first"};
     ESP_ERROR_CHECK(esp_timer_create(&fargs, &s_ota_first));
     ESP_ERROR_CHECK(esp_event_handler_register(RMAKER_COMMON_EVENT, RMAKER_MQTT_EVENT_CONNECTED, mqtt_event_handler, NULL));
+    ESP_ERROR_CHECK(esp_event_handler_register(RMAKER_COMMON_EVENT, RMAKER_MQTT_EVENT_DISCONNECTED, mqtt_lost_handler, NULL));
+    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, wifi_event_handler, NULL));
 
     esp_rmaker_start();
     s_ready = true;

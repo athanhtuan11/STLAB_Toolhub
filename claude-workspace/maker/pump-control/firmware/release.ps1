@@ -34,6 +34,8 @@ New-Item -ItemType Directory -Force releases | Out-Null
 Get-ChildItem releases -Filter "pump_control-*.bin" | Remove-Item   # chi giu ban moi nhat (lich su con trong git)
 $bin = "pump_control-$Version.bin"
 Copy-Item build\pump_control.bin "releases\$bin"
+New-Item -ItemType Directory -Force elf | Out-Null   # giu ELF de decode.ps1 giai ma loi khach gui ve
+Copy-Item build\pump_control.elf "elf\pump_control-$Version.elf"
 $sha = (Get-FileHash "releases\$bin" -Algorithm SHA256).Hash.ToLower()
 $manifest = [ordered]@{
     version = $Version

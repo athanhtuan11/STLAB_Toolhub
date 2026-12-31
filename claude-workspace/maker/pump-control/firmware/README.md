@@ -8,7 +8,9 @@ ESP-IDF **5.5.4** (`C:\Espressif`), `esp_rainmaker` ~1.17.0, `rmaker_app_network
   van/bơm, khóa 5 s, lỗi phao. `water_step(now_ms, inputs) -> outputs` – test trên máy tính.
 - `main/pump.c/.h` – lớp GPIO: 3 relay (bơm, van 1, van 2) + đọc phao. Không có logic.
 - `main/app_main.c` – RainMaker: thiết bị "Máy bơm", timer 200 ms gọi `water_step`, alert, OTA, nút reset.
-- `test/test_water.c` + `test/run_tests.ps1` – test logic (gọi thật `main/water.c`).
+- `main/diag_log.c/.h` – nhật ký vòng tròn thuần (test trên máy tính); `main/diag.c/.h` – lý do khởi động lại, bắt panic, sức khỏe.
+- `test/test_water.c`, `test/test_diag.c` + `test/run_tests.ps1` – test logic (gọi thật mã trong `main/`).
+- `decode.ps1` – giải mã backtrace khách gửi về thành file:dòng (ELF từng bản ở `elf/`, chỉ trên máy).
 - `partitions.csv` – flash 4 MB, 2 vùng OTA (cập nhật firmware từ xa) + `fctry` (dữ liệu claim).
 
 ## Phần cứng / GPIO (spec: `../docs/spec-valves-float.md`)
@@ -68,8 +70,25 @@ Thiết bị "Máy bơm" (node "STLab Máy bơm").
 ```powershell
 powershell -ExecutionPolicy Bypass -File test\run_tests.ps1
 ```
-Dùng `gcc` nếu có, không thì `python -m ziglang cc` (`python -m pip install ziglang`). Kết quả mong đợi dòng cuối:
+(chạy cả `test_diag`: nhật ký chẩn đoán.) Dùng `gcc` nếu có, không thì `python -m ziglang cc` (`python -m pip install ziglang`). Kết quả mong đợi dòng cuối:
 `test_water: 21 ca, ~408000 buoc kiem bat bien, 0 loi -> PASS` (gồm quét ngẫu nhiên 200 000 bước, seed cố định).
+
+## Nhật ký lỗi trên app (từ 1.5.2) – gỡ lỗi từ xa
+Thiết bị **"Nhật ký lỗi"** trong app RainMaker, chỉ đọc, không điều khiển gì:
+| Mục | Nội dung |
+|---|---|
+| Lần khởi động | lý do lần khởi động gần nhất + số lần khởi động / số lần mất nguồn |
+| Lỗi gần nhất | panic: lần khởi động, phiên bản, task, lý do, backtrace. Chép cả dòng → `decode.ps1 "<dòng đó>"` |
+| Nhật ký | các dòng mới nhất, dạng `lần-khởi-động\|giờ nội dung`: relay, phao, đèn, lệnh từ app/lịch, Wi-Fi, MQTT, `TICK TRE` |
+| Sức khỏe | mỗi 5 phút: thời gian chạy, sóng Wi-Fi, RAM, stack còn trống |
+
+Đọc kết quả "Lần khởi động":
+- `SUT AP NGUON` hoặc `MAT NGUON` → phần cứng: nguồn 5 V / dây / nhiễu lúc contactor đóng.
+- `LOI PHAN MEM` → lỗi code, xem "Lỗi gần nhất". `TREO …` → watchdog, xem dòng nhật ký cuối.
+- Dòng cuối trước `BOOT` là `BOM=1 …` → sập ngay lúc đóng relay bơm (dòng này ghi TRƯỚC khi đóng relay).
+
+Nhật ký nằm trong RTC RAM: còn sau reset / panic / watchdog, **mất khi mất nguồn hẳn**. Gửi lên app cách nhau ≥ 15 s và mỗi lần nối lại mạng.
+Đã thử trên QEMU (con trỏ hỏng, abort, tràn stack: đúng task + backtrace, nhật ký còn); `TODO` chưa thử trên bo thật.
 
 ## Cập nhật firmware từ xa (khách bấm nút)
 Tuan sửa code ở nhà → `powershell -ExecutionPolicy Bypass -File release.ps1 -Version x.y.z -Notes "mô tả"`
