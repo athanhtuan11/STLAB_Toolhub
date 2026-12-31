@@ -30,10 +30,10 @@
 **2026-12-31 – tự bơm lên bồn thì ESP32 khởi động lại liên tục; sau đó đèn không bật/tắt được dù relay vẫn kêu.** Nguyên nhân: **chưa xác định**.
 - Firmware 1.5.2 thêm "Nhật ký lỗi" trên app để biết là sụt nguồn hay lỗi code (`firmware/README.md`), và sửa lỗi nhiều task cùng cập nhật app không khóa.
 - "Tự bơm lên bồn" được lưu nên sau mỗi lần khởi động lại nó tự bơm tiếp, và giới hạn "Bơm bồn tối đa" đếm lại từ 0.
-- Đèn: relay kêu = GPIO27 và cuộn relay còn chạy → kiểm tiếp điểm relay, dây, bộ nguồn đèn.
+- Đèn kẹt **sáng** dù relay kêu (Tuan 2026-12-31) → nghi tiếp điểm relay đèn bị dính: `TODO` cắt điện, đo COM–NO khi relay nhả; thông mạch = thay relay.
+- Log chép về máy tính bằng `firmware/pull-log.bat`.
 
 ### Câu hỏi chờ Tuan
-- Đèn kẹt **sáng** hay kẹt **tắt**?
 - Có cho firmware tạm ngưng tự bơm khi khởi động lại bất thường 3 lần trong 10 phút không?
 
 ## Khảo sát

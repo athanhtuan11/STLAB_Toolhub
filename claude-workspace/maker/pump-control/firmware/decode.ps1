@@ -8,6 +8,6 @@ if (-not $Version) {
 $elf = Join-Path $PSScriptRoot "elf\pump_control-$Version.elf"
 if (-not (Test-Path $elf)) { Write-Host "Khong co $elf" -ForegroundColor Red; exit 1 }
 $tool = Get-ChildItem C:\Espressif\tools\xtensa-esp-elf -Recurse -Filter xtensa-esp32-elf-addr2line.exe | Select-Object -First 1
-$pcs = [regex]::Matches($Text, '0x4[0-9a-fA-F]{7}') | ForEach-Object { $_.Value }
+$pcs = @([regex]::Matches($Text, '0x4[0-9a-fA-F]{7}') | ForEach-Object { $_.Value })   # @(): 1 dia chi van la mang
 if (-not $pcs) { Write-Host "Khong thay dia chi 0x4..." -ForegroundColor Red; exit 1 }
 & $tool.FullName -pfiaC -e $elf @pcs

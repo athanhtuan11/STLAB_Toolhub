@@ -82,6 +82,10 @@ Thiết bị **"Nhật ký lỗi"** trong app RainMaker, chỉ đọc, không đ
 | Nhật ký | các dòng mới nhất, dạng `lần-khởi-động\|giờ nội dung`: relay, phao, đèn, lệnh từ app/lịch, Wi-Fi, MQTT, `TICK TRE` |
 | Sức khỏe | mỗi 5 phút: thời gian chạy, sóng Wi-Fi, RAM, stack còn trống |
 
+**Chép về máy tính:** bấm đúp `pull-log.bat` → `logs/pump-<ngày>.txt`, đọc mỗi 20 s, tự giải mã backtrace, chỉ đọc. Lần đầu tự cài
+`esp-rainmaker-cli` 1.17.0 (chính hãng) và mở trang đăng nhập; dùng tài khoản đang điều khiển máy bơm. Phiên đăng nhập ở
+`%USERPROFILE%\.espressif\rainmaker`, ngoài repo. Test: `python test/test_pull_log.py`. `TODO` chưa thử với tài khoản thật.
+
 Đọc kết quả "Lần khởi động":
 - `SUT AP NGUON` hoặc `MAT NGUON` → phần cứng: nguồn 5 V / dây / nhiễu lúc contactor đóng.
 - `LOI PHAN MEM` → lỗi code, xem "Lỗi gần nhất". `TREO …` → watchdog, xem dòng nhật ký cuối.
