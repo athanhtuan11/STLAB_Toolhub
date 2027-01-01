@@ -34,6 +34,7 @@
 #include "app_reset.h"
 
 #include "diag.h"
+#include "light_auto.h"
 #include "ota_pull.h"
 #include "pump.h"
 #include "water.h"
@@ -55,6 +56,9 @@
 #define PARAM_CHECK "Kiểm tra bản mới"
 #define PARAM_UPD   "Cập nhật"
 #define PARAM_REBOOT "Khởi động lại"
+#define PARAM_LT_AUTO "Tự bật theo giờ"
+#define PARAM_LT_ON "Giờ bật"
+#define PARAM_LT_OFF "Giờ tắt"
 #define PARAM_BOOT "Lần khởi động"
 #define PARAM_PANIC "Lỗi gần nhất"
 #define PARAM_LOG "Nhật ký"
@@ -69,6 +73,9 @@
 #define NVS_KEY_IRR "irr_min"
 #define NVS_KEY_TANK "tank_on"
 #define NVS_KEY_TMAX "tank_max"
+#define NVS_KEY_LT_AUTO "lt_auto"
+#define NVS_KEY_LT_ON "lt_on"
+#define NVS_KEY_LT_OFF "lt_off"
 #define NO_CLOCK_TEXT "chưa có giờ (chờ Internet)"
 
 static const char *TAG = "app";
@@ -161,6 +168,8 @@ static void upd(esp_rmaker_param_t *p, esp_rmaker_param_val_t v)
 #define REP_AL_FULL_KEEP 0x2000u
 #define REP_AL_OTA 0x4000u
 #define REP_AL_BUSY 0x8000u
+#define REP_LIGHT 0x10000u    // den + cai dat gio den
+#define REP_AL_LTIME 0x20000u
 
 static uint32_t s_rep;
 static bool s_rep_queued;
@@ -233,9 +242,37 @@ static void alert_fmt(const char *fmt, int v)
     esp_rmaker_raise_alert(msg);
 }
 
-// ---- Den (thiet bi rieng tren app; relay GPIO27; mat dien co lai = TAT) ----
-static esp_rmaker_param_t *s_light;
-static bool s_light_on;
+// ---- Den (thiet bi rieng tren app; relay GPIO27) ----
+// Mat dien co lai = TAT, tru khi bat "Tự bật theo giờ" va dang trong gio sang (light_auto.c).
+static esp_rmaker_param_t *s_light, *s_lt_auto, *s_lt_on, *s_lt_off;
+static bool s_light_on;            // s_light_on + s_la: giu s_lock khi doc / ghi
+static light_auto_t s_la;
+static esp_timer_handle_t s_light_tick;
+
+static void fmt_hhmm(char *buf, size_t n, int min)
+{
+    snprintf(buf, n, "%02d:%02d", (min / 60) % 24, min % 60);
+}
+
+static void light_tick_cb(void *arg)
+{
+    time_t now = time(NULL);
+    struct tm t;
+    localtime_r(&now, &t);
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    light_action_t a = light_auto_step(&s_la, t.tm_year >= (2024 - 1900), t.tm_hour * 60 + t.tm_min);
+    bool want = a == LIGHT_TURN_ON;
+    bool change = a != LIGHT_KEEP && want != s_light_on;
+    if (change) {
+        s_light_on = want;
+        diag_event("DEN=%d theo gio", want);
+        light_write(want);
+    }
+    xSemaphoreGive(s_lock);
+    if (change) {
+        post(REP_LIGHT);
+    }
+}
 
 // Chay trong work queue: gop moi thu da doi thanh 1 lan bao
 static void report_work(void *arg)
@@ -247,10 +284,12 @@ static void report_work(void *arg)
     s_rep_queued = false;
     taskEXIT_CRITICAL(&s_txt_mux);
     if (b & REP_SYNC) {
-        b |= REP_STATE | REP_LEVEL | REP_LEFT | REP_BUTTONS | REP_NEW | REP_CLOCK | REP_LOG | REP_HEALTH;
+        b |= REP_STATE | REP_LEVEL | REP_LEFT | REP_BUTTONS | REP_NEW | REP_CLOCK | REP_LOG | REP_HEALTH | REP_LIGHT;
     }
     xSemaphoreTake(s_lock, portMAX_DELAY);
     water_inputs_t in = s_in;
+    light_auto_t la = s_la;
+    bool light_on = s_light_on;
     xSemaphoreGive(s_lock);
 
     if (b & REP_AL_IRR_DONE) {
@@ -272,6 +311,18 @@ static void report_work(void *arg)
         esp_rmaker_raise_alert("Đang tưới/bơm – tắt rồi bấm Khởi động lại");  // khong ngat giua luc bom
     }
 
+    if (b & REP_AL_LTIME) {
+        esp_rmaker_raise_alert("Giờ đèn không đúng – nhập dạng 18:30");
+    }
+
+    if (b & REP_LIGHT) {
+        upd(s_light, esp_rmaker_bool(light_on));
+        upd(s_lt_auto, esp_rmaker_bool(la.enabled));
+        fmt_hhmm(buf, sizeof(buf), la.on_min);
+        upd(s_lt_on, esp_rmaker_str(buf));
+        fmt_hhmm(buf, sizeof(buf), la.off_min);
+        upd(s_lt_off, esp_rmaker_str(buf));
+    }
     if (b & REP_STATE) {
         upd(s_state, esp_rmaker_str(STATE_TEXT[s_cur_state]));
     }
@@ -311,7 +362,6 @@ static void report_work(void *arg)
         upd(s_tmax, esp_rmaker_int(in.tank_max_minutes));
         upd(s_check, esp_rmaker_bool(false));
         upd(s_upd, esp_rmaker_bool(false));
-        upd(s_light, esp_rmaker_bool(s_light_on));
         diag_boot_text(buf, sizeof(buf));
         upd(s_boot, esp_rmaker_str(buf));
         diag_panic_text(buf, sizeof(buf));
@@ -322,16 +372,45 @@ static void report_work(void *arg)
     }
 }
 
+static void settings_save_i32(const char *key, int32_t v);
+static void settings_save_u8(const char *key, uint8_t v);
+
 static esp_err_t light_cb(const esp_rmaker_device_t *device, const esp_rmaker_param_t *param,
                           const esp_rmaker_param_val_t val, void *priv_data, esp_rmaker_write_ctx_t *ctx)
 {
     if (param == s_light) {
+        xSemaphoreTake(s_lock, portMAX_DELAY);
         s_light_on = val.val.b;
-        diag_event("DEN=%d tu %s", s_light_on, esp_rmaker_device_cb_src_to_str(ctx->src));
-        light_write(s_light_on);
-        ESP_LOGI(TAG, "den %s tu %s", s_light_on ? "BAT" : "TAT", esp_rmaker_device_cb_src_to_str(ctx->src));
+        diag_event("DEN=%d tu %s", val.val.b, esp_rmaker_device_cb_src_to_str(ctx->src));
+        light_write(val.val.b);
+        xSemaphoreGive(s_lock);
+        ESP_LOGI(TAG, "den %s tu %s", val.val.b ? "BAT" : "TAT", esp_rmaker_device_cb_src_to_str(ctx->src));
         esp_rmaker_param_update(param, val);
         post(REP_FLUSH);
+    } else if (param == s_lt_auto) {
+        diag_event("DEN TU DONG=%d tu %s", val.val.b, esp_rmaker_device_cb_src_to_str(ctx->src));
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        s_la.enabled = val.val.b;  // tat che do: den giu nguyen; bat khi dang trong gio: den sang ngay
+        xSemaphoreGive(s_lock);
+        settings_save_u8(NVS_KEY_LT_AUTO, val.val.b ? 1 : 0);
+        post(REP_LIGHT);
+    } else if (param == s_lt_on || param == s_lt_off) {
+        bool is_on = param == s_lt_on;
+        int m = light_parse_time(val.val.s);
+        if (m < 0) {
+            post(REP_LIGHT | REP_AL_LTIME);  // tra lai gio cu tren app
+            return ESP_OK;
+        }
+        diag_event("GIO DEN %s %02d:%02d", is_on ? "bat" : "tat", m / 60, m % 60);
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        if (is_on) {
+            s_la.on_min = m;
+        } else {
+            s_la.off_min = m;
+        }
+        xSemaphoreGive(s_lock);
+        settings_save_i32(is_on ? NVS_KEY_LT_ON : NVS_KEY_LT_OFF, m);
+        post(REP_LIGHT);
     }
     return ESP_OK;
 }
@@ -392,6 +471,26 @@ static void settings_load(int *irr, bool *tank, int *tmax)
         *tmax = v;
     }
     nvs_close(h);
+}
+
+static void light_settings_load(light_auto_t *l)
+{
+    uint8_t en = 0;  // mac dinh TAT: cap nhat xong den khong tu doi cach chay
+    int32_t on = LIGHT_ON_DEFAULT_MIN, off = LIGHT_OFF_DEFAULT_MIN;
+    nvs_handle_t h;
+    if (nvs_open(NVS_NS, NVS_READONLY, &h) == ESP_OK) {
+        nvs_get_u8(h, NVS_KEY_LT_AUTO, &en);
+        nvs_get_i32(h, NVS_KEY_LT_ON, &on);
+        nvs_get_i32(h, NVS_KEY_LT_OFF, &off);
+        nvs_close(h);
+    }
+    if (on < 0 || on >= LIGHT_DAY_MIN) {
+        on = LIGHT_ON_DEFAULT_MIN;
+    }
+    if (off < 0 || off >= LIGHT_DAY_MIN) {
+        off = LIGHT_OFF_DEFAULT_MIN;
+    }
+    light_auto_init(l, en != 0, on, off);
 }
 
 static void settings_save_i32(const char *key, int32_t v)
@@ -666,6 +765,7 @@ void app_main(void)
     s_in.irrigate_minutes = set_irr;
     s_in.tank_mode = set_tank;
     s_in.tank_max_minutes = set_tmax;
+    light_settings_load(&s_la);
     xSemaphoreGive(s_lock);
     char note[256];
     if (ota_pull_boot_note(note, sizeof(note))) {
@@ -766,6 +866,21 @@ void app_main(void)
     esp_rmaker_param_add_ui_type(s_light, ESP_RMAKER_UI_TOGGLE);
     esp_rmaker_device_add_param(light, s_light);
     esp_rmaker_device_assign_primary_param(light, s_light);
+    s_lt_auto = esp_rmaker_param_create(PARAM_LT_AUTO, "stlab.param.light-auto", esp_rmaker_bool(s_la.enabled),
+                                        PROP_FLAG_READ | PROP_FLAG_WRITE);
+    esp_rmaker_param_add_ui_type(s_lt_auto, ESP_RMAKER_UI_TOGGLE);
+    esp_rmaker_device_add_param(light, s_lt_auto);
+    char hhmm[16];
+    fmt_hhmm(hhmm, sizeof(hhmm), s_la.on_min);
+    s_lt_on = esp_rmaker_param_create(PARAM_LT_ON, "stlab.param.light-on-time", esp_rmaker_str(hhmm),
+                                      PROP_FLAG_READ | PROP_FLAG_WRITE);
+    esp_rmaker_param_add_ui_type(s_lt_on, ESP_RMAKER_UI_TEXT);
+    esp_rmaker_device_add_param(light, s_lt_on);
+    fmt_hhmm(hhmm, sizeof(hhmm), s_la.off_min);
+    s_lt_off = esp_rmaker_param_create(PARAM_LT_OFF, "stlab.param.light-off-time", esp_rmaker_str(hhmm),
+                                       PROP_FLAG_READ | PROP_FLAG_WRITE);
+    esp_rmaker_param_add_ui_type(s_lt_off, ESP_RMAKER_UI_TEXT);
+    esp_rmaker_device_add_param(light, s_lt_off);
     esp_rmaker_node_add_device(node, light);
 
     // Chan doan tu xa (1.5.2): chi doc, khong dieu khien gi
@@ -804,6 +919,9 @@ void app_main(void)
     const esp_timer_create_args_t cargs = {.callback = clock_cb, .name = "clock_tick"};
     ESP_ERROR_CHECK(esp_timer_create(&cargs, &s_clock_tick));
     esp_timer_start_periodic(s_clock_tick, 60LL * 1000000);
+    const esp_timer_create_args_t largs = {.callback = light_tick_cb, .name = "light_tick"};
+    ESP_ERROR_CHECK(esp_timer_create(&largs, &s_light_tick));
+    esp_timer_start_periodic(s_light_tick, 1000000);
     const esp_timer_create_args_t oargs = {.callback = ota_tick_cb, .name = "ota_tick"};
     ESP_ERROR_CHECK(esp_timer_create(&oargs, &s_ota_tick));
     esp_timer_start_periodic(s_ota_tick, OTA_CHECK_HOURS * 3600LL * 1000000);

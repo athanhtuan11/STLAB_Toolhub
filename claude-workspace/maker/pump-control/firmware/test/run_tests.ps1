@@ -1,8 +1,9 @@
-# Bien dich + chay test_water, test_diag bang compiler may tinh (gcc neu co, khong thi ziglang: python -m pip install ziglang)
+# Bien dich + chay test_water, test_light, test_diag bang compiler may tinh (gcc neu co, khong thi ziglang: python -m pip install ziglang)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 $suites = @(
     @{ name = "test_water"; src = @("test_water.c", "..\main\water.c") },
+    @{ name = "test_light"; src = @("test_light.c", "..\main\light_auto.c") },
     @{ name = "test_diag"; src = @("test_diag.c", "..\main\diag_log.c") }
 )
 $failed = $false

@@ -15,6 +15,7 @@
 | 2026-12-28 | **Không dùng dây đất PE** (Tuan quyết, đã được cảnh báo rò điện ra vỏ motor / trụ đèn) → bắt buộc RCD 30 mA, TEST phải nhảy: `TODO` chưa kiểm |
 | 2026-12-29 | **Không dùng công tắc áp KP36** (Tuan quyết): relay bơm COM → thẳng A1 contactor. Van kẹt đóng khi bơm chạy thì không có gì tự ngắt theo áp, chỉ còn hẹn giờ tối đa của firmware (chạy TAY thì không có) |
 | 2026-12-30 | Báo giá khách **7.000.000 đ** (chưa VAT), mức sàn 6.000.000 đ, bảo hành 3 tháng; dây điện, đường ống, đèn tính riêng ở phần điện nước sân vườn. Chưa gửi khách |
+| 2027-01-01 | **Đèn tự bật theo giờ** (fw 1.6.0, Tuan yêu cầu): 3 mục mới trong thiết bị "Đèn" trên app, mặc định TẮT, 18:00–22:00; chi tiết `firmware/README.md`. `TODO` chưa thử trên bo thật |
 
 ## Giai đoạn
 | GĐ | Việc | Trạng thái |
