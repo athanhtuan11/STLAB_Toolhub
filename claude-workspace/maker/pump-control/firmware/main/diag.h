@@ -16,4 +16,7 @@ uint32_t diag_seq(void);  // tang moi khi co dong moi
 void diag_boot_text(char *buf, size_t len);    // UTF-8 co dau
 void diag_panic_text(char *buf, size_t len);
 void diag_log_text(char *buf, size_t len);
+// Chup nhat ky roi lay tung dong de doc (0 = moi nhat); het dong -> "–". Chi goi tu 1 task (work queue).
+void diag_rows_begin(void);
+void diag_row_text(int idx, char *buf, size_t len);
 void diag_health_text(char *buf, size_t len);

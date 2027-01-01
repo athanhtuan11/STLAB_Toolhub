@@ -16,7 +16,7 @@ sys.stdout.reconfigure(encoding="utf-8")  # cmd Windows mac dinh cp1252
 HERE = Path(__file__).resolve().parent
 LOGS = HERE / "logs"
 DEVICE = "Nhật ký"  # trung ten thiet bi / param trong main/app_main.c
-P_LOG, P_BOOT, P_PANIC, P_HEALTH = "Nhật ký", "Lần khởi động", "Lỗi gần nhất", "Sức khỏe"
+P_LOG, P_BOOT, P_PANIC, P_HEALTH = "Nhật ký thô", "Lần khởi động", "Lỗi gần nhất", "Sức khỏe"
 
 
 def split_lines(text):
@@ -56,7 +56,7 @@ class Writer:
                 self.put(f"## {key}: {v}")
                 if key == P_PANIC and " bt 0x" in v:
                     self.put(decode(v))
-        lines = split_lines(dev.get(P_LOG))
+        lines = split_lines(dev.get(P_LOG) or dev.get("Nhật ký"))  # ten cu: truoc 1.6.2
         fresh, gap = new_lines(self.lines, lines)
         if gap:
             self.put("-- (co the mat vai dong giua 2 lan doc) --")

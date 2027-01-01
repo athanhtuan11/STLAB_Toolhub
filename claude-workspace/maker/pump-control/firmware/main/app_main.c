@@ -61,7 +61,8 @@
 #define PARAM_LT_OFF "Giờ tắt"
 #define PARAM_BOOT "Lần khởi động"
 #define PARAM_PANIC "Lỗi gần nhất"
-#define PARAM_LOG "Nhật ký"
+#define PARAM_LOG "Nhật ký thô"   // cho ky thuat / pull_log.py
+#define LOG_ROWS 12               // so dong de doc tren app, moi su kien 1 dong
 #define PARAM_HEALTH "Sức khỏe"
 #define LOG_MIN_GAP_MS 15000   // day nhat ky len app khong day hon 15 s (han muc MQTT cua RainMaker)
 #define HEALTH_EVERY_MIN 5
@@ -103,6 +104,7 @@ static esp_rmaker_param_t *s_state;
 static esp_rmaker_param_t *s_clock;
 static esp_rmaker_param_t *s_new;
 static esp_rmaker_param_t *s_boot, *s_panic, *s_log, *s_health;  // thiet bi "Nhật ký"
+static esp_rmaker_param_t *s_row[LOG_ROWS];
 static esp_timer_handle_t s_water_tick;
 static esp_timer_handle_t s_clock_tick;
 static esp_timer_handle_t s_ota_tick;
@@ -349,6 +351,11 @@ static void report_work(void *arg)
         upd(s_new, esp_rmaker_str(buf));
     }
     if (b & REP_LOG) {
+        diag_rows_begin();
+        for (int i = 0; i < LOG_ROWS; i++) {
+            diag_row_text(i, buf, sizeof(buf));
+            upd(s_row[i], esp_rmaker_str(buf));
+        }
         diag_log_text(buf, sizeof(buf));
         upd(s_log, esp_rmaker_str(buf));
     }
@@ -886,13 +893,21 @@ void app_main(void)
     // Chan doan tu xa (1.5.2): chi doc, khong dieu khien gi
     esp_rmaker_device_t *diag = esp_rmaker_device_create("Nhật ký", "stlab.device.diag", NULL);
     esp_rmaker_device_add_param(diag, esp_rmaker_name_param_create(ESP_RMAKER_DEF_NAME_PARAM, "Nhật ký lỗi"));
+    for (int i = 0; i < LOG_ROWS; i++) {
+        char name[32], type[32];
+        snprintf(name, sizeof(name), i ? "Dòng %02d" : "Dòng %02d (mới nhất)", i + 1);
+        snprintf(type, sizeof(type), "stlab.param.log-%02d", i + 1);
+        s_row[i] = esp_rmaker_param_create(name, type, esp_rmaker_str("–"), PROP_FLAG_READ);
+        esp_rmaker_param_add_ui_type(s_row[i], ESP_RMAKER_UI_TEXT);
+        esp_rmaker_device_add_param(diag, s_row[i]);
+    }
     const struct {
         esp_rmaker_param_t **p;
         const char *name, *type;
     } dp[] = {{&s_boot, PARAM_BOOT, "stlab.param.boot"},
               {&s_panic, PARAM_PANIC, "stlab.param.panic"},
-              {&s_log, PARAM_LOG, "stlab.param.log"},
-              {&s_health, PARAM_HEALTH, "stlab.param.health"}};
+              {&s_health, PARAM_HEALTH, "stlab.param.health"},
+              {&s_log, PARAM_LOG, "stlab.param.log"}};
     for (size_t i = 0; i < sizeof(dp) / sizeof(dp[0]); i++) {
         *dp[i].p = esp_rmaker_param_create(dp[i].name, dp[i].type, esp_rmaker_str("…"), PROP_FLAG_READ);
         esp_rmaker_param_add_ui_type(*dp[i].p, ESP_RMAKER_UI_TEXT);

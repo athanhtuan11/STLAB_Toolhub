@@ -16,6 +16,26 @@ static int g_fail;
 
 static diag_mem_t m;
 
+static void fake_when(uint32_t up, char *b, size_t n)
+{
+    snprintf(b, n, "01/01/2027 08:00:%02u", (unsigned)up);
+}
+
+static void pretty(const char *raw, bool clock, const char *want)
+{
+    char b[160];
+    diag_line_pretty(raw, 3, clock ? fake_when : NULL, b, sizeof(b));
+    if (strcmp(b, want) != 0) {
+        printf("  FAIL \"%s\" -> \"%s\", can \"%s\"\n", raw, b, want);
+        g_fail++;
+    }
+    for (size_t n = 1; n < sizeof(b); n++) {  // bo dem ngan: khong tran
+        memset(b, 0x7f, sizeof(b));
+        diag_line_pretty(raw, 3, clock ? fake_when : NULL, b, n);
+        CHECK(memchr(b, 0, n) && b[n] == 0x7f);
+    }
+}
+
 int main(void)
 {
     char buf[1200];
@@ -66,6 +86,44 @@ int main(void)
     CHECK(strcmp(buf, "lan 7 ban 1.5.2 task esp_timer: Load_Prohibited bt 0x400da1e4 0x400dca30") == 0);
     m.panic.bt[1]++;
     CHECK(!diag_panic_valid(&m.panic));
+    // 7) Dong de doc cho khach
+#define D "3|01/01/2027 11:43:05 "
+#define P "01/01/2027 11:43:05 – "
+    pretty(D "BOM=1 VBON=0 VTUOI=1", true, P "Bơm CHẠY, mở van tưới");
+    pretty(D "BOM=0 VBON=1 VTUOI=0", true, P "Bơm TẮT, mở van bồn");
+    pretty(D "BOM=1 VBON=1 VTUOI=1", true, P "Bơm CHẠY, mở cả 2 van");
+    pretty(D "BOM=0 VBON=0 VTUOI=0", true, P "Bơm TẮT, đóng 2 van");
+    pretty(D "lenh TUOI=1 tu Cloud", true, P "Lệnh: Tưới cây BẬT (app qua Internet)");
+    pretty(D "lenh BOMBON=0 tu Local", true, P "Lệnh: Bơm lên bồn TẮT (app cùng Wi-Fi)");
+    pretty(D "TU BOM=1 tu Cloud", true, P "Tự bơm lên bồn BẬT (app qua Internet)");
+    pretty(D "DEN=1 tu Schedule", true, P "Đèn BẬT (lịch hẹn)");
+    pretty(D "DEN=0 theo gio", true, P "Đèn TẮT (theo giờ)");
+    pretty(D "DEN TU DONG=1 tu Local", true, P "Đèn tự bật theo giờ BẬT (app cùng Wi-Fi)");
+    pretty(D "GIO DEN bat 18:05", true, P "Đặt giờ bật đèn 18:05");
+    pretty(D "GIO DEN tat 05:30", true, P "Đặt giờ tắt đèn 05:30");
+    pretty(D "phao CAN", true, P "Bồn CẠN (phao)");
+    pretty(D "LOI PHAO: qua 3 phut", true, P "LỖI PHAO: bơm quá 3 phút chưa đầy");
+    pretty(D "mat Wi-Fi ly do 201, -70 dBm", true, P "MẤT Wi-Fi (mã 201, sóng -70 dBm)");
+    pretty(D "TICK TRE 1500 ms", true, P "Chương trình bị chậm 1500 ms");
+    pretty(D "BOOT 1.6.2: LOI PHAN MEM (panic)", true, P "KHỞI ĐỘNG 1.6.2: LỖI PHẦN MỀM");
+    pretty(D "BOOT 1.6.2: SUT AP NGUON (brownout)", true, P "KHỞI ĐỘNG 1.6.2: SỤT ÁP NGUỒN");
+    pretty(D "gi do la", true, P "gi do la");
+    pretty("3|+6s BOOT 1.6.2: MAT NGUON / cap dien lai", true, "01/01/2027 08:00:06 – KHỞI ĐỘNG 1.6.2: có điện lại");
+    pretty("3|+6s co Wi-Fi", false, "lần 3, sau 6 giây – Có Wi-Fi");
+    pretty("2|+6s co Wi-Fi", true, "lần 2, sau 6 giây – Có Wi-Fi");  // lan truoc: khong suy gio
+    pretty("3|11:43:05 co MQTT", true, "11:43:05 – Đã nối máy chủ app");  // dong cua ban cu
+    pretty("rac", true, "rac");
+    // 8) Lay tung dong: 0 = moi nhat, bo dong hong, het thi false
+    memset(&m, 0, sizeof(m));
+    diag_log_boot(&m);
+    CHECK(!diag_log_get(&m, 0, buf, sizeof(buf)));
+    diag_log_add(&m, "a");
+    diag_log_add(&m, "b");
+    diag_log_add(&m, "c");
+    m.line[2].text[0] ^= 1;
+    CHECK(diag_log_get(&m, 0, buf, sizeof(buf)) && strcmp(buf, "c") == 0);
+    CHECK(diag_log_get(&m, 1, buf, sizeof(buf)) && strcmp(buf, "a") == 0);
+    CHECK(!diag_log_get(&m, 2, buf, sizeof(buf)));
     printf("test_diag: %d loi -> %s\n", g_fail, g_fail ? "FAIL" : "PASS");
     return g_fail ? 1 : 0;
 }

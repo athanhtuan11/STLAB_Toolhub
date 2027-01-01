@@ -51,7 +51,7 @@ void diag_event(const char *fmt, ...)
     if (!s_ready) {
         return;
     }
-    char msg[DIAG_LINE_LEN], line[DIAG_LINE_LEN + 32];
+    char msg[DIAG_LINE_LEN], line[DIAG_LINE_LEN + 112];
     va_list ap;
     va_start(ap, fmt);
     vsnprintf(msg, sizeof(msg), fmt, ap);
@@ -60,7 +60,8 @@ void diag_event(const char *fmt, ...)
     struct tm t;
     localtime_r(&now, &t);
     if (t.tm_year >= 2024 - 1900) {
-        snprintf(line, sizeof(line), "%u|%02d:%02d:%02d %s", (unsigned)s_mem.boots, t.tm_hour, t.tm_min, t.tm_sec, msg);
+        snprintf(line, sizeof(line), "%u|%02d/%02d/%04d %02d:%02d:%02d %s", (unsigned)s_mem.boots,
+                 t.tm_mday, t.tm_mon + 1, t.tm_year + 1900, t.tm_hour, t.tm_min, t.tm_sec, msg);
     } else {
         snprintf(line, sizeof(line), "%u|+%us %s", (unsigned)s_mem.boots, (unsigned)(esp_timer_get_time() / 1000000), msg);
     }
@@ -117,6 +118,38 @@ void diag_log_text(char *buf, size_t len)
     copy = s_mem;
     taskEXIT_CRITICAL(&s_mux);
     diag_log_render(&copy, buf, len);
+}
+
+static diag_mem_t s_rows;
+static time_t s_boot_at;  // gio luc khoi dong (0 = chua co gio)
+
+void diag_rows_begin(void)
+{
+    taskENTER_CRITICAL(&s_mux);
+    s_rows = s_mem;
+    taskEXIT_CRITICAL(&s_mux);
+    time_t now = time(NULL);
+    struct tm t;
+    localtime_r(&now, &t);
+    s_boot_at = t.tm_year >= 2024 - 1900 ? now - (time_t)(esp_timer_get_time() / 1000000) : 0;
+}
+
+static void when_text(uint32_t uptime_s, char *buf, size_t len)
+{
+    time_t at = s_boot_at + (time_t)uptime_s;
+    struct tm t;
+    localtime_r(&at, &t);
+    strftime(buf, len, "%d/%m/%Y %H:%M:%S", &t);
+}
+
+void diag_row_text(int idx, char *buf, size_t len)
+{
+    char raw[DIAG_LINE_LEN];
+    if (!diag_log_get(&s_rows, idx, raw, sizeof(raw))) {
+        snprintf(buf, len, "–");
+        return;
+    }
+    diag_line_pretty(raw, s_rows.boots, s_boot_at ? when_text : NULL, buf, len);
 }
 
 static unsigned stack_free(const char *task)

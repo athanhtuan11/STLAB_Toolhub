@@ -81,7 +81,8 @@ Thiết bị **"Nhật ký lỗi"** trong app RainMaker, chỉ đọc, không đ
 |---|---|
 | Lần khởi động | lý do lần khởi động gần nhất + số lần khởi động / số lần mất nguồn |
 | Lỗi gần nhất | panic: lần khởi động, phiên bản, task, lý do, backtrace. Chép cả dòng → `decode.ps1 "<dòng đó>"` |
-| Nhật ký | các dòng mới nhất, dạng `lần-khởi-động\|giờ nội dung`: relay, phao, đèn, lệnh từ app/lịch, Wi-Fi, MQTT, `TICK TRE` |
+| **Dòng 01 (mới nhất) … Dòng 12** (1.6.2) | mỗi sự kiện 1 dòng, mới nhất ở trên: `01/01/2027 11:43:05 – Bơm CHẠY, mở van tưới`; ghi lúc chưa có giờ thì suy ra giờ khi có Internet, không suy được thì hiện `lần 3, sau 6 giây` |
+| Nhật ký thô (trước 1.6.2: "Nhật ký") | cho kỹ thuật, 1 dòng dài, dạng `lần-khởi-động\|ngày giờ nội dung`: relay, phao, đèn, lệnh từ app/lịch, Wi-Fi, MQTT, `TICK TRE` |
 | Sức khỏe | mỗi 5 phút: thời gian chạy, sóng Wi-Fi, RAM, stack còn trống |
 
 **Chép về máy tính:** bấm đúp `pull-log.bat` → `logs/pump-<ngày>.txt`, đọc mỗi 20 s, tự giải mã backtrace, chỉ đọc. Lần đầu tự cài

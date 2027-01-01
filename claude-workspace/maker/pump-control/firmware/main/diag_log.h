@@ -42,6 +42,13 @@ bool diag_log_boot(diag_mem_t *m);
 void diag_log_add(diag_mem_t *m, const char *text);
 // Ghep cac dong MOI NHAT vua buf (cu -> moi, ngan cach " | "). Tra so dong.
 int diag_log_render(const diag_mem_t *m, char *buf, size_t len);
+// Dong tho moi thu `idx` (0 = moi nhat, bo qua dong hong). false = het dong.
+bool diag_log_get(const diag_mem_t *m, int idx, char *buf, size_t len);
+// Doi "giay tu luc khoi dong" cua lan chay nay -> "dd/mm/yyyy HH:MM:SS".
+typedef void (*diag_when_fn)(uint32_t uptime_s, char *buf, size_t len);
+// Dong tho -> chu cho khach doc: "01/01/2027 11:43:05 – Bơm CHẠY, mở van tưới". boot_now = lan khoi dong hien tai;
+// when = NULL khi chua co gio (dong ghi luc chua co gio hien "lần 3, sau 6 giây").
+void diag_line_pretty(const char *raw, uint32_t boot_now, diag_when_fn when, char *buf, size_t len);
 // Dong dau ma kiem / kiem ho so loi.
 void diag_panic_seal(diag_panic_t *p);
 bool diag_panic_valid(const diag_panic_t *p);
