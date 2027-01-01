@@ -963,3 +963,14 @@ components:
       - {file: images/selector-switch-22mm-1no-1nc/20261229-back.jpg, goc: back, ngay: 2026-12-29, ghi_chu: "mặt sau, 2 khối tiếp điểm, 4 vít"}
       - {file: images/selector-switch-22mm-1no-1nc/20261229-label.jpg, goc: label, ngay: 2026-12-29, ghi_chu: "nhãn YungSung YSAR2-311L, AC250V 6A"}
     dung_trong: ["maker/pump-control – công tắc cửa tủ"]
+  - id: roller-door-motor-4wire
+    ten: Motor cửa cuốn (có cần nhả tay), 4 dây nút bấm G R W Y
+    loai: motor-cua-cuon
+    thong_so:
+      day_nut_bam: "1 bộ nút: LÊN = nối W–Y (thường hở); DỪNG = nằm giữa Y và R (thường đóng); XUỐNG = nối R–G (thường hở) – đọc từ tem trên vỏ"
+      hai_bo_nut: "tem có sơ đồ Double button switch: W và G nối song song, 2 nút DỪNG nối tiếp"
+      chieu_lap: "tem ghi 'Right install as … white and green line' (bị cần nhả che) – có thể lắp bên trái thì đổi W và G: TODO đọc đủ, thử chiều thật"
+    nguon: ["Ảnh tem trên vỏ motor, Tuan gửi 2027-01-01"]
+    todo: ["hãng, model, điện áp, công suất", "điện áp trên 4 dây G R W Y (có thể 220 V)", "có bộ thu remote riêng không", "có tự dừng khi chạm vật cản không"]
+    anh:
+      - {file: images/roller-door-motor-4wire/20270101-label.jpg, goc: label, ngay: 2027-01-01, ghi_chu: "tem sơ đồ nút bấm 1 bộ và 2 bộ"}
