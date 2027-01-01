@@ -35,6 +35,7 @@
 
 #include "diag.h"
 #include "light_auto.h"
+#include "net_test.h"
 #include "ota_pull.h"
 #include "pump.h"
 #include "water.h"
@@ -64,6 +65,9 @@
 #define PARAM_LOG "Nhật ký thô"   // cho ky thuat / pull_log.py
 #define LOG_ROWS 12               // so dong de doc tren app, moi su kien 1 dong
 #define PARAM_HEALTH "Sức khỏe"
+#define PARAM_NET "Đo phản hồi"
+#define PARAM_NETRES "Kết quả phản hồi"
+#define LOG_QUIET_MS 3000      // cho 3 s khong co su kien moi roi moi gui nhat ky (goi nang, khong chen vao luc bao lenh)
 #define LOG_MIN_GAP_MS 15000   // day nhat ky len app khong day hon 15 s (han muc MQTT cua RainMaker)
 #define HEALTH_EVERY_MIN 5
 #define OTA_CHECK_HOURS 1
@@ -105,6 +109,7 @@ static esp_rmaker_param_t *s_clock;
 static esp_rmaker_param_t *s_new;
 static esp_rmaker_param_t *s_boot, *s_panic, *s_log, *s_health;  // thiet bi "Nhật ký"
 static esp_rmaker_param_t *s_row[LOG_ROWS];
+static esp_rmaker_param_t *s_net, *s_netres;
 static esp_timer_handle_t s_water_tick;
 static esp_timer_handle_t s_clock_tick;
 static esp_timer_handle_t s_ota_tick;
@@ -172,6 +177,8 @@ static void upd(esp_rmaker_param_t *p, esp_rmaker_param_val_t v)
 #define REP_AL_BUSY 0x8000u
 #define REP_LIGHT 0x10000u    // den + cai dat gio den
 #define REP_AL_LTIME 0x20000u
+#define REP_NET 0x40000u      // chu ket qua do phan hoi
+#define REP_NET_SEND 0x80000u // nhu REP_NET + bam gio gui goi
 
 static uint32_t s_rep;
 static bool s_rep_queued;
@@ -221,6 +228,7 @@ static void ota_tick_cb(void *arg)
 
 static void clock_cb(void *arg)
 {
+    net_fast_wifi();  // vua cai Wi-Fi qua Bluetooth: luc do chua bat duoc -> thu lai moi phut
     time_t now = time(NULL);
     struct tm t;
     localtime_r(&now, &t);
@@ -286,7 +294,7 @@ static void report_work(void *arg)
     s_rep_queued = false;
     taskEXIT_CRITICAL(&s_txt_mux);
     if (b & REP_SYNC) {
-        b |= REP_STATE | REP_LEVEL | REP_LEFT | REP_BUTTONS | REP_NEW | REP_CLOCK | REP_LOG | REP_HEALTH | REP_LIGHT;
+        b |= REP_STATE | REP_LEVEL | REP_LEFT | REP_BUTTONS | REP_NEW | REP_CLOCK | REP_LOG | REP_HEALTH | REP_LIGHT | REP_NET;
     }
     xSemaphoreTake(s_lock, portMAX_DELAY);
     water_inputs_t in = s_in;
@@ -374,6 +382,14 @@ static void report_work(void *arg)
         diag_panic_text(buf, sizeof(buf));
         upd(s_panic, esp_rmaker_str(buf));
     }
+    if (b & (REP_NET | REP_NET_SEND)) {
+        net_test_text(buf, sizeof(buf));
+        upd(s_netres, esp_rmaker_str(buf));
+        upd(s_net, esp_rmaker_bool(false));
+    }
+    if (b & REP_NET_SEND) {
+        net_test_sent();
+    }
     if (b) {
         esp_rmaker_report_updated_params();
     }
@@ -422,6 +438,28 @@ static esp_err_t light_cb(const esp_rmaker_device_t *device, const esp_rmaker_pa
     return ESP_OK;
 }
 
+static void net_send_cb(int i)
+{
+    post(REP_NET_SEND);
+}
+
+static void net_done_cb(void)
+{
+    post(REP_NET);
+}
+
+static esp_err_t diag_cb(const esp_rmaker_device_t *device, const esp_rmaker_param_t *param,
+                         const esp_rmaker_param_val_t val, void *priv_data, esp_rmaker_write_ctx_t *ctx)
+{
+    if (param == s_net) {
+        if (val.val.b) {
+            net_test_start();  // dang do -> bo qua lan bam
+        }
+        post(REP_NET);
+    }
+    return ESP_OK;
+}
+
 static void wifi_event_handler(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     static uint8_t last_reason;  // thu noi lai lien tuc cung ly do -> ghi 1 dong, khong lam troi nhat ky
@@ -449,6 +487,7 @@ static void mqtt_event_handler(void *arg, esp_event_base_t base, int32_t id, voi
     }
     ESP_LOGI(TAG, "MQTT ket noi -> dong bo app, kiem ban moi sau %d s", OTA_FIRST_CHECK_S);
     diag_event("co MQTT");
+    net_fast_wifi();
     post(REP_SYNC);
     if (s_ota_first) {
         esp_timer_stop(s_ota_first);
@@ -532,7 +571,7 @@ static void water_tick_cb(void *arg)
     static int last_left = -1;
     static int left_ticks;
     static int last_relays;
-    static uint32_t last_ms, log_ms, log_seq;
+    static uint32_t last_ms, log_ms, log_seq, seen_seq, seen_ms;
 
     xSemaphoreTake(s_lock, portMAX_DELAY);
     water_inputs_t in = s_in;
@@ -614,7 +653,12 @@ static void water_tick_cb(void *arg)
         left_ticks = 0;
         rep |= REP_LEFT;
     }
-    if (diag_seq() != log_seq && now - log_ms >= LOG_MIN_GAP_MS) {
+    if (diag_seq() != seen_seq) {
+        seen_seq = diag_seq();
+        seen_ms = now;
+    }
+    if (diag_seq() != log_seq && now - log_ms >= LOG_MIN_GAP_MS &&
+        (now - seen_ms >= LOG_QUIET_MS || now - log_ms >= 2 * LOG_MIN_GAP_MS)) {
         log_seq = diag_seq();
         log_ms = now;
         rep |= REP_LOG;
@@ -893,6 +937,14 @@ void app_main(void)
     // Chan doan tu xa (1.5.2): chi doc, khong dieu khien gi
     esp_rmaker_device_t *diag = esp_rmaker_device_create("Nhật ký", "stlab.device.diag", NULL);
     esp_rmaker_device_add_param(diag, esp_rmaker_name_param_create(ESP_RMAKER_DEF_NAME_PARAM, "Nhật ký lỗi"));
+    esp_rmaker_device_add_cb(diag, diag_cb, NULL);
+    s_net = esp_rmaker_param_create(PARAM_NET, "stlab.param.net-test", esp_rmaker_bool(false),
+                                    PROP_FLAG_READ | PROP_FLAG_WRITE);
+    esp_rmaker_param_add_ui_type(s_net, ESP_RMAKER_UI_TRIGGER);
+    esp_rmaker_device_add_param(diag, s_net);
+    s_netres = esp_rmaker_param_create(PARAM_NETRES, "stlab.param.net-result", esp_rmaker_str("Chưa đo"), PROP_FLAG_READ);
+    esp_rmaker_param_add_ui_type(s_netres, ESP_RMAKER_UI_TEXT);
+    esp_rmaker_device_add_param(diag, s_netres);
     for (int i = 0; i < LOG_ROWS; i++) {
         char name[32], type[32];
         snprintf(name, sizeof(name), i ? "Dòng %02d" : "Dòng %02d (mới nhất)", i + 1);
@@ -928,6 +980,7 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_event_handler_register(RMAKER_COMMON_EVENT, RMAKER_MQTT_EVENT_DISCONNECTED, mqtt_lost_handler, NULL));
     ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, wifi_event_handler, NULL));
 
+    net_test_init(net_send_cb, net_done_cb);
     esp_rmaker_start();
     s_ready = true;
 

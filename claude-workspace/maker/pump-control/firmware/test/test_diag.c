@@ -107,6 +107,8 @@ int main(void)
     pretty(D "TICK TRE 1500 ms", true, P "Chương trình bị chậm 1500 ms");
     pretty(D "BOOT 1.6.2: LOI PHAN MEM (panic)", true, P "KHỞI ĐỘNG 1.6.2: LỖI PHẦN MỀM");
     pretty(D "BOOT 1.6.2: SUT AP NGUON (brownout)", true, P "KHỞI ĐỘNG 1.6.2: SỤT ÁP NGUỒN");
+    pretty(D "DO r-61 m0/10 g5 c180", true, P "Đo: sóng -61 dBm, router 5 ms (mất 0/10), máy chủ 180 ms");
+    pretty(D "DO r-61 m10/10 g0 c-1", true, P "Đo: sóng -61 dBm, router mất 10/10, máy chủ KHÔNG phản hồi");
     pretty(D "gi do la", true, P "gi do la");
     pretty("3|+6s BOOT 1.6.2: MAT NGUON / cap dien lai", true, "01/01/2027 08:00:06 – KHỞI ĐỘNG 1.6.2: có điện lại");
     pretty("3|+6s co Wi-Fi", false, "lần 3, sau 6 giây – Có Wi-Fi");

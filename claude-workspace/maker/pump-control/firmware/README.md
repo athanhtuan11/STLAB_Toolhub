@@ -81,6 +81,7 @@ Thiết bị **"Nhật ký lỗi"** trong app RainMaker, chỉ đọc, không đ
 |---|---|
 | Lần khởi động | lý do lần khởi động gần nhất + số lần khởi động / số lần mất nguồn |
 | Lỗi gần nhất | panic: lần khởi động, phiên bản, task, lý do, backtrace. Chép cả dòng → `decode.ps1 "<dòng đó>"` |
+| **Đo phản hồi** (nút, 1.7.0) → **Kết quả phản hồi** | ~10 s: sóng Wi-Fi, ping router 10 gói, gửi 5 gói lên máy chủ RainMaker chờ xác nhận (trung vị), số lần rớt mạng từ lúc khởi động → TỐT / CHẬM / XẤU + lý do. Ngưỡng tự chọn trong `main/net_text.c` (sóng ≤ −70 yếu, ≤ −80 xấu; router > 100 ms; máy chủ > 800 ms). Không đo được đoạn điện thoại → máy chủ |
 | **Dòng 01 (mới nhất) … Dòng 12** (1.6.2) | mỗi sự kiện 1 dòng, mới nhất ở trên: `01/01/2027 11:43:05 – Bơm CHẠY, mở van tưới`; ghi lúc chưa có giờ thì suy ra giờ khi có Internet, không suy được thì hiện `lần 3, sau 6 giây` |
 | Nhật ký thô (trước 1.6.2: "Nhật ký") | cho kỹ thuật, 1 dòng dài, dạng `lần-khởi-động\|ngày giờ nội dung`: relay, phao, đèn, lệnh từ app/lịch, Wi-Fi, MQTT, `TICK TRE` |
 | Sức khỏe | mỗi 5 phút: thời gian chạy, sóng Wi-Fi, RAM, stack còn trống |
@@ -88,6 +89,9 @@ Thiết bị **"Nhật ký lỗi"** trong app RainMaker, chỉ đọc, không đ
 **Chép về máy tính:** bấm đúp `pull-log.bat` → `logs/pump-<ngày>.txt`, đọc mỗi 20 s, tự giải mã backtrace, chỉ đọc. Lần đầu tự cài
 `esp-rainmaker-cli` 1.17.0 (chính hãng) và mở trang đăng nhập; dùng tài khoản đang điều khiển máy bơm. Phiên đăng nhập ở
 `%USERPROFILE%\.espressif\rainmaker`, ngoài repo. Test: `python test/test_pull_log.py`. `TODO` chưa thử với tài khoản thật.
+
+**Phản hồi nhanh (1.7.0):** tắt ngủ Wi-Fi (`WIFI_PS_NONE`, khi Bluetooth đã tắt), keep-alive MQTT 120 → 60 s, gói nhật ký chờ 3 s yên mới gửi.
+`TODO` chưa đo trước / sau trên bo thật. Bật **Tưới cây** thì bơm vẫn chờ van mở 2 s – đúng thiết kế, không phải chậm mạng.
 
 Đọc kết quả "Lần khởi động":
 - `SUT AP NGUON` hoặc `MAT NGUON` → phần cứng: nguồn 5 V / dây / nhiễu lúc contactor đóng.

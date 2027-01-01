@@ -4,6 +4,7 @@ Set-Location $PSScriptRoot
 $suites = @(
     @{ name = "test_water"; src = @("test_water.c", "..\main\water.c") },
     @{ name = "test_light"; src = @("test_light.c", "..\main\light_auto.c") },
+    @{ name = "test_net"; src = @("test_net.c", "..\main\net_text.c") },
     @{ name = "test_diag"; src = @("test_diag.c", "..\main\diag_log.c") }
 )
 $failed = $false

@@ -126,6 +126,7 @@ static void pretty_msg(const char *s, char *buf, size_t len)
                 {"phao DAY", "Bồn ĐẦY (phao)"},
                 {"phao ?", "Phao: chưa rõ mức"},
                 {"co Wi-Fi", "Có Wi-Fi"},
+                {"Wi-Fi nhanh", "Wi-Fi chế độ phản hồi nhanh"},
                 {"co MQTT", "Đã nối máy chủ app"},
                 {"mat MQTT", "MẤT kết nối máy chủ app"},
                 {"DEN=1 theo gio", "Đèn BẬT (theo giờ)"},
@@ -151,7 +152,7 @@ static void pretty_msg(const char *s, char *buf, size_t len)
             return;
         }
     }
-    int a, b, c;
+    int a, b, c, d, e;
     unsigned u;
     char w[8];
     if (sscanf(s, "BOM=%d VBON=%d VTUOI=%d", &a, &b, &c) == 3) {
@@ -163,6 +164,12 @@ static void pretty_msg(const char *s, char *buf, size_t len)
         snprintf(buf, len, "Đặt giờ %s đèn %02d:%02d", strcmp(w, "bat") == 0 ? "bật" : "tắt", a, b);
     } else if (sscanf(s, "LOI PHAO: qua %d phut", &a) == 1) {
         snprintf(buf, len, "LỖI PHAO: bơm quá %d phút chưa đầy", a);
+    } else if (sscanf(s, "DO r%d m%d/%d g%d c%d", &a, &b, &c, &d, &e) == 5) {
+        if (e < 0) {
+            snprintf(buf, len, "Đo: sóng %d dBm, router mất %d/%d, máy chủ KHÔNG phản hồi", a, b, c);
+        } else {
+            snprintf(buf, len, "Đo: sóng %d dBm, router %d ms (mất %d/%d), máy chủ %d ms", a, d, b, c, e);
+        }
     } else if (sscanf(s, "TICK TRE %u ms", &u) == 1) {
         snprintf(buf, len, "Chương trình bị chậm %u ms", u);
     } else if (strncmp(s, "BOOT ", 5) == 0) {
