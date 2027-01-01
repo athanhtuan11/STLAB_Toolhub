@@ -1,8 +1,8 @@
 {
-    "version":  "1.6.0",
-    "url":  "https://raw.githubusercontent.com/athanhtuan11/STLAB_Toolhub/main/claude-workspace/maker/pump-control/firmware/releases/pump_control-1.6.0.bin",
+    "version":  "1.6.1",
+    "url":  "https://raw.githubusercontent.com/athanhtuan11/STLAB_Toolhub/main/claude-workspace/maker/pump-control/firmware/releases/pump_control-1.6.1.bin",
     "notes":  "Den tu bat / tat theo gio",
-    "date":  "2027-01-01 08:52",
-    "size":  1481840,
-    "sha256":  "017cdc871a3163c0b72b23d96ea9e2b6d64d1ee62abfe16ec23f56e5d571cc2c"
+    "date":  "2027-01-01 08:54",
+    "size":  1483680,
+    "sha256":  "fe0ed399e0d9d1fabe0d0a0c06628a9596d4f6d9c5825290028a57afb1776ed3"
 }
