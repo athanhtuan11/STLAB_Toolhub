@@ -21,10 +21,20 @@ if ($Notes.Length -gt 80) { $Notes = $Notes.Substring(0, 80) }   # o "Ban moi" t
 $cm = $cm -replace 'set\(PROJECT_VER "\d+\.\d+\.\d+"\)', "set(PROJECT_VER `"$Version`")"
 [IO.File]::WriteAllText("$PSScriptRoot\CMakeLists.txt", $cm)
 
+Remove-Item Env:MSYSTEM -ErrorAction SilentlyContinue   # goi tu Git Bash: idf.py khong build ma van exit 0 (2027-01-01)
+$t0 = Get-Date
 . C:\Espressif\Initialize-Idf.ps1 -IdfId $IdfId *> $null
 Write-Host "== Build $Version ==" -ForegroundColor Cyan
 idf.py build
-if ($LASTEXITCODE -ne 0) {
+$ok = $LASTEXITCODE -eq 0
+if ($ok) {
+    # .bin phai vua build xong va ben trong ghi dung phien ban (esp_app_desc.version o byte 0x30)
+    $b = [IO.File]::ReadAllBytes("$PSScriptRoot\build\pump_control.bin")
+    $inside = [Text.Encoding]::ASCII.GetString($b, 0x30, 32).Split([char]0)[0]
+    $ok = $inside -eq $Version -and (Get-Item build\pump_control.bin).LastWriteTime -ge $t0
+    if (-not $ok) { Write-Host "FILE .BIN CU: ben trong la '$inside', can '$Version'" -ForegroundColor Red }
+}
+if (-not $ok) {
     Write-Host "BUILD LOI - tra lai phien ban $old" -ForegroundColor Red
     git checkout -- CMakeLists.txt
     exit 1

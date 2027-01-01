@@ -38,8 +38,8 @@ Thiết bị "Máy bơm" (node "STLab Máy bơm").
 | Kiểm tra bản mới, Cập nhật | nút | xem mục Cập nhật firmware từ xa |
 | Khởi động lại | nút | khởi động lại ESP32 sau 2 s (relay TẮT); từ chối khi đang tưới/bơm hoặc đang tải bản mới (Tuan 2026-12-28) |
 | **Thiết bị "Đèn"** (riêng) – Bật/Tắt | công tắc, đặt lịch được | relay **GPIO27** chung đèn trụ + đèn hắt; mất điện có lại = TẮT (Tuan 2026-12-28), trừ khi "Tự bật theo giờ" đang BẬT và đang trong giờ sáng |
-| Đèn – **Tự bật theo giờ** (1.6.0) | công tắc | mặc định TẮT, lưu NVS `lt_auto`; chạy trên ESP32 theo "Giờ thiết bị", mất mạng vẫn chạy khi đã có giờ. Chỉ ra lệnh đúng mốc bật/tắt: bấm tay giữa chừng thì giữ tới mốc kế tiếp |
-| Đèn – Giờ bật, Giờ tắt (1.6.0) | ô chữ `18:30` / `18h30` | mặc định **18:00** / **22:00**, lưu NVS `lt_on`, `lt_off`; giờ tắt nhỏ hơn giờ bật = qua nửa đêm; hai giờ bằng nhau = không tự bật; nhập sai → trả giờ cũ + alert |
+| Đèn – **Tự bật theo giờ** (1.6.1) | công tắc | mặc định TẮT, lưu NVS `lt_auto`; chạy trên ESP32 theo "Giờ thiết bị", mất mạng vẫn chạy khi đã có giờ. Chỉ ra lệnh đúng mốc bật/tắt: bấm tay giữa chừng thì giữ tới mốc kế tiếp |
+| Đèn – Giờ bật, Giờ tắt (1.6.1) | ô chữ `18:30` / `18h30` | mặc định **18:00** / **22:00**, lưu NVS `lt_on`, `lt_off`; giờ tắt nhỏ hơn giờ bật = qua nửa đêm; hai giờ bằng nhau = không tự bật; nhập sai → trả giờ cũ + alert |
 - **Hai nút Tưới cây / Bơm nước lên bồn loại trừ nhau**: bật nút này → nút kia tự TẮT. Không bao giờ chạy 2 việc cùng lúc.
   Đang tưới mà bấm bơm bồn khi bồn Đầy → báo Bồn đã đầy, vẫn tưới tiếp (1.5.1).
   Tắt nút Bơm nước lên bồn khi nó đang BẬT → dừng thật và tắt luôn chế độ Tự bơm lên bồn (1.5.1).
