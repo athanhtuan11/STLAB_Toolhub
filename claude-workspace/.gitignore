@@ -130,3 +130,6 @@ credentials*.json
 /maker/**/out*/*.3mf
 # 2026-11-27 do luong moi lan chay (tools/metrics/runlog.py) - chi tren may
 /maker/**/metrics/runs.jsonl
+
+# 2027-01-01 ho so tung khach (ten, ma thiet bi, bao hanh) - chi tren may, repo cong khai
+/maker/*/customers/
