@@ -1,8 +1,8 @@
 {
-    "version":  "1.5.2",
-    "url":  "https://raw.githubusercontent.com/athanhtuan11/STLAB_Toolhub/main/claude-workspace/maker/pump-control/firmware/releases/pump_control-1.5.2.bin",
-    "notes":  "Them Nhat ky loi tren app; bao app khong con lam cham bom",
-    "date":  "2026-12-31 16:00",
+    "version":  "1.6.0",
+    "url":  "https://raw.githubusercontent.com/athanhtuan11/STLAB_Toolhub/main/claude-workspace/maker/pump-control/firmware/releases/pump_control-1.6.0.bin",
+    "notes":  "Den tu bat / tat theo gio",
+    "date":  "2027-01-01 08:52",
     "size":  1481840,
     "sha256":  "017cdc871a3163c0b72b23d96ea9e2b6d64d1ee62abfe16ec23f56e5d571cc2c"
 }
