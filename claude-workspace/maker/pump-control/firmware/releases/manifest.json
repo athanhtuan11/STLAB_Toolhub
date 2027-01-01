@@ -1,8 +1,8 @@
 {
-    "version":  "1.6.2",
-    "url":  "https://raw.githubusercontent.com/athanhtuan11/STLAB_Toolhub/main/claude-workspace/maker/pump-control/firmware/releases/pump_control-1.6.2.bin",
-    "notes":  "Nhat ky de doc: moi dong 1 su kien, co ngay gio",
-    "date":  "2027-01-01 11:50",
-    "size":  1486624,
-    "sha256":  "d7911b21e374bb0bd4c8e531784243b8845c9f0acb4135000b48eb432e42aeb7"
+    "version":  "1.7.0",
+    "url":  "https://raw.githubusercontent.com/athanhtuan11/STLAB_Toolhub/main/claude-workspace/maker/pump-control/firmware/releases/pump_control-1.7.0.bin",
+    "notes":  "Phan hoi nhanh hon; them nut Do phan hoi",
+    "date":  "2027-01-01 14:02",
+    "size":  1493328,
+    "sha256":  "0706cb752806a998def8474472bf8d16a5c61077e3d70ef88fd3c166cf27aab8"
 }
