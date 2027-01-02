@@ -11,14 +11,20 @@ ESP32 làm **bộ nút bấm thứ hai** của motor cửa cuốn 4 dây G R W Y
 - Ai có tài khoản app thì mở được cửa nhà: dùng tài khoản của chủ nhà, mật khẩu riêng.
 
 ## Đấu dây
-| Relay (kích mức CAO, jumper H) | GPIO | Tiếp điểm | Đấu vào |
-|---|---|---|---|
-| LÊN | 26 | COM–**NO** | song song nút LÊN: W và Y |
-| DỪNG | 33 | COM–**NC** | **nối tiếp** nút DỪNG: cắt mạch giữa Y và R rồi chèn vào |
-| XUỐNG | 32 | COM–**NO** | song song nút XUỐNG: R và G |
+![Sơ đồ đấu dây](docs/img/wiring.png)
+
+Hình chỉ có trên máy; vẽ lại: `python docs/draw_wiring.py` (tự kiểm mạch trước khi vẽ).
+
+Ở nút tường chỉ **tháo 1 dây: Y**. Cực vừa tháo gọi là **X**; W, R, G giữ nguyên và chỉ nối thêm nhánh.
+
+| Relay 5 V (kích mức CAO, jumper H) | GPIO | COM | Chân dùng | Để trống |
+|---|---|---|---|---|
+| LÊN | 26 | W | **NO** → Y (từ motor) | NC |
+| DỪNG | 33 | Y (từ motor) | **NC** → X (nút tường) | NO |
+| XUỐNG | 32 | X (nút tường) | **NO** → G | NC |
 
 ESP32 mất điện hoặc hỏng: LÊN và XUỐNG hở, DỪNG vẫn thông → nút tường chạy bình thường.
-Sơ đồ đọc từ ảnh tem, **chưa đo trên motor thật**. Lắp motor bên kia thì W và G đổi nhau (LÊN thành XUỐNG).
+Sơ đồ theo "Double button switch" trên tem, **chưa đo trên motor thật**. Lắp motor bên kia thì W và G đổi nhau (LÊN thành XUỐNG).
 
 ## App ESP RainMaker
 | Mục | Ý nghĩa |

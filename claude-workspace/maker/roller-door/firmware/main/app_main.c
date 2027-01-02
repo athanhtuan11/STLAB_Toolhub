@@ -27,9 +27,9 @@
 #include "ota_pull.h"
 
 // Relay kich muc CAO (jumper H). Ba chan nay khong nhay muc khi ESP32 khoi dong.
-#define RELAY_UP_GPIO     GPIO_NUM_26  // NO, song song nut LEN (W-Y)
-#define RELAY_STOP_GPIO   GPIO_NUM_33  // NC, noi tiep nut DUNG (Y-R): mat dien van thong mach -> nut tuong van chay
-#define RELAY_DOWN_GPIO   GPIO_NUM_32  // NO, song song nut XUONG (R-G)
+#define RELAY_UP_GPIO     GPIO_NUM_26  // NO, W-Y
+#define RELAY_STOP_GPIO   GPIO_NUM_33  // NC, Y-X, noi tiep nut DUNG tuong: mat dien van thong mach -> nut tuong van chay
+#define RELAY_DOWN_GPIO   GPIO_NUM_32  // NO, X-G (X = cuc nut tuong vua thao day Y)
 #define RESET_BUTTON_GPIO GPIO_NUM_0
 #define TICK_MS           50
 #define OTA_CHECK_US      (3600LL * 1000000)
