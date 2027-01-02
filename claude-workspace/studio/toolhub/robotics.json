@@ -148,6 +148,7 @@
       "status": "xong",
       "next": "Sửa firmware → phát hành OTA (release.ps1)."
     },
+    {"rel": "maker/roller-door", "group": "client", "title": "Cửa cuốn điều khiển từ xa", "summary": "Mở / dừng / đóng cửa cuốn qua Wi-Fi (ESP32 + RainMaker) – công trình cho khách, KHÔNG làm hướng dẫn học sinh.", "audience": "", "status": "dang-lam", "next": "Kết nối app, thử 3 relay, đo 4 dây motor tại chỗ."},
     {
       "rel": "maker/sliding-wardrobe",
       "group": "client",

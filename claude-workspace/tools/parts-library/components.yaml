@@ -974,3 +974,4 @@ components:
     todo: ["hãng, model, điện áp, công suất", "điện áp trên 4 dây G R W Y (có thể 220 V)", "có bộ thu remote riêng không", "có tự dừng khi chạm vật cản không"]
     anh:
       - {file: images/roller-door-motor-4wire/20270101-label.jpg, goc: label, ngay: 2027-01-01, ghi_chu: "tem sơ đồ nút bấm 1 bộ và 2 bộ"}
+    dung_trong: ["maker/roller-door – ESP32 làm bộ nút thứ hai"]

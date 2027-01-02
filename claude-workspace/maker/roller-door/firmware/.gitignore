@@ -1,0 +1,16 @@
+# Bi mat thiet bi (Wi-Fi, token, khoa RainMaker) - KHONG len git
+secrets*
+*.key
+*.pem
+build/
+.pio/
+# File sinh khi build (ESP-IDF)
+managed_components/
+sdkconfig
+sdkconfig.old
+build.log
+# ELF tung ban phat hanh (giai ma backtrace, ~14 MB/ban) - chi tren may
+elf/
+# Log keo ve tu may khach + moi truong Python cua pull-log.bat
+logs/
+.venv-log/
